@@ -98,6 +98,14 @@ python3 tools/elm_simulator.py
 
 Open PitStop in a standard Android emulator and add a **test** vehicle outside demo mode. Go to **OBD-II → Connect adapter → Wi-Fi**, enter `10.0.2.2` and port `35000`, then connect. This emulator address maps to the computer's loopback interface. The script only listens on loopback. Expect changing RPM, a simulated P0420 code and a sample odometer starting at 84,000 km. End recording, inspect session history and stop the simulator with Ctrl+C. These readings are saved in the selected test vehicle like any other recording.
 
+### Tested on 1.0.1
+
+The signed APK was installed over 1.0.0 on Android 9 and Android 17 emulators. Both connected to a simulated ELM327 over TCP. Android 9 retained the previous drive after the update. The scanner screenshots above use the signed APK.
+
+For the Android 17 background test, a simulated GPS stop at an Italian station opened the window. Four synthetic photos were placed in the system camera folder with the app in the background. Three were relevant. Ending the window with **Finish now** saved a partial Gasolio entry and a full HVOlution entry at 85,394 km, totaling €83.56. Those prices describe the test fixture only.
+
+The [service test](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/StopServiceTest.kt) separately exercises automatic saving after 20 minutes. It starts the service with a stop just past its deadline and never requests early completion. Physical adapters, in-car GPS behavior, camera quality and vendor battery policies require testing on the target device.
+
 ### Device checks
 
 - Add a vehicle and try a receipt, pump and total odometer photo. Verify each field and decimal separator before saving.
