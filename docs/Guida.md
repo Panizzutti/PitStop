@@ -11,6 +11,10 @@
 3. Con **Prova la demo** puoi esplorare il garage di esempio e provare la scansione senza toccare il tuo registro. Apri **OBD-II**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
+Se hai la versione 1.0.0, apri il nuovo APK e scegli **Aggiorna**. La versione 1.0.1 corregge la lettura del testo e conserva il registro.
+
+Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
+
 ## Portare il registro da Fuelio
 
 Conserva una copia del file originale. Esporta da Fuelio un CSV di un singolo veicolo. Aprilo in PitStop e controlla anteprima, unità, valuta e date. Puoi creare un veicolo o aggiungere le voci a un veicolo esistente. PitStop segnala le righe non valide e tenta di escludere i duplicati.

@@ -6,9 +6,11 @@ Fuel log, photo scanner and OBD-II history for Android. Use it entirely on your 
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.0.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.0.1** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
+
+Already installed 1.0.0? Open this APK and choose **Update** to keep your data and fix local receipt and odometer recognition.
 
 **[Guida in italiano](docs/Guida.md)** · [Optional server with Nginx](server/README.md) · [Build and test](docs/Build.md)
 
@@ -23,6 +25,8 @@ Open the download on your phone or scan the QR code. Tap the APK to install it. 
 ## Try it in a minute
 
 Choose **Explore demo** on the welcome screen. Tap **OBD-II**, then tap the tank, engine or battery in the cutaway. Select a saved session to scrub through sensor history. Use **+ → Pump / receipt** to try a photo. The demo uses simulated data and discards your changes on exit.
+
+No photos handy? Save a [test receipt](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) and a [test odometer](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Scan them into one draft and check for **20 L, €41.98 and 85,394 km**. [More samples](docs/Build.md#scanner-samples)
 
 Start your own garage with **Add a vehicle** or **Import from Fuelio**. Use **More → Import & export** for subsequent imports. Bring one vehicle CSV at a time and review the units, currency, dates and skipped rows. Keep your original [Fuelio CSV](https://www.fuel.io/en-US/faq/import-from-other-apps/) until you've checked the result. Attachments, recurring templates and some proprietary fields do not transfer. Numeric product codes alone may leave the fuel label blank.
 
@@ -77,6 +81,8 @@ During an active connection, the app polls for readings and stores a sample roug
 ## Optional server
 
 [Run the Go server behind Nginx](server/README.md) under a path such as `/pitstop/`. Sync is manual. Review changes and resolve conflicts before applying. The server stores a readable copy and five previous snapshots, with an authenticated web viewer for the latest sync. The app works without it.
+
+Download a prebuilt Linux server for [x86-64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-amd64.tar.gz) or [ARM64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-arm64.tar.gz). Both include source code, the web dashboard and deployment files. [Checksums](downloads/servers.sha256)
 
 <img src="docs/screens/server.webp" width="760" alt="Personal web dashboard with example Italian data">
 

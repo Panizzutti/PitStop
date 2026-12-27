@@ -201,7 +201,7 @@ class Watch(private val app: GarageApp) {
         val cpu =
             app.getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PitStop:scan")
-        cpu.acquire(60_000)
+        cpu.acquire(120_000)
         try {
             val bitmap = Scanner.photo(app.contentResolver, uri)
             try {

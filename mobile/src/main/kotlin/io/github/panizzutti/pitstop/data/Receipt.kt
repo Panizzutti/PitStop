@@ -107,7 +107,8 @@ object ReceiptParser {
             """\b(eni|agip|enilive|q8|esso|shell|tamoil|ip|api|repsol|bp|totalenergies|total|aral|texaco|chevron|exxon|mobil)\b"""
         )
     private val money = Regex("""(?<![\d.,])(\d{1,7}[.,]\d{2})(?!\d)""")
-    private val nums = Regex("""(?<![\d.,])(\d{1,7}(?:[.,]\d{1,4})?)(?![\d.,])""")
+    // OCR can turn PREZZO into PREZZ0. A digit inside a label is not a value.
+    private val nums = Regex("""(?<![\p{L}\d.,])(\d{1,7}(?:[.,]\d{1,4})?)(?![\d.,])""")
     private val volume =
         Regex(
             """\b(\d{1,6}(?:[.,]\d{1,3})?)\s*(litri|liters?|litres?|lt|l|kg|kwh|gal(?:lons?)?)\b"""
@@ -116,7 +117,7 @@ object ReceiptParser {
         Regex("""\b(litri|litres?|liters?|gallons?|quantit[aà]|volume|qty|lt)\b""")
     private val unitLabel =
         Regex(
-            """(?:€|eur|usd|gbp|\$|£)\s*/\s*(?:l|lt|gal)\b|(?:prezzo|price|p\.u\.|unitario|costo unitario)"""
+            """(?:€|eur|usd|gbp|\$|£)\s*/\s*(?:l|lt|gal|kg|kwh)\b|(?:prezz[o0]|price|p\.u\.|unitario|costo unitario)"""
         )
     private val amountLabel =
         Regex(

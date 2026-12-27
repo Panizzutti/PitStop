@@ -10,6 +10,29 @@ import org.junit.Test
 class CoreTest {
     val car = Vehicle("car", "Example")
 
+    @Test
+    fun printedReceiptAndOdometerFromDeviceTextReader() {
+        val receipt =
+            ReceiptParser.parse(
+                "STAZIONE TEST\nGASOLIO\nLITRI 20,00 L\nPREZZ0 2,099 EUR/L\nTOTALE 41,98 EUR"
+            )
+        assertEquals("Gasolio", receipt.fuel)
+        assertEquals("STAZIONE TEST", receipt.station)
+        assertEquals(20.0, receipt.quantity!!, 0.0001)
+        assertEquals(2.099, receipt.price!!, 0.0001)
+        assertEquals(41.98, receipt.total!!, 0.0001)
+        assertEquals(2.099, ReceiptParser.parse("PREZZ0 2,099").price!!, 0.0001)
+        assertEquals(1.43, ReceiptParser.parse("METANO 1,430 €/kg").price!!, 0.0001)
+        val raw = "ODO 85394 km"
+        val odometer = Odometer.candidates(raw)
+        assertTrue(Odometer.reliable(odometer))
+        assertEquals(85394.0, odometer.single().value, 0.0)
+        val parsed = ReceiptParser.parse(raw)
+        assertNull(parsed.quantity)
+        assertNull(parsed.total)
+        assertNull(parsed.price)
+    }
+
     fun f(km: Int, l: Int, full: Boolean = true, gap: Boolean = false, day: Int = 1) =
         Fill(
             car = car.id,

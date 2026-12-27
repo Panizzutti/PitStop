@@ -30,6 +30,7 @@ data class Analysis(
     val raw: String,
     val fallback: Boolean,
     val verifiedOdo: Boolean = false,
+    val ocrUnavailable: Boolean = false,
 )
 
 object Scanner {
@@ -136,18 +137,21 @@ object Scanner {
         return Segments.detect(pixels, w, h, inverse)
     }
 
-    private suspend fun recognize(bitmap: Bitmap): String {
-        return runCatching {
-                val reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-                try {
-                    withTimeout(22_000) {
-                        reader.process(InputImage.fromBitmap(bitmap, 0)).await().text
-                    }
-                } finally {
-                    reader.close()
+    private suspend fun recognize(bitmap: Bitmap): String? {
+        return try {
+            val reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+            try {
+                withTimeoutOrNull(90_000) {
+                    reader.process(InputImage.fromBitmap(bitmap, 0)).await().text
                 }
+            } finally {
+                reader.close()
             }
-            .getOrDefault("")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun withDigits(
@@ -177,7 +181,7 @@ object Scanner {
                     "",
                     false,
                 )
-            val raw = recognize(bitmap)
+            val raw = recognize(bitmap) ?: throw java.io.IOException("OCR unavailable")
             ensureActive()
             val r = ReceiptParser.parse(raw).copy(odometer = null, distanceUnit = null)
             val fields = listOfNotNull(r.total, r.quantity, r.price).size
@@ -244,8 +248,9 @@ object Scanner {
                     )
                 }
             }
-            val raw = recognize(bitmap)
+            val text = recognize(bitmap)
             ensureActive()
+            val raw = text.orEmpty()
             val list =
                 if (odo) withDigits(Odometer.candidates(raw), bright) { segments(bitmap, true) }
                 else emptyList()
@@ -287,6 +292,7 @@ object Scanner {
                 raw,
                 online && remote == null,
                 verifiedOdo = Odometer.reliable(list) && list.first().value == result.odometer,
+                ocrUnavailable = text == null,
             )
         }
 }

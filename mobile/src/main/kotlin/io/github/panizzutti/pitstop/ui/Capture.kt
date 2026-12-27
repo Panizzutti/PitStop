@@ -357,10 +357,16 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                             }
                         } else {
                             Hint(
-                                t(
-                                    "No reliable values found. Get closer, reduce glare or type the numbers in the form.",
-                                    "Nessun valore leggibile. Avvicinati, riduci i riflessi o inserisci i dati nel modulo.",
-                                ),
+                                if (scan.ocrUnavailable)
+                                    t(
+                                        "The text reader is unavailable. Try again or enter the values manually.",
+                                        "Lettore di testo non disponibile. Riprova o inserisci i dati a mano.",
+                                    )
+                                else
+                                    t(
+                                        "No reliable values found. Get closer, reduce glare or type the numbers in the form.",
+                                        "Nessun valore leggibile. Avvicinati, riduci i riflessi o inserisci i dati nel modulo.",
+                                    ),
                                 Coral,
                             )
                         }

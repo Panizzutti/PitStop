@@ -31,7 +31,10 @@ apksigner sign --ks /private/path/your-release-store.p12 \
   mobile/build/outputs/apk/release/mobile-release-unsigned.apk
 apksigner verify --verbose --print-certs /private/path/PitStop.apk
 zipalign -c -P 16 4 /private/path/PitStop.apk
+sh tools/check_ocr.sh /private/path/PitStop.apk
 ```
+
+The [release check](../tools/check_ocr.sh) uses `apkanalyzer` from the Android SDK command-line tools. It checks the packaged manifest and DEX files for the ML Kit classes and constructors loaded through reflection. Run the scanner samples on a device as well.
 
 Use your own signing key and let the signing tool prompt for credentials. Keep the private key, passwords and all real logs outside the repository. Android requires the original signing identity for updates. Back up your garage before uninstalling a build signed with a different key. Maintainers should increase `versionCode` on subsequent releases and regenerate `downloads/PitStop.apk.sha256` from the signed binary.
 
@@ -61,6 +64,29 @@ Two additional tests run if `PITSTOP_FIXTURES` points to a directory **outside**
 PITSTOP_FIXTURES=/private/path/fixtures ./gradlew :mobile:testDebugUnitTest --rerun-tasks
 (cd server && go test -count=1 ./... && go vet ./...)
 ```
+
+To rebuild the standalone Linux server packages, run [`sh tools/package_server.sh`](../tools/package_server.sh) at the repository root with Go, GNU tar and sha256sum. The script runs the Go tests and writes the archives and their SHA-256 file under `downloads/`.
+
+### Scanner samples
+
+Save these synthetic JPEGs on a phone. Choose **Explore demo → +**. Select the scan type indicated below, choose a photo, then tap **Read on device**. When the result looks correct, tap **Use these values**. You can scan the odometer into the same draft as the receipt.
+
+| Photo | Scan type | Expected result |
+| --- | --- | --- |
+| [Receipt](samples/receipt.jpg) | Pump / receipt | Gasolio, 20 L at €2.099/L, €41.98 |
+| [Pump A](samples/pump-a.jpg) | Pump / receipt | 20 L at €2.099/L, €41.98 |
+| [Pump B](samples/pump-b.jpg) | Pump / receipt | 20 L at €2.079/L, €41.58 |
+| [Odometer](samples/odometer.jpg) | Odometer | 85,394 km |
+
+The two pump displays have no fuel labels. Product matches depend on station and date. The receipt and Pump A depict the same purchase. For a two-product test use A, B and the odometer. Downloads are excluded from background scanning. To test that flow, photograph the sample displays from another screen during an active window using a test vehicle.
+
+These are the results from the signed app on an Android 9 emulator. The last screenshot shows both scans applied to one entry. The separate OBD suggestion came from a simulated drive.
+
+<p align="center">
+  <img src="screens/receipt.webp" width="31%" alt="On-device OCR reading a sample receipt for 20 litres of Gasolio">
+  <img src="screens/odometer.webp" width="31%" alt="On-device OCR reading a total of 85,394 km">
+  <img src="screens/draft.webp" width="31%" alt="Draft retaining both the purchase and the odometer reading">
+</p>
 
 ### Simulate a Wi-Fi adapter
 
