@@ -6,7 +6,16 @@ The server holds the logbook in **readable JSON** on disk. Use private storage a
 
 ## Linux and Nginx
 
-Start with a user account that has Go 1.24 or newer. From this directory, build and test the single binary. The web files are embedded. If you have the prebuilt archive for your CPU, skip the two Go commands.
+For an existing Linux machine choose [x86-64 / amd64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-amd64.tar.gz) or [ARM64 / aarch64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-arm64.tar.gz). Check your download against [servers.sha256](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/servers.sha256). Extract the archive and open its directory. It includes the executable, source, Nginx configuration and user service.
+
+```sh
+# Example for x86-64. Replace amd64 with arm64 for a 64-bit ARM processor.
+sha256sum --ignore-missing -c servers.sha256
+tar -xzf PitStop-server-linux-amd64.tar.gz
+cd PitStop-server-linux-amd64
+```
+
+When building from source, use Go 1.24 or newer from the server directory. The web files are embedded. With a prebuilt archive, skip both Go commands.
 
 ```sh
 go test ./...
