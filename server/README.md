@@ -32,15 +32,15 @@ Android saves the token using a key held by Android Keystore. The browser does n
 
 Leave `OPENAI_API_KEY_FILE` unset for a local-only scanner. To enable the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/images-vision), put an API key in a private file outside the repository. Set its permissions to `0600` and allow only the service user to read it. An API account with billing is required. Set usage limits on that account. The server allows two concurrent requests and ten attempts per minute per process.
 
-In `systemctl --user edit pitstop.service`, set the path and optionally the model.
+In `systemctl --user edit pitstop.service`, set the path and optionally the model. The default is [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) with reasoning disabled for short transcription tasks. If you have an older configuration, remove the previous model override or update it following the [API deprecation schedule](https://developers.openai.com/api/docs/deprecations).
 
 ```ini
 [Service]
 Environment=OPENAI_API_KEY_FILE=%h/.local/share/pitstop/openai.key
-Environment=OPENAI_MODEL=gpt-4.1-mini
+Environment=OPENAI_MODEL=gpt-6-luna
 ```
 
-Restart the unit after editing. Choose a [model with image inputs and structured outputs](https://developers.openai.com/api/docs/models/gpt-4.1-mini). The Android app asks for each photo. It decodes the selected image, scales it, strips metadata by JPEG re-encoding and sends the **visible contents** to your server, then to OpenAI. Crop private details first. The server uses `store: false` and does not save images. Provider [data controls](https://developers.openai.com/api/docs/guides/your-data) still apply. The automatic stop detector never calls this endpoint. Cloud failure falls back to local recognition.
+Restart the unit after editing. Choose a [model with image inputs and structured outputs](https://developers.openai.com/api/docs/models/gpt-6-luna). The Android app asks for each photo. It decodes the selected image, scales it, strips metadata by JPEG re-encoding and sends the **visible contents** to your server, then to OpenAI. Crop private details first. The server uses `store: false` and does not save images. Provider [data controls](https://developers.openai.com/api/docs/guides/your-data) still apply. The automatic stop detector never calls this endpoint. Cloud failure falls back to local recognition.
 
 ## Alternative container setup
 

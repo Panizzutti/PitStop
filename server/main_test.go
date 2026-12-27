@@ -163,6 +163,30 @@ func TestInvalidInputLeavesOriginal(t *testing.T) {
 	}
 }
 
+func TestVisionConfiguration(t *testing.T) {
+	for _, model := range []string{"", "test-model"} {
+		v := newVision("", model)
+		var body struct {
+			Model     string
+			Reasoning *struct{ Effort string }
+			Store     *bool
+		}
+		if err := json.Unmarshal(v.payload([]byte("sample"), false), &body); err != nil {
+			t.Fatal(err)
+		}
+		if body.Store == nil || *body.Store {
+			t.Fatal("storage must be disabled")
+		}
+		if model == "" {
+			if body.Model != "gpt-6-luna" || body.Reasoning == nil || body.Reasoning.Effort != "none" {
+				t.Fatal("unexpected default model settings")
+			}
+		} else if body.Model != model || body.Reasoning != nil {
+			t.Fatal("model override")
+		}
+	}
+}
+
 func TestImageAnalysis(t *testing.T) {
 	s := testService(t)
 	var buffer bytes.Buffer

@@ -23,9 +23,11 @@ type vision struct {
 	used                 int
 }
 
+const defaultVisionModel = "gpt-6-luna"
+
 func newVision(key, model string) *vision {
 	if model == "" {
-		model = "gpt-4.1-mini"
+		model = defaultVisionModel
 	}
 	return &vision{key: key, model: model, endpoint: "https://api.openai.com/v1/responses",
 		client: &http.Client{Timeout: 40 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }},
@@ -111,13 +113,19 @@ func (v *vision) payload(jpg []byte, odo bool) []byte {
 		props[k] = object{"type": []string{typ, "null"}}
 	}
 	schema := object{"type": "object", "properties": props, "required": keys, "additionalProperties": false}
-	raw, _ := json.Marshal(object{"model": v.model, "store": false, "max_output_tokens": 768,
+	request := object{"model": v.model, "store": false, "max_output_tokens": 768,
 		"input": []object{{"role": "user", "content": []object{
 			{"type": "input_text", "text": prompt},
 			{"type": "input_image", "image_url": "data:image/jpeg;base64," + base64.StdEncoding.EncodeToString(jpg), "detail": "high"},
 		}}},
 		"text": object{"format": object{"type": "json_schema", "name": "pitstop_reading", "strict": true, "schema": schema}},
-	})
+	}
+	// Reading visible digits only needs a small response. Keep model-specific
+	// options out of requests to a custom provider model.
+	if v.model == defaultVisionModel {
+		request["reasoning"] = object{"effort": "none"}
+	}
+	raw, _ := json.Marshal(request)
 	return raw
 }
 
