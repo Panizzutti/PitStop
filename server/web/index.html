@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PitStop</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="icon.svg" alt="" width="34" height="34">PitStop</div>
+    <div class="controls">
+      <button id="leave" data-it="Esci" hidden>Lock</button>
+      <button id="lang" lang="it">IT</button>
+    </div>
+  </header>
+  <main>
+    <section id="lock">
+      <div class="eyebrow" data-it="Server personale">Personal server</div>
+      <h1 data-it="Il tuo garage">Your garage</h1>
+      <p data-it="Consulta i dati sincronizzati da PitStop sul telefono. Il token rimane in memoria finché la pagina è aperta.">View the last log synced from your phone. The token is kept in memory while this page is open.</p>
+      <form id="login">
+        <label for="token" data-it="Token di accesso">Access token</label>
+        <input id="token" type="password" maxlength="256" autocapitalize="off" autocomplete="off" spellcheck="false" required>
+        <button class="primary" data-it="Apri registro">Open logbook</button>
+      </form>
+    </section>
+    <p id="status" role="status"></p>
+    <div hidden id="page">
+      <div class="toolbar">
+        <label><span class="eyebrow" data-it="Veicolo">Vehicle</span><select id="vehicles"></select></label>
+        <div class="controls">
+          <button id="reload" data-it="Aggiorna">Refresh</button>
+          <button class="primary" id="download" data-it="Esporta backup">Export backup</button>
+        </div>
+      </div>
+      <p id="empty" data-it="Sincronizza il primo veicolo da PitStop sul telefono.">Sync your first vehicle from PitStop on your phone.</p>
+      <div id="garage">
+        <section id="totals" aria-label="Summary"></section>
+        <div class="grid">
+          <section class="panel">
+            <h2 data-it="Spese mensili">Monthly spending</h2>
+            <p class="legend"><span data-it="Carburante">Fuel</span><span data-it="Altre spese">Other costs</span></p>
+            <div id="months"></div>
+          </section>
+          <section class="panel">
+            <h2 data-it="Ultima sessione OBD-II">Last OBD-II session</h2>
+            <p id="session"></p><dl id="sensors"></dl>
+          </section>
+        </div>
+        <section class="panel">
+          <h2 data-it="Registro">Logbook</h2>
+          <div class="scroll"><table>
+            <thead><tr>
+              <th data-it="Data">Date</th><th data-it="Descrizione">Description</th>
+              <th data-it="Distanza">Odometer</th><th data-it="Quantità">Quantity</th><th data-it="Spesa">Cost</th>
+            </tr></thead>
+            <tbody id="events"></tbody>
+          </table></div>
+          <button id="more" data-it="Altre voci">Load more</button>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

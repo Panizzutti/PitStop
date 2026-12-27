@@ -1,0 +1,72 @@
+# PitStop personal server
+
+PitStop works without this server. Run one instance for one private garage. The Android app can preview and reconcile two copies of a logbook, including recordings. You can also browse the latest server copy and export a JSON backup from a browser. The same access token can read and replace the whole garage. Share it only with trusted devices.
+
+The server holds the logbook in **readable JSON** on disk. Use private storage and encrypted backups. A new copy saves the previous version in `history/`, keeping the five most recent snapshots. Deleting a record on a phone takes effect remotely after sync and older snapshots may still contain it.
+
+## Linux and Nginx
+
+Start with a user account that has Go 1.24 or newer. From this directory, build and test the single binary. The web files are embedded. If you have the prebuilt archive for your CPU, skip the two Go commands.
+
+```sh
+go test ./...
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o pitstop-server .
+install -D -m 755 pitstop-server "$HOME/.local/bin/pitstop-server"
+install -d -m 700 "$HOME/.local/share/pitstop"
+"$HOME/.local/bin/pitstop-server" -dir "$HOME/.local/share/pitstop" -init
+install -D -m 644 deploy/pitstop.service "$HOME/.config/systemd/user/pitstop.service"
+systemctl --user daemon-reload
+systemctl --user enable --now pitstop.service
+```
+
+Run `-init` only once. It creates a private `access.token` file and refuses to overwrite an existing one. Transfer its contents privately to your phone, for example through a password manager. Keep it out of URLs, shell history, screenshots, logs and Git. The process reads the token at startup. To rotate it, stop the service, move the old file to private storage, run `-init`, restart and update clients. The unit runs under the user manager and needs an active user session or lingering.
+
+1. Put the two locations from [deploy/nginx.conf](deploy/nginx.conf) inside an existing HTTPS `server` block with a certificate trusted by your phone. The provided include strips `/pitstop/` and forwards to loopback port 8787. Keep gzip and response transformations off there to preserve strong ETags.
+2. Have the Nginx administrator run `nginx -t` before reloading. Keep the upstream private. Do not log request bodies, authorization headers or query strings.
+3. Check `https://garage.example/pitstop/healthz` using your host. It must return `ok`. Open `https://garage.example/pitstop/` to use the web viewer.
+4. In Android, go to **More → Personal server** or **Altro → Server personale**. Use the same HTTPS base address with `/pitstop/` and the private access token. Preview the changes, choose a side for conflicts and confirm. Do not append `api/v1`. On Android 17, grant local network access for LAN hosts when needed.
+
+Android saves the token using a key held by Android Keystore. The browser does not write the token to its own persistent storage. Use **Lock** on a shared browser. Sync is manual. A changed server version or local edit invalidates a preview. Refresh and check it again. Keep one independent backup before merging or restoring.
+
+## Optional OpenAI photo reading
+
+Leave `OPENAI_API_KEY_FILE` unset for a local-only scanner. To enable the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/images-vision), put an API key in a private file outside the repository. Set its permissions to `0600` and allow only the service user to read it. An API account with billing is required. Set usage limits on that account. The server allows two concurrent requests and ten attempts per minute per process.
+
+In `systemctl --user edit pitstop.service`, set the path and optionally the model.
+
+```ini
+[Service]
+Environment=OPENAI_API_KEY_FILE=%h/.local/share/pitstop/openai.key
+Environment=OPENAI_MODEL=gpt-4.1-mini
+```
+
+Restart the unit after editing. Choose a [model with image inputs and structured outputs](https://developers.openai.com/api/docs/models/gpt-4.1-mini). The Android app asks for each photo. It decodes the selected image, scales it, strips metadata by JPEG re-encoding and sends the **visible contents** to your server, then to OpenAI. Crop private details first. The server uses `store: false` and does not save images. Provider [data controls](https://developers.openai.com/api/docs/guides/your-data) still apply. The automatic stop detector never calls this endpoint. Cloud failure falls back to local recognition.
+
+## Alternative container setup
+
+This uses [compose.yaml](compose.yaml) with an unprivileged user, a read-only container and a private host directory. Run this **instead of** the systemd unit. Export the same three non-secret variables for subsequent Compose commands.
+
+```sh
+export PITSTOP_UID="$(id -u)" PITSTOP_GID="$(id -g)"
+export PITSTOP_STATE="$HOME/.local/share/pitstop"
+install -d -m 700 "$PITSTOP_STATE"
+docker compose build
+docker compose run --rm garage -init
+docker compose up -d
+```
+
+Skip the initialization command when reusing an existing data directory. Only the loopback port is published. Configure Nginx as above.
+
+## Protocol and recovery
+
+All API calls use an `Authorization` bearer header. Query strings are rejected. The health check and static UI contain no garage data.
+
+| Route relative to base | Request | Result |
+| --- | --- | --- |
+| `healthz` | GET | Process health |
+| `api/v1/book` | GET, HEAD | Schema 1 JSON and a quoted SHA-256 ETag |
+| `api/v1/book` | PUT `application/json`, `If-Match` from GET | 204 with the next ETag. 412 on concurrent change, 428 without the precondition, 422 on invalid data |
+| `api/v1/scan/receipt` | POST `image/jpeg` | Receipt or pump fields, 503 when disabled |
+| `api/v1/scan/odometer` | POST `image/jpeg` | Odometer fields, 503 when disabled |
+
+Logbooks are limited to 32 MiB for sync, JPEGs to 6 MiB and 4096 pixels per side. The server only loads a recognized schema on startup. To restore, stop the service, preserve the current private data directory, copy a reviewed snapshot into `book.json` with mode `0600`, restart, and preview sync on each phone. There is no distributed lock between separate server processes. Never point two instances at the same directory.

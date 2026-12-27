@@ -18,7 +18,8 @@ local.properties
 *.log
 *.db*
 *.sqlite*
-/server/pieno
+/server/pitstop
+/server/pitstop-server
 /server/data/
 /run/
 *.token

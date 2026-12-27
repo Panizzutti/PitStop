@@ -1,0 +1,18 @@
+[Unit]
+Description=PitStop personal garage
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/pitstop-server -dir %h/.local/share/pitstop -listen 127.0.0.1:8787
+# Optional cloud recognition, configured with systemctl --user edit pitstop
+# Environment=OPENAI_API_KEY_FILE=%h/.local/share/pitstop/openai.key
+Restart=on-failure
+RestartSec=8
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=true
+LimitCORE=0
+
+[Install]
+WantedBy=default.target
