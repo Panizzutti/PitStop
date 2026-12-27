@@ -1,0 +1,310 @@
+package io.github.panizzutti.pitstop.ui
+
+import android.net.Uri
+import androidx.compose.runtime.*
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.panizzutti.pitstop.GarageApp
+import io.github.panizzutti.pitstop.data.*
+import io.github.panizzutti.pitstop.obd.Link
+import io.github.panizzutti.pitstop.stops.*
+import java.time.*
+import java.util.Locale
+import kotlin.math.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import kotlinx.serialization.*
+
+enum class Page {
+    HOME,
+    LOG,
+    OBD,
+    MORE,
+    GARAGE,
+    CAR,
+    FILL,
+    COST,
+    STATS,
+    CONNECT,
+    DRIVE,
+    SYNC,
+    TRANSFER,
+    WATCH,
+    REVIEW,
+    STATIONS,
+}
+
+data class Route(val page: Page, val id: String = "")
+
+enum class Export {
+    JSON,
+    LOG,
+    SENSORS,
+}
+
+@Stable
+class GarageUi(val app: GarageApp) : ViewModel() {
+    private val saved = app.settings
+    var t by mutableStateOf(Lang(saved.getBoolean("italian", Locale.getDefault().language == "it")))
+    private val stack = mutableStateListOf<Route>()
+    var tab by mutableStateOf(Page.HOME)
+        private set
+
+    val current
+        get() = stack.lastOrNull() ?: Route(tab)
+
+    val root
+        get() = stack.isEmpty()
+
+    val messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    var local by mutableStateOf(Local())
+    var link by mutableStateOf(Link())
+    var inbox by mutableStateOf(Inbox())
+    var demo by mutableStateOf(false)
+    private var sample by mutableStateOf(Book())
+    var demoId by mutableStateOf("")
+    val book
+        get() = if (demo) sample else local.book
+
+    val car
+        get() =
+            if (demo) sample.vehicles.find { it.id == demoId } ?: sample.vehicles.firstOrNull()
+            else local.car
+
+    var busy by mutableStateOf(false)
+    var csv by mutableStateOf<Migration?>(null)
+    var restore by mutableStateOf<Book?>(null)
+    var export by mutableStateOf<Export?>(null)
+    var importType by mutableStateOf("")
+    var pickedStation by mutableStateOf<Station?>(null)
+    var pickedFuel by mutableStateOf<Price?>(null)
+
+    init {
+        viewModelScope.launch { app.store.state.collect { local = it } }
+        viewModelScope.launch { app.link.collect { link = it } }
+        viewModelScope.launch { app.watch.inbox.collect { inbox = it } }
+    }
+
+    fun language(it: Boolean) {
+        saved.edit().putBoolean("italian", it).apply()
+        t = Lang(it)
+    }
+
+    fun message(s: String) {
+        messages.tryEmit(s)
+    }
+
+    fun go(page: Page, id: String = "") {
+        if (
+            demo && page in setOf(Page.SYNC, Page.WATCH, Page.CONNECT, Page.TRANSFER, Page.STATIONS)
+        ) {
+            message(
+                t(
+                    "Exit the demo to use this feature.",
+                    "Esci dalla demo per usare questa funzione.",
+                )
+            )
+            return
+        }
+        if (page == Page.FILL) {
+            pickedStation = null
+            pickedFuel = null
+        }
+        stack.add(Route(page, id))
+    }
+
+    fun switch(page: Page) {
+        stack.clear()
+        tab = page
+    }
+
+    fun back() {
+        if (!root) stack.removeAt(stack.lastIndex)
+        else if (tab != Page.HOME) tab = Page.HOME else if (demo) demo(false)
+    }
+
+    fun demo(enable: Boolean) {
+        demo = enable
+        sample = if (enable) sampleBook() else Book()
+        demoId = ""
+        switch(Page.HOME)
+    }
+
+    fun select(id: String) {
+        if (demo) demoId = id else app.store.select(id)
+    }
+
+    fun problem(e: Exception): String =
+        when {
+            e is ApiError && e.status in listOf(401, 403) ->
+                t("Check the server token.", "Verifica il token del server.")
+            e is ApiError && e.status == 412 || e.message == "stale" ->
+                t("Data changed. Refresh the preview.", "Dati modificati. Aggiorna l’anteprima.")
+            e is ApiError && e.status == 413 || e.message == "limit" ->
+                t("The file is too large.", "Il file è troppo grande.")
+            e is ApiError -> t("Server error", "Errore del server") + " · " + e.status
+            e is javax.net.ssl.SSLException ->
+                t("Could not verify the HTTPS certificate.", "Certificato HTTPS non verificato.")
+            e is java.io.IOException ->
+                t(
+                    "Check the connection and the server URL.",
+                    "Controlla la rete e l’indirizzo del server.",
+                )
+            else ->
+                t(
+                    "Could not complete the operation. Check your data.",
+                    "Operazione non riuscita. Controlla i dati.",
+                )
+        }
+
+    fun task(block: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                message(problem(e))
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    fun edit(success: String, after: () -> Unit = { back() }, change: (Book) -> Book) {
+        task {
+            if (demo) sample = change(sample).checked()
+            else {
+                app.store.edit(change)
+                local = app.store.state.value
+            }
+            after()
+            if (success.isNotEmpty()) message(success)
+        }
+    }
+
+    fun importFile(uri: Uri, kind: String) {
+        if (demo) return
+        task {
+            try {
+                val (migration, backup) =
+                    withContext(Dispatchers.IO) {
+                        val raw =
+                            requireNotNull(app.contentResolver.openInputStream(uri))
+                                .bounded()
+                                .decodeToString(throwOnInvalidSequence = true)
+                        if (kind == "csv") Fuelio.parse(raw) to null
+                        else {
+                            val json =
+                                codec.parseToJsonElement(raw)
+                                    as kotlinx.serialization.json.JsonObject
+                            require(
+                                json.keys.containsAll(
+                                    listOf("schema", "vehicles", "fills", "costs", "drives")
+                                )
+                            )
+                            null to codec.decodeFromString<Book>(raw).checked()
+                        }
+                    }
+                csv = migration
+                restore = backup
+            } catch (_: Exception) {
+                message(
+                    t(
+                        "Unrecognized or invalid file. Use a single-vehicle Fuelio CSV or a PitStop JSON backup.",
+                        "File non valido. Usa un CSV Fuelio per un singolo veicolo o un backup JSON di PitStop.",
+                    )
+                )
+            }
+        }
+    }
+
+    fun saveFile(uri: Uri, type: Export, vehicle: Vehicle?) {
+        val snapshot = book
+        task {
+            withContext(Dispatchers.IO) {
+                val bytes =
+                    when (type) {
+                        Export.JSON -> codec.encodeToString(snapshot).toByteArray()
+                        Export.LOG ->
+                            Fuelio.export(vehicle!!, snapshot.summary(vehicle.id)).toByteArray()
+                        Export.SENSORS ->
+                            Fuelio.readingsCsv(snapshot.summary(vehicle!!.id)).toByteArray()
+                    }
+                if (type == Export.JSON) require(bytes.size <= MAX_BYTES) { "limit" }
+                requireNotNull(app.contentResolver.openOutputStream(uri, "wt")).use {
+                    it.write(bytes)
+                }
+            }
+            message(t("File exported", "File esportato"))
+        }
+    }
+}
+
+fun sampleBook(): Book {
+    val car = Vehicle("demo", "Aurora GT", "Diesel", "EUR", capacityL = 55.0)
+    val now = LocalDate.now()
+    val fills =
+        (0..10).map { i ->
+            val v = listOf(40.2, 38.1, 41.7, 36.4, 39.6, 42.1, 35.6, 37.4, 39.9, 36.6, 35.8)[i]
+            val price = 1.709 + (i % 4) * .03
+            Fill(
+                "fill$i",
+                car.id,
+                now.minusDays((10 - i) * 15L + 2).toString(),
+                52460.0 + i * 641,
+                v,
+                totalCents(v, price),
+                fuel = if (i % 4 == 0) "HVO" else "Diesel",
+                station = listOf("Enilive · Torino", "Q8 · Milano", "IP · Bologna")[i % 3],
+                pricePerLiter = price,
+            )
+        }
+    val costs =
+        listOf(
+            Cost(
+                "cost",
+                car.id,
+                now.minusDays(24).toString(),
+                "Oil & filters",
+                "Service",
+                16500,
+                57800.0,
+                dueOn = now.plusMonths(11).toString(),
+                dueKm = 72800.0,
+            )
+        )
+    val drives =
+        (1..8).map { d ->
+            val start =
+                now.minusDays((9 - d) * 4L - 3L)
+                    .atTime(10, 45)
+                    .atZone(ZoneId.systemDefault())
+                    .toInstant()
+                    .toEpochMilli()
+            val samples =
+                (0..48).map { j ->
+                    val speed =
+                        if (j in 2..44) 64.0 + 25.0 * sin(j * .52) + 9.0 * sin(j * .18) else 0.0
+                    Reading(
+                        start + j * 15_000L,
+                        round(850 + speed * 21),
+                        round(speed),
+                        min(89.0, 42 + j * 2.50) + round(2 * sin(j * .4)),
+                        14.15 + sin(j * .51) * .22,
+                        listOf(43, 27, 93, 76, 51, 32, 16, 96)[d - 1] - j * .034,
+                        57580.0 + 165.0 * d + j * .23,
+                        18 + speed * .32,
+                        24.0 + round(sin(j * .3) * 3),
+                        10 + speed * .21,
+                        min(96.0, 49 + j * 2.25),
+                        .8 + speed * .055,
+                        false,
+                    )
+                }
+            Drive("drive$d", car.id, "BLE", samples, if (d == 1) listOf("P0301") else emptyList())
+        }
+    return Book(vehicles = listOf(car), fills = fills, costs = costs, drives = drives)
+}

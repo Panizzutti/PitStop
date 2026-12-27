@@ -1,0 +1,30 @@
+package io.github.panizzutti.pitstop
+
+import android.app.Application
+import io.github.panizzutti.pitstop.data.*
+import io.github.panizzutti.pitstop.obd.Link
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+
+class GarageApp : Application() {
+    val store by lazy { Store(this) }
+    val connection by lazy { ConnectionPrefs(this) }
+    val watch by lazy { io.github.panizzutti.pitstop.stops.Watch(this) }
+    val settings by lazy { getSharedPreferences("prefs", MODE_PRIVATE) }
+    val link = MutableStateFlow(Link())
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    override fun onTerminate() {
+        scope.cancel()
+        store.close()
+        super.onTerminate()
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        scope.launch {
+            runCatching { watch.open() }.onFailure { watch.status.value = "error" }
+            store.open()
+        }
+    }
+}

@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name" translatable="false">PitStop</string>
+    <string name="obd_channel">OBD-II recording</string>
+    <string name="obd_notification">Reading vehicle data</string>
+    <string name="stop">Stop</string>
+    <string name="obd_description">Tap Stop to finish the session and disconnect.</string>
+    <color name="ink">#07131F</color>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:navigationBarColor">@color/ink</item>
+        <item name="android:colorAccent">#65F0CF</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    <string name="watch_channel">Fuel stop detection</string>
+    <string name="watch_idle">Looking for fuel stops</string>
+    <string name="watch_busy">Checking new camera photos</string>
+    <string name="watch_review">Open to review</string>
+    <string name="watch_saved">Fill-up saved</string>
+    <string name="watch_problem">Check location, network or photo access</string>
+</resources>

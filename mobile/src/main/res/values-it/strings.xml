@@ -1,0 +1,12 @@
+<resources>
+    <string name="obd_channel">Registrazione OBD-II</string>
+    <string name="obd_notification">Lettura dati veicolo</string>
+    <string name="stop">Interrompi</string>
+    <string name="obd_description">Tocca Interrompi per concludere la sessione e disconnetterti.</string>
+    <string name="watch_channel">Soste carburante</string>
+    <string name="watch_idle">Rilevamento soste attivo</string>
+    <string name="watch_busy">Controllo nuove foto</string>
+    <string name="watch_review">Apri per verificare</string>
+    <string name="watch_saved">Rifornimento salvato</string>
+    <string name="watch_problem">Controlla posizione, rete e permessi foto</string>
+</resources>
