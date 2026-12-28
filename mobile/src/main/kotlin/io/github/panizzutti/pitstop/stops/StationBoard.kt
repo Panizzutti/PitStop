@@ -91,13 +91,16 @@ class StationBoard(stations: List<Station>) {
         matching: Double? = null,
     ): List<Offer> {
         val term = query.searchable()
-        val byTown = term.isNotBlank() && term in towns
+        val byId = term.isNotBlank() && term.all { it.isDigit() } && rows.any { it.id == term }
+        val byTown = !byId && term.isNotBlank() && term in towns
         val tokens = term.split(' ').filter { it.isNotBlank() }
         val phrase = !byTown && tokens.size > 1 && text.any { term in it }
         return buildList {
             for (i in rows.indices) {
                 // Searching "Torino" must not mix in "Via Torino" hundreds of km away.
-                if (byTown) {
+                if (byId) {
+                    if (rows[i].id != term) continue
+                } else if (byTown) {
                     if (towns[i] != term) continue
                 } else if (phrase) {
                     if (term !in text[i]) continue

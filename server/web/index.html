@@ -52,7 +52,14 @@
           </section>
         </div>
         <section class="panel">
-          <h2 data-it="Registro">Logbook</h2>
+          <div class="loghead">
+            <h2 data-it="Registro">Logbook</h2>
+            <label id="station-filter" hidden>
+              <span class="eyebrow" data-it="Distributore">Station</span>
+              <select id="stations"></select>
+            </label>
+          </div>
+          <p id="station-summary" role="status" hidden></p>
           <div class="scroll"><table>
             <thead><tr>
               <th data-it="Data">Date</th><th data-it="Descrizione">Description</th>

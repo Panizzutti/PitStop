@@ -6,7 +6,7 @@ Fuel log, mileage tracker, station map and OBD-II history for Android. Use it en
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.2.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.3.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
@@ -61,11 +61,21 @@ Search and price matching use the downloaded Italian directory. The background m
 3. At the end of the window, or after **Finish now**, PitStop groups the purchases at the same mileage. If you leave the station with OBD recording, PitStop keeps the dashboard reading from the photo and counts the drive home toward the next tank. Automatic saving requires consistent totals, one reliable odometer reading, one station and a unique fuel match for each price. Ambiguous readings are kept for review. If nothing is recognized, use manual entry.
 4. Turn off **Save verified stops** to review everything. Turn off **Assume full tank** if you usually top up. With diesel and HVO going into one tank, only the last purchase closes the full-tank interval.
 
+### Review a stop when you open the app
+
+Leave **Review when opening** enabled. When you return to the garage, a pending stop shows the vehicle, time, odometer, candidate stations, products and payments. **Review matches** explains why PitStop needs your input. Use **Later** to keep the proposal or **Check scanned photos** to reopen it from Home.
+
+- **Verify the station.** Compare addresses, MIMIT IDs and matching self-service or attended prices. Tied stations start unselected. You can also find a different station on the map. A confirmed station links every product in the stop. Correcting it later updates the other purchases for the same stop and vehicle.
+- **Verify the readings.** Open a pump or odometer photo and zoom in. Original photos must still be readable in the gallery. Correct the mileage, price or quantity, deselect repeated entries and check the full-tank setting. When two photos show different quantities at an identical price and only HVO and diesel match, [choose which one was HVO](docs/screens/equal-price-it.webp) to fill in both lines.
+- **Choose how much to automate.** Disable **Save verified stops** before your next visit to approve every stop. A single tap then confirms a consistent proposal. PitStop checks totals to the cent, odometer history, recent prices, duplicate entries and possible missing products. These checks do not establish a statistical confidence level.
+
+[See the confirmation screens](docs/Guida.md#verifica-delle-soste) · [Test an automated stop on an Android emulator](docs/Build.md#replay-a-visit-on-an-android-emulator)
+
 <img align="right" src="docs/screens/stops.webp" alt="Fuel stop detection, timing and photo settings" width="216">
 
 ### How the window adapts
 
-The initial estimate is 20 minutes. PitStop learns how long stops take for your vehicle, including how late you take the last relevant photo. After two verified fills at the same station, it gives priority to your routine there.
+The initial estimate is 20 minutes. PitStop learns how long stops take for your vehicle, including how late you take the last relevant photo. After two verified fills at the same station, it gives priority to your routine there. A long break after the photos has less influence than a wait before the first purchase. If you typically buy diesel and HVO, PitStop waits for the second product even when you take the odometer picture first. A missing product prompts a review. Only actual purchases can enter the log.
 
 - **Short stop.** After several positions confirm departure, PitStop gives Android time to index photos taken during the stop. It excludes later photos taken on the road. Returning to the pump in time reopens the same window.
 - **Long stop.** Staying nearby with missing readings extends the window up to 90 minutes automatically. A late picture leaves extra time for the second product. A single GPS jump does not close the window. If the signal disappears, the displayed deadline applies.
@@ -106,12 +116,14 @@ During an active connection, the app polls for readings and stores a sample roug
 
 - The bundled seven-segment reader and Latin-script OCR work on the phone. For manual scans, supported devices can use [Gemini Nano](https://developers.google.com/ml-kit/genai/prompt/android) to interpret OCR text. Check model availability under **More**.
 - Optional [OpenAI image reading](https://developers.openai.com/api/docs/guides/images-vision) works inside the app through your private server. Choose it separately for each photo. It requires a server-side API key and may incur API charges. Local reading takes over if the service fails. **Background scans always run locally.**
-- The logbook lives in the app's private SQLite database. The review queue holds extracted readings and station candidates on the device. PitStop does not keep a copy of the scanned image in the logbook or record your route. Original photos stay wherever your camera saved them.
+- The logbook lives in the app's private SQLite database. The review queue holds extracted readings, station candidates and local photo references until the stop is saved or discarded. The linked station name and ID remain in the log, backups, CSV and optional sync. They can identify your location. PitStop does not keep a copy of the scanned image in the logbook or record your route. Original photos stay wherever your camera saved them.
 - Use **More → Import & export → Save a backup** before reinstalling, merging or restoring. JSON contains all vehicles, entries, mileage checkpoints and OBD sessions. Restoration replaces local records after confirmation. Photos, saved station coordinates, stop history, pending stops, settings and credentials are excluded. Exported JSON and CSV files are readable, so keep them private.
 
 ## Optional server
 
 [Run the Go server behind Nginx](server/README.md) under a path such as `/pitstop/`. Sync is manual. Review changes and resolve conflicts before applying. The server stores a readable copy and five previous snapshots, with an authenticated web viewer for the latest sync. The app works without it.
+
+The web [logbook filter](docs/Guida.md#registro-sul-server-facoltativo) shows all purchases at a linked station. It counts a shared diesel and HVO stop once and shows the amount spent there. Filtering never changes the full backup.
 
 Download a prebuilt Linux server for [x86-64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-amd64.tar.gz) or [ARM64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-arm64.tar.gz). Both include source code, the web dashboard and deployment files. [Checksums](downloads/servers.sha256)
 

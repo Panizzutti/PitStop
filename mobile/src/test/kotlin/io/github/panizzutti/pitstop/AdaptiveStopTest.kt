@@ -99,6 +99,22 @@ class AdaptiveStopTest {
     }
 
     @Test
+    fun aLongBreakAfterThePhotosIsDifferentFromALongQueueBeforeThem() {
+        val early = List(4) { visit(2400).copy(photoDelay = 120) }
+        val late = List(4) { visit(2400).copy(photoDelay = 2350) }
+        assertTrue(Habits.from(early, station.id).expected < 10 * 60_000)
+        assertTrue(Habits.from(late, station.id).expected > 40 * 60_000)
+    }
+
+    @Test
+    fun maxPhotosEndsTheWindowEvenWhenNothingWasRecognized() {
+        var waiting =
+            window().copy(limit = 2).scanned(1, now + 35_000, null).scanned(2, now + 45_000, null)
+        for (i in 60..2400 step 12) waiting = waiting.observe(fix(i))
+        assertEquals(now + WINDOW, waiting.end)
+    }
+
+    @Test
     fun departureIsConfirmedAndLateGalleryFilesMustBeTakenAtTheStop() {
         val start = window()
         val unsure = start.observe(fix(75, 220.0, 13f))

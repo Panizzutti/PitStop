@@ -27,12 +27,21 @@ class MainActivity : ComponentActivity() {
         setContent { PitStopTheme { GarageRoot(ui) } }
     }
 
+    private var startedBefore = false
+
+    override fun onStart() {
+        super.onStart()
+        if (startedBefore) ui.reviewOnOpen = true
+        startedBefore = true
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         destination(intent)
     }
 
     private fun destination(intent: Intent) {
+        if (intent.action == "WATCH") ui.reviewOnOpen = true
         if (intent.action == "TRIP") {
             ui.demo(false)
             ui.go(Page.TRIP)

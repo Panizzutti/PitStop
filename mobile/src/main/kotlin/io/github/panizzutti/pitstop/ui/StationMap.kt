@@ -129,11 +129,12 @@ fun StationMap(
                         .coerceIn(0, 100)
             }
     val preset = initial.ifBlank { u.current.id.takeIf { u.current.page == Page.MAP }.orEmpty() }
+    val linkedId = preset.takeIf { it.isNotBlank() && it.all(Char::isDigit) }.orEmpty()
     var filter by rememberSaveable {
         mutableStateOf(
             when {
                 preset == BOTH -> BOTH
-                matching != null -> ALL
+                matching != null || linkedId.isNotBlank() -> ALL
                 else ->
                     fuelKind(c.fuel).takeIf {
                         it in listOf("HVO", "Diesel", "Benzina", "GPL", "Metano")
@@ -141,7 +142,7 @@ fun StationMap(
             }
         )
     }
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf(linkedId) }
     var self by rememberSaveable { mutableStateOf(false) }
     var cheap by rememberSaveable { mutableStateOf(false) }
     var showList by rememberSaveable { mutableStateOf(false) }
@@ -311,7 +312,12 @@ fun StationMap(
             }
         result = next
         if (term.isBlank()) lastQuery = ""
-        if (term.length >= 2 && next.rows.isNotEmpty() && !details && term != lastQuery) {
+        if (linkedId.isNotBlank() && term == linkedId && term != lastQuery) {
+            next.offers[linkedId]?.let {
+                lastQuery = term
+                choose(it, false)
+            }
+        } else if (term.length >= 2 && next.rows.isNotEmpty() && !details && term != lastQuery) {
             lastQuery = term
             val top = next.rows.first().station
             val town = top.name.substringAfterLast(" · ", "")
@@ -433,7 +439,8 @@ fun StationMap(
         val ordered =
             remember(fuels, preset, matching) {
                 val first =
-                    if (preset == BOTH) BOTH else if (matching != null) ALL else fuelKind(c.fuel)
+                    if (preset == BOTH) BOTH
+                    else if (matching != null || linkedId.isNotBlank()) ALL else fuelKind(c.fuel)
                 if (first in fuels) listOf(first) + (fuels - first) else fuels
             }
         Row(

@@ -53,7 +53,7 @@ Use your own signing key and let the signing tool prompt for credentials. Keep t
 
 [Android tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop) include native-graphics Compose tests with Robolectric API 37, SQLite round trips, interrupted stop recovery, mixed fuel and odometer handling, ambiguous prices, CSV import/export, sync conflicts and a loopback TCP responder that fragments ELM frames. The standard test suite uses synthetic data. To capture demo screens, set `PITSTOP_SCREENSHOTS` to an existing absolute output directory and run the test task with `--rerun-tasks`.
 
-Two additional tests run if `PITSTOP_FIXTURES` points to a directory **outside** this repository containing the following files.
+Three additional tests run if `PITSTOP_FIXTURES` points to a directory **outside** this repository containing the following files.
 
 - `pump-test.png` is a photograph of a seven-segment fuel pump displaying the total, quantity and unit price on three rows.
 - `pump-values.csv` contains just the three expected decimal values in that order, for example `59.73,32.48,1.839`.
@@ -110,7 +110,7 @@ The [consumption tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/C
 
 For a reproducible blend test, open the demo and select **HVO & diesel**. Replace the amount with 40 L. At 30%, expect 12.00 L HVO and 28.00 L diesel. Use **Find a station → Mix 30/70**, tap a station, then choose **Use both prices**. Review and save the two quantities. Check both share a station and close a single interval. Leave the demo to discard the simulated changes.
 
-Version 1.2.0 passed all 73 Android tests with the private fixtures present. A build from the published sources can run 71 tests and skips the two that need external fixtures. The following checks used signed builds from the 1.1 and 1.2 series on Android emulators.
+Version 1.3.0 passed all 88 Android tests with the private fixtures present. A build from the published sources can run 85 tests without external files. The [station survey](#national-station-matching-test) needs two public CSVs and two other tests need private fixtures. The following checks used signed builds from the 1.1 and 1.2 series on Android emulators.
 
 | Check | Result |
 | --- | --- |
@@ -134,6 +134,24 @@ Some Android emulators using OpenGL can omit street names, as reported in [MapLi
 
 On the [MIMIT snapshot](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti) of 27 December 2026, the map indexed **24,026** of 24,030 stations. The other four lacked coordinates. Fourteen different labels containing HVO mapped to the HVO filter. **2,705** stations had both diesel and HVO, including **2,664** with both fuels sold in self-service mode. The external fixture test recomputes every weighted price from the two individual offers for each service filter. These counts change with the daily feed.
 
+### National station matching test
+
+[StationSurveyTest](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/StationSurveyTest.kt) only needs the public [MIMIT station and price files](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti) from the same day. Put `anagrafica_impianti_attivi.csv` and `prezzo_alle_8.csv` in a directory outside the sources and run the test below. The counters appear in the test report under standard output.
+
+```sh
+PITSTOP_MIMIT=/path/to/csv ./gradlew :mobile:testDebugUnitTest --rerun-tasks --tests '*StationSurveyTest'
+```
+
+For each listed price, the test simulates a 20-unit purchase, without a fuel label, using the listed station as the known answer. For each station offering both diesel and HVO it also simulates 28 L of diesel and 12 L of HVO at the lowest prices available there. The code checks the full set of nearby candidates, the selected ID, product and unit. It repeats the checks with a fixed offset to the north. Results with the 27 December 2026 files follow.
+
+| Position | Single purchases accepted | Held for review | Two-product visits accepted | Held for review |
+| --- | ---: | ---: | ---: | ---: |
+| Listed location | 81,827 | 11,089 | 784 | 1,921 |
+| 45 m north | 77,926 | 14,990 | 739 | 1,966 |
+| 100 m north | 0 | 92,916 | 0 | 2,705 |
+
+No accepted purchase had the wrong station, product or unit in these simulations. **This is a consistency check with ideal inputs.** Prices and coordinates come from the same snapshot used for matching. It cannot measure camera recognition, actual position errors, delayed price updates, or real-world accuracy.
+
 ### Test the drive after a fuel stop
 
 On a **dedicated test vehicle**, create a full tank at **85,394 km** with the current time. Use the same adapter settings as above and enable the Grandland profile. Run the simulator with the following options.
@@ -147,6 +165,19 @@ Connect from PitStop within 30 minutes of the fill. The emulator stays at the pu
 
 The optional number after `--refuel` is the waiting time in seconds. Use `--refuel 15` for a quicker start. This is a local sensor simulation. Recording a trip in your real vehicle profile would change your log.
 
+### Confirmations in 1.3.0
+
+[StopCheckTest](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/StopCheckTest.kt) covers station and product ties, inconsistent payments, isolated vehicles, duplicate purchases, old prices and missing products. It checks that original media references survive a local queue round trip and never enter a saved fill. [ReviewUiTest](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/ReviewUiTest.kt) opens a simulated two-product proposal twice, chooses the second of two similar stations and checks the IDs in storage and the log. It also checks the one-tap path, disabling the prompt and reopening a draft without interruption.
+
+To repeat manually, turn **Save verified stops** off before a stop. A single verified match should offer **Confirm and save**. Choose **Later**, switch to another app and return to PitStop. Check that the same stop reappears. For tied locations neither candidate should be selected. Choose the address, inspect both photos and save. Verify that only the selected lines appear, that every line shares the chosen station and that the original files remain in the gallery. An unreadable or removed original should leave the proposal editable.
+
+On signed Android 9 and Android 17 installations, upgrading from 1.2.0 preserved pending proposals. Android 17 kept its three previous drive records, presented an odometer conflict and left the log unchanged after **Later**. On Android 9 the earlier proposal returned after leaving the app and coming back. Two further checks used the actual background service, synthetic GPS positions, synthetic gallery images and the MIMIT snapshot of 27 December 2026.
+
+- Caltanissetta stations 53146 and 63891 had the same published coordinates and the same €2.099/L diesel price under different service modes. Two of three photos yielded readings. Neither station was preselected. Both photos reopened from the review form. Selecting the self-service address saved 20 L of Gasolio at €41.98 and 85,434 km, linked to ID 63891.
+- Tortona station 64032 offered Gasolio and HVO at the same €2.099/L. Three of four images yielded readings. The user had to choose the HVO photo. Picking the 12 L picture saved 28 L of Gasolio and 12 L of HVO, totalling €83.96 at 85,568 km. Both rows shared station and stop IDs. Only the second row counted as full. The previous queue and entries remained intact on both devices.
+
+The optional server was checked through a local HTTPS Nginx prefix. The garage retained a station ID shared by diesel and HVO after restart. In Chromium, the station filter showed one visit and two purchases totalling €83.96 in the Italian desktop and English phone layouts. The filter survived a language change and a refresh. The downloaded backup included all entries, and locking the page cleared the station options.
+
 ### Adaptive stops in 1.2.0
 
 The [timing tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/AdaptiveStopTest.kt) replay position sequences with a simulated clock. They cover a slow drive past a station, two nearby pumps that swap order, repeated stops without a purchase, sparse history, a stop over 40 minutes, GPS jumps and signal loss, confirmed departure, return to the pump and manual extensions. The [service tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/StopServiceTest.kt) exercise persistence and forgetting history per vehicle. The [UI tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/UiTest.kt) check the timing controls and the long-stop view with synthetic data.
@@ -156,6 +187,32 @@ For a manual check, start detection while stationary at a test station, leave **
 On the signed 1.2.0 build, the Android 9 emulator detected the test station with no timing history. Three of four pictures were relevant. The first position away from the pump was recorded at 78 seconds. Once departure was confirmed, the 20-minute deadline changed to 176 seconds. At 176.9 seconds the app had saved both products in one visit at 85,394 km for €83.56. Only one line closed the tank. The learned visit had a duration of 78 seconds and a last useful picture 32 seconds from arrival. The next visit at that station began with an estimate of 945 seconds (15 minutes 45 seconds). Adding ten minutes changed the deadline by 600 seconds. After **Skip stop**, the driver remained parked for 45 seconds. The window stayed closed, one non-fuel visit was recorded and the two earlier purchases were unchanged.
 
 Installing over 1.1.1 retained the log on Android 9 and 17. On Android 9 the 9 km trip still showed 0.54 L and the same blend. On Android 17 the emulator reconnected over TCP, recorded new readings and showed saved particulate filter measurements after disconnection. Tests with simulated sensors do not establish compatibility with a specific car or ECU.
+
+A second Android 9 run kept the window open through a long stop. Four photos arrived after 20 minutes 43 seconds. Three readings were useful. The window closed after 23 minutes 16 seconds and left a duplicate in review. A fifth image taken on the road was excluded. Driving past the station raised no proposal. A separate 125-second parking visit added no purchase or review. Android 17 also excluded the picture taken after departure and kept the stop for review when the odometer conflicted with the recorded vehicle data.
+
+### Replay a visit on an Android emulator
+
+[replay_stop.py](../tools/replay_stop.py) drives the GPS of an Android Virtual Device and, for two scenarios, adds the sample JPEGs to its camera folder. Use a disposable emulator with a **separate test garage** and no sync or cloud photo backup. The emulator's apps can observe the simulated location. The test can create real entries in that garage. Preview mode needs only Python 3.9 or later.
+
+1. Install the APK, create a EUR / km test vehicle and open **More → Fuel stop detection**. Leave **Adaptive window** on and set the camera limit to at least 4. Enable monitoring, grant full photo and precise location permissions and wait for the station directory to load.
+2. Run `adb devices` from your Android SDK platform tools. Substitute your emulator's serial below. The helper checks the serial, emulator properties, emulator console and running service before sending a position.
+3. Pick one scenario and watch the window in PitStop. The following commands show a preview of a longer visit and then run a short visit.
+
+```sh
+python3 tools/replay_stop.py long --preview
+python3 tools/replay_stop.py visit --emulator emulator-5554
+```
+
+| Scenario | What it sends | What to check |
+| --- | --- | --- |
+| `pass` | Drive past the station without stopping | No window |
+| `park` | Stay for two minutes without pictures, then drive off | No purchases. A confirmed single-station visit without a purchase can influence the next arrival. |
+| `visit` | Take four pictures after 48 seconds, then leave at two minutes | Three useful pictures and a shorter deadline once departure is confirmed |
+| `long` | Stay at the station and take pictures after 21 minutes | The window should still be active if the GPS signal remained reliable. |
+
+The route uses MIMIT station 31523 in Landriano. Photos are synthetic and the prices reflect one test day. They might require review if prices changed, the station list is stale, a previous purchase matches, or the odometer conflicts with the trip history. The samples include [an unrelated picture](samples/unrelated.jpg) to test filtering. Background folder indexing varies by Android version. The script runs in real time, so use an emulator whose clock advances normally. It changes no permissions or app settings. Leave monitoring running until the app has finished processing. The test files remain in `DCIM/Camera` with the printed `PitStop-test-` prefix. Discard the test emulator or remove those pictures from its gallery when done.
+
+To check the scenario logic and local ELM simulator without a device, run `python3 -m unittest discover -s tools -p 'test_*.py'`.
 
 ### Automatic stops and location time in 1.1.1
 

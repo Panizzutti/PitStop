@@ -137,6 +137,10 @@ fun GarageRoot(u: GarageUi) {
             }
         }
         if (u.csv != null || u.restore != null) ImportPreview()
+        LaunchedEffect(u.reviewOnOpen, u.local.ready) { u.offerPendingStop() }
+        if (!u.demo && u.proposedStop.isNotBlank()) {
+            u.inbox.pending.firstOrNull { it.id == u.proposedStop }?.let { ReviewPrompt(it) }
+        }
     }
 }
 

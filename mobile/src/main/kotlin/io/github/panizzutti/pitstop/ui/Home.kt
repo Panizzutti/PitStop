@@ -151,15 +151,22 @@ fun Home() {
             }
         }
         if (!u.demo && (u.inbox.pending.isNotEmpty() || u.inbox.active != null)) {
-            Tile(padding = 12, gap = 0, click = { u.go(Page.WATCH) }) {
+            val pending = u.inbox.pending
+            fun manage() {
+                if (u.inbox.active != null || pending.size != 1) u.go(Page.WATCH)
+                else u.reviewStop(pending.first())
+            }
+            Tile(padding = 12, gap = 0, click = { manage() }) {
                 ActionRow(
                     if (u.inbox.active != null) t("Fuel stop detected", "Sosta rilevata")
                     else t("Check scanned photos", "Verifica le scansioni"),
-                    t("Manage automatic entries", "Gestisci le registrazioni automatiche"),
+                    if (pending.isNotEmpty())
+                        t("Stops to review · ", "Soste da verificare · ") + pending.size
+                    else t("Manage automatic entries", "Gestisci le registrazioni automatiche"),
                     Icons.Rounded.PhotoCamera,
                     Coral,
                 ) {
-                    u.go(Page.WATCH)
+                    manage()
                 }
             }
         }
@@ -331,7 +338,8 @@ private fun timeline(s: Summary): List<Event> =
                 it.date,
                 it.km,
                 it.cents,
-                listOf(it.station, it.fuel, it.note, it.date, it.km.toString()).joinToString(" "),
+                listOf(it.station, it.stationId, it.fuel, it.note, it.date, it.km.toString())
+                    .joinToString(" "),
             )
         } +
             s.costs.map {
@@ -380,7 +388,18 @@ private fun LogRow(item: Event) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Txt(label, 15, White, FontWeight.ExtraBold, lines = 1)
             Txt(secondary, 12, Muted, lines = 1)
-            if (!fill?.station.isNullOrBlank()) Txt(fill.station, 12, Muted, lines = 1)
+            if (fill != null && fill.station.isNotBlank()) {
+                Txt(fill.station, 12, Muted, lines = 1)
+                if (fill.stationId.isNotBlank())
+                    Txt(
+                        if (fill.stationId.startsWith("local-")) t("My station", "Il mio impianto")
+                        else "MIMIT · " + fill.stationId,
+                        11,
+                        Blue,
+                        FontWeight.Bold,
+                        lines = 1,
+                    )
+            }
         }
         Column(
             horizontalAlignment = Alignment.End,

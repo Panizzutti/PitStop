@@ -49,6 +49,11 @@ p, dt, td small, label { color: var(--muted) }
 #months svg { display: block; width: 100%; height: auto; max-height: 220px }
 #sensors { display: grid; grid-template-columns: 1fr auto; gap: 8px }
 #sensors dd { font-weight: 650; margin: 0; text-align: right }
+.loghead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+#station-filter { min-width: 0; max-width: 100% }
+#stations { font-size: 1rem; letter-spacing: 0; width: 100%; max-width: min(100%, 400px); text-overflow: ellipsis }
+#station-summary { color: var(--mint); overflow-wrap: anywhere; margin-bottom: 4px }
+.station-id { color: #8cbff5; font-variant-numeric: tabular-nums }
 .scroll { overflow-x: auto }
 table { width: 100%; text-align: left; border-collapse: collapse; font-variant-numeric: tabular-nums }
 th, td { padding: 15px 12px 15px 0; white-space: nowrap; border-bottom: 1px solid var(--line) }
@@ -60,5 +65,23 @@ th:last-child, td:last-child { padding-right: 0; text-align: right }
   #totals, .grid { grid-template-columns: 1fr; gap: 10px }
   .tile { display: flex; justify-content: space-between; gap: 12px; align-items: center }
   .controls { gap: 6px }
+  #station-filter { width: 100% }
+  #stations { max-width: 100%; padding-inline: 10px }
+  table, tbody { display: block }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    grid-template-areas: "what amount" "what quantity" "date distance";
+    align-items: start; gap: 4px 10px; padding: 16px 0; border-bottom: 1px solid var(--line);
+  }
+  tbody tr:last-child { border-bottom: 0; padding-bottom: 0 }
+  tbody td { border: 0; white-space: normal; overflow-wrap: anywhere; padding: 0 }
+  td:nth-child(1), td:nth-child(3) { color: var(--muted); font-size: .82rem; padding-top: 6px }
+  td:nth-child(1) { grid-area: date }
+  td:nth-child(2) { grid-area: what; min-width: 0; font-weight: 680 }
+  td:nth-child(2) small { font-weight: 400; margin-top: 2px }
+  td:nth-child(3) { grid-area: distance; text-align: right }
+  td:nth-child(4) { grid-area: quantity; text-align: right; align-self: start; font-size: .92rem }
+  td:nth-child(5) { grid-area: amount; color: var(--mint); font-weight: 680 }
   .tile strong { text-align: right }
 }

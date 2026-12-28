@@ -43,6 +43,10 @@ Run `-init` only once. It creates a private `access.token` file and refuses to o
 3. Check `https://garage.example/pitstop/healthz` using your host. It must return `ok`. Open `https://garage.example/pitstop/` to use the web viewer.
 4. In Android, go to **More → Personal server** or **Altro → Server personale**. Use the same HTTPS base address with `/pitstop/` and the private access token. Preview the changes, choose a side for conflicts and confirm. Do not append `api/v1`. On Android 17, grant local network access for LAN hosts when needed.
 
+In the web dashboard, use **Logbook → Station** to view the purchases from one linked station for the selected vehicle. The filter uses the saved ID. A diesel and HVO pair with a shared stop ID counts as one visit. Older entries without a stop ID count individually. The table shows spending at that location and marks incomplete totals. The vehicle summary, chart and backup remain unfiltered. The filter stays in the current page and clears when you lock the dashboard.
+
+Station names and IDs can reveal where you stopped. Keep the garage and exported files private. References to Android camera photos and coordinates of private stations stay on the phone.
+
 Android saves the token using a key held by Android Keystore. The browser does not write the token to its own persistent storage. Use **Lock** on a shared browser. Sync is manual. A changed server version or local edit invalidates a preview. Refresh and check it again. Keep one independent backup before merging or restoring.
 
 ## Optional OpenAI photo reading

@@ -79,6 +79,16 @@ internal fun WindowStatus(batch: StopBatch, now: Long) {
                         "Without a new position, the timer will end this stop.",
                         "Senza nuove posizioni la sosta si chiuderà allo scadere del tempo.",
                     )
+                batch.seen.size >= batch.limit ->
+                    t(
+                        "Photo limit reached. Review this stop or add a purchase by hand.",
+                        "Limite foto raggiunto. Controlla la sosta o aggiungi l’acquisto a mano.",
+                    )
+                batch.missingProduct && batch.purchases.isNotEmpty() ->
+                    t(
+                        "You usually buy more than one product. Waiting for the next picture.",
+                        "Di solito fai più carburanti. Aspetto la prossima foto.",
+                    )
                 policy.extended ->
                     t(
                         "Still nearby. There is time for more photos.",

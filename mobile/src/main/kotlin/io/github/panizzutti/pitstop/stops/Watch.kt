@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.MediaStore
 import android.util.AtomicFile
+import androidx.core.content.edit
 import io.github.panizzutti.pitstop.GarageApp
 import io.github.panizzutti.pitstop.data.*
 import java.io.*
@@ -24,7 +25,7 @@ data class Inbox(
     val visits: List<Visit> = emptyList(),
 )
 
-internal data class CameraPhoto(val id: Long, val at: Long)
+@kotlinx.serialization.Serializable data class CameraPhoto(val id: Long, val at: Long)
 
 class Watch(private val app: GarageApp) {
     private val lock = Mutex()
@@ -128,7 +129,7 @@ class Watch(private val app: GarageApp) {
     }
 
     suspend fun forget(car: String) = change { old ->
-        app.settings.edit().putLong("visitReset.$car", System.currentTimeMillis()).apply()
+        app.settings.edit { putLong("visitReset.$car", System.currentTimeMillis()) }
         fun StopBatch.forgetVisit() =
             if (this.car == car) copy(timing = timing?.copy(remember = false)) else this
         old.copy(
@@ -156,7 +157,16 @@ class Watch(private val app: GarageApp) {
                         .toLocalDate()
                         .toString(),
                 stations = stations,
-                timing = timing,
+                timing =
+                    timing?.copy(
+                        expectedProducts =
+                            app.store.state.value.book.fills.expectedProducts(
+                                car.id,
+                                timing.site,
+                                time,
+                                prefs.getLong("visitReset.${car.id}", 0L),
+                            )
+                    ),
                 limit = prefs.getInt("limit", 10).coerceIn(2, 50),
                 full = prefs.getBoolean("autoFull", true),
                 auto = prefs.getBoolean("autoSave", true),
@@ -208,7 +218,8 @@ class Watch(private val app: GarageApp) {
                                 )
                             ),
                     pending =
-                        if (!saved && batch.hasContent()) listOf(batch) + old.pending
+                        if (!saved && batch.hasContent())
+                            listOf(old.active.copy(interrupted = reviewOnly)) + old.pending
                         else old.pending,
                 )
         }
@@ -235,6 +246,7 @@ class Watch(private val app: GarageApp) {
      * data never enter the synchronized log.
      */
     internal fun photos(stop: StopBatch): List<CameraPhoto> {
+        if (stop.seen.size >= stop.limit) return emptyList()
         val media = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         val id = MediaStore.Images.Media._ID
         val taken = MediaStore.Images.Media.DATE_TAKEN
@@ -278,6 +290,34 @@ class Watch(private val app: GarageApp) {
             .take((stop.limit - stop.seen.size).coerceAtLeast(0))
             .asReversed()
     }
+
+    // Only the specific hit being reviewed can open its source. A removed gallery
+    // item or reused MediaStore ID must not reveal a different photo.
+    suspend fun source(stopId: String, hit: PhotoHit): android.graphics.Bitmap? =
+        withContext(Dispatchers.IO) {
+            val stop =
+                inbox.value.pending.singleOrNull { it.id == stopId } ?: return@withContext null
+            val ref = hit.source ?: return@withContext null
+            if (
+                hit !in stop.hits ||
+                    ref.id !in stop.seen ||
+                    ref.at !in stop.started - 999..stop.photoEnd
+            )
+                return@withContext null
+            val uri =
+                ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ref.id)
+            val resolver = app.contentResolver
+            val columns =
+                arrayOf(MediaStore.Images.Media.DATE_TAKEN, MediaStore.Images.Media.DATE_ADDED)
+            val timestamp =
+                resolver.query(uri, columns, null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst())
+                        cursor.getLong(0).takeIf { it > 0 } ?: (cursor.getLong(1) * 1000)
+                    else null
+                }
+            if (ref.at != timestamp) return@withContext null
+            Scanner.photo(resolver, uri)
+        }
 
     suspend fun inspect(id: Long): PhotoHit? {
         val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)

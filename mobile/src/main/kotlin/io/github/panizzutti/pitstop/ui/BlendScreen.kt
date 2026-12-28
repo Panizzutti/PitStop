@@ -472,11 +472,15 @@ fun BlendScreen(id: String) {
         Input(
             station,
             {
+                if (!it.trim().equals(station.trim(), true)) stationId = ""
                 station = it.take(512)
-                stationId = ""
             },
             t("Station", "Distributore"),
         )
+        LinkedStation(stationId) {
+            station = it.name
+            stationId = it.id
+        }
         Secondary(
             t("Find prices on map", "Cerca prezzi in mappa"),
             Icons.Rounded.Map,

@@ -9,6 +9,7 @@ let token = "";
 let events = [];
 let page = 0;
 let version = 0;
+let stationVehicle = "";
 const t = (en, italian) => it ? italian : en;
 const locale = () => t("en-GB", "it-IT");
 const number = n => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(n);
@@ -35,7 +36,8 @@ function lock() {
   $("token").value = "";
   book = null;
   events = [];
-  for (const id of ["totals", "session", "months", "sensors", "events", "vehicles", "status"])
+  stationVehicle = "";
+  for (const id of ["totals", "session", "months", "sensors", "events", "vehicles", "stations", "station-summary", "status"])
     $(id).replaceChildren();
   $("page").hidden = $("leave").hidden = true;
   $("lock").hidden = false;
@@ -116,7 +118,13 @@ function render() {
   const car = book.vehicles.find(v => v.id === $("vehicles").value);
   $("garage").hidden = $("vehicles").disabled = !car;
   $("empty").hidden = !!car;
-  if (!car) return;
+  if (!car) {
+    stationVehicle = "";
+    events = [];
+    for (const id of ["totals", "session", "months", "sensors", "events", "stations", "station-summary"])
+      $(id).replaceChildren();
+    return;
+  }
   const metric = car.units === "METRIC";
   const km = metric ? 1 : 1.609344;
   const dist = n => n == null ? "—" : number(n/km) + (metric ? " km" : " mi");
@@ -182,11 +190,49 @@ function render() {
     }
     if (drive.codes) $("sensors").append(element("dt","DTC"), element("dd", drive.codes.join(" · ") || t("None","Nessuno")));
   }
+  // Match by station ID even when two sites use the same name or a brand changes.
+  // Never send this filter or a station lookup to another service.
+  const stations = $("stations");
+  const selected = stationVehicle === car.id ? stations.value : "";
+  stationVehicle = car.id;
+  const siteLabel = id => /^[0-9]+$/.test(id) ? "MIMIT · " + id : t("Saved station","Impianto salvato");
+  const sites = new Map();
+  for (const i of items) {
+    if (i.stationId && !sites.has(i.stationId))
+      sites.set(i.stationId,[siteLabel(i.stationId),i.station].filter(Boolean).join(" · "));
+  }
+  $("station-filter").hidden = !sites.size;
+  const opts = [new Option(t("All entries","Tutte le voci"),"")];
+  const byName = new Intl.Collator(locale(), {numeric:true});
+  for (const [id,label] of [...sites].sort((a,b) => byName.compare(a[1],b[1])))
+    opts.push(new Option(label,id));
+  stations.replaceChildren(...opts);
+  if (sites.has(selected)) stations.value = selected;
+  const rows = stations.value ? items.filter(i => i.stationId === stations.value) : items;
+  const summary = $("station-summary");
+  summary.hidden = !stations.value;
+  summary.textContent = "";
+  if (stations.value) {
+    const stops = new Set(rows.map(i => i.stop ? "s-" + i.stop : "f-" + i.id));
+    const known = rows.filter(i => i.cents != null);
+    const expense = !known.length ? "—" : sum(known);
+    const partial = known.length < rows.length ? t(" (incomplete)"," (parziale)") : "";
+    summary.textContent = [
+      number(stops.size) + " " + (stops.size === 1 ? t("stop","sosta") : t("stops","soste")),
+      number(rows.length) + " " + (rows.length === 1 ? t("purchase","acquisto") : t("purchases","acquisti")),
+      expense + partial
+    ].join(" · ");
+  }
   page = 0;
-  events = items.map(i => () => {
+  events = rows.map(i => () => {
     const row = element("tr");
     const what = element("td",i.title || i.fuel || t("Fill-up","Rifornimento"));
     what.append(element("small",i.station || i.category || ""));
+    if (i.stationId) {
+      const label = element("small",siteLabel(i.stationId));
+      label.className = "station-id";
+      what.append(label);
+    }
     row.append(element("td",date(i.date)),what,element("td",dist(i.km)),element("td",volume(i)),element("td",money(i.cents)));
     return row;
   });
@@ -205,6 +251,7 @@ $("lang").onclick = () => { it = !it; language(); };
 $("leave").onclick = lock;
 $("reload").onclick = refresh;
 $("vehicles").onchange = render;
+$("stations").onchange = render;
 $("more").onclick = more;
 $("download").onclick = () => {
   if (!book) return;

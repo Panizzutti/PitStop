@@ -255,7 +255,12 @@ object Fuelio {
                                             .orEmpty()
                                     },
                                 measure = measure,
-                                stationId = get("mimitid"),
+                                stationId =
+                                    get("mimitid").ifBlank {
+                                        get("localstationid")
+                                            .takeIf { it.startsWith("local-") }
+                                            .orEmpty()
+                                    },
                                 tank = get("tanknumber").ifBlank { "1" }.toInt(),
                                 location =
                                     listOf(get("latitude"), get("longitude"))
@@ -412,6 +417,7 @@ object Fuelio {
                 "FuelName",
                 "Measure",
                 "MIMITID",
+                "LocalStationID",
             )
         )
         data.fills.asReversed().forEach { f ->
@@ -434,7 +440,8 @@ object Fuelio {
                     null,
                     f.fuel,
                     f.measure,
-                    f.stationId,
+                    f.stationId.takeUnless { it.startsWith("local-") },
+                    f.stationId.takeIf { it.startsWith("local-") },
                 )
             )
         }

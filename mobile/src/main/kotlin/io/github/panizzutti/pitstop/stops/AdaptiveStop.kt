@@ -36,7 +36,7 @@ internal fun List<Visit>.remember(new: Visit, now: Long): List<Visit> {
     }
 }
 
-private fun List<Int>.upperQuartile(): Int = sorted()[((size - 1) * .75).roundToInt()]
+internal fun List<Int>.upperQuartile(): Int = sorted()[((size - 1) * .75).roundToInt()]
 
 /** Learn a conservative upper duration. A single unusually long visit has bounded influence. */
 internal data class Habits(
@@ -59,7 +59,14 @@ internal data class Habits(
             val expected =
                 if (sample.isEmpty()) WINDOW
                 else {
-                    val durations = sample.map { max(it.duration, it.photoDelay) }
+                    // A break after the receipt must not teach the same delay as a queue
+                    // before filling. Include a buffer for late pictures and travel to the exit.
+                    val timedPhotos = sample.count { it.photoDelay > 0 }
+                    val durations = sample.map {
+                        val span = max(it.duration, it.photoDelay)
+                        if (timedPhotos < 2 || it.photoDelay == 0) span
+                        else min(span, it.photoDelay + (it.photoDelay / 2).coerceIn(120, 600))
+                    }
                     val centre = durations.sorted()[(durations.size - 1) / 2]
                     val typical = min(durations.upperQuartile(), centre * 2 + 60)
                     val safe = (typical * 1250L + MINUTE).coerceIn(3 * MINUTE, 60 * MINUTE)
@@ -196,6 +203,7 @@ data class StopTiming(
     val extended: Boolean = false,
     val extraUntil: Long = 0L,
     val remember: Boolean = true,
+    val expectedProducts: Int = 1,
 ) {
     companion object {
         internal fun start(site: String, at: Long, distance: Double, h: Habits, cadence: Int) =
@@ -253,7 +261,7 @@ data class StopTiming(
         // quiet time for a second product before retiring a stationary window.
         val next =
             when {
-                complete && lastPhoto != null -> max(previous, lastPhoto + quiet)
+                complete -> max(previous, lastPhoto?.plus(quiet) ?: previous)
                 previous - fix.at <= provision / 2 -> fix.at + provision
                 else -> previous
             }

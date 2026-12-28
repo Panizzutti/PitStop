@@ -117,8 +117,13 @@ fun FillEditor(id: String) {
         converted.total?.let { total = t.plain(it, 2) }
         converted.date?.let { day = it }
         converted.station?.let {
-            station = it
-            stationId = ""
+            if (stationId.isBlank()) station = it
+            else if (!it.equals(station, true))
+                error =
+                    t(
+                        "Compare the station on the receipt with the linked station.",
+                        "Confronta l’impianto dello scontrino con quello collegato.",
+                    )
         }
         converted.fuel?.let { fuel = it }
         if (converted.quantity != null || converted.price != null || converted.total != null) {
@@ -130,7 +135,7 @@ fun FillEditor(id: String) {
         val active = u.inbox.active?.takeIf { it.car == car.id }
         if (active != null) {
             val hit = matches(active.stations, result, LocalDate.parse(day)).singleOrNull()
-            if (hit != null) {
+            if (hit != null && (stationId.isBlank() || stationId == hit.station.id)) {
                 verifyFuel = false
                 fuel = hit.price.label
                 station = hit.station.name
@@ -196,7 +201,7 @@ fun FillEditor(id: String) {
                 else if (day == LocalDate.now().toString()) System.currentTimeMillis() else null,
             )
         u.edit(t("Fill-up saved", "Rifornimento salvato")) {
-            it.copy(fills = it.fills.upsert(entry))
+            it.saveFillAtStation(entry)
         }
     }
     Screen {
@@ -395,11 +400,27 @@ fun FillEditor(id: String) {
             Input(
                 station,
                 {
+                    if (!it.trim().equals(station.trim(), true)) stationId = ""
                     station = it.take(512)
-                    stationId = ""
                 },
                 t("Station", "Distributore"),
             )
+            LinkedStation(stationId) {
+                station = it.name
+                stationId = it.id
+            }
+            if (
+                old != null &&
+                    old.stop.isNotEmpty() &&
+                    s.fills.any { it.id != old.id && it.stop == old.stop }
+            )
+                Hint(
+                    t(
+                        "Changing the station updates both products of this visit.",
+                        "La modifica dell’impianto vale per tutti i prodotti di questa sosta.",
+                    ),
+                    Blue,
+                )
             if (!u.demo)
                 TextButton({ stationPicker = true }) {
                     Icon(Icons.Rounded.LocationOn, null, Modifier.size(18.dp))

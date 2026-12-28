@@ -63,6 +63,70 @@ class GarageUi(val app: GarageApp) : ViewModel() {
     var local by mutableStateOf(Local())
     var link by mutableStateOf(Link())
     var inbox by mutableStateOf(Inbox())
+    var reviewOnOpen by mutableStateOf(true)
+    var proposedStop by mutableStateOf("")
+
+    fun reviewStop(batch: StopBatch) {
+        proposedStop = ""
+        reviewOnOpen = false
+        if (book.vehicles.any { it.id == batch.car }) select(batch.car)
+        go(Page.REVIEW, batch.id)
+    }
+
+    fun offerPendingStop() {
+        if (!reviewOnOpen || !local.ready || local.failed) return
+        reviewOnOpen = false
+        proposedStop = ""
+        if (
+            demo ||
+                busy ||
+                csv != null ||
+                restore != null ||
+                car == null ||
+                !(root || current.page == Page.WATCH) ||
+                current.page == Page.OBD ||
+                gps.car.isNotEmpty() ||
+                (link.live?.speed ?: 0.0) > 0.0 ||
+                !saved.getBoolean("reviewOnOpen", true)
+        )
+            return
+        val queue = app.watch.inbox.value
+        if (queue.active != null) return
+        val available = queue.pending.filter { stop -> book.vehicles.any { it.id == stop.car } }
+        proposedStop =
+            (available.firstOrNull { it.car == car?.id } ?: available.firstOrNull())?.id.orEmpty()
+    }
+
+    /** Re-check immediately before writing, even if a sync landed while the card was open. */
+    fun acceptVerified(batch: StopBatch) {
+        task {
+            var accepted = false
+            app.store.edit { book ->
+                val latest = app.watch.inbox.value.pending.singleOrNull { it.id == batch.id }
+                if (latest != batch) return@edit book
+                val result = batch.check(book)
+                if (!result.justConfirm) return@edit book
+                accepted = true
+                book.copy(fills = book.fills + result.entries)
+            }
+            if (!accepted) {
+                reviewStop(batch)
+                message(
+                    t(
+                        "Data changed. Check the stop again.",
+                        "Dati aggiornati. Ricontrolla la sosta.",
+                    )
+                )
+            } else {
+                app.watch.dismiss(batch.id, batch.matchingStation()?.id)
+                proposedStop = ""
+                select(batch.car)
+                switch(Page.LOG)
+                message(t("Stop saved", "Sosta salvata"))
+            }
+        }
+    }
+
     var gps by mutableStateOf(GpsStatus())
     var demo by mutableStateOf(false)
     private var sample by mutableStateOf(Book())

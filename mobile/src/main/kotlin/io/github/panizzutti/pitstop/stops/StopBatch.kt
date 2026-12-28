@@ -56,6 +56,7 @@ data class PhotoHit(
     val receipt: Receipt,
     val verifiedOdo: Boolean = false,
     val alternatives: List<Double> = emptyList(),
+    val source: CameraPhoto? = null,
 )
 
 @Serializable
@@ -73,6 +74,7 @@ data class StopBatch(
     val needsReview: Boolean = false,
     val timing: StopTiming? = null,
     val extendedTo: Long? = null,
+    val interrupted: Boolean = false,
 ) {
     val end
         get() = timing?.deadline ?: extendedTo ?: (started + WINDOW)
@@ -86,18 +88,31 @@ data class StopBatch(
         else copy(timing = timing.copy(deadline = next, extraUntil = next, extended = true))
     }
 
+    val missingProduct: Boolean
+        get() {
+            val count = timing?.expectedProducts ?: 1
+            if (count < 2) return false
+            return purchases.map { it.price to it.fuel?.lowercase() }.distinct().size < count
+        }
+
     fun observe(f: Fix): StopBatch {
         val t = timing ?: return this
         val s = stations.firstOrNull { it.id == t.site } ?: return this
         val updated =
-            t.observe(started, s, f, purchases.isNotEmpty() && odometers.any { it.verifiedOdo })
+            t.observe(
+                started,
+                s,
+                f,
+                seen.size >= limit ||
+                    (purchases.isNotEmpty() && !missingProduct && odometers.any { it.verifiedOdo }),
+            )
         return if (t == updated) this else copy(timing = updated)
     }
 
     fun scanned(id: Long, taken: Long, hit: PhotoHit?): StopBatch =
         copy(
             seen = seen + id,
-            hits = hits + listOfNotNull(hit),
+            hits = hits + listOfNotNull(hit?.copy(source = CameraPhoto(id, taken))),
             timing = if (hit != null) timing?.photo(started, taken) else timing,
         )
 
@@ -107,7 +122,7 @@ data class StopBatch(
     val odometers
         get() = hits.filter { it.receipt.odometer != null }
 
-    fun hasContent() = hits.isNotEmpty()
+    fun hasContent() = hits.isNotEmpty() || needsReview
 
     /**
      * Nearby stations can share a price for one product. Use all photos from this stop to identify
@@ -127,7 +142,7 @@ data class StopBatch(
     // The driver can be back on the road by the time the photo window closes.
     // Compare each timestamped reading with the odometer at the pump, allowing for
     // display rounding and the distance that could have been driven in between.
-    private fun agreesWithOdometer(log: Summary, km: Double): Boolean {
+    internal fun agreesWithOdometer(log: Summary, km: Double): Boolean {
         val tolerance = 2.0
         if (log.costs.any { (it.km ?: 0.0) > km + tolerance }) return false
         var before: Reading? = null
@@ -151,73 +166,5 @@ data class StopBatch(
         return before?.let(::plausible) ?: true
     }
 
-    fun build(book: Book): List<Fill>? {
-        val vehicle = book.vehicles.find { it.id == car } ?: return null
-        if (purchases.isEmpty() || vehicle.currency != "EUR" || !auto || needsReview) return null
-        val readings =
-            odometers.filter { it.verifiedOdo }.mapNotNull { it.receipt.odometer }.distinct()
-        val odo = readings.singleOrNull() ?: return null
-        if (
-            odometers.any { it.receipt.odometer != odo || !it.verifiedOdo } ||
-                odo <= 0 ||
-                odo >= 10_000_000
-        )
-            return null
-        if (odometers.map { it.receipt.distanceUnit ?: vehicle.units.distance }.distinct().size > 1)
-            return null
-        val unit = odometers.first().receipt.distanceUnit ?: vehicle.units.distance
-        val km = odo * if (unit == "mi") Units.US.km else 1.0
-        val last = book.summary(car)
-        val prev = last.fills.lastOrNull()
-        if (prev != null && (km < prev.km || km - prev.km > 4000 || date < prev.date)) return null
-        if (!agreesWithOdometer(last, km)) return null
-        val station = matchingStation() ?: return null
-        val fresh = purchases.map { receipt ->
-            if (receipt.date != null && receipt.date != date) return null
-            val total = receipt.total ?: return null
-            val quantity = receipt.quantity ?: return null
-            val price = receipt.price ?: return null
-            if (price <= 0 || quantity <= 0 || abs(quantity * price - total) > .0151) return null
-            val match =
-                matches(listOf(station), receipt, LocalDate.parse(date)).singleOrNull()
-                    ?: return null
-            val cents = total.toString().toCents() ?: return null
-            if (
-                last.fills.any {
-                    abs(it.km - km) < .01 && it.cents == cents && abs(it.liters - quantity) < .005
-                }
-            )
-                return null
-            Fill(
-                car = car,
-                date = date,
-                km = km,
-                liters = quantity,
-                cents = cents,
-                full = false,
-                fuel = match.price.label,
-                station = station.name,
-                pricePerLiter = price,
-                stationId = station.id,
-                measure = match.price.unit,
-                stop = id,
-                at = started,
-            )
-        }
-        if (
-            fresh.map { it.stationId }.distinct().size > 1 ||
-                fresh.map { it.fuel }.distinct().size != fresh.size
-        )
-            return null
-        if (
-            vehicle.capacityL != null &&
-                fresh.filter { it.measure == "L" }.sumOf { it.liters } > vehicle.capacityL * 1.08
-        )
-            return null
-        // Diesel and HVO can be put in the same tank at one stop. Close
-        // the interval just once so both amounts contribute to consumption.
-        return fresh.mapIndexed { i, f ->
-            f.copy(full = full && fresh.indexOfLast { it.measure == f.measure } == i)
-        }
-    }
+    fun build(book: Book): List<Fill>? = check(book).takeIf { it.safe }?.entries
 }

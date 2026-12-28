@@ -11,7 +11,7 @@
 3. Con **Prova la demo** puoi esplorare il garage di esempio e provare la scansione senza toccare il tuo registro. Apri **OBD-II**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Per aggiornare PitStop alla **1.2.0**, crea un backup da **Altro → Importa ed esporta**, apri il nuovo APK e scegli **Aggiorna**. Se sincronizzi con un server 1.0, [aggiorna prima il server](../server/README.md#upgrading-from-10) e gli altri telefoni collegati.
+Per aggiornare PitStop alla **1.3.0**, crea un backup da **Altro → Importa ed esporta**, apri il nuovo APK e scegli **Aggiorna**. Se sincronizzi con un server 1.0, [aggiorna prima il server](../server/README.md#upgrading-from-10) e gli altri telefoni collegati.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
@@ -82,9 +82,43 @@ Da fermo apri **Altro → Rileva rifornimenti**. La funzione è disattivata all�
 4. Quando compare la notifica, PitStop confronta più posizioni consecutive vicino ai distributori. Usa la fotocamera del telefono per scattare **una foto per carburante e una del contachilometri totale**. Ad esempio, gasolio, HVO e ODO. Se fai la prima foto mentre PitStop sta ancora verificando che tu sia fermo, l’app la cerca a partire dal primo rilevamento della sosta.
 5. PitStop legge sul telefono fino a N nuovi scatti. A fine sosta salva insieme le voci con importi coerenti, un solo chilometraggio attendibile e corrispondenze univoche. Controlla **Da verificare** quando un dato è ambiguo o manca una foto. Se non ci sono foto riconosciute, registra l’acquisto con **+**.
 
+### Verifica delle soste
+
+In **Altro → Rileva rifornimenti**, lascia attiva **Conferma all’apertura**. Se una sosta è in attesa, quando riapri la Home vedrai auto, ora, km, distributori possibili, quantità, prezzo al litro e totale. La scheda non interrompe la modifica di una voce, una sosta ancora in corso o un viaggio GPS. Puoi riaprirla dalla Home con **Verifica le scansioni**.
+
+- **Controlla questa sosta** spiega il dubbio. Tocca **Verifica corrispondenze** per vedere tutti i motivi. Può bastare un centesimo di differenza, un prezzo non aggiornato, un chilometraggio incompatibile con l’OBD, un possibile doppione o un prodotto mancante.
+- **Scegli dall’indirizzo** se due impianti sono compatibili. Controlla l’ID MIMIT, la modalità Self o Servito e i prezzi dei singoli prodotti. Se c’è parità, PitStop lascia la scelta aperta. Puoi anche usare **Cerca sulla mappa**.
+- **[Quale foto è dell’HVO?](screens/equal-price-it.webp)** compare se gasolio e HVO costano uguale, sono le sole alternative e hai fotografato due erogazioni senza etichetta con quantità diverse. Se li hai acquistati entrambi, tocca la quantità di HVO. L’altra voce diventa gasolio. Puoi cambiare scelta o modificare le voci separatamente. La percentuale della miscela non condiziona l’abbinamento.
+- **Foto acquisto** e **Foto contachilometri** mostrano lo scatto e il valore letto. Allarga con due dita o tocca due volte per ingrandire. Servono l’originale nella galleria e il permesso di lettura. Le proposte create prima della 1.3 non hanno il collegamento alla foto.
+- Correggi i campi, deseleziona le foto ripetute e controlla **Pieno completo** e il riepilogo. **Conferma e salva** registra le voci selezionate insieme. **Più tardi** rimanda la verifica alla prossima apertura. **Scarta sosta** rimuove la proposta e lascia le foto in galleria.
+
+<p align="center">
+  <img src="screens/matches-it.webp" width="31%" alt="Due indirizzi possibili per una sosta con gasolio e HVO">
+  <img src="screens/stations-review-it.webp" width="31%" alt="Scelta dell’impianto con indirizzo, identificativo e prezzi per prodotto">
+  <img src="screens/confirmed-it.webp" width="31%" alt="Le due voci salvate nello stesso registro con ID MIMIT 900102">
+</p>
+
+*Esempio con veicolo, prezzi, indirizzi e identificativi di prova.*
+
+**Vuoi confermare anche le corrispondenze univoche?** Disattiva **Salva soste verificate** prima della prossima sosta. Se i controlli tornano, [basta un tocco](screens/confirm-it.webp) per salvare oppure puoi modificare i dati. I controlli non misurano una probabilità di correttezza del 99%. Se le foto o i dati pubblici sono errati, anche un prezzo univoco può ingannare.
+
+**Esempi su Android 9.** Nelle prove con foto sintetiche e listino MIMIT del 27 dicembre 2026, due distributori di Caltanissetta avevano coordinate e prezzo uguali. A Tortona era lo stesso impianto a offrire gasolio e HVO allo stesso prezzo. Le schermate mostrano come scegliere e controllare il riepilogo.
+
+<p align="center">
+  <img src="screens/mimit-choices-it.webp" width="31%" alt="Distributori MIMIT 63891 e 53146 con indirizzi e modalità di servizio diversi">
+  <img src="screens/equal-price-it.webp" width="31%" alt="Scelta della foto dell’HVO tra due prodotti allo stesso prezzo">
+  <img src="screens/purchase-summary-it.webp" width="31%" alt="Riepilogo a Tortona con 28 litri di gasolio e 12 litri di HVO">
+</p>
+
+**Il distributore nel registro.** Tutte le voci di una sosta confermata riportano il nome e l’ID dell’impianto. Puoi cercare l’ID nel registro e aprire la scheda MIMIT dalla modifica del rifornimento. Se correggi il distributore, la modifica vale anche per le altre voci della stessa sosta e auto. Un impianto personale ha un identificativo locale. Se preferisci inserire solo un nome o saltare il collegamento, scegli esplicitamente **Inserisci a mano o salta impianto**. PitStop non inventa un ID.
+
+I riferimenti alle foto restano sul telefono finché la sosta attende conferma. Il registro, i backup, il CSV e la sincronizzazione possono contenere nome e identificativo del distributore, che rivelano dove ti sei fermato. Le coordinate dei tuoi impianti privati e i riferimenti alle foto restano esclusi.
+
 ### Finestra intelligente
 
-Quando attivi il rilevamento, trovi **Finestra intelligente** già selezionata. La prima stima è di 20 minuti. PitStop osserva i tuoi tempi per quell’auto e, dopo almeno due rifornimenti nello stesso posto, dà priorità alle abitudini presso quel distributore. Tiene conto anche di quando scatti l’ultima foto utile.
+Quando attivi il rilevamento, trovi **Finestra intelligente** già selezionata. La prima stima è di 20 minuti. PitStop osserva i tuoi tempi per quell’auto e, dopo almeno due rifornimenti nello stesso posto, dà priorità alle abitudini presso quel distributore. Tiene conto anche di quando scatti l’ultima foto utile. Una pausa lunga dopo il rifornimento pesa meno di un’attesa alla pompa prima degli scatti.
+
+Se di solito fai gasolio e HVO, PitStop tiene aperta la finestra anche quando hai già fotografato il contachilometri e un solo carburante. Considera fino a otto soste registrate negli ultimi 90 giorni, prima nello stesso impianto, altrimenti almeno due con quell’auto. Se riparti con un solo prodotto riconosciuto ti chiede di controllare l’eventuale foto mancante. Puoi confermare anche il solo gasolio. PitStop non aggiunge una seconda voce sulla base delle abitudini.
 
 | Cosa succede | Cosa fa PitStop |
 | --- | --- |
@@ -101,6 +135,8 @@ Da fermo puoi usare **+ 10 min** per includere altri scatti, fino a due ore dall
 </p>
 
 **Storico soste** rimane sul telefono. Le ultime posizioni GPS servono in memoria per capire se sei fermo. Lo storico conserva per ogni auto fino a 48 soste degli ultimi 90 giorni, con identificativo dell’impianto, giorno, durata, ritardo dell’ultima foto utile, distanza approssimata a 25 m ed esito. **Cancella storico soste** azzera l’apprendimento per l’auto selezionata e lascia intatti registro, foto e viaggi. Lo storico non viene esportato né sincronizzato.
+
+Per provare senza auto, la [guida per emulatori Android](Build.md#replay-a-visit-on-an-android-emulator) spiega come simulare un passaggio, una sosta breve, una pausa di oltre 20 minuti e un parcheggio senza rifornimento. Usa un veicolo di prova separato dal tuo registro.
 
 Se manca un distributore o viaggi all’estero, da fermo usa **I miei impianti → Aggiungi qui**. Le coordinate restano nel telefono. Per questi impianti dovrai confermare i prodotti. Android, il risparmio energetico, il GPS o una fotocamera che salva in una cartella diversa possono ritardare o impedire il rilevamento. Dopo un riavvio o un arresto forzato verifica che la notifica sia presente.
 
@@ -125,6 +161,17 @@ Per la versione 130 CV con centralina Bosch MD1CS003, apri **OBD-II → DPF e fu
 <p align="center">
   <img src="screens/filter-it.webp" width="33%" alt="DPF, pressione differenziale e rigenerazione">
   <img src="screens/filter-history-it.webp" width="33%" alt="Letture e storico della fuliggine">
+</p>
+
+## Registro sul server facoltativo
+
+Se usi il [server dietro Nginx](../server/README.md), dopo la sincronizzazione puoi scegliere **Registro → Distributore** anche da browser. Il filtro segue l’ID dell’impianto. Un rifornimento con gasolio e HVO compare come una sosta e due acquisti. Per le vecchie voci senza identificativo della sosta, ogni riga vale una visita. Se manca un importo, la spesa è indicata come parziale.
+
+Il filtro agisce solo sul registro della pagina. Il riepilogo del veicolo, il grafico e l’esportazione del backup restano completi. Per vedere il filtro su un server già installato, aggiorna il programma mantenendo la directory dei dati. Il collegamento è disponibile anche usando il solo telefono.
+
+<p align="center">
+  <img src="screens/station-web-it.webp" width="72%" alt="Registro del distributore su computer con una sosta e due acquisti">
+  <img src="screens/station-web-mobile.webp" width="25%" alt="Le stesse due erogazioni nel browser del telefono">
 </p>
 
 ## Backup e riconoscimento
