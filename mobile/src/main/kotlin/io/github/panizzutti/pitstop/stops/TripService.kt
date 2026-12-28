@@ -140,15 +140,8 @@ class TripService : Service(), LocationListener {
     }
 
     override fun onLocationChanged(p: Location) {
-        if (
-            finishing ||
-                car.isEmpty() ||
-                p.accuracy !in .1f..30f ||
-                SystemClock.elapsedRealtimeNanos() - p.elapsedRealtimeNanos !in 0L..30_000_000_000L
-        )
-            return
-        val stamp = p.time
-        if (stamp <= 0) return
+        if (finishing || car.isEmpty() || p.accuracy !in .1f..30f) return
+        val stamp = p.phoneTimeIfFresh(30_000) ?: return
         val batch =
             trip.push(
                 Fix(stamp, p.latitude, p.longitude, p.accuracy, if (p.hasSpeed()) p.speed else null)
@@ -175,10 +168,10 @@ class TripService : Service(), LocationListener {
     companion object {
         fun start(app: GarageApp, car: String) {
             runCatching {
-                    app.startForegroundService(
-                        Intent(app, TripService::class.java).putExtra("car", car)
-                    )
-                }
+                app.startForegroundService(
+                    Intent(app, TripService::class.java).putExtra("car", car)
+                )
+            }
                 .onFailure { app.gps.value = GpsStatus(error = true) }
         }
 

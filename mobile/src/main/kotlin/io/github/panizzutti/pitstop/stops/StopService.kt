@@ -96,8 +96,8 @@ class StopService : Service(), LocationListener {
     }
 
     override fun onLocationChanged(p: Location) {
-        if (SystemClock.elapsedRealtimeNanos() - p.elapsedRealtimeNanos > 120_000_000_000L) return
-        fix = Fix(p.time, p.latitude, p.longitude, p.accuracy, if (p.hasSpeed()) p.speed else null)
+        val stamp = p.phoneTimeIfFresh(120_000) ?: return
+        fix = Fix(stamp, p.latitude, p.longitude, p.accuracy, if (p.hasSpeed()) p.speed else null)
         signals.trySend("FIX")
     }
 

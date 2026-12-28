@@ -98,6 +98,33 @@ data class StopBatch(
         }
     }
 
+    // The driver can be back on the road by the time the 20-minute window closes.
+    // Compare each timestamped reading with the odometer at the pump, allowing for
+    // display rounding and the distance that could have been driven in between.
+    private fun agreesWithOdometer(log: Summary, km: Double): Boolean {
+        val tolerance = 2.0
+        if (log.costs.any { (it.km ?: 0.0) > km + tolerance }) return false
+        var before: Reading? = null
+        fun plausible(p: Reading): Boolean {
+            val value = p.odometer ?: return true
+            val change = if (p.at <= started) km - value else value - km
+            val hours = abs(p.at - started) / 3_600_000.0
+            return change in -tolerance..(hours * 260 + tolerance)
+        }
+        for (drive in log.records) {
+            if (drive.source == "GPS" || drive.end < (before?.at ?: 0L)) continue
+            for (p in drive.samples.asReversed()) {
+                if (p.odometer == null) continue
+                if (p.at <= started) {
+                    if (p.at > (before?.at ?: 0L)) before = p
+                    break
+                }
+                if (!plausible(p)) return false
+            }
+        }
+        return before?.let(::plausible) ?: true
+    }
+
     fun build(book: Book): List<Fill>? {
         val vehicle = book.vehicles.find { it.id == car } ?: return null
         if (purchases.isEmpty() || vehicle.currency != "EUR" || !auto || needsReview) return null
@@ -117,7 +144,7 @@ data class StopBatch(
         val last = book.summary(car)
         val prev = last.fills.lastOrNull()
         if (prev != null && (km < prev.km || km - prev.km > 4000 || date < prev.date)) return null
-        if (last.km != null && km + 2.0 < last.km) return null
+        if (!agreesWithOdometer(last, km)) return null
         val station = matchingStation() ?: return null
         val fresh = purchases.map { receipt ->
             if (receipt.date != null && receipt.date != date) return null

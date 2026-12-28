@@ -1,6 +1,7 @@
 package io.github.panizzutti.pitstop
 
 import android.content.Intent
+import android.location.Location
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.stops.*
 import java.time.Instant
@@ -20,6 +21,27 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [37])
 class StopServiceTest {
+    @Test
+    fun providersClockCannotMoveAStopOutsideThePhotoWindow() {
+        val now = 1_790_000_000_000L
+        val elapsed = 300_000_000_000L
+        val p = Location("gps")
+        p.time = now - 3_600_000L
+        p.elapsedRealtimeNanos = elapsed - 1_500_000_000L
+        assertEquals(now - 1500L, p.phoneTimeIfFresh(15_000, elapsed, now))
+        p.time = now + 3_600_000L
+        assertEquals(now - 1500L, p.phoneTimeIfFresh(120_000, elapsed, now))
+        p.elapsedRealtimeNanos = elapsed - 30_000_000_000L
+        assertEquals(now - 30_000L, p.phoneTimeIfFresh(30_000, elapsed, now))
+        assertNull(p.phoneTimeIfFresh(15_000, elapsed, now))
+        p.elapsedRealtimeNanos = elapsed - 120_000_000_001L
+        assertNull(p.phoneTimeIfFresh(120_000, elapsed, now))
+        p.elapsedRealtimeNanos = elapsed + 1
+        assertNull(p.phoneTimeIfFresh(120_000, elapsed, now))
+        p.elapsedRealtimeNanos = 0L
+        assertNull(p.phoneTimeIfFresh(120_000, elapsed, now))
+    }
+
     @Test
     fun foregroundServiceAutomaticallyClosesExpiredWindowWithoutFinishAction() = runBlocking {
         val app = RuntimeEnvironment.getApplication() as GarageApp
@@ -55,6 +77,19 @@ class StopServiceTest {
                 PhotoHit(Receipt(odometer = 85394.0, distanceUnit = "km"), true),
             )
         watch.update(window.copy(hits = photos, seen = listOf(1, 2, 3, 4)))
+        // The adapter kept logging as the driver left the pump, before the window expired.
+        val drive =
+            Drive(
+                car = vehicle.id,
+                source = "WIFI",
+                samples =
+                    listOf(
+                        Reading(at = start - 60_000, odometer = 85393.8),
+                        Reading(at = start + 60_000, odometer = 85394.0),
+                        Reading(at = start + 16 * 60_000, odometer = 85408.5),
+                    ),
+            )
+        app.store.edit { it.copy(drives = listOf(drive)) }
         val service = Robolectric.buildService(StopService::class.java).create()
         try {
             service.get().onStartCommand(Intent("START"), 0, 1)
@@ -66,6 +101,8 @@ class StopServiceTest {
             assertEquals(listOf(4198L, 4158L), rows.map { it.cents })
             assertEquals(listOf(false, true), rows.map { it.full })
             assertTrue(rows.all { it.km == 85394.0 && it.stop == window.id })
+            val current = app.store.state.value.book.summary(vehicle.id).progress(vehicle)
+            assertEquals(14.5, current.distance!!, .001)
         } finally {
             service.destroy()
         }

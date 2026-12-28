@@ -301,9 +301,7 @@ private fun SavedStations() {
             problem = ""
             val here = runCatching { position(u.app, 15_000) }.getOrNull()
             if (
-                here == null ||
-                    here.accuracy !in 0.1f..65f ||
-                    System.currentTimeMillis() - here.time !in -2000..20_000
+                here == null || here.accuracy !in 0.1f..65f || here.phoneTimeIfFresh(20_000) == null
             )
                 problem =
                     t(

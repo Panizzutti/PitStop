@@ -56,7 +56,17 @@ def segmented(data):
     return "\r".join(lines)
 
 
-def answer(command, elapsed, grandland=False, addressed=False):
+def departure(seconds):
+    """Match the odometer sample, drive 9 km at 60 km/h, then park again."""
+    tenths = min(90, max(0, int(seconds / 6)))
+    hundredths = round(tenths * 0.6)  # 6 L/100 km
+    return 853940 + tenths, 512500 + hundredths, 0 <= seconds < 540
+
+
+def answer(command, elapsed, grandland=False, addressed=False, refuel=None):
+    if refuel is not None:
+        grandland = True
+        odo, liters, moving = departure(elapsed - refuel)
     if command == "ATZ":
         return "ELM327 v1.5 (PitStop simulator)"
     if command in {"ATE0", "ATL0", "ATS1", "ATH0", "ATSP0"}:
@@ -66,14 +76,19 @@ def answer(command, elapsed, grandland=False, addressed=False):
     if command in {"ATH1", "ATSH6A8", "ATCRA688", "ATAR", "ATSH7DF"}:
         return "OK"
     if addressed:
+        if command == "22D49C" and refuel is not None:
+            return "688 07 62 D4 9C " + (odo // 10).to_bytes(4, "big").hex(" ").upper()
         if grandland and command.startswith("22"):
             return grandland_frame(command[2:], elapsed)
         return "NO DATA"
     if command == "0900":
         return "49 00 00 00 02 00" if grandland else "NO DATA"
     if command == "0917" and grandland:
-        distance = (840000 + int(elapsed / 15)).to_bytes(4, "big")
-        fuel = (512500 + int(elapsed / 12)).to_bytes(4, "big")
+        if refuel is None:
+            odo = 840000 + int(elapsed / 15)
+            liters = 512500 + int(elapsed / 12)
+        distance = odo.to_bytes(4, "big")
+        fuel = liters.to_bytes(4, "big")
         return segmented(bytes.fromhex("49 17 01 00 00 00 00") + distance + bytes(4) + fuel)
     if command == "03":
         return "43 01 04 20"  # One synthetic P0420.
@@ -84,6 +99,11 @@ def answer(command, elapsed, grandland=False, addressed=False):
     except ValueError:
         return "?"
     data = sensor_data(elapsed)
+    if refuel is not None:
+        data[0x0C] = (7200 if moving else 0).to_bytes(2, "big")
+        data[0x0D] = bytes([60 if moving else 0])
+        data[0x5E] = (72 if moving else 0).to_bytes(2, "big")
+        data[0x2F] = bytes([255 - round((liters - 512500) * 255 / 5300)])
     if grandland:
         # Omit 01 A6 so the app has to request the fallback odometer.
         del data[0xA6]
@@ -123,7 +143,8 @@ class Adapter(socketserver.BaseRequestHandler):
                         elif command in {"ATSH7DF", "ATZ"}:
                             addressed = False
                         reply = answer(
-                            command, monotonic() - started, self.server.grandland, addressed
+                            command, monotonic() - started, self.server.grandland,
+                            addressed, self.server.refuel,
                         )
                         if command == "22D526" and reply.startswith("688 "):
                             print("Simulated MD1CS003 soot response", flush=True)
@@ -151,9 +172,18 @@ def main():
     parser.add_argument(
         "--grandland", action="store_true", help="Enable synthetic DPF, DV5RC and OBFCM data"
     )
+    parser.add_argument(
+        "--refuel", type=int, nargs="?", const=240, metavar="SECONDS",
+        help="Simulate a Grandland fill at 85,394 km, wait 240 seconds by default, then drive 9 km",
+    )
     args = parser.parse_args()
+    if args.refuel is not None and args.refuel < 0:
+        parser.error("--refuel requires a non-negative number of seconds")
     with LoopbackServer(("127.0.0.1", args.port), Adapter) as server:
         server.grandland = args.grandland
+        server.refuel = args.refuel
+        if args.refuel is not None:
+            print(f"Stationary for {args.refuel}s after connection, then a 9 km trip", flush=True)
         print(f"Android emulator address 10.0.2.2, port {args.port}", flush=True)
         try:
             server.serve_forever()

@@ -13,6 +13,14 @@ Questo profilo è pensato per **Bosch MD1CS003**. È una implementazione indipen
 
 La massa di fuliggine in g, le stime in g/L e l’intasamento da ceneri in percentuale indicano grandezze diverse. La soglia OBD può dipendere anche da tempo e percorrenza. **Richiesta** e **Autorizzata** da sole non indicano una rigenerazione in corso. Il disegno è illustrativo. Per le spie e gli interventi sul veicolo segui il manuale del costruttore.
 
+### Confronto con Car Scanner
+
+Il [registro dei profili di Car Scanner](https://www.carscanner.info/profile-database-changelog/) elenca **Citroën/DS/Peugeot · 1.5 BlueHDi ECU MD1CS003**. La presenza del nome nel registro non prova che l’app interroghi gli stessi identificativi su una specifica Opel.
+
+Se hai già verificato la centralina, puoi fare un confronto a veicolo fermo. In Car Scanner seleziona i sensori da leggere e avvia la [registrazione dei dati](https://www.carscanner.info/records/). Salva i valori con le rispettive unità. Scollega l’app prima di collegare PitStop. Annota l’ora dei due rilevamenti e confronta innanzitutto la distanza dall’ultima rigenerazione, che a veicolo fermo dovrebbe restare stabile. Confronta poi la massa in grammi con la stessa grandezza, separatamente dalla densità in g/L. La pressione differenziale può cambiare con il regime del motore.
+
+Se trovi valori incompatibili, disattiva il profilo sperimentale e conserva i dati per la verifica. Un CSV dei valori permette di confrontare le misure. Per confermare anche le richieste occorre una traccia con intestazioni, identificativi e risposte. Evita di condividere pubblicamente VIN, targa, posizione e log completi.
+
 ## Richieste diagnostiche
 
 La connessione parte con il [protocollo standard ELM327](https://www.elmelectronics.com/wp-content/uploads/2017/04/ELM327L_DSB.pdf#page=46). PitStop legge le mappe di disponibilità dei PID, i sensori supportati e i DTC memorizzati. Richiede le informazioni sul consumo `09 17` solo se annunciate da `09 00`. La relativa [tabella OBFCM](https://testek.sk/PDF/Tapak_OBD02.pdf#page=13) descrive i contatori cumulativi. Possono mancare sui veicoli più vecchi.

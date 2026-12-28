@@ -9,6 +9,7 @@ import android.location.LocationManager
 import android.os.CancellationSignal
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
+import io.github.panizzutti.pitstop.stops.phoneTimeIfFresh
 import kotlin.coroutines.resume
 import kotlinx.coroutines.*
 
@@ -34,8 +35,7 @@ internal suspend fun position(
             available
                 .mapNotNull { lm.getLastKnownLocation(it) }
                 .filter {
-                    System.currentTimeMillis() - it.time in 0..maxAgeMs &&
-                        it.accuracy in 0.1f..accuracy
+                    it.phoneTimeIfFresh(maxAgeMs) != null && it.accuracy in 0.1f..accuracy
                 }
                 .minByOrNull { it.accuracy }
         if (last != null || available.isEmpty()) return@withTimeoutOrNull last
@@ -49,7 +49,11 @@ internal suspend fun position(
                 ContextCompat.getMainExecutor(ctx),
             ) {
                 if (continuation.isActive)
-                    continuation.resume(it?.takeIf { loc -> loc.accuracy in .1f..accuracy })
+                    continuation.resume(
+                        it?.takeIf { loc ->
+                            loc.accuracy in .1f..accuracy && loc.phoneTimeIfFresh(maxAgeMs) != null
+                        }
+                    )
             }
         }
     }

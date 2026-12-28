@@ -110,7 +110,7 @@ The [consumption tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/C
 
 For a reproducible blend test, open the demo and select **HVO & diesel**. Replace the amount with 40 L. At 30%, expect 12.00 L HVO and 28.00 L diesel. Use **Find a station → Mix 30/70**, tap a station, then choose **Use both prices**. Review and save the two quantities. Check both share a station and close a single interval. Leave the demo to discard the simulated changes.
 
-The 1.1 release passed all 60 Android tests with the private fixtures present. A build from the published sources can run 58 tests and skips the two that need external fixtures. The following checks used the signed app on Android emulators.
+Version 1.1.1 passed all 63 Android tests with the private fixtures present. A build from the published sources can run 61 tests and skips the two that need external fixtures. The following checks used the signed app on Android emulators.
 
 | Check | Result |
 | --- | --- |
@@ -130,7 +130,28 @@ The [server packages](../server/README.md) were downloaded and checked through a
 3. Verify that **Directions · Google Maps** opens a route to the selected station. Return to the app and check **Calculate blend**. With **Self** active, both components must have a listed self-service price.
 4. Return to the map, switch to list view and check that the cached directory is still searchable in airplane mode.
 
-Some Android emulators using OpenGL can omit street names, as reported in [MapLibre Native issue 3648](https://github.com/maplibre/maplibre-native/issues/3648). Price labels and cluster counts are drawn separately in Compose. Test on a phone as well.
+Some Android emulators using OpenGL can omit street names, as reported in [MapLibre Native issue 3648](https://github.com/maplibre/maplibre-native/issues/3648). The Android 9 emulator with ANGLE rendered town, neighbourhood and street names. The screenshots in this guide use that renderer for the map. Price labels and cluster counts are drawn separately in Compose. Test on a phone as well.
+
+On the [MIMIT snapshot](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti) of 27 December 2026, the map indexed **24,026** of 24,030 stations. The other four lacked coordinates. Fourteen different labels containing HVO mapped to the HVO filter. **2,705** stations had both diesel and HVO, including **2,664** with both fuels sold in self-service mode. The external fixture test recomputes every weighted price from the two individual offers for each service filter. These counts change with the daily feed.
+
+### Test the drive after a fuel stop
+
+On a **dedicated test vehicle**, create a full tank at **85,394 km** with the current time. Use the same adapter settings as above and enable the Grandland profile. Run the simulator with the following options.
+
+```sh
+python3 tools/test_elm_simulator.py
+python3 tools/elm_simulator.py --refuel 300
+```
+
+Connect from PitStop within 30 minutes of the fill. The emulator stays at the pump for 300 seconds after connection. It then drives 9 km at 60 km/h, taking nine minutes, and parks. Keep recording until the next sample arrives. Expect **85,403 km** on the odometer, **9.0 km** since the full tank and **0.54 L** used. The blend calculator rounds this to **0.16 L HVO** and **0.38 L diesel**. The initial counter is 5,125.00 L. The final counter is 5,125.54 L. Reconnecting resets the simulation.
+
+The optional number after `--refuel` is the waiting time in seconds. Use `--refuel 15` for a quicker start. This is a local sensor simulation. Recording a trip in your real vehicle profile would change your log.
+
+### Automatic stops and location time in 1.1.1
+
+The [location check](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/stops/LocationClock.kt) uses [Android elapsed realtime](https://developer.android.com/reference/android/location/Location#getElapsedRealtimeNanos()) to measure the age of a fix. It converts the result to the phone’s time for comparison with camera and OBD timestamps. One Android 9 emulator supplied GPS timestamps an hour behind its own clock. The [service tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/StopServiceTest.kt) cover both clock offsets and genuinely stale fixes.
+
+The [stop tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/StopsTest.kt) include an OBD recording spanning the stop, a trip after departure, inconsistent readings and an implausible odometer jump. The odometer at the pump is checked at the time of the stop, even if the driver leaves while the photo window is still active.
 
 ### Tested on 1.0.1
 

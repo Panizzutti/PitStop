@@ -160,6 +160,55 @@ class StopsTest {
         assertEquals(8.496, interval.efficiency(Units.METRIC), .0001)
     }
 
+    @Test
+    fun drivingAwayBeforeAutoSaveKeepsThePumpOdometerAndCountsTheNewTrip() {
+        val time =
+            whenDay
+                .atTime(12, 0)
+                .atZone(java.time.ZoneId.systemDefault())
+                .toInstant()
+                .toEpochMilli()
+        val stop = batch.copy(started = time)
+        val trip =
+            Drive(
+                car = car.id,
+                source = "WIFI",
+                samples =
+                    listOf(
+                        Reading(at = time - 30_000, odometer = 128455.9),
+                        Reading(at = time + 2 * 60_000, odometer = 128456.0),
+                        Reading(at = time + 14 * 60_000, odometer = 128468.6),
+                    ),
+            )
+        val droveAway = book.copy(drives = listOf(trip))
+        val fill = requireNotNull(stop.build(droveAway)).single()
+        assertEquals(128456.0, fill.km, .001)
+        assertEquals(time, fill.at)
+        val after = droveAway.copy(fills = listOf(fill)).summary(car.id)
+        assertEquals(12.6, after.progress(car).distance!!, .001)
+    }
+
+    @Test
+    fun impossibleOdometerChangesDuringPhotoReviewStillNeedConfirmation() {
+        fun candidate(at: Long, km: Double, source: String = "WIFI"): List<Fill>? {
+            val trip =
+                Drive(
+                    car = car.id,
+                    source = source,
+                    samples = listOf(Reading(at = batch.started + at, odometer = km)),
+                )
+            return batch.build(book.copy(drives = listOf(trip)))
+        }
+        assertNull(candidate(-10, 128462.0))
+        assertNull(candidate(-100, 127440.0))
+        assertNull(candidate(60_000, 128412.0))
+        assertNull(candidate(15_000, 128506.0))
+        assertNull(candidate(0, 128470.0, "ODO"))
+        assertNull(candidate(4 * 60_000, 128000.0, "ODO"))
+        assertNotNull(candidate(13 * 60_000, 128472.0, "ODO"))
+        assertNotNull(candidate(4_000, 128456.6))
+    }
+
     private fun displayDigits(
         total: String,
         quantity: String,
@@ -251,5 +300,22 @@ class StopsTest {
                 s.prices.any { it.kind == "HVO" } && s.prices.any { it.kind == "Diesel" }
             }
         assertTrue(idx.nearby(real.lat, real.lon).any { it.id == real.id })
+        // Recompute the map's price independently for every national offer. The
+        // directory changes daily, so the expected result cannot be a fixed count.
+        for (self in listOf(false, true)) {
+            val expected = buildMap {
+                for (s in idx.all) {
+                    val offers = s.prices.filter { !self || it.self }
+                    val hvo =
+                        offers.filter { it.kind == "HVO" }.minOfOrNull { it.mills } ?: continue
+                    val diesel =
+                        offers.filter { it.kind == "Diesel" }.minOfOrNull { it.mills } ?: continue
+                    put(s.id, (3 * hvo + 7 * diesel + 5) / 10)
+                }
+            }
+            val mixed = idx.board.filter("", BOTH, self, 30)
+            assertEquals(expected.size, mixed.size)
+            assertEquals(expected, mixed.associate { it.station.id to it.displayMills })
+        }
     }
 }

@@ -11,7 +11,7 @@
 3. Con **Prova la demo** puoi esplorare il garage di esempio e provare la scansione senza toccare il tuo registro. Apri **OBD-II**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Per passare dalla versione 1.0.x alla **1.1.0**, crea un backup da **Altro → Importa ed esporta**, apri il nuovo APK e scegli **Aggiorna**. Se usi la sincronizzazione, [aggiorna prima il server](../server/README.md#upgrading-from-10) e gli altri telefoni collegati.
+Per aggiornare PitStop alla **1.1.1**, crea un backup da **Altro → Importa ed esporta**, apri il nuovo APK e scegli **Aggiorna**. Se sincronizzi con un server 1.0, [aggiorna prima il server](../server/README.md#upgrading-from-10) e gli altri telefoni collegati.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
@@ -84,6 +84,8 @@ Da fermo apri **Altro → Rileva rifornimenti**. La funzione è disattivata all�
 6. Per una sosta singola puoi premere **Avvia finestra di 20 minuti** durante il monitoraggio. Se manca un distributore o viaggi all’estero, da fermo usa **I miei impianti → Aggiungi qui**. Le coordinate restano nel telefono. Per questi impianti dovrai confermare i prodotti. Se non ci sono foto riconosciute, registra l’acquisto con **+**. Android, il risparmio energetico, il GPS o una fotocamera che salva in una cartella diversa possono ritardare o impedire il rilevamento. Dopo un riavvio o un arresto forzato verifica che la notifica sia presente.
 
 L’app usa i [dati aperti del MIMIT](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti). Il confronto avviene sul telefono. **Verifica prezzi in tempo reale** interroga [Osservaprezzi](https://carburanti.mise.gov.it/ospzSearch/) e comunica gli ID degli impianti vicini al Ministero. Questi ID possono rivelare la zona della sosta. L’opzione è disattivata all’inizio. I prezzi pubblicati possono differire da quelli effettivi. PitStop conserva i nomi commerciali, ad esempio Gasolio e HVOlution.
+
+**Se riparti durante i 20 minuti**, la lettura del contachilometri fotografata rimane quella della sosta. Le letture OBD successive aggiornano i chilometri percorsi da quel pieno. Per esempio, con 85.394 km alla pompa e 85.403 km alla fine del tragitto, il rifornimento resta a 85.394 km e la home mostra 9,0 km percorsi. Se l’ordine delle letture o la distanza è incoerente con il tempo trascorso, la sosta resta da confermare.
 
 ## Collegare l’auto
 

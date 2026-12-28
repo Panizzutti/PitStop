@@ -6,11 +6,11 @@ Fuel log, mileage tracker, station map and OBD-II history for Android. Use it en
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.1.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.1.1** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
-Already running 1.0.x? Back up the log, then open the APK and choose **Update**. If you use sync, [upgrade the server first](server/README.md#upgrading-from-10).
+Already running PitStop? Back up the log, then open the APK and choose **Update**. If you use sync with a 1.0 server, [upgrade the server first](server/README.md#upgrading-from-10).
 
 **[Guida in italiano](docs/Guida.md)** · [Optional server with Nginx](server/README.md) · [Build and test](docs/Build.md)
 
@@ -58,7 +58,7 @@ Search and price matching use the downloaded Italian directory. The background m
 
 1. Choose how many new camera shots to check per stop. The default is 10, configurable from 2 to 50. For diesel, HVO and the odometer, choose at least 3.
 2. PitStop looks for a low-speed stop of at least 20 seconds within 125 m of a listed or saved station. When the 20-minute window opens, use your normal camera. Take **one picture per fuel and one of the total odometer**. If the station is missing, start a window manually while monitoring is active.
-3. At the end of the window, or after **Finish now**, PitStop groups the purchases at the same mileage. Automatic saving requires consistent totals, one reliable odometer reading, one station and a unique fuel match for each price. Ambiguous readings are kept for review. If nothing is recognized, use manual entry.
+3. At the end of the window, or after **Finish now**, PitStop groups the purchases at the same mileage. If you leave the station with OBD recording, PitStop keeps the dashboard reading from the photo and counts the drive home toward the next tank. Automatic saving requires consistent totals, one reliable odometer reading, one station and a unique fuel match for each price. Ambiguous readings are kept for review. If nothing is recognized, use manual entry.
 4. Turn off **Save verified stops** to review everything. Turn off **Assume full tank** if you usually top up. With diesel and HVO going into one tank, only the last purchase closes the full-tank interval.
 
 <img align="right" src="docs/screens/stops.webp" alt="Optional detection, camera limit and saving preferences" width="216">
