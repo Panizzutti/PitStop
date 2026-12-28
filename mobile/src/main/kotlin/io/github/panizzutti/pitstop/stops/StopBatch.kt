@@ -148,6 +148,7 @@ data class StopBatch(
                 stationId = station.id,
                 measure = match.price.unit,
                 stop = id,
+                at = started,
             )
         }
         if (

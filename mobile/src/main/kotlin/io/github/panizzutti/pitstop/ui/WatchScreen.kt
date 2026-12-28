@@ -267,7 +267,7 @@ fun WatchSettings() {
                 "Osservaprezzi · MIMIT",
                 Icons.Rounded.LocalGasStation,
             ) {
-                u.go(Page.STATIONS)
+                u.go(Page.MAP)
             }
         }
     }
@@ -651,6 +651,7 @@ fun Review(id: String) {
                                 ?.id
                                 .orEmpty(),
                         stop = batch.id,
+                        at = batch.started,
                     )
                 }
                 u.task {

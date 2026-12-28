@@ -20,7 +20,7 @@ adb install -r mobile/build/outputs/apk/debug/mobile-debug.apk
 
 On Windows, run `gradlew.bat`. The debug installation has the suffix `.debug` and a separate database. Use the app's JSON export and restore to move your garage. A fresh debug build will have an empty log.
 
-The module uses Android Gradle Plugin 9.5.3 with built-in Kotlin, Kotlin 2.5.0 compiler plugins, Jetpack Compose and Material 3. The wrapper pins Gradle 9.9.4 and validates its distribution checksum. Android release builds use R8. One APK contains the offline Latin OCR libraries for arm64-v8a, armeabi-v7a, x86 and x86_64.
+The module uses Android Gradle Plugin 9.5.3 with built-in Kotlin, Kotlin 2.5.0 compiler plugins, Jetpack Compose and Material 3. The wrapper pins Gradle 9.9.4 and validates its distribution checksum. Android release builds use R8. One APK contains the offline Latin OCR and MapLibre Native OpenGL libraries for arm64-v8a, armeabi-v7a, x86 and x86_64. The map uses an [embedded style](../mobile/src/main/assets/map.json), [OpenFreeMap vector tiles](https://openfreemap.org/quick_start/) and the [OpenMapTiles schema](https://openmaptiles.org/schema/). A browser or the Google Maps app handles driving directions. Registering a Maps SDK key is unnecessary.
 
 ### Release builds
 
@@ -97,6 +97,40 @@ python3 tools/elm_simulator.py
 ```
 
 Open PitStop in a standard Android emulator and add a **test** vehicle outside demo mode. Go to **OBD-II → Connect adapter → Wi-Fi**, enter `10.0.2.2` and port `35000`, then connect. This emulator address maps to the computer's loopback interface. The script only listens on loopback. Expect changing RPM, a simulated P0420 code and a sample odometer starting at 84,000 km. End recording, inspect session history and stop the simulator with Ctrl+C. These readings are saved in the selected test vehicle like any other recording.
+
+### Testing the optional filter profile in 1.1
+
+```sh
+python3 tools/elm_simulator.py --grandland
+```
+
+Select the **Grandland X · 1.5 BlueHDi** read-only profile on the test vehicle before connecting. Verify the DPF view shows an initial 12.50 g of soot and 45 mbar pressure difference. The simulated odometer comes from the fallback DID. The simulator also sends fragmented fuel counter responses. Read [Grandland.md](Grandland.md) for the diagnostic addresses, formulae and public references. This exercise cannot validate your vehicle's ECU.
+
+The [consumption tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/ConsumptionTest.kt) cover same-tank top-ups, missing entries, changes to historical purchases, first-interval estimates, overlapping GPS and OBD, trip computer totals and lifetime counter rollback. The [filter tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/FilterTest.kt) check addresses, frame lengths, units, supported bits, unavailable parameters and adapter reset. The [station tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/StationBoardTest.kt) cover combined prices and town or street searches.
+
+For a reproducible blend test, open the demo and select **HVO & diesel**. Replace the amount with 40 L. At 30%, expect 12.00 L HVO and 28.00 L diesel. Use **Find a station → Mix 30/70**, tap a station, then choose **Use both prices**. Review and save the two quantities. Check both share a station and close a single interval. Leave the demo to discard the simulated changes.
+
+The 1.1 release passed all 60 Android tests with the private fixtures present. A build from the published sources can run 58 tests and skips the two that need external fixtures. The following checks used the signed app on Android emulators.
+
+| Check | Result |
+| --- | --- |
+| Upgrade an existing 1.0.1 garage | The test vehicle remained available on Android 9 and 17. |
+| Filter MIMIT offers in Torino | Both versions showed €2.029/L HVO, then €2.050/L for the mix. Tapping the price opened that station and its calculator. |
+| Disconnect mobile data and Wi-Fi on Android 9 | The cached list found station 55690. A local test intercepted the Google Maps intent and verified the station coordinates and driving mode. |
+| Start a GPS trip on Android 9 | A simulated 155 m drive in the background saved timed distances without coordinates. |
+| Select the receipt and odometer samples on Android 9 | Both local scans populated the same draft with 20 L, €41.98 and 85,394 km. |
+| Connect to the synthetic ECU | Android 9 and 17 read 12.50 g soot and 45 mbar pressure difference. |
+
+The [server packages](../server/README.md) were downloaded and checked through a test HTTPS Nginx prefix. The arm64 test ran under emulation.
+
+### Checking the station map
+
+1. On a test vehicle with EUR as its currency, open the map and enter **Torino**. Switch from **HVO** to **Mix 30/70** while leaving the camera still. The selected chip should change and each individual pin should show the price for the new selection.
+2. Tap a price, then open the station card. Check the same three decimals in all views. For a test with €2.029/L HVO and €2.059/L diesel, the expected mix is €2.050/L. The actual stations and their prices change over time.
+3. Verify that **Directions · Google Maps** opens a route to the selected station. Return to the app and check **Calculate blend**. With **Self** active, both components must have a listed self-service price.
+4. Return to the map, switch to list view and check that the cached directory is still searchable in airplane mode.
+
+Some Android emulators using OpenGL can omit street names, as reported in [MapLibre Native issue 3648](https://github.com/maplibre/maplibre-native/issues/3648). Price labels and cluster counts are drawn separately in Compose. Test on a phone as well.
 
 ### Tested on 1.0.1
 

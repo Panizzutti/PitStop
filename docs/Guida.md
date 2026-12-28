@@ -11,7 +11,7 @@
 3. Con **Prova la demo** puoi esplorare il garage di esempio e provare la scansione senza toccare il tuo registro. Apri **OBD-II**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Se hai la versione 1.0.0, apri il nuovo APK e scegli **Aggiorna**. La versione 1.0.1 corregge la lettura del testo e conserva il registro.
+Per passare dalla versione 1.0.x alla **1.1.0**, crea un backup da **Altro → Importa ed esporta**, apri il nuovo APK e scegli **Aggiorna**. Se usi la sincronizzazione, [aggiorna prima il server](../server/README.md#upgrading-from-10) e gli altri telefoni collegati.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
@@ -22,6 +22,47 @@ Conserva una copia del file originale. Esporta da Fuelio un CSV di un singolo ve
 Il lettore riconosce le sezioni veicolo, rifornimenti, categorie e spese del [formato CSV di Fuelio](https://www.fuel.io/en-US/faq/import-from-other-apps/). Non importa allegati, modelli di spesa ricorrente o ogni campo proprietario. Verifica i prodotti quando il file contiene solo codici numerici. Il CSV esportato da PitStop contiene anche colonne per il nome del carburante, l’unità e l’ID dell’impianto. Per ripristinare **tutto il registro** di PitStop usa il backup JSON.
 
 <br clear="right">
+
+## Km e litri dall’ultimo pieno
+
+La home mostra quanti km hai percorso dall’ultimo pieno del serbatoio selezionato e il carburante consumato. In **Aggiorna km** puoi digitare il contachilometri totale, fotografarlo oppure inserire anche i litri consumati indicati dal computer di bordo. Per correggere una lettura manuale eliminala dallo **Storico percorrenza** e salvala di nuovo.
+
+- **Con OBD** PitStop usa il contachilometri quando disponibile, altrimenti somma i tratti coperti dalle letture di velocità. Due letture coerenti dei contatori OBFCM possono fornire i litri consumati. Se manca questo dato, l’app usa la portata OBD per i tratti osservati e la media per i km scoperti.
+- **Senza OBD** puoi avviare **Viaggio GPS** da fermo e terminarlo dal telefono o dalla notifica una volta parcheggiato. PitStop conserva orari e distanze cumulative. In galleria o con segnale incerto può perdere dei km. Se registri anche via OBD, i tratti sovrapposti contano una volta sola. Una lettura successiva del contachilometri sostituisce la distanza stimata fino a quel momento.
+- **Prima dei primi due pieni** puoi impostare il consumo iniziale nelle impostazioni del veicolo. Senza una media precedente, dopo almeno 10 km con consumo rilevato PitStop può estendere la media osservata ai km successivi. Se mancano dati sufficienti vedrai un trattino. Con capacità del serbatoio e livello OBD disponibili appare anche una stima indicativa basata sul livello.
+- **A ogni pieno** il riquadro **Stima dai pieni** confronta i litri previsti con quelli effettivi, inclusi i rabbocchi. Ogni intervallo valido pesa in proporzione ai km percorsi. A ogni nuovo pieno il peso dei precedenti si riduce del 20%. Una registrazione saltata interrompe il confronto. Modificando lo storico, le medie vengono ricalcolate.
+
+<p align="center">
+  <img src="screens/dashboard-it.webp" width="31%" alt="Riepilogo dei km dall’ultimo pieno">
+  <img src="screens/trip-it.webp" width="31%" alt="Aggiornamento del contachilometri e del consumo">
+  <img src="screens/blend-it.webp" width="31%" alt="Suddivisione dei litri fra HVO e gasolio">
+</p>
+
+## Miscela HVO e gasolio
+
+Apri **HVO e gasolio**. Il calcolatore parte dai litri consumati meno i rabbocchi già registrati. Per esempio, con 24 L consumati e 5 L aggiunti restano da reintegrare 19 L. Con il rapporto iniziale 30/70, sono **5,70 L di HVO e 13,30 L di gasolio**.
+
+Cambia il rapporto con il cursore o i tasti + e −. Se sai quanto carburante rimane e quanto HVO contiene, attiva **Correggi per il residuo** per puntare alla percentuale finale dell’intero serbatoio. Se la quantità da aggiungere non basta per raggiungerla, l’app mostra il valore ottenibile. La soglia del 30% è una preferenza di calcolo. Prima di usare HVO verifica la sigla XTL sullo sportellino o l’idoneità della vettura con il costruttore. Vedi le [indicazioni di Stellantis](https://www.media.stellantis.com/it-it/corporate/press/gamma-stellantis-compatibile-con-il-green-diesel-hvo).
+
+Con **Cerca un distributore** puoi riportare entrambi i prezzi nel calcolatore e vedere il costo previsto. Dalla mappa aperta dalla home puoi anche scegliere **Mix 30/70**, aprire un impianto e premere **Calcola miscela**. Premi **Verifica rifornimento**, inserisci le quantità effettive lette alla pompa e conferma. Ottieni due righe distinte collegate alla stessa sosta. Il conteggio riparte solo dopo il secondo prodotto e solo se selezioni **Pieno completo**.
+
+## Mappa dei distributori
+
+Tocca l’icona della mappa accanto al veicolo o apri **Altro → Prezzi alla pompa**. Cerca il comune, l’indirizzo o l’ID di un impianto italiano. Con **Vicino a me** puoi centrare la mappa sulla posizione attuale. Per una ricerca per comune il GPS è facoltativo.
+
+1. Scegli un carburante e, se vuoi, limita la ricerca al **Self**. Il filtro **Mix 30/70** richiede HVO e gasolio nello stesso impianto e mostra il costo medio ponderato in base alla proporzione scelta. I prezzi minimi dei due prodotti possono avere modalità di servizio diverse.
+2. Tocca un gruppo per ingrandire la zona, poi un prezzo e la scheda in basso per i dettagli. L’icona **Elenco** permette di confrontare le offerte. Senza GPS puoi anche ordinare gli impianti visibili per distanza dal centro della mappa. Le distanze sono in linea d’aria.
+3. Controlla la data del listino. **Verifica prezzi in tempo reale** consulta il singolo impianto dopo conferma. Tocca un prodotto per riportare i dati nel rifornimento o **Indicazioni · Google Maps** per aprire il percorso. Verifica gli importi effettivi prima di salvare.
+
+<p align="center">
+  <img src="screens/map-it.webp" width="31%" alt="Distributori a Torino con il prezzo del mix 30/70">
+  <img src="screens/selected-it.webp" width="31%" alt="Posizione e prezzi dell’impianto scelto">
+  <img src="screens/station-it.webp" width="31%" alt="Prezzi di HVO e gasolio, indicazioni e calcolo della miscela">
+</p>
+
+Nell’esempio di Torino, 30% di HVO a 2,029 €/L e 70% di gasolio a 2,059 €/L danno un costo medio di 2,050 €/L. Il mix è un calcolo di PitStop sui due prodotti. Alla pompa trovi i due prezzi separati.
+
+Il telefono cerca nel listino nazionale scaricato dal MIMIT. La mappa usa MapLibre e i dati di [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://openmaptiles.org/) e © [collaboratori OpenStreetMap](https://www.openstreetmap.org/copyright). Il [servizio cartografico](https://openfreemap.org/privacy/) riceve le richieste dei riquadri dell’area visualizzata e l’indirizzo IP. Il nome cercato resta sul telefono. [Google Maps](https://developers.google.com/maps/documentation/urls/get-started) riceve la destinazione quando chiedi le indicazioni. Se manca la connessione puoi consultare l’ultimo elenco scaricato.
 
 ## Registrare un rifornimento
 
@@ -54,8 +95,17 @@ A veicolo fermo inserisci l’adattatore compatibile ELM327 e accendi il quadro 
 
 PitStop interroga i sensori disponibili e i codici di guasto memorizzati. Ogni veicolo espone un insieme diverso di dati. I valori mancanti sono indicati da un trattino. La vista dell’auto è illustrativa. Le sessioni salvano un campione ogni 15 secondi circa e l’ultimo valore alla chiusura. Interrompi la registrazione dalla notifica o dalla scheda OBD. Non usare il telefono durante la guida.
 
+### Grandland X 1.5 diesel
+
+Per la versione 130 CV con centralina Bosch MD1CS003, apri **OBD-II → DPF e fuliggine** e abilita il profilo sperimentale **Grandland X · 1.5 BlueHDi** a registrazione ferma. Riconnetti l’adattatore. Controlla massa della fuliggine, pressione differenziale, stato di rigenerazione e storico. La disponibilità dipende dalla centralina e dall’adattatore. Consulta [comandi e limiti del profilo](Grandland.md). Il simulatore consente di ripetere il test senza auto.
+
+<p align="center">
+  <img src="screens/filter-it.webp" width="33%" alt="DPF, pressione differenziale e rigenerazione">
+  <img src="screens/filter-history-it.webp" width="33%" alt="Letture e storico della fuliggine">
+</p>
+
 ## Backup e riconoscimento
 
-**Altro → Importa ed esporta → Crea backup** salva veicoli, rifornimenti, spese e sessioni OBD in un file JSON leggibile. Tienilo al sicuro. Il ripristino sostituisce il registro dopo conferma. Le foto, le coordinate degli impianti salvati, le soste in attesa, il token e le preferenze non sono inclusi. Disinstallare l’app cancella i dati locali.
+**Altro → Importa ed esporta → Crea backup** salva veicoli, rifornimenti, spese, letture del contachilometri, distanze GPS e sessioni OBD in un file JSON leggibile. Tienilo al sicuro. Il ripristino sostituisce il registro dopo conferma. Le foto, le coordinate degli impianti salvati, le soste in attesa, il token e le preferenze non sono inclusi. Disinstallare l’app cancella i dati locali.
 
 Il lettore di display e l’OCR sono inclusi. Se il telefono supporta [Gemini Nano](https://developers.google.com/ml-kit/genai/prompt/android), **Altro** ne mostra lo stato e l’eventuale download. Il modello lavora sul testo OCR delle scansioni manuali. Per usare i modelli OpenAI imposta il [server personale](../server/README.md), poi scegli l’analisi online per la singola foto. Servono un’API key sul server e un account API con fatturazione. Il rilevamento automatico delle soste resta locale.

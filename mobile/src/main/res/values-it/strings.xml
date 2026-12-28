@@ -9,4 +9,6 @@
     <string name="watch_review">Apri per verificare</string>
     <string name="watch_saved">Rifornimento salvato</string>
     <string name="watch_problem">Controlla posizione, rete e permessi foto</string>
+    <string name="gps_label">PitStop · Viaggio GPS</string>
+    <string name="gps_info">Misuro la distanza. Tocca Interrompi al parcheggio.</string>
 </resources>

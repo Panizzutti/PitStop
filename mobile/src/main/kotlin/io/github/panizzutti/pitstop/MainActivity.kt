@@ -33,7 +33,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun destination(intent: Intent) {
-        if (intent.action == "OBD" || intent.action == "WATCH") {
+        if (intent.action == "TRIP") {
+            ui.demo(false)
+            ui.go(Page.TRIP)
+        } else if (intent.action == "OBD" || intent.action == "WATCH") {
             ui.demo(false)
             if (intent.action == "OBD") ui.switch(Page.OBD) else ui.go(Page.WATCH)
         }

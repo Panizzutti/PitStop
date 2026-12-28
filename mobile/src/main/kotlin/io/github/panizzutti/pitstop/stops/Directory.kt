@@ -23,7 +23,10 @@ class Directory(context: Context) {
             conn.connectTimeout = 12_000
             conn.readTimeout = 25_000
             conn.instanceFollowRedirects = false
-            conn.setRequestProperty("User-Agent", "PitStop-Android/1.0")
+            conn.setRequestProperty(
+                "User-Agent",
+                "PitStop-Android/" + io.github.panizzutti.pitstop.BuildConfig.VERSION_NAME,
+            )
             require(conn.responseCode == 200)
             conn.inputStream.bounded(max)
         } finally {
@@ -48,6 +51,13 @@ class Directory(context: Context) {
     }
         .getOrNull()
 
+    // The map can display its existing snapshot while a refresh is in flight.
+    suspend fun snapshot(): Stations? =
+        stations
+            ?: withContext(Dispatchers.IO) {
+                mutex.withLock { stations ?: cached().also { stations = it } }
+            }
+
     // The full national index is downloaded, so looking up a position locally
     // discloses neither a coordinate nor a station to a map provider.
     suspend fun index(force: Boolean = false): Stations =
@@ -66,8 +76,14 @@ class Directory(context: Context) {
                 nextRefresh = now + 15 * 60_000
                 try {
                     val root = "https://www.mimit.gov.it/images/exportCSV/"
-                    val a = get(root + "anagrafica_impianti_attivi.csv", 16000000)
-                    val b = get(root + "prezzo_alle_8.csv", 16000000)
+                    val (a, b) =
+                        coroutineScope {
+                            val registry = async {
+                                get(root + "anagrafica_impianti_attivi.csv", 16000000)
+                            }
+                            val prices = async { get(root + "prezzo_alle_8.csv", 16000000) }
+                            registry.await() to prices.await()
+                        }
                     val updated = parse(a, b)
                     val stream = cache.startWrite()
                     try {
@@ -84,6 +100,8 @@ class Directory(context: Context) {
                     }
                     stations = updated
                     updated
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     if (force || previous == null) throw e
                     previous

@@ -7,8 +7,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Price(val label: String, val mills: Int, val self: Boolean) {
-    val kind
-        get() = fuelKind(label)
+    @kotlinx.serialization.Transient val kind = fuelKind(label)
 
     val unit
         get() =
@@ -97,6 +96,8 @@ fun matches(
 }
 
 class Stations(val day: String, val all: List<Station>) {
+    val board by lazy { StationBoard(all) }
+
     fun nearby(lat: Double, lon: Double, radius: Double = 125.0): List<Station> {
         val dy = radius / 111000.0
         val dx = dy / cos(Math.toRadians(lat)).coerceAtLeast(.001)
@@ -117,7 +118,14 @@ class Stations(val day: String, val all: List<Station>) {
             return LocalDate.parse(text).toString()
         }
 
-        // MIMIT switched both exports from semicolons to pipes in February 2026.
+        private fun String.number(): Double? =
+            try {
+                trim().replace(',', '.').toDouble().takeIf { it.isFinite() }
+            } catch (_: NumberFormatException) {
+                null
+            }
+
+        // Both the legacy semicolon and current pipe exports are accepted.
         fun parse(registry: String, offers: String): Stations {
             val stations = registry.lineSequence().iterator()
             val prices = offers.lineSequence().iterator()
@@ -133,15 +141,19 @@ class Stations(val day: String, val all: List<Station>) {
             val splitPrices = if ('|' in prices.next()) '|' else ';'
             val groups = mutableMapOf<String, MutableList<Price>>()
             for (line in prices) {
-                val cols = line.split(splitPrices)
-                if (cols.size < 5) continue
-                val amount = cols[2].decimal() ?: continue
-                if (amount !in .01..1000.0 || cols[1].isBlank()) continue
-                groups.getOrPut(cols[0].trim()) { mutableListOf() } +=
+                val a = line.indexOf(splitPrices)
+                val b = line.indexOf(splitPrices, a + 1)
+                val c = line.indexOf(splitPrices, b + 1)
+                val d = line.indexOf(splitPrices, c + 1)
+                if (a < 1 || b <= a || c <= b || d <= c) continue
+                val amount = line.substring(b + 1, c).number() ?: continue
+                val title = line.substring(a + 1, b).trim().take(80)
+                if (amount !in .01..1000.0 || title.isBlank()) continue
+                groups.getOrPut(line.substring(0, a).trim()) { mutableListOf() } +=
                     Price(
-                        cols[1].trim().take(80),
+                        title,
                         (amount * 1000).roundToInt(),
-                        cols[3].trim() == "1",
+                        line.substring(c + 1, d).trim() == "1",
                     )
             }
             val list = mutableListOf<Station>()
@@ -150,8 +162,8 @@ class Stations(val day: String, val all: List<Station>) {
                 if (cols.size < 10) continue
                 val id = cols[0].trim()
                 if (id.toLongOrNull() == null) continue
-                val lat = cols[cols.lastIndex - 1].decimal() ?: continue
-                val lon = cols.last().decimal() ?: continue
+                val lat = cols[cols.lastIndex - 1].number() ?: continue
+                val lon = cols.last().number() ?: continue
                 if (lat !in 35.0..48.0 || lon !in 6.0..19.0) continue
                 val brand = cols[2].trim()
                 val name =

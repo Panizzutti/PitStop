@@ -81,6 +81,97 @@ class UiTest {
     }
 
     @Test
+    fun tripBlendAndFilter() {
+        waitForApp()
+        ui.onNodeWithText("Explore demo")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[GarageUi::class.java] }
+        ui.runOnIdle { model.language(true) }
+        capture("dashboard-it")
+        ui.onNodeWithText("Aggiorna km")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onNodeWithText("Da reintegrare", substring = true).assertExists()
+        capture("trip-it")
+        ui.onNodeWithText("HVO e gasolio")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onNodeWithText("HVO  30%").assertExists()
+        capture("blend-it")
+        ui.onAllNodes(hasSetTextAction()).onFirst().performScrollTo().performTextReplacement("40")
+        ui.onNodeWithText("12,00 L").assertExists()
+        ui.onNodeWithText("28,00 L").assertExists()
+        ui.onNodeWithText("Verifica rifornimento")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onNodeWithText("Controlla le voci")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onNodeWithText("Salva").performSemanticsAction(SemanticsActions.OnClick)
+        ui.waitForIdle()
+        ui.runOnIdle {
+            val rows = model.book.fills.takeLast(2)
+            Assert.assertEquals(1, rows.map { it.stop }.distinct().size)
+            Assert.assertEquals(listOf(false, true), rows.map { it.full })
+            Assert.assertEquals(40.0, rows.sumOf { it.liters }, 0.0)
+            Assert.assertTrue(model.local.book.vehicles.isEmpty())
+        }
+        ui.onNodeWithContentDescription("OBD-II").performClick()
+        ui.onNodeWithText("DPF e fuliggine")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onAllNodesWithText("Fuliggine").onFirst().assertExists()
+        ui.mainClock.advanceTimeBy(6000)
+        ui.waitForIdle()
+        capture("filter-it")
+        ui.onNodeWithText("Sessioni registrate", ignoreCase = true).performScrollTo()
+        capture("filter-history-it")
+    }
+
+    @Test
+    fun blendCanTakeTwoPricesFromOneStation() {
+        waitForApp()
+        ui.onNodeWithText("Explore demo")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[GarageUi::class.java] }
+        ui.onNodeWithText("HVO & diesel")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onAllNodes(hasSetTextAction()).onFirst().performScrollTo().performTextReplacement("40")
+        ui.onNodeWithText("Find a station")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.waitUntil(20000) {
+            ui.onAllNodesWithContentDescription("Show on map").fetchSemanticsNodes().isNotEmpty()
+        }
+        // Native tiles are optional. The same selection works in the fallback list.
+        ui.onAllNodesWithText("Nord · Torino")
+            .onFirst()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onNodeWithText("Use both prices")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onNodeWithText("Estimated cost", substring = true).assertExists()
+        ui.onNodeWithText("12.00 L").assertExists()
+        ui.onNodeWithText("Review fill-up")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onNodeWithText("Check entries")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onNodeWithText("Save").performSemanticsAction(SemanticsActions.OnClick)
+        ui.runOnIdle {
+            val stop = model.book.fills.takeLast(2)
+            Assert.assertEquals(1, stop.map { it.stationId }.distinct().size)
+            Assert.assertEquals("demo-0", stop.first().stationId)
+            Assert.assertEquals(listOf(1.779, 1.689), stop.map { it.pricePerLiter })
+            Assert.assertEquals(40.0, stop.sumOf { it.liters }, 0.0)
+        }
+    }
+
+    @Test
     fun createVehicleAndFill() {
         waitForApp()
         ui.onNodeWithText("Add a vehicle")
@@ -92,9 +183,11 @@ class UiTest {
             .performScrollTo()
             .assertIsEnabled()
             .performSemanticsAction(SemanticsActions.OnClick)
-        ui.waitUntil(10000) {
-            ui.onAllNodesWithText("Aurora GT").fetchSemanticsNodes().isNotEmpty()
+        // The name is already present in the editor while the database write is pending.
+        ui.waitUntil(15000) {
+            ui.onAllNodesWithContentDescription("New fill-up").fetchSemanticsNodes().isNotEmpty()
         }
+        ui.onNodeWithText("Aurora GT").assertExists()
         ui.onNodeWithContentDescription("New fill-up").performClick()
         val inputs = ui.onAllNodes(hasSetTextAction())
         inputs[0].performTextInput("84000")

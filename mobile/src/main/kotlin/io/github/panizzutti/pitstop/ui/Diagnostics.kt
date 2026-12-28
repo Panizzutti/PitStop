@@ -433,6 +433,7 @@ fun Diagnostics() {
                 }
             }
         }
+        item { FilterCard(point) }
         if (drive != null) {
             item {
                 val last =
@@ -575,6 +576,7 @@ fun DriveDetail(id: String) {
             }
             if (drive.samples.size > 1) Slider(timeline, { timeline.value = it })
         }
+        FilterCard(point, drive.id)
         Faults(drive)
         SensorList(point, sensor) {
             sensor = it

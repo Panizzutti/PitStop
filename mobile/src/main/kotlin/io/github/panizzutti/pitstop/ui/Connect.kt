@@ -277,6 +277,7 @@ fun Connect() {
         }) {
             Text(t("Open Android settings", "Apri impostazioni Android"))
         }
+        EngineProfile()
         Tile {
             Disc(Icons.Rounded.Visibility, Blue)
             Txt(

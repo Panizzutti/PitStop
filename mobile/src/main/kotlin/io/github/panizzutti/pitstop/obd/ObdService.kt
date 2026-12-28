@@ -98,7 +98,8 @@ class ObdService : Service() {
                     val wire = transport(this@ObdService, target)
                     channel = wire
                     ensureActive()
-                    val elm = ElmSession(wire)
+                    val elm = ElmSession(wire, app.settings.getBoolean("grandland.$car", false))
+                    val integration = TripIntegrator()
                     elm.initialize()
                     timeout.cancel(false)
                     var empty = 0
@@ -110,22 +111,23 @@ class ObdService : Service() {
                             cpu.acquire(10 * 60_000L)
                             nextWake = now + 8 * 60_000L
                         }
-                        val point = elm.read()
-                        if (!point.hasValues()) {
+                        val observation = elm.read()
+                        if (!observation.hasValues()) {
                             if (++empty >= 3) throw NoVehicle()
                             delay(1000)
                             continue
                         }
                         empty = 0
+                        val point = integration.record(observation)
                         latest = point
                         val prev = drive
                         if (prev == null || point.at - prev.end >= 15_000) {
                             val next =
-                                if (prev == null || prev.samples.size >= 2048)
+                                if (prev == null || prev.samples.size >= 1024)
                                     Drive(
                                         car = car,
                                         source = mode,
-                                        samples = listOf(point),
+                                        samples = listOfNotNull(prev?.samples?.lastOrNull(), point),
                                         codes = elm.dtcs,
                                     )
                                 else prev.copy(samples = prev.samples + point)

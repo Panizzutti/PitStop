@@ -122,6 +122,7 @@ fun CarEditor(id: String) {
     var note by rememberSaveable { mutableStateOf(current.note) }
     var units by rememberSaveable { mutableStateOf(current.units) }
     var capacity by rememberSaveable { mutableStateOf(t.plain(current.capacityL)) }
+    var seed by rememberSaveable { mutableStateOf(t.plain(current.seedL100)) }
     var currency by rememberSaveable { mutableStateOf(current.currency) }
     var confirm by remember { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf("") }
@@ -129,6 +130,7 @@ fun CarEditor(id: String) {
     val protected =
         !u.demo &&
             ((u.link.active && u.link.car == id) ||
+                (id.isNotBlank() && u.gps.car == id) ||
                 u.inbox.active?.car == id ||
                 u.inbox.pending.any { it.car == id })
     Screen {
@@ -154,6 +156,19 @@ fun CarEditor(id: String) {
                 "L",
             )
         }
+        Input(
+            seed,
+            { seed = it },
+            t("Initial consumption · optional", "Consumo iniziale · facoltativo"),
+            numeric = true,
+            suffix = "L/100 km",
+        )
+        Hint(
+            t(
+                "Used until you log two consecutive full tanks.",
+                "Serve per le prime stime finché registri due pieni consecutivi.",
+            )
+        )
         Caption(t("Units", "Unità di misura"))
         Choose(Units.entries.map { it.distance + " · " + it.volume }, units.ordinal) {
             units = Units.entries[it]
@@ -179,12 +194,13 @@ fun CarEditor(id: String) {
             if (
                 name.isBlank() ||
                     currency.length != 3 ||
+                    (seed.isNotBlank() && seed.decimal()?.let { it in 0.01..1000.0 } != true) ||
                     (capacity.isNotBlank() && (cap == null || cap <= 0 || cap > 1e6))
             ) {
                 error =
                     t(
-                        "Check name, currency and tank capacity.",
-                        "Controlla nome, valuta e capacità del serbatoio.",
+                        "Check name, currency, consumption and tank capacity.",
+                        "Controlla nome, valuta, consumo e capacità del serbatoio.",
                     )
             } else {
                 val v =
@@ -193,6 +209,7 @@ fun CarEditor(id: String) {
                         fuel = fuel.trim(),
                         plate = plate.trim(),
                         capacityL = cap,
+                        seedL100 = seed.decimal(),
                         units = units,
                         currency = currency,
                         note = note,

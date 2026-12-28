@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.panizzutti.pitstop"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
     }
     buildTypes {
         debug {
@@ -33,7 +33,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     testOptions.unitTests.isIncludeAndroidResources = true
     // Keep a single installable APK small with the offline OCR libraries for all four ABIs.
     packaging.jniLibs.useLegacyPackaging = true
@@ -63,6 +66,9 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:1.7.0")
     implementation("androidx.camera:camera-view:1.7.0")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
+    implementation("org.maplibre.gl:android-sdk-opengl:13.8.1")
+    // Race IPv4/IPv6 routes when mobile networks advertise an unreachable address family.
+    implementation("com.squareup.okhttp3:okhttp:5.5.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18.1")

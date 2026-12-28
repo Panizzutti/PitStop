@@ -19,4 +19,6 @@
     <string name="watch_review">Open to review</string>
     <string name="watch_saved">Fill-up saved</string>
     <string name="watch_problem">Check location, network or photo access</string>
+    <string name="gps_label">PitStop · GPS trip</string>
+    <string name="gps_info">Measuring distance. Tap Stop when you park.</string>
 </resources>

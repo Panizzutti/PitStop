@@ -112,7 +112,10 @@ fun GarageRoot(u: GarageUi) {
                                         current.page == Page.COST -> CostEditor(current.id)
                                         current.page == Page.WATCH -> WatchSettings()
                                         current.page == Page.REVIEW -> Review(current.id)
-                                        current.page == Page.STATIONS -> StationList()
+                                        current.page == Page.TRIP -> TripScreen()
+                                        current.page == Page.BLEND -> BlendScreen(current.id)
+                                        current.page == Page.FILTER -> FilterScreen(current.id)
+                                        current.page == Page.MAP -> StationMap()
                                     }
                                 }
                             }
@@ -278,7 +281,10 @@ fun TopBar(route: Route) {
             Page.TRANSFER -> t("Import & export", "Importa ed esporta")
             Page.WATCH -> t("Fuel stop detection", "Rileva rifornimenti")
             Page.REVIEW -> t("Review stop", "Verifica sosta")
-            Page.STATIONS -> t("Station prices", "Prezzi alla pompa")
+            Page.TRIP -> t("Since last fill", "Dall’ultimo pieno")
+            Page.BLEND -> t("HVO & diesel", "HVO e gasolio")
+            Page.FILTER -> t("Particulate filter", "Filtro antiparticolato")
+            Page.MAP -> t("Station map", "Mappa distributori")
             else -> "PitStop"
         }
     Row(

@@ -28,11 +28,53 @@ def sensor_data(seconds):
     }
 
 
-def answer(command, elapsed):
+# Synthetic stimuli for the optional 11-bit CAN profile. Only valid on loopback.
+def grandland_frame(did, seconds):
+    values = {
+        "D526": (1600 + int(seconds / 15) % 40, 2),
+        "D54A": (3328, 2),
+        "D54B": (2304, 2),
+        "D519": (3336, 2),
+        "D520": (45, 2),
+        "D525": (6400, 2),
+        "D52F": (64, 2),
+        "D521": (1, 1),
+        "D528": (1, 1),
+        "D49C": (84000 + int(seconds / 150), 4),
+    }
+    if did not in values:
+        return "NO DATA"
+    value, size = values[did]
+    data = bytes.fromhex("62" + did) + value.to_bytes(size, "big")
+    return f"688 {len(data):02X} " + data.hex(" ").upper()
+
+
+def segmented(data):
+    lines = [f"{len(data):03X}", "0: " + data[:6].hex(" ").upper()]
+    for i in range(6, len(data), 7):
+        lines.append(f"{1 + (i - 6) // 7}: " + data[i : i + 7].hex(" ").upper())
+    return "\r".join(lines)
+
+
+def answer(command, elapsed, grandland=False, addressed=False):
     if command == "ATZ":
         return "ELM327 v1.5 (PitStop simulator)"
     if command in {"ATE0", "ATL0", "ATS1", "ATH0", "ATSP0"}:
         return "OK"
+    if command == "ATDPN":
+        return "A6"
+    if command in {"ATH1", "ATSH6A8", "ATCRA688", "ATAR", "ATSH7DF"}:
+        return "OK"
+    if addressed:
+        if grandland and command.startswith("22"):
+            return grandland_frame(command[2:], elapsed)
+        return "NO DATA"
+    if command == "0900":
+        return "49 00 00 00 02 00" if grandland else "NO DATA"
+    if command == "0917" and grandland:
+        distance = (840000 + int(elapsed / 15)).to_bytes(4, "big")
+        fuel = (512500 + int(elapsed / 12)).to_bytes(4, "big")
+        return segmented(bytes.fromhex("49 17 01 00 00 00 00") + distance + bytes(4) + fuel)
     if command == "03":
         return "43 01 04 20"  # One synthetic P0420.
     if not (command.startswith("01") and len(command) == 4):
@@ -42,6 +84,12 @@ def answer(command, elapsed):
     except ValueError:
         return "?"
     data = sensor_data(elapsed)
+    if grandland:
+        # Omit 01 A6 so the app has to request the fallback odometer.
+        del data[0xA6]
+        data[0x7A] = bytes.fromhex("01 01 C2 00 00 00 00")
+        data[0x7C] = bytes.fromhex("03 19 00 17 70 00 00 00 00")
+        data[0x8B] = bytes.fromhex("73 00 99 00 F0 01 90")
     if pid in range(0, 0xA1, 0x20):
         # The last bit in each group indicates support for the next group.
         available = set(data) | set(range(0x20, 0xA1, 0x20))
@@ -51,15 +99,17 @@ def answer(command, elapsed):
         payload = data[pid]
     else:
         return "NO DATA"
-    return (bytes([0x41, pid]) + payload).hex(" ").upper()
+    frame = bytes([0x41, pid]) + payload
+    return segmented(frame) if len(frame) > 7 else frame.hex(" ").upper()
 
 
 class Adapter(socketserver.BaseRequestHandler):
     def handle(self):
         started = monotonic()
-        self.request.settimeout(90)
         print("Client connected", flush=True)
         line = bytearray()
+        addressed = False
+        self.request.settimeout(360)
         try:
             while chunk := self.request.recv(128):
                 for byte in chunk:
@@ -68,7 +118,15 @@ class Adapter(socketserver.BaseRequestHandler):
                             continue
                         command = line.decode("ascii").strip().upper()
                         line.clear()
-                        reply = answer(command, monotonic() - started)
+                        if command == "ATSH6A8":
+                            addressed = True
+                        elif command in {"ATSH7DF", "ATZ"}:
+                            addressed = False
+                        reply = answer(
+                            command, monotonic() - started, self.server.grandland, addressed
+                        )
+                        if command == "22D526" and reply.startswith("688 "):
+                            print("Simulated MD1CS003 soot response", flush=True)
                         self.request.sendall((reply + "\r>").encode("ascii"))
                         if command == "010C":
                             print("Simulated sensor sample", flush=True)
@@ -82,15 +140,20 @@ class Adapter(socketserver.BaseRequestHandler):
             print("Disconnected", flush=True)
 
 
-class LoopbackServer(socketserver.TCPServer):
+class LoopbackServer(socketserver.ThreadingTCPServer):
+    daemon_threads = True
     allow_reuse_address = True
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=35000)
+    parser.add_argument(
+        "--grandland", action="store_true", help="Enable synthetic DPF, DV5RC and OBFCM data"
+    )
     args = parser.parse_args()
     with LoopbackServer(("127.0.0.1", args.port), Adapter) as server:
+        server.grandland = args.grandland
         print(f"Android emulator address 10.0.2.2, port {args.port}", flush=True)
         try:
             server.serve_forever()

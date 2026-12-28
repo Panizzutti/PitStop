@@ -33,19 +33,25 @@ fun FillEditor(id: String) {
     val car = LocalCar.current
     val s = LocalSummary.current
     val old = s.fills.find { it.id == id }
+    val preset = if (old == null) u.pickedFuel else null
+    val located = if (old == null) u.pickedStation else null
     val units = car.units
     val symbol = t.currency(car.currency)
     var day by rememberSaveable { mutableStateOf(old?.date ?: LocalDate.now().toString()) }
     var odo by rememberSaveable { mutableStateOf(t.plain(old?.km?.div(units.km))) }
-    var measure by rememberSaveable { mutableStateOf(old?.measure ?: "L") }
+    var measure by rememberSaveable { mutableStateOf(old?.measure ?: preset?.unit ?: "L") }
     val factor = if (measure == "L") units.liters else 1.0
     val volumeUnit = if (measure == "L") units.volume else measure
     var qty by rememberSaveable { mutableStateOf(t.plain(old?.liters?.div(factor))) }
     var total by rememberSaveable { mutableStateOf(t.plain(old?.cents?.div(100.0), 2)) }
-    var price by rememberSaveable { mutableStateOf(t.plain(old?.price?.times(factor), 4)) }
-    var station by rememberSaveable { mutableStateOf(old?.station.orEmpty()) }
-    var stationId by rememberSaveable { mutableStateOf(old?.stationId.orEmpty()) }
-    var fuel by rememberSaveable { mutableStateOf(old?.fuel?.ifBlank { car.fuel } ?: car.fuel) }
+    var price by rememberSaveable {
+        mutableStateOf(t.plain((old?.price ?: preset?.amount)?.times(factor), 4))
+    }
+    var station by rememberSaveable { mutableStateOf((old?.station ?: located?.name).orEmpty()) }
+    var stationId by rememberSaveable { mutableStateOf((old?.stationId ?: located?.id).orEmpty()) }
+    var fuel by rememberSaveable {
+        mutableStateOf(old?.fuel?.ifBlank { car.fuel } ?: preset?.label ?: car.fuel)
+    }
     var full by rememberSaveable { mutableStateOf(old?.full ?: true) }
     var missed by rememberSaveable { mutableStateOf(old?.missed ?: false) }
     var tank by rememberSaveable { mutableIntStateOf(old?.tank ?: 1) }
@@ -59,12 +65,14 @@ fun FillEditor(id: String) {
     var scanned by rememberSaveable { mutableStateOf(false) }
     var verifyFuel by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val progress = rememberProgress(tank)
     val fromObd =
         (if (!u.demo && u.link.car == car.id) u.link.live?.odometer ?: s.latestOdo else s.latestOdo)
             ?.takeIf {
                 old == null &&
                     day == LocalDate.now().toString() &&
-                    it >= (s.fills.lastOrNull()?.km ?: 0.0)
+                    it >= (s.fills.lastOrNull()?.km ?: 0.0) &&
+                    it >= (progress.lastKm ?: 0.0)
             }
     val prev = remember(s, day, id) { s.fills.lastOrNull { it.date <= day && it.id != id } }
     val next = remember(s, day, id) { s.fills.firstOrNull { it.date > day && it.id != id } }
@@ -184,6 +192,8 @@ fun FillEditor(id: String) {
                 measure,
                 stationId,
                 old?.stop.orEmpty(),
+                if (old?.date == day) old.at
+                else if (day == LocalDate.now().toString()) System.currentTimeMillis() else null,
             )
         u.edit(t("Fill-up saved", "Rifornimento salvato")) {
             it.copy(fills = it.fills.upsert(entry))
@@ -246,6 +256,35 @@ fun FillEditor(id: String) {
                 ) {
                     odo = t.plain(fromObd / units.km, 1)
                 }
+            val tracked = progress.odoKm
+            if (
+                old == null &&
+                    day == LocalDate.now().toString() &&
+                    tracked != null &&
+                    tracked > (prev?.km ?: 0.0) &&
+                    (fromObd == null || tracked > fromObd + .05)
+            ) {
+                val estimate = progress.extraKm > 0
+                Tag(
+                    (if (estimate) t("Estimated mileage", "Percorrenza stimata")
+                    else t("Last reading", "Ultima lettura")) +
+                        "  ·  " +
+                        t.num(tracked / units.km, 1) +
+                        " " +
+                        units.distance,
+                    Blue,
+                    Icons.Rounded.Speed,
+                ) {
+                    odo = t.plain(tracked / units.km, 1)
+                }
+                if (estimate)
+                    Hint(
+                        t(
+                            "Confirm estimated mileage on the dashboard.",
+                            "Conferma i km stimati sul quadro.",
+                        )
+                    )
+            }
         }
         if (verifyFuel)
             Hint(
@@ -455,17 +494,20 @@ fun FillEditor(id: String) {
     }
     if (stationPicker)
         FullDialog(t("Match fuel", "Identifica carburante"), { stationPicker = false }) {
-            StationSearch(unitPrice?.div(factor), day) { st, offer ->
-                station = st.name
-                stationId = st.id
-                if (offer != null) {
-                    verifyFuel = false
-                    fuel = offer.label
-                    measure = offer.unit
-                    price = t.plain(offer.amount * if (measure == "L") units.liters else 1.0, 4)
-                    if (total.isBlank() || qty.isBlank()) recalc("price")
-                }
-                stationPicker = false
-            }
+            StationMap(
+                matching = unitPrice?.div(factor)?.takeIf { car.currency == "EUR" },
+                onPick = { st, offer ->
+                    station = st.name
+                    stationId = st.id
+                    if (offer != null) {
+                        verifyFuel = false
+                        fuel = offer.label
+                        measure = offer.unit
+                        price = t.plain(offer.amount * if (measure == "L") units.liters else 1.0, 4)
+                        if (total.isBlank() || qty.isBlank()) recalc("price")
+                    }
+                    stationPicker = false
+                },
+            )
         }
 }

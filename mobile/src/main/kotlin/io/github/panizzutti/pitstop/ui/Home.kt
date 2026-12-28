@@ -57,6 +57,8 @@ fun VehicleHeader(sub: String) {
                 Icon(Icons.Rounded.ExpandMore, t("Switch car", "Cambia auto"), tint = Muted)
             }
         }
+        Disc(Icons.Rounded.Map, Mint, 46, t("Station map", "Mappa distributori")) { u.go(Page.MAP) }
+        Spacer(Modifier.width(8.dp))
         Disc(Icons.Rounded.Garage, Muted, 46, t("Garage", "Garage")) { u.go(Page.GARAGE) }
     }
 }
@@ -68,6 +70,8 @@ fun Home() {
     val c = LocalCar.current
     val s = LocalSummary.current
     val current = s.months(1).first()
+    val tank = s.preferredTank()
+    val trip = rememberProgress(tank)
     val on = u.link.phase == LinkPhase.READING && u.link.car == c.id && !u.demo
     val entries = remember(s) { timeline(s) }
     Screen {
@@ -89,7 +93,8 @@ fun Home() {
                         Caption(t("Odometer", "Contachilometri"))
                         Row(verticalAlignment = Alignment.Bottom) {
                             Txt(
-                                t.num(s.km?.div(c.units.km), 0),
+                                (if (trip.extraKm > 0) "≈ " else "") +
+                                    t.num((trip.odoKm ?: s.km)?.div(c.units.km), 0),
                                 26,
                                 White,
                                 FontWeight.ExtraBold,
@@ -121,21 +126,23 @@ fun Home() {
                 Row(
                     Modifier.fillMaxWidth()
                         .background(Panel)
+                        .clickable { u.go(Page.TRIP) }
                         .padding(horizontal = 17.dp, vertical = 15.dp)
                 ) {
                     Metric(
-                        t("Average", "Consumo medio"),
-                        t.num(s.average(c.units), 2, true),
-                        c.units.efficiency,
+                        t("Since last fill", "Dall’ultimo pieno"),
+                        t.num(trip.distance?.div(c.units.km), 1),
+                        c.units.distance,
                         Modifier.weight(1f),
                         Mint,
                         22,
                     )
                     Box(Modifier.height(64.dp).width(1.dp).background(Line))
                     Metric(
-                        t("This month", "Questo mese"),
-                        t.num((current.fuel + current.other) / 100.0, 2, true),
-                        c.currency,
+                        if (trip.estimated()) t("Estimated use", "Consumo stimato")
+                        else t("Fuel used", "Consumato"),
+                        t.num(trip.usedL?.div(c.units.liters), 2),
+                        c.units.volume,
                         Modifier.weight(1f).padding(start = 16.dp),
                         White,
                         22,
@@ -170,6 +177,58 @@ fun Home() {
                 Modifier.weight(.85f).heightIn(min = 54.dp),
             ) {
                 u.go(Page.COST)
+            }
+        }
+        Tile(padding = 12, gap = 2) {
+            ActionRow(
+                t("Update mileage", "Aggiorna km"),
+                when {
+                    !u.demo && u.gps.car == c.id ->
+                        "GPS · " + t.num(u.gps.km / c.units.km, 1) + " " + c.units.distance
+                    trip.full == null -> t("Odometer, photo or GPS", "Contachilometri, foto o GPS")
+                    else -> trip.explain(t)
+                },
+                Icons.Rounded.Route,
+                Blue,
+            ) {
+                u.go(Page.TRIP)
+            }
+            HorizontalDivider(color = Line)
+            ActionRow(
+                t("HVO & diesel", "HVO e gasolio"),
+                trip.neededL
+                    ?.takeIf { it > 0 }
+                    ?.let {
+                        t("Refill", "Da reintegrare") +
+                            " · " +
+                            t.num(it / c.units.liters, 2) +
+                            " " +
+                            c.units.volume
+                    } ?: t("Blend calculator", "Calcolatore miscela"),
+                Icons.Rounded.WaterDrop,
+                Coral,
+            ) {
+                u.go(Page.BLEND, tank.toString())
+            }
+        }
+        Tile(padding = 15, click = { u.go(Page.STATS) }) {
+            Row {
+                Metric(
+                    t("Average", "Consumo medio"),
+                    t.num(s.average(c.units), 2, true),
+                    c.units.efficiency,
+                    Modifier.weight(1f),
+                    Mint,
+                    20,
+                )
+                Metric(
+                    t("This month", "Questo mese"),
+                    t.num((current.fuel + current.other) / 100.0, 2, true),
+                    c.currency,
+                    Modifier.weight(1f),
+                    White,
+                    20,
+                )
             }
         }
         if (s.due.isNotEmpty()) {

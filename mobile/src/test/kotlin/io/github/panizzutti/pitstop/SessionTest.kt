@@ -82,7 +82,11 @@ class SessionTest {
             }
             val commands = responder.get(3, TimeUnit.SECONDS)
             assertTrue(commands.containsAll(listOf("ATSP0", "0100", "010C", "010D", "03")))
-            assertTrue(commands.all { it.startsWith("AT") || it.startsWith("01") || it == "03" })
+            assertTrue(
+                commands.all {
+                    it.startsWith("AT") || it.startsWith("01") || it in setOf("03", "0900")
+                }
+            )
         }
     }
 

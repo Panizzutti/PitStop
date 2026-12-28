@@ -46,6 +46,8 @@
         </activity>
         <service android:name=".stops.StopService" android:foregroundServiceType="location"
             android:exported="false" android:stopWithTask="false" />
+        <service android:name=".stops.TripService" android:foregroundServiceType="location"
+            android:exported="false" android:stopWithTask="false" />
         <service android:name=".obd.ObdService" android:foregroundServiceType="connectedDevice"
             android:exported="false" android:stopWithTask="false" />
     </application>

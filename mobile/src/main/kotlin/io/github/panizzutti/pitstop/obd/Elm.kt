@@ -5,7 +5,7 @@ import java.io.IOException
 import java.util.Locale
 import kotlin.math.round
 
-/** ELM327 in automatic protocol, headers off, standard OBD-II services 01 and 03 only. */
+/** Standard ELM327 and OBD-II decoding. The optional addressed reads are isolated in ElmSession. */
 object Elm {
     val pids = listOf(0x0C, 0x0D, 0x05, 0x42, 0x2F, 0xA6, 0x04, 0x0F, 0x11, 0x5C, 0x5E, 0x01)
     private val status = Regex("""(?:SEARCHING\.{0,3}|BUS INIT:?\s*(?:\.+)?OK)""")
@@ -90,7 +90,7 @@ object Elm {
             0x11,
             0x2F -> round(n * 1000 / 255.0) / 10
             0x42 -> n / 1000.0
-            0x5E -> n / 20.0
+            0x5E -> if (n == 65535L) null else n / 20.0
             0xA6 -> if (n == 0xffffffffL) null else n / 10.0
             else -> null
         }
@@ -131,7 +131,11 @@ class NoVehicle : IOException()
 
 class UnsupportedAdapter : IOException()
 
-class ElmSession(private val channel: ElmChannel) {
+class ElmSession(private val channel: ElmChannel, private val grandland: Boolean = false) {
+    private var filterPids = emptyList<Int>()
+    private var extended = false
+    private var obfcm = false
+    private val unavailable = mutableMapOf<String, Int>()
     var enabled: List<Int> = emptyList()
         private set
 
@@ -152,8 +156,56 @@ class ElmSession(private val channel: ElmChannel) {
             supported += Elm.supported(answer, base)
         }
         enabled = Elm.pids.filter { it in supported }
-        if (enabled.isEmpty()) throw NoVehicle()
+        filterPids = Particulates.pids.filter { it in supported }
+        extended =
+            grandland &&
+                channel.query("ATDPN").lineSequence().any {
+                    it.trim().uppercase() in setOf("A6", "6")
+                }
+        if (enabled.isEmpty() && filterPids.isEmpty() && !extended) throw NoVehicle()
         dtcs = Elm.trouble(channel.query("03", 7000))
+        obfcm = Obfcm.supported(channel.query("0900", 4000))
+    }
+
+    private fun ok(s: String) = channel.query(s).lineSequence().any { it.trim().equals("OK", true) }
+
+    private fun md1(needOdo: Boolean): Map<String, Double> {
+        val wanted =
+            (Grandland.sensors + listOfNotNull(Grandland.ODOMETER.takeIf { needOdo })).filter {
+                (unavailable[it] ?: 0) < 3
+            }
+        if (!extended || wanted.isEmpty()) return emptyMap()
+        if (!ok("ATH1")) {
+            extended = false
+            return emptyMap()
+        }
+        var addressed = false
+        var filtered = false
+        try {
+            addressed = ok("ATSH6A8")
+            if (addressed) filtered = ok("ATCRA688")
+            if (!filtered) {
+                extended = false
+                return emptyMap()
+            }
+            val values = mutableMapOf<String, Double>()
+            for (did in wanted) {
+                val answer = channel.query("22" + did)
+                val decoded = Grandland.decode(did, answer)
+                if (decoded == null) unavailable[did] = (unavailable[did] ?: 0) + 1
+                else {
+                    values[did] = decoded
+                    unavailable.remove(did)
+                }
+            }
+            return values
+        } finally {
+            // Do not continue functional 01 requests if the adapter failed to restore its
+            // automatic receive address or the broadcast CAN header.
+            val clear = !filtered || ok("ATAR")
+            val header = !addressed || ok("ATSH7DF")
+            if (!ok("ATH0") || !header || !clear) throw UnsupportedAdapter()
+        }
     }
 
     fun read(): Reading {
@@ -161,14 +213,21 @@ class ElmSession(private val channel: ElmChannel) {
         for (pid in enabled) {
             a[pid] = Elm.value(channel.query(Elm.command(pid)), pid)
         }
+        val standard =
+            Particulates.standard(filterPids.associateWith { channel.query(Elm.command(it)) })
+        val totals = if (obfcm) Obfcm.decode(channel.query("0917")) else null
+        val extra = md1(a[0xA6] == null)
+        val filter = Grandland.combine(standard, extra)
         return Reading(
             System.currentTimeMillis(),
+            filter = filter.takeIf { it.present() },
+            lifetime = totals,
             rpm = a[0x0C],
             speed = a[0x0D],
             coolant = a[0x05],
             volts = a[0x42],
             tank = a[0x2F],
-            odometer = a[0xA6],
+            odometer = a[0xA6] ?: extra[Grandland.ODOMETER],
             load = a[0x04],
             intake = a[0x0F],
             throttle = a[0x11],

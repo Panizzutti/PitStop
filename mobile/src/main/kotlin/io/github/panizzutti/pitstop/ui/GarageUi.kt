@@ -31,7 +31,10 @@ enum class Page {
     TRANSFER,
     WATCH,
     REVIEW,
-    STATIONS,
+    TRIP,
+    BLEND,
+    FILTER,
+    MAP,
 }
 
 data class Route(val page: Page, val id: String = "")
@@ -60,6 +63,7 @@ class GarageUi(val app: GarageApp) : ViewModel() {
     var local by mutableStateOf(Local())
     var link by mutableStateOf(Link())
     var inbox by mutableStateOf(Inbox())
+    var gps by mutableStateOf(GpsStatus())
     var demo by mutableStateOf(false)
     private var sample by mutableStateOf(Book())
     var demoId by mutableStateOf("")
@@ -78,10 +82,12 @@ class GarageUi(val app: GarageApp) : ViewModel() {
     var importType by mutableStateOf("")
     var pickedStation by mutableStateOf<Station?>(null)
     var pickedFuel by mutableStateOf<Price?>(null)
+    var pickedBlend by mutableStateOf<Offer?>(null)
 
     init {
         viewModelScope.launch { app.store.state.collect { local = it } }
         viewModelScope.launch { app.link.collect { link = it } }
+        viewModelScope.launch { app.gps.collect { gps = it } }
         viewModelScope.launch { app.watch.inbox.collect { inbox = it } }
     }
 
@@ -95,9 +101,7 @@ class GarageUi(val app: GarageApp) : ViewModel() {
     }
 
     fun go(page: Page, id: String = "") {
-        if (
-            demo && page in setOf(Page.SYNC, Page.WATCH, Page.CONNECT, Page.TRANSFER, Page.STATIONS)
-        ) {
+        if (demo && page in setOf(Page.SYNC, Page.WATCH, Page.CONNECT, Page.TRANSFER)) {
             message(
                 t(
                     "Exit the demo to use this feature.",
@@ -106,6 +110,7 @@ class GarageUi(val app: GarageApp) : ViewModel() {
             )
             return
         }
+        if (page == Page.BLEND) pickedBlend = null
         if (page == Page.FILL) {
             pickedStation = null
             pickedFuel = null
@@ -284,6 +289,8 @@ fun sampleBook(): Book {
                     .atZone(ZoneId.systemDefault())
                     .toInstant()
                     .toEpochMilli()
+            val distanceSinceFill = listOf(132, 304, 477, 5, 177, 348, 518, 326)[d - 1]
+            val fill = fills[if (d <= 3) 8 else if (d <= 7) 9 else 10]
             val samples =
                 (0..48).map { j ->
                     val speed =
@@ -294,14 +301,31 @@ fun sampleBook(): Book {
                         round(speed),
                         min(89.0, 42 + j * 2.50) + round(2 * sin(j * .4)),
                         14.15 + sin(j * .51) * .22,
-                        listOf(43, 27, 93, 76, 51, 32, 16, 96)[d - 1] - j * .034,
-                        57580.0 + 165.0 * d + j * .23,
+                        100.0 - (distanceSinceFill + j * .23) * 6.0 / car.capacityL!!,
+                        fill.km + distanceSinceFill + j * .23,
                         18 + speed * .32,
                         24.0 + round(sin(j * .3) * 3),
                         10 + speed * .21,
                         min(96.0, 49 + j * 2.25),
                         .8 + speed * .055,
                         false,
+                        filter =
+                            FilterReading(
+                                sootG = 5.1 + d * .81 + j * .013,
+                                openGL = 1.0 + d * .17 + j * .002,
+                                closedGL = 1.0 + d * .14 + j * .003,
+                                pressureMbar = round(8 + speed * .32),
+                                sinceKm = d * 36.0 + j * .23,
+                                mean10Km = 403.0,
+                                ashPercent = 12.4,
+                                requested = false,
+                                allowed = true,
+                                running = false,
+                                threshold = 64.0,
+                                inletC = round(140 + speed * 2.7),
+                                outletC = round(130 + speed * 2.3),
+                                psaPressure = true,
+                            ),
                     )
                 }
             Drive("drive$d", car.id, "BLE", samples, if (d == 1) listOf("P0301") else emptyList())

@@ -48,6 +48,7 @@ data class Vehicle(
     val plate: String = "",
     val capacityL: Double? = null,
     val note: String = "",
+    val seedL100: Double? = null,
 ) : Row
 
 @Serializable
@@ -69,6 +70,7 @@ data class Fill(
     val measure: String = "L",
     val stationId: String = "",
     val stop: String = "",
+    val at: Long? = null,
 ) : Owned {
     fun volumeFactor(u: Units) = if (measure == "L") u.liters else 1.0
 
@@ -110,11 +112,15 @@ data class Reading(
     val oil: Double? = null,
     val rate: Double? = null,
     val mil: Boolean? = null,
+    val filter: FilterReading? = null,
+    val motion: Motion? = null,
+    val measured: FuelMeter? = null,
+    val lifetime: Lifetime? = null,
 ) {
     fun hasValues() =
         listOf(rpm, speed, coolant, volts, tank, odometer, load, intake, throttle, oil, rate).any {
             it != null
-        } || mil != null
+        } || mil != null || filter != null || motion != null || lifetime != null
 }
 
 @Serializable
@@ -177,10 +183,12 @@ data class Book(
                     it.currency.matches(currencyPattern) &&
                     it.note.length <= 4000
             )
+            require(it.seedL100 == null || it.seedL100 in 0.01..1000.0)
             require(it.capacityL == null || it.capacityL > 0 && it.capacityL <= 1e6)
         }
         fills.forEach {
             validDate(it.date)
+            require(it.at == null || it.at in 1..32_503_680_000_000L)
             require(it.km in 0.0..1e9 && it.liters > 0 && it.liters <= 1e6 && it.tank in 1..99)
             require(it.cents == null || it.cents in 0..1_000_000_000_000L)
             require(it.pricePerLiter == null || it.pricePerLiter in 0.0..1e8)
@@ -207,7 +215,12 @@ data class Book(
             require(it.dueKm == null || it.dueKm in 0.0..1e9)
         }
         drives.forEach { drive ->
-            require(drive.samples.size in 1..4096 && drive.source in setOf("BT", "BLE", "WIFI"))
+            require(
+                drive.samples.size in 1..4096 &&
+                    drive.source in setOf("BT", "BLE", "WIFI", "GPS", "ODO")
+            )
+            if (drive.source == "ODO") require(drive.samples.size == 1)
+            if (drive.source in setOf("ODO", "GPS")) require(drive.codes == null)
             require(
                 drive.codes == null ||
                     drive.codes.size <= 256 && drive.codes.all { it.matches(dtcPattern) }
@@ -216,6 +229,26 @@ data class Book(
             for (p in drive.samples) {
                 require(p.at > last && p.at <= 32_503_680_000_000L && p.hasValues())
                 last = p.at
+                p.filter?.validate()
+                p.lifetime?.let {
+                    require(it.km in 0.0..429496729.4 && it.liters in 0.0..42949672.94)
+                }
+                p.motion?.validate()
+                p.measured?.let {
+                    require(
+                        drive.source == "ODO" &&
+                            it.liters in 0.0..1e6 &&
+                            it.tank in 1..99 &&
+                            it.fullId.matches(idPattern)
+                    )
+                }
+                if (drive.source == "ODO")
+                    require(
+                        p.odometer != null &&
+                            p == Reading(p.at, odometer = p.odometer, measured = p.measured)
+                    )
+                if (drive.source == "GPS")
+                    require(p.motion != null && p == Reading(p.at, motion = Motion(p.motion.km)))
                 require(p.rpm == null || p.rpm in 0.0..16384.0)
                 require(p.speed == null || p.speed in 0.0..255.0)
                 require(p.odometer == null || p.odometer in 0.0..429496729.5)
@@ -268,7 +301,13 @@ fun String.toCents(): Long? =
 fun totalCents(amount: Double, price: Double): Long? =
     (BigDecimal.valueOf(amount) * BigDecimal.valueOf(price)).toPlainString().toCents()
 
-data class Interval(val end: Fill, val distance: Double, val volume: Double, val cents: Long?) {
+data class Interval(
+    val end: Fill,
+    val distance: Double,
+    val volume: Double,
+    val cents: Long?,
+    val start: Fill? = null,
+) {
     fun efficiency(units: Units) = units.efficiency(distance, volume)
 }
 
@@ -292,7 +331,7 @@ fun intervals(fills: List<Fill>): List<Interval> =
                     cents = if (cents != null && f.cents != null) cents!! + f.cents else null
                     if (f.full) {
                         val distance = base?.let { f.km - it.km } ?: 0.0
-                        if (distance > 0.00001) add(Interval(f, distance, liters, cents))
+                        if (distance > 0.00001) add(Interval(f, distance, liters, cents, base))
                         base = f
                         liters = 0.0
                         cents = 0L
@@ -304,21 +343,26 @@ fun intervals(fills: List<Fill>): List<Interval> =
 
 data class Month(val month: YearMonth, val fuel: Long, val other: Long)
 
-class Summary(val fills: List<Fill>, val costs: List<Cost>, val drives: List<Drive>) {
+class Summary(val fills: List<Fill>, val costs: List<Cost>, drives: List<Drive>) {
+    val records = drives
+    val drives = records.filter { it.source != "GPS" && it.source != "ODO" }
+    val checkpoints = records.filter { it.source == "ODO" || it.source == "GPS" }
     val cycles = intervals(fills)
     val multiTank = fills.map { it.tank }.distinct().size > 1
     val measured = cycles.sumOf { it.distance }
     val burned = cycles.sumOf { it.volume }
     val fuelSpent = fills.sumOf { it.cents ?: 0 }
     val otherSpent = costs.sumOf { it.cents }
-    val latestOdo = drives.firstNotNullOfOrNull {
-        it.samples.lastOrNull { p -> p.odometer != null }?.odometer
-    }
+    val latestOdo =
+        this.drives.firstNotNullOfOrNull {
+            it.samples.lastOrNull { p -> p.odometer != null }?.odometer
+        }
     val km =
         listOfNotNull(
                 fills.maxOfOrNull { it.km },
                 costs.mapNotNull { it.km }.maxOrNull(),
                 latestOdo,
+                checkpoints.firstNotNullOfOrNull { it.samples.last().odometer },
             )
             .maxOrNull()
     val due =

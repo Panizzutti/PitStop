@@ -78,7 +78,7 @@ fun More() {
                 Icons.Rounded.LocalGasStation,
                 Blue,
             ) {
-                u.go(Page.STATIONS)
+                u.go(Page.MAP)
             }
             ActionRow(
                 t("Statistics", "Statistiche"),
@@ -182,9 +182,11 @@ fun More() {
                 u.demo(true)
             }
         Hint(
-            "PitStop 1.0.0  ·  Android 8+\n" +
+            "PitStop " +
+                io.github.panizzutti.pitstop.BuildConfig.VERSION_NAME +
+                "  ·  Android 8+\n" +
                 t("Station data", "Dati impianti") +
-                " © MIMIT · IODL 2.0\nManrope · SIL OFL 1.1"
+                " © MIMIT · IODL 2.0\nMapLibre · OpenFreeMap · © OpenMapTiles\n© OpenStreetMap contributors\nManrope · SIL OFL 1.1"
         )
     }
 }
@@ -403,7 +405,7 @@ fun ImportPreview() {
                             t("fill-ups", "rifornimenti") +
                             " · ${backup.costs.size} " +
                             t("costs", "spese") +
-                            " · ${backup.drives.size} OBD"
+                            " · ${backup.drives.size} ${t("sessions","sessioni")}"
                     )
                 }
                 val allowed = !u.link.active && u.inbox.active == null && u.inbox.pending.isEmpty()

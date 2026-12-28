@@ -1,23 +1,23 @@
 # PitStop
 
-Fuel log, photo scanner and OBD-II history for Android. Use it entirely on your phone, in English or Italian. No sign-in required.
+Fuel log, mileage tracker, station map and OBD-II history for Android. Use it entirely on your phone, in English or Italian. No sign-in required.
 
 <a href="https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk"><img align="right" src="docs/install.png" width="145" alt="Scan to download the signed Android APK"></a>
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.0.1** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.1.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
-Already installed 1.0.0? Open this APK and choose **Update** to keep your data and fix local receipt and odometer recognition.
+Already running 1.0.x? Back up the log, then open the APK and choose **Update**. If you use sync, [upgrade the server first](server/README.md#upgrading-from-10).
 
 **[Guida in italiano](docs/Guida.md)** · [Optional server with Nginx](server/README.md) · [Build and test](docs/Build.md)
 
 <br clear="right">
 
 <p align="center">
-  <img src="docs/screens/dashboard.webp" alt="Garage overview with odometer, average consumption and monthly spending" width="31%">
+  <img src="docs/screens/dashboard.webp" alt="Garage overview with mileage and estimated fuel used since the last full tank" width="31%">
   <img src="docs/screens/diagnostics.webp" alt="Interactive cutaway with fuel level history" width="31%">
   <img src="docs/screens/fill.webp" alt="Add a purchase from a pump, receipt or odometer photo" width="31%">
 </p>
@@ -29,6 +29,26 @@ Choose **Explore demo** on the welcome screen. Tap **OBD-II**, then tap the tank
 No photos handy? Save a [test receipt](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) and a [test odometer](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Scan them into one draft and check for **20 L, €41.98 and 85,394 km**. [More samples](docs/Build.md#scanner-samples)
 
 Start your own garage with **Add a vehicle** or **Import from Fuelio**. Use **More → Import & export** for subsequent imports. Bring one vehicle CSV at a time and review the units, currency, dates and skipped rows. Keep your original [Fuelio CSV](https://www.fuel.io/en-US/faq/import-from-other-apps/) until you've checked the result. Attachments, recurring templates and some proprietary fields do not transfer. Numeric product codes alone may leave the fuel label blank.
+
+## Since the last full tank
+
+Open **Update mileage**. Enter the odometer, take a photo of it or connect OBD-II. For a trip without the adapter, start **GPS trip** before leaving and stop it once parked. A foreground notification stays visible. PitStop stores times and accumulated distances only. The GPS trip and automatic photo detection can run independently.
+
+If the trip computer reports litres used since the full tank, enter the total. Otherwise PitStop combines supported ECU counters or fuel flow with estimates for uncovered kilometres. A new total odometer replaces the earlier distance estimate. With no history, enter a starting rate in the vehicle settings. The app compares each completed interval with the earlier prediction and adjusts the average, giving longer and more recent intervals more weight. A partial fill reduces what you need to add.
+
+**HVO & diesel** starts with 30% HVO and 70% diesel. Change the split per tank, enter any residual fuel and its known HVO content if desired, then confirm the amounts actually pumped. A two-product stop closes one interval. This ratio is a calculation preference. Check the vehicle’s XTL marking or confirm compatibility with the manufacturer before using HVO. See [Stellantis guidance](https://www.media.stellantis.com/it-it/corporate/press/gamma-stellantis-compatibile-con-il-green-diesel-hvo).
+
+## Station map
+
+Tap the map icon on Home, or go to **More → Station prices**. Search an Italian town, address or station ID, or tap **Near me**. Select a product and optionally **Self**. Tap a group to zoom in, a price to inspect the station, then a fuel to fill in the purchase. Switch to the list to compare offers. **Mix 30/70** keeps stations offering both fuels and displays a weighted price. Tap **Calculate blend** in the station details, or open the map from the calculator to use both prices in the same draft.
+
+Search and price matching use the downloaded Italian directory. The background map uses [MapLibre Native](https://maplibre.org/maplibre-native/) and [OpenFreeMap](https://openfreemap.org/). Fetching tiles reveals the visible area and IP address to the [map service](https://openfreemap.org/privacy/). Directions open [Google Maps](https://developers.google.com/maps/documentation/urls/get-started) with the destination when you tap that button. No developer key is needed. A cached list remains useful without tiles.
+
+<p align="center">
+  <img src="docs/screens/map.webp" alt="MIMIT prices for a 30% HVO blend in Torino" width="31%">
+  <img src="docs/screens/prices.webp" alt="Stations with both fuels, ordered by the weighted price" width="31%">
+  <img src="docs/screens/station.webp" alt="Single-station pricing and directions" width="31%">
+</p>
 
 ## At the pump
 
@@ -59,7 +79,7 @@ With the vehicle parked, connect an ELM327-compatible adapter and follow the veh
 | Bluetooth LE | Scan nearby. The adapter needs a supported serial GATT service. |
 | Wi-Fi | Join the adapter network. Enter its private IPv4 address and TCP port. Android 17 may ask for local network access. |
 
-The app reads supported Mode 01 sensors and stored Mode 03 trouble codes. It does not clear codes or change vehicle settings. Available measurements depend on the adapter and ECU. Many cars do not supply a total odometer PID. Missing values are shown as dashes. The car is an illustration of component locations. Developers can [simulate a Wi-Fi adapter](docs/Build.md#simulate-a-wi-fi-adapter) with no car attached.
+The app reads supported Mode 01 sensors, stored Mode 03 trouble codes and Mode 09 fuel counters when advertised. **OBD-II → DPF & soot** shows available filter data. An optional [Grandland X 1.5 diesel profile](docs/Grandland.md) adds a fixed list of read-only UDS requests for Bosch MD1CS003. This profile is experimental and off by default. PitStop cannot clear codes, force a regeneration or change vehicle settings. Available measurements depend on the adapter and ECU. Many cars do not supply a total odometer PID. Missing values are shown as dashes. The car is an illustration of component locations. Developers can [simulate a Wi-Fi adapter](docs/Build.md#simulate-a-wi-fi-adapter) with no car attached.
 
 During an active connection, the app polls for readings and stores a sample roughly every 15 seconds plus the final reading. Stop from the notification or OBD tab. Use the app while parked. Adapter profiles and road behavior need validation on your specific vehicle.
 
@@ -76,7 +96,7 @@ During an active connection, the app polls for readings and stores a sample roug
 - The bundled seven-segment reader and Latin-script OCR work on the phone. For manual scans, supported devices can use [Gemini Nano](https://developers.google.com/ml-kit/genai/prompt/android) to interpret OCR text. Check model availability under **More**.
 - Optional [OpenAI image reading](https://developers.openai.com/api/docs/guides/images-vision) works inside the app through your private server. Choose it separately for each photo. It requires a server-side API key and may incur API charges. Local reading takes over if the service fails. **Background scans always run locally.**
 - The logbook lives in the app's private SQLite database. The review queue holds extracted readings and station candidates on the device. PitStop does not keep a copy of the scanned image in the logbook or record your route. Original photos stay wherever your camera saved them.
-- Use **More → Import & export → Save a backup** before reinstalling, merging or restoring. JSON contains all vehicles, entries and OBD sessions. Restoration replaces local records after confirmation. Photos, saved station coordinates, pending stops, settings and credentials are excluded. Exported JSON and CSV files are readable, so keep them private.
+- Use **More → Import & export → Save a backup** before reinstalling, merging or restoring. JSON contains all vehicles, entries, mileage checkpoints and OBD sessions. Restoration replaces local records after confirmation. Photos, saved station coordinates, pending stops, settings and credentials are excluded. Exported JSON and CSV files are readable, so keep them private.
 
 ## Optional server
 
@@ -90,6 +110,8 @@ Download a prebuilt Linux server for [x86-64](https://raw.githubusercontent.com/
 
 - [Build instructions and test coverage](docs/Build.md)
 - [Car illustrations and generation prompts](docs/Artwork.md)
+- Maps by [OpenFreeMap](https://openfreemap.org/) · © [OpenMapTiles](https://openmaptiles.org/) · © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+- [MapLibre Native licence](mobile/src/main/assets/licences/MapLibre-Native-BSD.txt) · [SDK source](https://github.com/maplibre/maplibre-native/tree/android-v13.8.1)
 - [Manrope font licence](mobile/src/main/assets/licences/Manrope-OFL.txt)
 - Italian fuel data © Ministero delle Imprese e del Made in Italy, [IODL 2.0](https://www.dati.gov.it/iodl/2.0/). The app downloads the national files when needed. No user log, photo, server token or signing key is part of this repository.
 

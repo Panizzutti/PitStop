@@ -230,7 +230,9 @@ class CoreTest {
         assertEquals(1024.0, p.rpm!!, 0.0)
         assertEquals(35.0, p.speed!!, 0.0)
         assertNull(p.odometer)
-        assertTrue(sent.all { it.startsWith("AT") || it.startsWith("01") || it == "03" })
+        assertTrue(
+            sent.all { it.startsWith("AT") || it.startsWith("01") || it in setOf("03", "0900") }
+        )
     }
 
     @Test

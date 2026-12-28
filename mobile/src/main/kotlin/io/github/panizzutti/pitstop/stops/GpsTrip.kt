@@ -1,0 +1,85 @@
+package io.github.panizzutti.pitstop.stops
+
+import io.github.panizzutti.pitstop.data.Motion
+import io.github.panizzutti.pitstop.data.Reading
+
+/** Use only short, accurate GPS segments and ignore stationary jitter. This object stays in RAM. */
+class GpsTrip {
+    private var last: Fix? = null
+    val lastAt: Long?
+        get() = last?.at
+
+    var km = 0.0
+        private set
+
+    fun push(point: Fix): Double {
+        if (point.accuracy !in .1f..30f || point.lat !in -90.0..90.0 || point.lon !in -180.0..180.0)
+            return km
+        val prev = last
+        if (prev == null) {
+            last = point
+            return km
+        }
+        val ms = point.at - prev.at
+        if (ms <= 0) return km
+        if (ms > 30_000L) {
+            last = point
+            return km
+        }
+        if (ms < 1_000L) return km
+        val distance = meters(point.lat, point.lon, prev.lat, prev.lon)
+        val speed = distance * 1000 / ms
+        if (speed > 72 || point.speed?.let { it > 72f } == true) return km
+        if ((point.speed ?: speed.toFloat()) < 1.6f || speed < 1.0) {
+            last = point
+            return km
+        }
+        if (distance < maxOf(4.0, (prev.accuracy + point.accuracy) * .45)) return km
+        km += distance / 1000
+        last = point
+        return km
+    }
+}
+
+/**
+ * Preserve the start and end of moving sections without saving idle readings or coordinates. A
+ * later fill or odometer correction can fall inside an idle gap.
+ */
+class GpsRecorder {
+    private val trip = GpsTrip()
+    val km
+        get() = trip.km
+
+    private var start: Reading? = null
+    private var end: Reading? = null
+    private var savedAt = 0L
+
+    private fun flush(): List<Reading> {
+        val point = end ?: return emptyList()
+        val batch = listOfNotNull(start, point)
+        savedAt = point.at
+        start = null
+        end = null
+        return batch
+    }
+
+    fun finish() = flush()
+
+    fun push(fix: Fix): List<Reading> {
+        val previous = trip.lastAt
+        val before = km
+        val next = trip.push(fix)
+        if (previous == null) return emptyList()
+        if (next == before) {
+            // Save the last moving fix, never stretch it across a stop or loss of signal.
+            return if (end != null && fix.at - end!!.at >= 15_000) flush() else emptyList()
+        }
+        val tail = if (end != null && previous - end!!.at >= 15_000) flush() else emptyList()
+        if (end == null && (savedAt == 0L || previous - savedAt >= 15_000))
+            start = Reading(previous, motion = Motion(before))
+        end = Reading(fix.at, motion = Motion(next))
+        val anchor = start?.at ?: savedAt
+        if (fix.at - anchor >= 15_000) return tail + flush()
+        return tail
+    }
+}

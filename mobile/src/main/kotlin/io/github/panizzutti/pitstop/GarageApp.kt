@@ -12,6 +12,7 @@ class GarageApp : Application() {
     val watch by lazy { io.github.panizzutti.pitstop.stops.Watch(this) }
     val settings by lazy { getSharedPreferences("prefs", MODE_PRIVATE) }
     val link = MutableStateFlow(Link())
+    val gps = MutableStateFlow(io.github.panizzutti.pitstop.stops.GpsStatus())
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onTerminate() {
