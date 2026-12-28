@@ -172,6 +172,7 @@ type vehicle struct {
 	Units    string   `json:"units"`
 	Plate    string   `json:"plate"`
 	Capacity *float64 `json:"capacityL"`
+	Seed     *float64 `json:"seedL100"`
 	Note     string   `json:"note"`
 }
 type fill struct {
@@ -192,6 +193,7 @@ type fill struct {
 	Measure   string   `json:"measure"`
 	StationID string   `json:"stationId"`
 	Stop      string   `json:"stop"`
+	At        *int64   `json:"at"`
 }
 type cost struct {
 	ID       string   `json:"id"`
@@ -214,19 +216,23 @@ type drive struct {
 	Codes   []string `json:"codes"`
 }
 type point struct {
-	At       int64    `json:"at"`
-	RPM      *float64 `json:"rpm"`
-	Speed    *float64 `json:"speed"`
-	Coolant  *float64 `json:"coolant"`
-	Volts    *float64 `json:"volts"`
-	Tank     *float64 `json:"tank"`
-	Odometer *float64 `json:"odometer"`
-	Load     *float64 `json:"load"`
-	Intake   *float64 `json:"intake"`
-	Throttle *float64 `json:"throttle"`
-	Oil      *float64 `json:"oil"`
-	Rate     *float64 `json:"rate"`
-	MIL      *bool    `json:"mil"`
+	At       int64          `json:"at"`
+	RPM      *float64       `json:"rpm"`
+	Speed    *float64       `json:"speed"`
+	Coolant  *float64       `json:"coolant"`
+	Volts    *float64       `json:"volts"`
+	Tank     *float64       `json:"tank"`
+	Odometer *float64       `json:"odometer"`
+	Load     *float64       `json:"load"`
+	Intake   *float64       `json:"intake"`
+	Throttle *float64       `json:"throttle"`
+	Oil      *float64       `json:"oil"`
+	Rate     *float64       `json:"rate"`
+	MIL      *bool          `json:"mil"`
+	Filter   *filterReading `json:"filter"`
+	Lifetime *lifetime      `json:"lifetime"`
+	Motion   *motion        `json:"motion"`
+	Measured *fuelMeter     `json:"measured"`
 }
 
 func within(n *float64, lo, hi float64) bool { return n == nil || *n >= lo && *n <= hi }
@@ -274,7 +280,7 @@ func validBook(raw []byte) bool {
 	for _, v := range b.Vehicles {
 		if !claim(v.ID) || strings.TrimSpace(v.Name) == "" || !maxlen(v.Name, 100) || !maxlen(v.Plate, 40) ||
 			!maxlen(v.Fuel, 80) || !maxlen(v.Note, 4000) || !currencyPattern.MatchString(v.Currency) ||
-			(v.Capacity != nil && (*v.Capacity <= 0 || *v.Capacity > 1e6)) {
+			!within(v.Seed, 0.01, 1000) || (v.Capacity != nil && (*v.Capacity <= 0 || *v.Capacity > 1e6)) {
 			return false
 		}
 		switch v.Units {
@@ -285,7 +291,7 @@ func validBook(raw []byte) bool {
 		vehicles[v.ID] = true
 	}
 	for _, f := range b.Fills {
-		if !claim(f.ID) || !vehicles[f.Car] || !dateOK(f.Date) || f.KM == nil || !within(f.KM, 0, 1e9) ||
+		if !claim(f.ID) || !vehicles[f.Car] || !dateOK(f.Date) || (f.At != nil && (*f.At <= 0 || *f.At > 32_503_680_000_000)) || f.KM == nil || !within(f.KM, 0, 1e9) ||
 			f.Liters <= 0 || f.Liters > 1e6 || !priceOK(f.Cents) || f.Tank < 1 || f.Tank > 99 || !within(f.Price, 0, 1e8) ||
 			!maxlen(f.Note, 4000) || !maxlen(f.Station, 512) || !maxlen(f.Fuel, 80) || !maxlen(f.Location, 256) ||
 			!maxlen(f.StationID, 64) || !maxlen(f.Stop, 80) {
@@ -310,6 +316,10 @@ func validBook(raw []byte) bool {
 		}
 		switch d.Source {
 		case "BT", "BLE", "WIFI":
+		case "ODO", "GPS":
+			if d.Codes != nil || (d.Source == "ODO" && len(d.Samples) != 1) {
+				return false
+			}
 		default:
 			return false
 		}
@@ -320,13 +330,13 @@ func validBook(raw []byte) bool {
 		}
 		var prev int64
 		for _, p := range d.Samples {
-			if p.At <= prev || p.At > 32_503_680_000_000 ||
+			if !p.validTrip(d.Source) || p.At <= prev || p.At > 32_503_680_000_000 ||
 				!within(p.RPM, 0, 16384) || !within(p.Speed, 0, 255) || !within(p.Coolant, -40, 215) || !within(p.Volts, 0, 100) ||
 				!within(p.Tank, 0, 100) || !within(p.Odometer, 0, 429496729.5) || !within(p.Load, 0, 100) ||
 				!within(p.Intake, -40, 215) || !within(p.Throttle, 0, 100) || !within(p.Oil, -40, 215) || !within(p.Rate, 0, 3276.75) {
 				return false
 			}
-			if p.RPM == nil && p.Speed == nil && p.Coolant == nil && p.Volts == nil && p.Tank == nil && p.Odometer == nil && p.Load == nil && p.Intake == nil && p.Throttle == nil && p.Oil == nil && p.Rate == nil && p.MIL == nil {
+			if p.RPM == nil && p.Speed == nil && p.Coolant == nil && p.Volts == nil && p.Tank == nil && p.Odometer == nil && p.Load == nil && p.Intake == nil && p.Throttle == nil && p.Oil == nil && p.Rate == nil && p.MIL == nil && p.Filter == nil && p.Motion == nil && p.Lifetime == nil {
 				return false
 			}
 			prev = p.At

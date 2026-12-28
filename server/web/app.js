@@ -133,7 +133,7 @@ function render() {
   const fills = book.fills.filter(own);
   const costs = book.costs.filter(own);
   const drives = book.drives.filter(own).sort((a,b) => b.samples[0].at-a.samples[0].at);
-  const drive = drives[0];
+  const drive = drives.find(d => !["GPS","ODO"].includes(d.source));
   const sample = drive?.samples.at(-1);
   const items = [...fills,...costs].sort((a,b) => b.date.localeCompare(a.date) || (b.km||0)-(a.km||0));
   const sum = rows => money(rows.reduce((n, row) => n + (row.cents || 0),0));
@@ -163,6 +163,23 @@ function render() {
     sensor(t("Battery","Batteria"),sample.volts,"V");
     sensor(t("Fuel level","Carburante"),sample.tank,"%");
     sensor(t("Oil","Olio"),sample.oil,"°C");
+    const dpf = sample.filter;
+    if (dpf) {
+      sensor(t("DPF soot","Fuliggine DPF"),dpf.sootG,"g");
+      sensor(t("Soot · open loop","Fuliggine · anello aperto"),dpf.openGL,"g/L");
+      sensor(t("Soot · closed loop","Fuliggine · anello chiuso"),dpf.closedGL,"g/L");
+      sensor(t("DPF pressure drop","Pressione differenziale DPF"),dpf.pressureMbar,"mbar");
+      sensor(t("Since regeneration","Dalla rigenerazione"),dpf.sinceKm == null ? null : dpf.sinceKm/km,metric ? "km" : "mi");
+      sensor(t("Last 10 · mean","Media ultime 10"),dpf.mean10Km == null ? null : dpf.mean10Km/km,metric ? "km" : "mi");
+      sensor(t("DPF ash","Ceneri DPF"),dpf.ashPercent,"%");
+      sensor(t("DPF inlet","Ingresso DPF"),dpf.inletC,"°C");
+      sensor(t("DPF outlet","Uscita DPF"),dpf.outletC,"°C");
+      for (const [label, value] of [[t("Regeneration requested","Rigenerazione richiesta"),dpf.requested],
+          [t("Regeneration permitted","Rigenerazione consentita"),dpf.allowed],
+          [t("Regeneration in progress","Rigenerazione in corso"),dpf.running]]) {
+        if (value != null) $("sensors").append(element("dt",label),element("dd",value ? t("Yes","Sì") : "No"));
+      }
+    }
     if (drive.codes) $("sensors").append(element("dt","DTC"), element("dd", drive.codes.join(" · ") || t("None","Nessuno")));
   }
   page = 0;

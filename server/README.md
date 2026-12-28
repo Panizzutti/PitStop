@@ -4,6 +4,14 @@ PitStop works without this server. Run one instance for one private garage. The 
 
 The server holds the logbook in **readable JSON** on disk. Use private storage and encrypted backups. A new copy saves the previous version in `history/`, keeping the five most recent snapshots. Deleting a record on a phone takes effect remotely after sync and older snapshots may still contain it.
 
+## Upgrading from 1.0
+
+Back up the phone and the private server directory first. Stop the service, replace the binary, then restart it with its existing data directory and token. Skip `-init` on an existing installation. For Docker, rebuild with the updated sources and keep the same persistent volume. Check `/pitstop/healthz` before syncing.
+
+Update the server **before the first 1.1 sync** and update every phone that shares the garage. Version 1.1 reads the older log format. Version 1.0 may reject a newer log once it contains fuel estimates, timestamped fill-ups, particulate filter readings or mileage checkpoints.
+
+The schema keeps `drives` for recordings. Sources `BT`, `BLE` and `WIFI` can include optional `filter`, `lifetime` and cumulative `motion` values. `ODO` records have a timestamp, an odometer in kilometres and optionally a fuel total associated with one full tank. `GPS` samples contain timestamps and cumulative distances. The server rejects GPS samples containing coordinates. Synced fill-ups may identify the station. The web viewer separates mileage checkpoints from the latest diagnostic session. Open the Android app for calculations and history.
+
 ## Linux and Nginx
 
 For an existing Linux machine choose [x86-64 / amd64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-amd64.tar.gz) or [ARM64 / aarch64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-arm64.tar.gz). Check your download against [servers.sha256](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/servers.sha256). Extract the archive and open its directory. It includes the executable, source, Nginx configuration and user service.

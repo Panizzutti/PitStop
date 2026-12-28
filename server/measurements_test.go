@@ -1,0 +1,39 @@
+package main
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestTripAndDPFCompatibility(t *testing.T) {
+	const data = `{"schema":1,"vehicles":[{"id":"car","name":"Grandland","units":"METRIC","seedL100":6.2,"currency":"EUR"}],
+        "fills":[{"id":"a","car":"car","date":"2026-03-20","at":1200,"km":1200,"liters":34.1,"tank":1,"full":true}],
+        "costs":[],"drives":[
+        {"id":"gps","car":"car","source":"GPS","samples":[{"at":1500,"motion":{"km":0}},{"at":2000,"motion":{"km":0.001}}]},
+        {"id":"o","car":"car","source":"ODO","samples":[{"at":1501,"odometer":1200.1,"measured":{"fullId":"a","tank":1,"liters":0.5}}]},
+        {"id":"can","car":"car","source":"WIFI","samples":[{"at":1502,"lifetime":{"km":1200.1,"liters":50.4},
+        "filter":{"sootG":12.5,"openGL":3.25,"closedGL":2.25,"pressureMbar":-1,"sinceKm":208.5,"mean10Km":400,
+        "ashPercent":6.25,"running":false,"requested":true,"allowed":true,"inletC":450,"outletC":435,"threshold":76,"psaPressure":true}}]}]}`
+	if !validBook([]byte(data)) || !validBook([]byte(emptyBook)) {
+		t.Fatal("valid log rejected")
+	}
+	for _, bad := range [][2]string{
+		{`"sootG":12.5`, `"sootG":-1`},
+		{`"openGL":3.25`, `"openGL":129`},
+		{`"ashPercent":6.25`, `"ashPercent":106.25`},
+		{`"requested":true`, `"active":true`},
+		{`"threshold":76`, `"threshold":-1`},
+		{`"at":1500`, `"at":1500,"lat":45`},
+		{`"km":0.001`, `"km":0,"liters":5`},
+		{`"km":0.001`, `"km":0,"meteredKm":1`},
+		{`"seedL100":6.2`, `"seedL100":0`},
+		{`"at":1200`, `"at":0`},
+		{`"liters":50.4`, `"liters":-0.1`},
+		{`"fullId":"a"`, `"fullId":""`},
+		{`"source":"ODO"`, `"source":"BT"`},
+	} {
+		if validBook([]byte(strings.Replace(data, bad[0], bad[1], 1))) {
+			t.Errorf("accepted %s", bad[1])
+		}
+	}
+}
