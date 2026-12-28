@@ -64,8 +64,10 @@ fun More() {
                         t("pending", "da verificare")
                 else
                     t(
-                        "Automatic photo log · 20 minutes",
-                        "Registro automatico dalle foto · 20 minuti",
+                        if (u.app.watch.adaptive) "Photos · Adaptive window"
+                        else "Photos · 20 minutes",
+                        if (u.app.watch.adaptive) "Foto · Finestra intelligente"
+                        else "Foto · 20 minuti",
                     ),
                 Icons.Rounded.AddAPhoto,
                 Coral,

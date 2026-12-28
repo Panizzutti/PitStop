@@ -71,9 +71,35 @@ data class StopBatch(
     val seen: List<Long> = emptyList(),
     val hits: List<PhotoHit> = emptyList(),
     val needsReview: Boolean = false,
+    val timing: StopTiming? = null,
+    val extendedTo: Long? = null,
 ) {
     val end
-        get() = started + WINDOW
+        get() = timing?.deadline ?: extendedTo ?: (started + WINDOW)
+
+    val photoEnd
+        get() = timing?.cutoff ?: end
+
+    fun extend(): StopBatch {
+        val next = (end + 10 * 60_000L).coerceAtMost(started + MAX_MANUAL)
+        return if (timing == null) copy(extendedTo = next)
+        else copy(timing = timing.copy(deadline = next, extraUntil = next, extended = true))
+    }
+
+    fun observe(f: Fix): StopBatch {
+        val t = timing ?: return this
+        val s = stations.firstOrNull { it.id == t.site } ?: return this
+        val updated =
+            t.observe(started, s, f, purchases.isNotEmpty() && odometers.any { it.verifiedOdo })
+        return if (t == updated) this else copy(timing = updated)
+    }
+
+    fun scanned(id: Long, taken: Long, hit: PhotoHit?): StopBatch =
+        copy(
+            seen = seen + id,
+            hits = hits + listOfNotNull(hit),
+            timing = if (hit != null) timing?.photo(started, taken) else timing,
+        )
 
     val purchases
         get() = hits.map { it.receipt }.filter { it.odometer == null }
@@ -98,7 +124,7 @@ data class StopBatch(
         }
     }
 
-    // The driver can be back on the road by the time the 20-minute window closes.
+    // The driver can be back on the road by the time the photo window closes.
     // Compare each timestamped reading with the odometer at the pump, allowing for
     // display rounding and the distance that could have been driven in between.
     private fun agreesWithOdometer(log: Summary, km: Double): Boolean {

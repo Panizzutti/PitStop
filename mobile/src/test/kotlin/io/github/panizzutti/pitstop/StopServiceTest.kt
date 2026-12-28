@@ -43,6 +43,78 @@ class StopServiceTest {
     }
 
     @Test
+    fun aSavedStopTrainsOnlyThisPhoneAndResetCannotReviveOldVisits() = runBlocking {
+        val app = RuntimeEnvironment.getApplication() as GarageApp
+        app.store.open()
+        val vehicle = Vehicle("v1", "Test Garage")
+        app.store.edit { Book(vehicles = listOf(vehicle)) }
+        app.store.select(vehicle.id)
+        val watch = app.watch
+        val now = System.currentTimeMillis()
+        val start = now - 7 * 60_000
+        val day = Instant.ofEpochMilli(start).atZone(ZoneId.systemDefault()).toLocalDate()
+        val s =
+            Station(
+                "11",
+                "Example",
+                "",
+                45.0,
+                10.0,
+                listOf(Price("Gasolio", 2099, true)),
+                day.toString(),
+            )
+        val timing = StopTiming.start(s.id, start, 39.0, Habits(), 12_000)
+        watch.begin(start, listOf(s), timing)
+        var stop = watch.inbox.value.active!!
+        stop =
+            stop
+                .scanned(
+                    1,
+                    start + 80_000,
+                    PhotoHit(Receipt(quantity = 20.0, total = 41.98, price = 2.099)),
+                )
+                .scanned(
+                    2,
+                    start + 120_000,
+                    PhotoHit(Receipt(odometer = 85394.0, distanceUnit = "km"), true),
+                )
+                .observe(Fix(start + 220_000, 45.003, 10.0, 12f, 12f))
+                .observe(Fix(start + 240_000, 45.005, 10.0, 12f, 12f))
+        watch.update(stop)
+        assertEquals("saved", watch.finish(false))
+        val visit = watch.inbox.value.visits.single()
+        assertTrue(visit.filled)
+        assertEquals(220, visit.duration)
+        assertEquals(120, visit.photoDelay)
+        assertEquals(50, visit.offset)
+        assertTrue(watch.habits(s.id, now).expected < WINDOW)
+        val restored = Watch(app)
+        restored.open()
+        assertEquals(visit, restored.inbox.value.visits.single())
+        assertFalse(
+            codec
+                .encodeToString(Book.serializer(), app.store.state.value.book)
+                .contains("photoDelay")
+        )
+        restored.begin(now, listOf(s), timing.copy(nearAt = now, deadline = now + WINDOW))
+        restored.update(
+            restored.inbox.value.active!!.scanned(3, now, PhotoHit(Receipt(total = 42.0)))
+        )
+        restored.finish(true)
+        val pending = restored.inbox.value.pending.single()
+        restored.forget(vehicle.id)
+        restored.dismiss(pending.id, s.id)
+        assertTrue(restored.inbox.value.visits.isEmpty())
+        assertEquals(Habits(), restored.habits(s.id, now))
+        assertEquals(1, app.store.state.value.book.fills.size)
+        restored.begin(now, listOf(s), timing.copy(nearAt = now, deadline = now + WINDOW))
+        restored.skip(restored.inbox.value.active!!.id, now + 25_000)
+        assertFalse(restored.inbox.value.visits.single().filled)
+        restored.prune(emptySet())
+        assertTrue(restored.inbox.value.visits.isEmpty())
+    }
+
+    @Test
     fun foregroundServiceAutomaticallyClosesExpiredWindowWithoutFinishAction() = runBlocking {
         val app = RuntimeEnvironment.getApplication() as GarageApp
         app.store.open()

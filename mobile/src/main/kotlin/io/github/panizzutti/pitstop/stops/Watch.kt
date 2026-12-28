@@ -21,7 +21,10 @@ data class Inbox(
     val active: StopBatch? = null,
     val pending: List<StopBatch> = emptyList(),
     val places: List<Station> = emptyList(),
+    val visits: List<Visit> = emptyList(),
 )
+
+internal data class CameraPhoto(val id: Long, val at: Long)
 
 class Watch(private val app: GarageApp) {
     private val lock = Mutex()
@@ -35,7 +38,7 @@ class Watch(private val app: GarageApp) {
     suspend fun open() =
         withContext(Dispatchers.IO) {
             lock.withLock {
-                if (file.baseFile.exists())
+                if (file.baseFile.exists() || File(file.baseFile.path + ".bak").exists())
                     _inbox.value = codec.decodeFromString<Inbox>(file.readFully().decodeToString())
             }
         }
@@ -68,16 +71,79 @@ class Watch(private val app: GarageApp) {
     }
 
     suspend fun removePlace(id: String) = change { old ->
-        old.copy(places = old.places.filterNot { it.id == id })
+        old.copy(
+            places = old.places.filterNot { it.id == id },
+            visits = old.visits.filterNot { it.site == id },
+        )
     }
 
     fun nearbyPlaces(lat: Double, lon: Double) = Stations("", inbox.value.places).nearby(lat, lon)
 
-    suspend fun dismiss(id: String) = change { old ->
-        old.copy(pending = old.pending.filterNot { it.id == id })
+    val adaptive
+        get() = app.settings.getBoolean("adaptiveStops", true)
+
+    internal fun habits(site: String, now: Long): Habits {
+        val garage = app.store.state.value
+        val car = garage.car?.id ?: return Habits()
+        val since = app.settings.getLong("visitReset.$car", 0L)
+        val previous =
+            garage.book.fills
+                .asSequence()
+                .filter {
+                    it.car == car && it.stationId == site && (since == 0L || (it.at ?: 0L) > since)
+                }
+                .map { it.stop.ifEmpty { it.id } }
+                .distinct()
+                .take(2)
+                .count()
+        return Habits.from(inbox.value.visits.recent(car, now), site, previous)
     }
 
-    suspend fun begin(time: Long, stations: List<Station>) {
+    private fun Inbox.record(visit: Visit?) =
+        if (visit == null || !adaptive) visits
+        else visits.remember(visit, System.currentTimeMillis())
+
+    suspend fun dismiss(id: String, savedAt: String? = null) = change { old ->
+        val batch = old.pending.firstOrNull { it.id == id }
+        val visit = if (savedAt == null) null else batch?.visit(System.currentTimeMillis(), savedAt)
+        old.copy(pending = old.pending.filterNot { it.id == id }, visits = old.record(visit))
+    }
+
+    suspend fun skip(id: String, now: Long) = change { old ->
+        val stop = old.active?.takeIf { it.id == id } ?: return@change old
+        val t = stop.timing
+        val visit =
+            if (t != null && t.remember && stop.stations.size == 1)
+                Visit(
+                    stop.car,
+                    t.site,
+                    stop.started / DAY_MS,
+                    ((now - stop.started).coerceIn(0, MAX_MANUAL) / 1000).toInt(),
+                    0,
+                    t.offset,
+                    false,
+                )
+            else null
+        old.copy(active = null, visits = old.record(visit))
+    }
+
+    suspend fun forget(car: String) = change { old ->
+        app.settings.edit().putLong("visitReset.$car", System.currentTimeMillis()).apply()
+        fun StopBatch.forgetVisit() =
+            if (this.car == car) copy(timing = timing?.copy(remember = false)) else this
+        old.copy(
+            visits = old.visits.filterNot { it.car == car },
+            active = old.active?.forgetVisit(),
+            pending = old.pending.map { it.forgetVisit() },
+        )
+    }
+
+    suspend fun prune(cars: Set<String>) = change { old ->
+        val day = System.currentTimeMillis() / DAY_MS
+        old.copy(visits = old.visits.filter { it.car in cars && day - it.day in 0L until 90L })
+    }
+
+    suspend fun begin(time: Long, stations: List<Station>, timing: StopTiming? = null) {
         val car = app.store.state.value.car ?: return
         val prefs = app.settings
         val active =
@@ -90,6 +156,7 @@ class Watch(private val app: GarageApp) {
                         .toLocalDate()
                         .toString(),
                 stations = stations,
+                timing = timing,
                 limit = prefs.getInt("limit", 10).coerceIn(2, 50),
                 full = prefs.getBoolean("autoFull", true),
                 auto = prefs.getBoolean("autoSave", true),
@@ -98,7 +165,14 @@ class Watch(private val app: GarageApp) {
     }
 
     suspend fun update(active: StopBatch) = change {
-        if (it.active?.id == active.id) it.copy(active = active) else it
+        if (it.active?.id != active.id) it
+        else {
+            val next =
+                if (it.active.timing?.remember == false)
+                    active.copy(timing = active.timing?.copy(remember = false))
+                else active
+            it.copy(active = next)
+        }
     }
 
     suspend fun finish(reviewOnly: Boolean): String {
@@ -124,6 +198,15 @@ class Watch(private val app: GarageApp) {
             else
                 old.copy(
                     active = null,
+                    visits =
+                        if (reviewOnly) old.visits
+                        else
+                            old.record(
+                                old.active.visit(
+                                    System.currentTimeMillis(),
+                                    if (saved) batch.matchingStation()?.id else null,
+                                )
+                            ),
                     pending =
                         if (!saved && batch.hasContent()) listOf(batch) + old.pending
                         else old.pending,
@@ -151,7 +234,7 @@ class Watch(private val app: GarageApp) {
      * Query only recent local camera photos. Images, OCR text, media URIs and per-image location
      * data never enter the synchronized log.
      */
-    fun photos(stop: StopBatch): List<Long> {
+    internal fun photos(stop: StopBatch): List<CameraPhoto> {
         val media = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         val id = MediaStore.Images.Media._ID
         val taken = MediaStore.Images.Media.DATE_TAKEN
@@ -163,7 +246,7 @@ class Watch(private val app: GarageApp) {
         val args = arrayOf((stop.started / 1000).toString(), (stop.end / 1000).toString())
         val pending = if (Build.VERSION.SDK_INT >= 29) " AND is_pending=0" else ""
         val fields = arrayOf(id, taken, added, dir)
-        val found = mutableListOf<Long>()
+        val found = mutableListOf<CameraPhoto>()
         app.contentResolver
             .query(
                 media,
@@ -183,15 +266,15 @@ class Watch(private val app: GarageApp) {
                     val at = cursor.getLong(1).takeIf { it > 0 } ?: cursor.getLong(2) * 1000
                     if (
                         at < stop.started - 999 ||
-                            at > stop.end ||
+                            at > stop.photoEnd ||
                             at > System.currentTimeMillis() + 2000
                     )
                         continue
-                    found += cursor.getLong(0)
+                    found += CameraPhoto(cursor.getLong(0), at)
                 }
             }
         return found
-            .filterNot { it in stop.seen }
+            .filterNot { it.id in stop.seen }
             .take((stop.limit - stop.seen.size).coerceAtLeast(0))
             .asReversed()
     }

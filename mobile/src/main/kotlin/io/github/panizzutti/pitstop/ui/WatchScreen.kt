@@ -50,6 +50,8 @@ fun WatchSettings() {
     var full by remember { mutableStateOf(prefs.getBoolean("autoFull", true)) }
     var live by remember { mutableStateOf(prefs.getBoolean("livePrices", false)) }
     var confirm by remember { mutableStateOf(false) }
+    var adaptive by remember { mutableStateOf(watch.adaptive) }
+    var skip by remember(active?.id) { mutableStateOf(false) }
     var denied by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(active?.started) {
@@ -128,13 +130,7 @@ fun WatchSettings() {
         }
         if (active != null) {
             Tile {
-                val left = ((active.end - now) / 1000).coerceIn(0, 1200)
-                Caption(t("Photography window", "Finestra foto"), Mint)
-                Txt("%02d:%02d".format(left / 60, left % 60), 28, Mint, FontWeight.ExtraBold)
-                LinearProgressIndicator(
-                    progress = { left / 1200f },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                WindowStatus(active, now)
                 Txt(
                     active.stations.firstOrNull()?.name ?: t("Manual stop", "Sosta manuale"),
                     16,
@@ -152,11 +148,29 @@ fun WatchSettings() {
                         " " +
                         active.hits.size
                 )
-                if (running)
+                if (running) {
                     Primary(t("Finish now", "Concludi adesso"), Icons.Rounded.DoneAll) {
                         StopService.action(u.app, "FINISH")
                     }
-                else
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (active.end < active.started + MAX_MANUAL && now < active.end)
+                            Secondary(
+                                "+ 10 min",
+                                Icons.Rounded.MoreTime,
+                                Modifier.weight(1f),
+                                Blue,
+                            ) {
+                                StopService.action(u.app, "EXTEND")
+                            }
+                        Secondary(
+                            t("Skip stop", "Salta sosta"),
+                            modifier = Modifier.weight(1f),
+                            tint = Muted,
+                        ) {
+                            skip = true
+                        }
+                    }
+                } else
                     Secondary(
                         t("Move to review", "Sposta in verifica"),
                         modifier = Modifier.fillMaxWidth(),
@@ -166,12 +180,16 @@ fun WatchSettings() {
             }
         } else if (running)
             Secondary(
-                t("Start a 20-minute window", "Avvia finestra di 20 minuti"),
+                t("Manual stop · 20 minutes", "Sosta manuale · 20 minuti"),
                 Icons.Rounded.Timer,
                 Modifier.fillMaxWidth(),
             ) {
                 StopService.action(u.app, "MANUAL")
             }
+        AdaptiveSettings(adaptive, active != null) {
+            adaptive = it
+            prefs.edit { putBoolean("adaptiveStops", it) }
+        }
         if (u.inbox.pending.isNotEmpty()) {
             Caption(t("To review", "Da verificare"), Coral)
             u.inbox.pending.forEach { batch ->
@@ -208,8 +226,8 @@ fun WatchSettings() {
             )
             Hint(
                 t(
-                    "Only new camera shots from the 20-minute window. Changes apply to the next stop.",
-                    "Solo nuovi scatti della fotocamera nei 20 minuti. Le modifiche valgono dalla prossima sosta.",
+                    "Only new camera shots from the stop. Changes apply to the next stop.",
+                    "Solo i nuovi scatti della fotocamera durante la sosta. Le modifiche valgono dalla prossima sosta.",
                 )
             )
             HorizontalDivider(color = Line)
@@ -252,8 +270,8 @@ fun WatchSettings() {
             Caption("MIMIT · Italia", Mint)
             Hint(
                 t(
-                    "After at least 20 seconds at low speed within 125 m of a listed station, take one photo per fuel and one of the total odometer. PitStop reads them locally and groups them at the end of 20 minutes.",
-                    "Dopo almeno 20 secondi a bassa velocità entro 125 m da un impianto censito, scatta una foto per carburante e una del contachilometri totale. PitStop le legge sul telefono e le raggruppa al termine dei 20 minuti.",
+                    "At the pump, take one photo per fuel and one of the total odometer. PitStop checks the photos on this device and groups them when the stop ends.",
+                    "Alla pompa scatta una foto per carburante e una del contachilometri totale. PitStop le legge sul telefono e le raggruppa alla chiusura della sosta.",
                 )
             )
             Hint(
@@ -271,12 +289,31 @@ fun WatchSettings() {
             }
         }
     }
+    if (skip && active != null)
+        Confirm(
+            t("Skip this stop?", "Saltare questa sosta?"),
+            t(
+                "PitStop discards this draft and keeps monitoring. Original photos stay in your gallery.",
+                "PitStop scarterà questa bozza e continuerà il rilevamento. Le foto restano in galleria.",
+            ),
+            t("Skip stop", "Salta sosta"),
+            { skip = false },
+            true,
+        ) {
+            StopService.action(u.app, "SKIP")
+        }
     if (confirm)
         Confirm(
             t("Enable detection?", "Attivare il rilevamento?"),
             t(
-                "While enabled, PitStop uses precise location in the background with an ongoing notification. Android requires photo access to read new camera shots. Only the stop window is scanned. Photos and your route are not saved by PitStop. You can stop at any time.",
-                "PitStop userà la posizione precisa in background con una notifica permanente. Android richiede accesso alle foto per leggere i nuovi scatti. L’analisi è limitata alla finestra della sosta. PitStop non archivia foto o percorsi. Puoi interrompere quando vuoi.",
+                "PitStop uses precise background location with a notification and reads new camera photos only during stops. It stores no route or photo copies. You can stop at any time." +
+                    if (adaptive)
+                        " Adaptive mode remembers up to 48 station visits per vehicle for 90 days on this phone."
+                    else "",
+                "PitStop usa la posizione precisa in background con una notifica e legge i nuovi scatti solo durante la sosta. Non archivia percorsi né copie delle foto. Puoi interrompere quando vuoi." +
+                    if (adaptive)
+                        " La modalità intelligente conserva su questo telefono fino a 48 soste per veicolo per 90 giorni."
+                    else "",
             ),
             t("Continue", "Continua"),
             { confirm = false },
@@ -656,7 +693,10 @@ fun Review(id: String) {
                     u.app.store.edit { b ->
                         if (b.fills.any { it.stop == id }) b else b.copy(fills = b.fills + entries)
                     }
-                    u.app.watch.dismiss(id)
+                    u.app.watch.dismiss(
+                        id,
+                        batch.stations.getOrNull(selected)?.takeIf { it.name == station }?.id,
+                    )
                     u.switch(Page.LOG)
                     u.message(t("Stop saved", "Sosta salvata"))
                 }

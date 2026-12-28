@@ -110,7 +110,7 @@ The [consumption tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/C
 
 For a reproducible blend test, open the demo and select **HVO & diesel**. Replace the amount with 40 L. At 30%, expect 12.00 L HVO and 28.00 L diesel. Use **Find a station → Mix 30/70**, tap a station, then choose **Use both prices**. Review and save the two quantities. Check both share a station and close a single interval. Leave the demo to discard the simulated changes.
 
-Version 1.1.1 passed all 63 Android tests with the private fixtures present. A build from the published sources can run 61 tests and skips the two that need external fixtures. The following checks used the signed app on Android emulators.
+Version 1.2.0 passed all 73 Android tests with the private fixtures present. A build from the published sources can run 71 tests and skips the two that need external fixtures. The following checks used signed builds from the 1.1 and 1.2 series on Android emulators.
 
 | Check | Result |
 | --- | --- |
@@ -147,11 +147,23 @@ Connect from PitStop within 30 minutes of the fill. The emulator stays at the pu
 
 The optional number after `--refuel` is the waiting time in seconds. Use `--refuel 15` for a quicker start. This is a local sensor simulation. Recording a trip in your real vehicle profile would change your log.
 
+### Adaptive stops in 1.2.0
+
+The [timing tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/AdaptiveStopTest.kt) replay position sequences with a simulated clock. They cover a slow drive past a station, two nearby pumps that swap order, repeated stops without a purchase, sparse history, a stop over 40 minutes, GPS jumps and signal loss, confirmed departure, return to the pump and manual extensions. The [service tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/StopServiceTest.kt) exercise persistence and forgetting history per vehicle. The [UI tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/UiTest.kt) check the timing controls and the long-stop view with synthetic data.
+
+For a manual check, start detection while stationary at a test station, leave **Adaptive window** enabled and use the normal camera. With the app in the background, take a pump photo, an unrelated picture and an odometer photo. Verify **Photos checked** and **Relevant** separately. Leave the station safely and check the result only once parked again. A new visit should appear after a verified save. Check **Forget stop history** clears the visit and leaves the fill-up intact.
+
+On the signed 1.2.0 build, the Android 9 emulator detected the test station with no timing history. Three of four pictures were relevant. The first position away from the pump was recorded at 78 seconds. Once departure was confirmed, the 20-minute deadline changed to 176 seconds. At 176.9 seconds the app had saved both products in one visit at 85,394 km for €83.56. Only one line closed the tank. The learned visit had a duration of 78 seconds and a last useful picture 32 seconds from arrival. The next visit at that station began with an estimate of 945 seconds (15 minutes 45 seconds). Adding ten minutes changed the deadline by 600 seconds. After **Skip stop**, the driver remained parked for 45 seconds. The window stayed closed, one non-fuel visit was recorded and the two earlier purchases were unchanged.
+
+Installing over 1.1.1 retained the log on Android 9 and 17. On Android 9 the 9 km trip still showed 0.54 L and the same blend. On Android 17 the emulator reconnected over TCP, recorded new readings and showed saved particulate filter measurements after disconnection. Tests with simulated sensors do not establish compatibility with a specific car or ECU.
+
 ### Automatic stops and location time in 1.1.1
 
 The [location check](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/stops/LocationClock.kt) uses [Android elapsed realtime](https://developer.android.com/reference/android/location/Location#getElapsedRealtimeNanos()) to measure the age of a fix. It converts the result to the phone’s time for comparison with camera and OBD timestamps. One Android 9 emulator supplied GPS timestamps an hour behind its own clock. The [service tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/StopServiceTest.kt) cover both clock offsets and genuinely stale fixes.
 
 The [stop tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/StopsTest.kt) include an OBD recording spanning the stop, a trip after departure, inconsistent readings and an implausible odometer jump. The odometer at the pump is checked at the time of the stop, even if the driver leaves while the photo window is still active.
+
+On the signed 1.1.1 APK the Android 9 emulator ran a full 20-minute background stop with OBD connected. Three of four synthetic camera pictures matched. PitStop saved two products at 85,394 km after 20 minutes and 13 seconds, exactly one full tank and €83.56 total. The simulated ECU had already reached 85,403 km. The trip screen showed 9 km and 0.54 L and the calculator suggested 0.16 L HVO and 0.38 L diesel.
 
 ### Tested on 1.0.1
 

@@ -11,7 +11,7 @@
 3. Con **Prova la demo** puoi esplorare il garage di esempio e provare la scansione senza toccare il tuo registro. Apri **OBD-II**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Per aggiornare PitStop alla **1.1.1**, crea un backup da **Altro → Importa ed esporta**, apri il nuovo APK e scegli **Aggiorna**. Se sincronizzi con un server 1.0, [aggiorna prima il server](../server/README.md#upgrading-from-10) e gli altri telefoni collegati.
+Per aggiornare PitStop alla **1.2.0**, crea un backup da **Altro → Importa ed esporta**, apri il nuovo APK e scegli **Aggiorna**. Se sincronizzi con un server 1.0, [aggiorna prima il server](../server/README.md#upgrading-from-10) e gli altri telefoni collegati.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
@@ -79,13 +79,34 @@ Da fermo apri **Altro → Rileva rifornimenti**. La funzione è disattivata all�
 1. Imposta il limite **N** per le foto, da 2 a 50. Per due carburanti e il contachilometri servono almeno tre foto. Il valore iniziale è 10.
 2. Se fai spesso rabbocchi, disabilita **Considera pieno completo**. Per verificare sempre le voci prima del salvataggio, disattiva **Salva soste verificate**.
 3. Attiva il rilevamento con l’app aperta. Consenti posizione precisa, notifiche e accesso a tutte le foto. La selezione limitata di Android esclude le nuove foto. La prima volta serve una connessione per scaricare l’elenco nazionale.
-4. La notifica indica che il rilevamento è attivo. PitStop cerca una sosta di almeno 20 secondi a bassa velocità entro 125 m da un impianto censito. Quando si apre la finestra, usa la normale fotocamera e scatta **una foto per prodotto e una del contachilometri totale**. Ad esempio, gasolio, HVO e ODO.
-5. PitStop legge sul telefono fino a N nuovi scatti della fotocamera nel periodo di 20 minuti. Puoi anche premere **Concludi adesso**. Le voci con importi coerenti, un solo chilometraggio attendibile e corrispondenze univoche vengono salvate insieme. Tutte le voci della sosta hanno lo stesso chilometraggio. Controlla **Da verificare** quando un dato è ambiguo o manca una foto.
-6. Per una sosta singola puoi premere **Avvia finestra di 20 minuti** durante il monitoraggio. Se manca un distributore o viaggi all’estero, da fermo usa **I miei impianti → Aggiungi qui**. Le coordinate restano nel telefono. Per questi impianti dovrai confermare i prodotti. Se non ci sono foto riconosciute, registra l’acquisto con **+**. Android, il risparmio energetico, il GPS o una fotocamera che salva in una cartella diversa possono ritardare o impedire il rilevamento. Dopo un riavvio o un arresto forzato verifica che la notifica sia presente.
+4. Quando compare la notifica, PitStop confronta più posizioni consecutive vicino ai distributori. Usa la fotocamera del telefono per scattare **una foto per carburante e una del contachilometri totale**. Ad esempio, gasolio, HVO e ODO. Se fai la prima foto mentre PitStop sta ancora verificando che tu sia fermo, l’app la cerca a partire dal primo rilevamento della sosta.
+5. PitStop legge sul telefono fino a N nuovi scatti. A fine sosta salva insieme le voci con importi coerenti, un solo chilometraggio attendibile e corrispondenze univoche. Controlla **Da verificare** quando un dato è ambiguo o manca una foto. Se non ci sono foto riconosciute, registra l’acquisto con **+**.
+
+### Finestra intelligente
+
+Quando attivi il rilevamento, trovi **Finestra intelligente** già selezionata. La prima stima è di 20 minuti. PitStop osserva i tuoi tempi per quell’auto e, dopo almeno due rifornimenti nello stesso posto, dà priorità alle abitudini presso quel distributore. Tiene conto anche di quando scatti l’ultima foto utile.
+
+| Cosa succede | Cosa fa PitStop |
+| --- | --- |
+| Passi vicino a una pompa o ti fermi spesso senza fare carburante | Verifica velocità, precisione e spostamento tra le posizioni. Le soste senza rifornimento lo rendono più prudente in quel punto. |
+| C’è coda o fai una pausa lunga prima delle foto | Se resti vicino e le letture sono incomplete, prolunga la finestra, fino a 90 minuti in automatico. Dopo le foto lascia tempo per il secondo prodotto. |
+| Riparti subito | Cerca conferma da più posizioni distanti. Attende che Android finisca di indicizzare le foto della sosta ed esclude i nuovi scatti in viaggio. Se torni alla pompa in tempo, riprende la stessa sosta. |
+| Il GPS salta o scompare | Un punto isolato non chiude la sosta. Se il segnale non torna, resta la scadenza indicata sullo schermo. |
+
+Da fermo puoi usare **+ 10 min** per includere altri scatti, fino a due ore dall’arrivo, **Concludi adesso** per elaborare le foto o **Salta sosta** se non hai fatto carburante. Disattiva **Finestra intelligente** per tornare ai 20 minuti fissi dalla prossima sosta. Per una singola finestra a tempo, durante il monitoraggio scegli **Sosta manuale · 20 minuti**.
+
+<p align="center">
+  <img src="screens/smart-long-it.webp" width="36%" alt="Sosta lunga, tempo rimanente e comandi di chiusura o proroga">
+  <img src="screens/smart-history-it.webp" width="36%" alt="Storico delle soste e stima per il veicolo">
+</p>
+
+**Storico soste** rimane sul telefono. Le ultime posizioni GPS servono in memoria per capire se sei fermo. Lo storico conserva per ogni auto fino a 48 soste degli ultimi 90 giorni, con identificativo dell’impianto, giorno, durata, ritardo dell’ultima foto utile, distanza approssimata a 25 m ed esito. **Cancella storico soste** azzera l’apprendimento per l’auto selezionata e lascia intatti registro, foto e viaggi. Lo storico non viene esportato né sincronizzato.
+
+Se manca un distributore o viaggi all’estero, da fermo usa **I miei impianti → Aggiungi qui**. Le coordinate restano nel telefono. Per questi impianti dovrai confermare i prodotti. Android, il risparmio energetico, il GPS o una fotocamera che salva in una cartella diversa possono ritardare o impedire il rilevamento. Dopo un riavvio o un arresto forzato verifica che la notifica sia presente.
 
 L’app usa i [dati aperti del MIMIT](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti). Il confronto avviene sul telefono. **Verifica prezzi in tempo reale** interroga [Osservaprezzi](https://carburanti.mise.gov.it/ospzSearch/) e comunica gli ID degli impianti vicini al Ministero. Questi ID possono rivelare la zona della sosta. L’opzione è disattivata all’inizio. I prezzi pubblicati possono differire da quelli effettivi. PitStop conserva i nomi commerciali, ad esempio Gasolio e HVOlution.
 
-**Se riparti durante i 20 minuti**, la lettura del contachilometri fotografata rimane quella della sosta. Le letture OBD successive aggiornano i chilometri percorsi da quel pieno. Per esempio, con 85.394 km alla pompa e 85.403 km alla fine del tragitto, il rifornimento resta a 85.394 km e la home mostra 9,0 km percorsi. Se l’ordine delle letture o la distanza è incoerente con il tempo trascorso, la sosta resta da confermare.
+**Se riparti prima del salvataggio**, la lettura del contachilometri fotografata rimane quella della sosta. Le letture OBD successive aggiornano i chilometri percorsi da quel pieno. Per esempio, con 85.394 km alla pompa e 85.403 km alla fine del tragitto, il rifornimento resta a 85.394 km e la home mostra 9 km percorsi. Se l’ordine delle letture o la distanza è incoerente con il tempo trascorso, la sosta resta da confermare.
 
 ## Collegare l’auto
 
@@ -108,6 +129,6 @@ Per la versione 130 CV con centralina Bosch MD1CS003, apri **OBD-II → DPF e fu
 
 ## Backup e riconoscimento
 
-**Altro → Importa ed esporta → Crea backup** salva veicoli, rifornimenti, spese, letture del contachilometri, distanze GPS e sessioni OBD in un file JSON leggibile. Tienilo al sicuro. Il ripristino sostituisce il registro dopo conferma. Le foto, le coordinate degli impianti salvati, le soste in attesa, il token e le preferenze non sono inclusi. Disinstallare l’app cancella i dati locali.
+**Altro → Importa ed esporta → Crea backup** salva veicoli, rifornimenti, spese, letture del contachilometri, distanze GPS e sessioni OBD in un file JSON leggibile. Tienilo al sicuro. Il ripristino sostituisce il registro dopo conferma. Le foto, le coordinate degli impianti salvati, le soste in attesa, lo storico delle soste, il token e le preferenze non sono inclusi. Disinstallare l’app cancella i dati locali.
 
 Il lettore di display e l’OCR sono inclusi. Se il telefono supporta [Gemini Nano](https://developers.google.com/ml-kit/genai/prompt/android), **Altro** ne mostra lo stato e l’eventuale download. Il modello lavora sul testo OCR delle scansioni manuali. Per usare i modelli OpenAI imposta il [server personale](../server/README.md), poi scegli l’analisi online per la singola foto. Servono un’API key sul server e un account API con fatturazione. Il rilevamento automatico delle soste resta locale.

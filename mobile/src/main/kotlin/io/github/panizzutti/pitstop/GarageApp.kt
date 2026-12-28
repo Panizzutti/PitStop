@@ -4,7 +4,7 @@ import android.app.Application
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.Link
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.*
 
 class GarageApp : Application() {
     val store by lazy { Store(this) }
@@ -26,6 +26,13 @@ class GarageApp : Application() {
         scope.launch {
             runCatching { watch.open() }.onFailure { watch.status.value = "error" }
             store.open()
+            store.state
+                .filter { it.ready && !it.failed }
+                .map { state -> state.book.vehicles.map { it.id }.toSet() }
+                .distinctUntilChanged()
+                .collect { cars ->
+                    runCatching { watch.prune(cars) }.onFailure { watch.status.value = "error" }
+                }
         }
     }
 }

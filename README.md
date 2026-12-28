@@ -6,7 +6,7 @@ Fuel log, mileage tracker, station map and OBD-II history for Android. Use it en
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.1.1** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.2.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
@@ -57,11 +57,22 @@ Search and price matching use the downloaded Italian directory. The background m
 **Automatic stops.** Open **More → Fuel stop detection** while parked. Enable monitoring and grant precise location, notifications and full photo access. This is optional and off by default. You'll see an ongoing notification. A first connection downloads Italy’s station directory. For an unlisted station or a trip abroad, choose **My stations → Add at my location** while parked there. Coordinates stay on the phone. For these stops you confirm the fuel manually.
 
 1. Choose how many new camera shots to check per stop. The default is 10, configurable from 2 to 50. For diesel, HVO and the odometer, choose at least 3.
-2. PitStop looks for a low-speed stop of at least 20 seconds within 125 m of a listed or saved station. When the 20-minute window opens, use your normal camera. Take **one picture per fuel and one of the total odometer**. If the station is missing, start a window manually while monitoring is active.
+2. With **Adaptive window** enabled, PitStop checks several recent positions near a listed or saved station. Use your normal camera. Take **one picture per fuel and one of the total odometer**. If you take a photo while PitStop is checking that you have stopped, it can pick it up from the first qualifying position.
 3. At the end of the window, or after **Finish now**, PitStop groups the purchases at the same mileage. If you leave the station with OBD recording, PitStop keeps the dashboard reading from the photo and counts the drive home toward the next tank. Automatic saving requires consistent totals, one reliable odometer reading, one station and a unique fuel match for each price. Ambiguous readings are kept for review. If nothing is recognized, use manual entry.
 4. Turn off **Save verified stops** to review everything. Turn off **Assume full tank** if you usually top up. With diesel and HVO going into one tank, only the last purchase closes the full-tank interval.
 
-<img align="right" src="docs/screens/stops.webp" alt="Optional detection, camera limit and saving preferences" width="216">
+<img align="right" src="docs/screens/stops.webp" alt="Fuel stop detection, timing and photo settings" width="216">
+
+### How the window adapts
+
+The initial estimate is 20 minutes. PitStop learns how long stops take for your vehicle, including how late you take the last relevant photo. After two verified fills at the same station, it gives priority to your routine there.
+
+- **Short stop.** After several positions confirm departure, PitStop gives Android time to index photos taken during the stop. It excludes later photos taken on the road. Returning to the pump in time reopens the same window.
+- **Long stop.** Staying nearby with missing readings extends the window up to 90 minutes automatically. A late picture leaves extra time for the second product. A single GPS jump does not close the window. If the signal disappears, the displayed deadline applies.
+- **Parking nearby.** Choose **Skip stop** if you didn’t refuel. After repeated stops without a purchase, PitStop waits for stronger evidence that you have stopped at that station.
+- **Manual control.** While parked, use **+ 10 min** to add time up to two hours from arrival, or **Finish now**. Choose **Manual stop · 20 minutes** to start a timed window. Turn off **Adaptive window** to use a fixed 20 minutes for future stops.
+
+**Stop history** stays on this device. The recent GPS positions used for detection are held in memory. Up to 48 visits per vehicle from the last 90 days include station ID, day, duration, time to the last useful photo, distance from the station rounded to 25 m, and whether you refuelled. **Forget stop history** resets learning for this vehicle while keeping the logbook, trips and photos. [View both examples in the guide](docs/Guida.md#finestra-intelligente).
 
 Station matching uses [MIMIT open data](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti) and preserves commercial names such as Gasolio, HVO and HVOlution. It also checks other listed products. The daily snapshot may lag pump prices. The optional live check sends nearby station IDs to [Osservaprezzi](https://carburanti.mise.gov.it/ospzSearch/), which can reveal the area. A price alone never establishes which fuel you bought.
 
@@ -96,7 +107,7 @@ During an active connection, the app polls for readings and stores a sample roug
 - The bundled seven-segment reader and Latin-script OCR work on the phone. For manual scans, supported devices can use [Gemini Nano](https://developers.google.com/ml-kit/genai/prompt/android) to interpret OCR text. Check model availability under **More**.
 - Optional [OpenAI image reading](https://developers.openai.com/api/docs/guides/images-vision) works inside the app through your private server. Choose it separately for each photo. It requires a server-side API key and may incur API charges. Local reading takes over if the service fails. **Background scans always run locally.**
 - The logbook lives in the app's private SQLite database. The review queue holds extracted readings and station candidates on the device. PitStop does not keep a copy of the scanned image in the logbook or record your route. Original photos stay wherever your camera saved them.
-- Use **More → Import & export → Save a backup** before reinstalling, merging or restoring. JSON contains all vehicles, entries, mileage checkpoints and OBD sessions. Restoration replaces local records after confirmation. Photos, saved station coordinates, pending stops, settings and credentials are excluded. Exported JSON and CSV files are readable, so keep them private.
+- Use **More → Import & export → Save a backup** before reinstalling, merging or restoring. JSON contains all vehicles, entries, mileage checkpoints and OBD sessions. Restoration replaces local records after confirmation. Photos, saved station coordinates, stop history, pending stops, settings and credentials are excluded. Exported JSON and CSV files are readable, so keep them private.
 
 ## Optional server
 

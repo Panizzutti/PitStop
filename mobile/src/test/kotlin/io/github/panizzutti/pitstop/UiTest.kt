@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
+import io.github.panizzutti.pitstop.stops.*
 import io.github.panizzutti.pitstop.ui.*
 import java.io.File
 import org.junit.*
@@ -172,6 +173,82 @@ class UiTest {
     }
 
     @Test
+    fun smartStopShowsLongBreakDepartureAndLocalHistory() {
+        waitForApp()
+        ui.onNodeWithText("Add a vehicle")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onAllNodes(hasSetTextAction())[0].performTextInput("Aurora GT")
+        ui.onNodeWithText("Save vehicle")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[GarageUi::class.java] }
+        ui.waitUntil(20000) { model.car != null }
+        val time = System.currentTimeMillis()
+        val vehicle = requireNotNull(model.car).id
+        val history =
+            listOf(390, 270, 120, 380, 710, 430, 325, 107, 300, 550, 480, 330).mapIndexed { i, sec
+                ->
+                Visit(vehicle, "1", time / DAY_MS - i, sec, sec - 40, 25, i != 2 && i != 7)
+            }
+        val label = Station("1", "Aurora · Torino", "", 45.0, 7.63)
+        val begin = time - 25 * 60_000
+        val policy =
+            StopTiming.start("1", begin, 22.0, Habits.from(history, "1"), 12_000)
+                .copy(nearAt = time, deadline = time + 8 * 60_000, extended = true)
+        val batch =
+            StopBatch(
+                car = vehicle,
+                started = begin,
+                date = "2026-03-10",
+                stations = listOf(label),
+                limit = 10,
+                full = true,
+                auto = true,
+                timing = policy,
+                seen = listOf(1, 2),
+            )
+        ui.runOnIdle {
+            model.language(true)
+            model.app.watch.running.value = true
+            model.app.watch.status.value = "window"
+            model.inbox = Inbox(active = batch, visits = history)
+            model.go(Page.WATCH)
+        }
+        ui.mainClock.advanceTimeBy(7500)
+        ui.onNodeWithText("Sosta lunga", ignoreCase = true).assertExists()
+        ui.onNodeWithText("+ 10 min").assertExists()
+        capture("smart-long-it")
+        ui.runOnIdle {
+            model.inbox =
+                model.inbox.copy(
+                    active =
+                        batch.copy(
+                            timing =
+                                policy.copy(
+                                    outsideAt = time - 30_000,
+                                    departure = time - 30_000,
+                                    deadline = time + 65_000,
+                                )
+                        )
+                )
+        }
+        ui.onNodeWithText("Ripartenza rilevata", ignoreCase = true).assertExists()
+        ui.onNodeWithText("Salta sosta").performClick()
+        ui.onNodeWithText("Saltare questa sosta?").assertExists()
+        ui.onNodeWithText("Annulla").performClick()
+        ui.runOnIdle {
+            model.app.watch.running.value = false
+            model.app.watch.status.value = ""
+            model.inbox = Inbox(visits = history)
+        }
+        ui.onNodeWithText("Cancella storico soste").performScrollTo().assertExists()
+        capture("smart-history-it")
+        ui.onNodeWithText("Cancella storico soste").performClick()
+        ui.onNodeWithText("Cancellare lo storico soste?").assertExists()
+    }
+
+    @Test
     fun createVehicleAndFill() {
         waitForApp()
         ui.onNodeWithText("Add a vehicle")
@@ -214,6 +291,11 @@ class UiTest {
         ui.onNodeWithText("Fuel stop detection").performScrollTo().performClick()
         ui.mainClock.advanceTimeBy(6000)
         capture("stops-en")
+        ui.onNodeWithText("Adaptive window").performClick()
+        ui.onNodeWithText("Fixed 20 minutes", substring = true).assertExists()
+        Assert.assertFalse(model.app.watch.adaptive)
+        ui.onNodeWithText("Adaptive window").performClick()
+        Assert.assertTrue(model.app.watch.adaptive)
         ui.onNodeWithText("Detect fuel stops").performClick()
         ui.onNodeWithText("Enable detection?").assertExists()
         ui.onNodeWithText("Cancel").performClick()
