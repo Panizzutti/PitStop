@@ -48,6 +48,16 @@ fun More() {
         VehicleHeader(t("Settings", "Impostazioni"))
         Tile(padding = 13, gap = 2) {
             ActionRow(
+                t("App updates", "Aggiornamenti"),
+                u.app.updates.release?.let {
+                    t("New version", "Nuova versione") + " · " + it.versionName
+                } ?: "PitStop " + io.github.panizzutti.pitstop.BuildConfig.VERSION_NAME,
+                Icons.Rounded.SystemUpdate,
+                if (u.app.updates.release == null) Blue else Mint,
+            ) {
+                u.go(Page.UPDATES)
+            }
+            ActionRow(
                 t("Garage", "Garage"),
                 t("Manage vehicles and units", "Veicoli e unità di misura"),
                 Icons.Rounded.DirectionsCar,
@@ -281,7 +291,9 @@ fun Transfer(open: (String) -> Unit, save: (Export) -> Unit) {
 fun ImportPreview() {
     val t = LocalLang.current
     val u = LocalUi.current
-    val migration = u.csv
+    val source = u.csv
+    var names by remember(source) { mutableStateOf(source?.fuelNames.orEmpty()) }
+    val migration = remember(source, names) { source?.withFuelNames(names) }
     val backup = u.restore
     val vehicles = u.book.vehicles
     var which by remember {
@@ -315,7 +327,7 @@ fun ImportPreview() {
                     Txt(migration.vehicle.name, 20, White, FontWeight.ExtraBold)
                     Row {
                         Metric(
-                            t("New fill-ups", "Nuovi pieni"),
+                            t("New purchases", "Nuove erogazioni"),
                             fills.toString(),
                             modifier = Modifier.weight(1f),
                             tint = Mint,
@@ -331,6 +343,71 @@ fun ImportPreview() {
                             t.date(migration.fills.minOf { it.date }) +
                                 " – " +
                                 t.date(migration.fills.maxOf { it.date })
+                        )
+                    if (migration.fills.isNotEmpty()) {
+                        val levels = migration.fills.count { it.tankAfterL != null }
+                        Hint(
+                            t("Visits in file", "Soste nel file") +
+                                " · " +
+                                migration.visits +
+                                if (levels == 0) ""
+                                else
+                                    "    " +
+                                        t("Tank readings", "Livelli serbatoio") +
+                                        " · " +
+                                        levels,
+                            Mint,
+                        )
+                        val liters =
+                            migration.fills.filter { it.measure == "L" }.sumOf { it.liters }
+                        val cents = migration.fills.sumOf { it.cents ?: 0L }
+                        if (liters > 0)
+                            Hint(
+                                t.num(liters / units.liters, 3) +
+                                    " " +
+                                    units.volume +
+                                    (if (migration.fills.all { it.cents != null })
+                                        "    ·    " +
+                                            t.money(
+                                                cents,
+                                                target?.currency
+                                                    ?: currency.takeIf { it.length == 3 }
+                                                    ?: "EUR",
+                                            )
+                                    else "")
+                            )
+                        if (migration.vehicle.capacityL != null)
+                            Hint(
+                                t("Tank capacity", "Capacità serbatoio") +
+                                    " · " +
+                                    t.num(migration.vehicle.capacityL / units.liters, 2) +
+                                    " " +
+                                    units.volume
+                            )
+                        if (
+                            target?.capacityL != null &&
+                                migration.vehicle.capacityL != null &&
+                                abs(target.capacityL - migration.vehicle.capacityL) > .001
+                        )
+                            Hint(
+                                t(
+                                    "Keeping existing tank capacity",
+                                    "Mantengo la capacità già impostata",
+                                ) +
+                                    " · " +
+                                    t.num(target.capacityL / units.liters, 2) +
+                                    " " +
+                                    units.volume,
+                                Coral,
+                            )
+                    }
+                    if (migration.ignoredLevels.isNotEmpty())
+                        Hint(
+                            t(
+                                "Invalid tank reading, purchase kept. Rows ",
+                                "Livello non valido, acquisto conservato. Righe ",
+                            ) + migration.ignoredLevels.take(20).joinToString(", "),
+                            Coral,
                         )
                     if (ignored > 0)
                         Hint(t("Duplicates ignored", "Duplicati ignorati") + " · " + ignored, Coral)
@@ -351,6 +428,32 @@ fun ImportPreview() {
                             Danger,
                         )
                 }
+                if (names.isNotEmpty())
+                    Tile {
+                        Caption(t("Check fuel types", "Verifica i carburanti"), Blue)
+                        Hint(
+                            t(
+                                "Fuelio uses numeric codes. Edit the suggested names for all matching purchases.",
+                                "Fuelio usa codici numerici. Puoi cambiare il nome proposto per tutte le erogazioni con lo stesso codice.",
+                            )
+                        )
+                        val counts =
+                            remember(source) {
+                                source?.fills?.groupingBy { it.fuelioType }?.eachCount().orEmpty()
+                            }
+                        names.forEach { (code, fuelName) ->
+                            Input(
+                                fuelName,
+                                { names = names + (code to it.take(80)) },
+                                "Fuelio " +
+                                    code +
+                                    "  ·  " +
+                                    counts[code] +
+                                    if (counts[code] == 1) t(" purchase", " erogazione")
+                                    else t(" purchases", " erogazioni"),
+                            )
+                        }
+                    }
                 Choose(
                     listOf(t("New vehicle", "Nuovo veicolo")) + vehicles.map { it.name },
                     which,
@@ -377,6 +480,7 @@ fun ImportPreview() {
                     enabled =
                         !u.busy &&
                             fills + costs > 0 &&
+                            names.values.none { it.isBlank() } &&
                             (target != null || name.isNotBlank() && currency.length == 3),
                 ) {
                     val car =

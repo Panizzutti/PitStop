@@ -6,11 +6,13 @@ Fuel log, mileage tracker, station map and OBD-II history for Android. Use it en
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.3.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.4.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
-Already running PitStop? Back up the log, then open the APK and choose **Update**. If you use sync with a 1.0 server, [upgrade the server first](server/README.md#upgrading-from-10).
+Already running PitStop? Back up the garage, open the signed APK above and choose **Update**. Starting with 1.4, use **More → App updates → Check for updates**. You can enable a daily check when you open the app. PitStop downloads the APK only on request, checks its size, digest, signing certificates and version, then asks Android to confirm installation. The check uses a [public file on GitHub](downloads/update.json). Your garage stays on the phone.
+
+If you sync, [upgrade the server](server/README.md#upgrading-an-existing-server) and all your phones before sharing a 1.4 logbook.
 
 **[Guida in italiano](docs/Guida.md)** · [Optional server with Nginx](server/README.md) · [Build and test](docs/Build.md)
 
@@ -28,7 +30,19 @@ Choose **Explore demo** on the welcome screen. Tap **OBD-II**, then tap the tank
 
 No photos handy? Save a [test receipt](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) and a [test odometer](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Scan them into one draft and check for **20 L, €41.98 and 85,394 km**. [More samples](docs/Build.md#scanner-samples)
 
-Start your own garage with **Add a vehicle** or **Import from Fuelio**. Use **More → Import & export** for subsequent imports. Bring one vehicle CSV at a time and review the units, currency, dates and skipped rows. Keep your original [Fuelio CSV](https://www.fuel.io/en-US/faq/import-from-other-apps/) until you've checked the result. Attachments, recurring templates and some proprietary fields do not transfer. Numeric product codes alone may leave the fuel label blank.
+Start your own garage with **Add a vehicle** or **Import from Fuelio**. Use **More → Import & export** for subsequent imports. Bring one vehicle CSV at a time and review the units, currency, dates and skipped rows. Keep your original [Fuelio CSV](https://www.fuel.io/en-US/faq/import-from-other-apps/) until you've checked the result. Attachments, recurring templates and some proprietary fields do not transfer. The preview shows purchases, visits, level readings and editable suggestions for numeric fuel codes. A mixed visit can contain separate purchases at the same mileage, each with its own price and time.
+
+Try the [sample CSV](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/fuelio.csv) as a new vehicle. It has four purchases in three visits, 76 L, €142.60 and one partial reading. Importing it into the same vehicle a second time should show zero new entries.
+
+## Partial fill-ups
+
+Turn **Full tank** off. You can enter the fuel in the tank **before** or **after** filling. For example, 8 L left plus 20 L added gives 28 L in a 50 L tank. The calculator will suggest adding 22 L. Mileage keeps accumulating from the last full tank. Enter the tank capacity in **Garage** or import it from Fuelio. Leave the level blank if unknown.
+
+<p align="center">
+  <img src="docs/screens/fuelio-preview-it.webp" width="31%" alt="Fuelio CSV preview with editable fuel codes">
+  <img src="docs/screens/tank-before-it.webp" width="31%" alt="Entering eight litres before a partial fill">
+  <img src="docs/screens/tank-saved-it.webp" width="31%" alt="Twenty-eight litres remaining and twenty-two to refill">
+</p>
 
 ## Since the last full tank
 

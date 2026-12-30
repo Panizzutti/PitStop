@@ -1,0 +1,9 @@
+"## Vehicle"
+"Name","Description","DistUnit","FuelUnit","ConsumptionUnit","ImportCSVDateFormat","TankCount","Tank1Type","Tank1Capacity","Currency"
+"Demo Fuelio","PitStop example",0,0,0,"yyyy-MM-dd",1,200,50.0,"EUR"
+"## Log"
+"Data","Odo (km)","Fuel (litres)","Full","Price (optional)","latitude (optional)","longitude (optional)","Notes (optional)","Missed","TankNumber","FuelType","VolumePrice","StationID (optional)","TankCalc"
+"2026-03-19 11:08",1500,20,2,40,0,0,"HVO",0,1,220,2.0,0,28
+"2026-03-15 17:59",1000,21,1,37.80,0,0,"",0,1,201,1.8,0,0
+"2026-03-15 17:55",1000,9,1,18,0,0,"",0,1,220,2.0,0,0
+"2026-03-04 10:20",500,26,1,46.80,0,0,"",0,1,201,1.8,0,0

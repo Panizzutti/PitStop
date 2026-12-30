@@ -40,16 +40,26 @@ fun rememberProgress(tank: Int): FuelProgress {
 }
 
 fun FuelProgress.estimated() =
-    source in listOf(FuelSource.LEVEL, FuelSource.MODEL, FuelSource.HYBRID, FuelSource.FLOW)
+    source in
+        listOf(
+            FuelSource.TOP_UP,
+            FuelSource.LEVEL,
+            FuelSource.MODEL,
+            FuelSource.HYBRID,
+            FuelSource.FLOW,
+        )
 
 fun FuelProgress.explain(t: Lang): String =
     when {
+        lastLevel != null && remainingL != null && (gap || full == null) ->
+            t("Level from a top-up", "Livello dal rabbocco")
         gap -> t("A missed stop interrupted this tank", "Manca un rifornimento")
         full == null -> t("Start with a full tank", "Registra un pieno per iniziare")
         else ->
             when (source) {
                 FuelSource.METER -> t("Trip computer", "Computer di bordo")
                 FuelSource.COUNTER -> t("ECU fuel counter", "Contatore litri della centralina")
+                FuelSource.TOP_UP -> t("Entered tank level", "Livello indicato al rabbocco")
                 FuelSource.LEVEL -> t("Tank level estimate", "Stima dal livello del serbatoio")
                 FuelSource.FLOW -> t("Integrated OBD flow", "Stima dalla portata OBD")
                 FuelSource.MODEL ->
@@ -205,6 +215,7 @@ fun TripScreen() {
                 )
             }
             Hint(p.explain(t), Blue)
+            if (p.lastLevel != null) TankBalance(p)
             if (p.extraKm > 0)
                 Hint(
                     t("Includes ", "Include ") +
@@ -227,9 +238,11 @@ fun TripScreen() {
                 ) {
                     u.go(Page.FILL)
                 }
-            } else {
+            }
+            if (p.full != null && !p.gap || p.neededL != null) {
                 HorizontalDivider(color = Line)
-                if (p.topUps > 0) Hint(t("Top-ups", "Rabbocchi") + "   " + volume(p.topUps))
+                if (p.topUps > 0 && !p.gap)
+                    Hint(t("Top-ups", "Rabbocchi") + "   " + volume(p.topUps))
                 ActionRow(
                     t("HVO & diesel", "HVO e gasolio"),
                     t("To refill", "Da reintegrare") + "  ·  " + volume(p.neededL),
@@ -399,6 +412,32 @@ fun TripScreen() {
                 )
             }
         }
+        val estimates = remember(s, c, tank) { s.levelIntervals(c, tank) }
+        if (estimates.isNotEmpty())
+            Tile {
+                Caption(t("From tank readings", "Stime dai livelli del serbatoio"), Mint)
+                Hint(
+                    t(
+                        "Based on the fuel added and the change in tank level. Full tanks still set the long-term average.",
+                        "Il calcolo usa i litri aggiunti e la variazione del livello. La media storica continua a basarsi sui pieni completi.",
+                    )
+                )
+                estimates.takeLast(6).asReversed().forEach { cycle ->
+                    HorizontalDivider(color = Line)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Txt(t.date(cycle.end.date), 14, White, FontWeight.Bold)
+                            Hint(km(cycle.distance) + "  ·  " + volume(cycle.volume))
+                        }
+                        Txt(
+                            "≈ " + t.num(cycle.efficiency(unit), 2) + " " + unit.efficiency,
+                            14,
+                            Mint,
+                            FontWeight.Bold,
+                        )
+                    }
+                }
+            }
         if (s.checkpoints.isNotEmpty()) {
             Caption(t("Mileage history", "Storico percorrenza"))
             Tile(gap = 4) {

@@ -176,24 +176,26 @@ type vehicle struct {
 	Note     string   `json:"note"`
 }
 type fill struct {
-	ID        string   `json:"id"`
-	Car       string   `json:"car"`
-	Date      string   `json:"date"`
-	KM        *float64 `json:"km"`
-	Liters    float64  `json:"liters"`
-	Cents     *int64   `json:"cents"`
-	Full      bool     `json:"full"`
-	Missed    bool     `json:"missed"`
-	Fuel      string   `json:"fuel"`
-	Station   string   `json:"station"`
-	Note      string   `json:"note"`
-	Tank      int      `json:"tank"`
-	Price     *float64 `json:"pricePerLiter"`
-	Location  string   `json:"location"`
-	Measure   string   `json:"measure"`
-	StationID string   `json:"stationId"`
-	Stop      string   `json:"stop"`
-	At        *int64   `json:"at"`
+	ID         string   `json:"id"`
+	Car        string   `json:"car"`
+	Date       string   `json:"date"`
+	KM         *float64 `json:"km"`
+	Liters     float64  `json:"liters"`
+	Cents      *int64   `json:"cents"`
+	Full       bool     `json:"full"`
+	Missed     bool     `json:"missed"`
+	Fuel       string   `json:"fuel"`
+	Station    string   `json:"station"`
+	Note       string   `json:"note"`
+	Tank       int      `json:"tank"`
+	Price      *float64 `json:"pricePerLiter"`
+	Location   string   `json:"location"`
+	Measure    string   `json:"measure"`
+	StationID  string   `json:"stationId"`
+	Stop       string   `json:"stop"`
+	At         *int64   `json:"at"`
+	TankAfterL *float64 `json:"tankAfterL"`
+	FuelioType *int     `json:"fuelioType"`
 }
 type cost struct {
 	ID       string   `json:"id"`
@@ -295,6 +297,13 @@ func validBook(raw []byte) bool {
 			f.Liters <= 0 || f.Liters > 1e6 || !priceOK(f.Cents) || f.Tank < 1 || f.Tank > 99 || !within(f.Price, 0, 1e8) ||
 			!maxlen(f.Note, 4000) || !maxlen(f.Station, 512) || !maxlen(f.Fuel, 80) || !maxlen(f.Location, 256) ||
 			!maxlen(f.StationID, 64) || !maxlen(f.Stop, 80) {
+			return false
+		}
+		if f.TankAfterL != nil && (f.Full || f.Measure != "L" || *f.TankAfterL <= 0 ||
+			*f.TankAfterL+1e-7 < f.Liters || *f.TankAfterL > 1e6) {
+			return false
+		}
+		if f.FuelioType != nil && (*f.FuelioType < 1 || *f.FuelioType > 999999) {
 			return false
 		}
 		switch f.Measure {

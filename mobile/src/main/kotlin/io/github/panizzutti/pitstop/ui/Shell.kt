@@ -99,6 +99,7 @@ fun GarageRoot(u: GarageUi) {
                                         current.page == Page.GARAGE -> Garage()
                                         current.page == Page.TRANSFER ->
                                             Transfer(loadFile, writeFile)
+                                        current.page == Page.UPDATES -> UpdateScreen()
                                         current.page == Page.SYNC -> Synchronization()
                                         current.page == Page.MORE -> More()
                                         car == null -> Welcome { loadFile("csv") }
@@ -258,6 +259,15 @@ fun Welcome(onImport: () -> Unit) {
                     Txt(t("Restore data", "Ripristina dati"), 14, Muted, FontWeight.Bold)
                 }
             }
+            TextButton({ u.go(Page.UPDATES) }) {
+                Txt(
+                    t("App updates", "Aggiornamenti") +
+                        (u.app.updates.release?.let { " · " + it.versionName } ?: ""),
+                    14,
+                    Blue,
+                    FontWeight.Bold,
+                )
+            }
         }
     }
 }
@@ -281,6 +291,7 @@ fun TopBar(route: Route) {
             Page.STATS -> t("Statistics", "Statistiche")
             Page.CONNECT -> t("Connect OBD-II", "Connetti OBD-II")
             Page.DRIVE -> t("Session details", "Dettagli sessione")
+            Page.UPDATES -> t("App updates", "Aggiornamenti")
             Page.SYNC -> t("Personal server", "Server personale")
             Page.TRANSFER -> t("Import & export", "Importa ed esporta")
             Page.WATCH -> t("Fuel stop detection", "Rileva rifornimenti")

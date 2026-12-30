@@ -135,6 +135,7 @@ enum class FuelSource {
     FLOW,
     HYBRID,
     MODEL,
+    TOP_UP,
     LEVEL,
     EMPTY,
     UNKNOWN,
@@ -153,6 +154,9 @@ data class FuelProgress(
     val flow: Motion,
     val lastAt: Long?,
     val levelEstimateL: Double? = null,
+    val remainingL: Double? = null,
+    val tankCapacityL: Double? = null,
+    val lastLevel: Fill? = null,
 ) {
     val odoKm
         get() = lastKm?.plus(extraKm)
@@ -161,7 +165,9 @@ data class FuelProgress(
         get() = if (full == null || gap) null else odoKm?.minus(full.km)?.coerceAtLeast(0.0)
 
     val neededL
-        get() = usedL?.let { max(0.0, it - topUps) }
+        get() =
+            usedL?.let { max(0.0, it - topUps) }
+                ?: remainingL?.let { left -> tankCapacityL?.let { max(0.0, it - left) } }
 }
 
 private fun String.endOfDate(zone: ZoneId) =
@@ -184,16 +190,29 @@ fun Summary.progress(
     val log = fills.filter { it.measure == "L" && it.tank == tank }
     val start = log.indexOfLast { it.full }
     val full = log.getOrNull(start)
-    val after = if (full == null) emptyList() else log.drop(start + 1)
-    val partial = after.sumOf { it.liters }
-    val gap = after.any { it.missed || it.km < (full?.km ?: 0.0) }
+    val after = log.drop(start + 1)
+    val partial = if (full == null) 0.0 else after.sumOf { it.liters }
+    val gap = full != null && after.any { it.missed || it.km < full.km }
+    val cap = car.capacityFor(tank)
+    val levelIndex = after.indexOfLast { it.tankAfterL != null }
+    val sinceLevel = after.drop(levelIndex + 1)
+    val recorded =
+        after.getOrNull(levelIndex)?.takeIf { mark ->
+            validTankLevel(mark.tankAfterL!!, mark.liters, cap) &&
+                sinceLevel.none { it.missed || it.km < mark.km }
+        }
+    val laterTopUps = if (recorded == null) 0.0 else sinceLevel.sumOf { it.liters }
+    // A standalone reading can answer "how much is left?" without pretending that
+    // we know the distance or consumption since an unrecorded full tank.
+    val relative = full == null || gap
+    val origin = if (relative) recorded else full
     val memory = learn(cycles, tank, car.seedL100)
     val rate = memory.lastOrNull()?.updatedL100 ?: car.seedL100
     // A legacy import can have a date but no clock time. Avoid assigning the whole
     // morning to that fill. An explicit meter mark or a higher odometer is a safe upper bound.
-    val anchor =
-        full?.at
-            ?: full?.let { base ->
+    fun fillTime(fill: Fill?) =
+        fill?.at
+            ?: fill?.let { base ->
                 val dayEnd = base.date.endOfDate(zone)
                 val dayStart =
                     LocalDate.parse(base.date).atStartOfDay(zone).toInstant().toEpochMilli()
@@ -212,9 +231,10 @@ fun Summary.progress(
                 stamp ?: dayEnd
             }
             ?: 0L
-    var observed = full?.km
+    val anchor = fillTime(origin)
+    var observed = origin?.km
     var at = anchor
-    var date = full?.date.orEmpty()
+    var date = origin?.date.orEmpty()
     fun accept(km: Double?, whenDate: String, stamp: Long, precise: Boolean = true) {
         if (km == null || whenDate < date || (observed != null && km < observed!!)) return
         if (whenDate > date || km > (observed ?: -1.0) || (precise && stamp >= at)) {
@@ -276,10 +296,25 @@ fun Summary.progress(
             Motion(),
             latest,
         )
-    if (full == null || gap || observed == null) return empty()
-    val mark = manual
-    val meterKm = mark?.odometer ?: full.km
-    val startAt = mark?.at ?: anchor
+    if (origin == null || observed == null) return empty()
+    val recordedAt = fillTime(recorded)
+    val mark = manual?.takeUnless { relative }
+    val useLevel =
+        recorded != null &&
+            (relative || cap != null) &&
+            (mark == null ||
+                mark.odometer!! < recorded.km ||
+                mark.odometer == recorded.km && mark.at < recordedAt)
+    val meterKm = if (useLevel) recorded.km else mark?.odometer ?: origin.km
+    val startAt = if (useLevel) recordedAt else mark?.at ?: anchor
+    // Fuel already used = capacity + purchases up to the reading - post-fill level.
+    // Later purchases reduce the amount needed at the next pump, once.
+    val initialUse =
+        when {
+            relative -> 0.0
+            useLevel -> (cap!! + partial - laterTopUps - recorded.tankAfterL!!).coerceAtLeast(0.0)
+            else -> mark?.measured?.liters ?: 0.0
+        }
     // Compare matched lifetime counters within this fill window only. Missing support,
     // a rollback, a swapped car or a start reading far from the pump invalidates the pair.
     val ordered = counters.filter { it.at >= startAt - 30 * 60_000L }.sortedBy { it.at }
@@ -332,16 +367,23 @@ fun Summary.progress(
     val seen = if (fits) covered else 0.0
     val liters = if (fits) flow.liters else 0.0
     val missing = distance - seen
-    val explicit = (mark?.measured?.liters ?: 0.0) + (counter ?: 0.0)
+    val explicit = initialUse + (counter ?: 0.0)
     // In the first interval with no baseline, extend an observed mean only after
     // enough distance for the gauge/odometer resolution to be useful.
-    val trackedKm = knownKm - full.km + seen
+    val trackedKm = knownKm - origin.km + seen
     val currentRate =
         if (trackedKm >= 10.0) ((explicit + liters) * 100 / trackedKm).takeIf { it in .01..1000.0 }
         else null
-    val forecastRate = rate ?: currentRate
+    val forecastRate =
+        rate
+            ?: currentRate
+            ?: if (relative)
+                levelIntervals(car, tank)
+                    .lastOrNull()
+                    ?.takeIf { it.end.id == recorded?.id && it.distance >= 10.0 }
+                    ?.let { (it.volume * 100 / it.distance).takeIf { n -> n in .01..1000.0 } }
+            else null
     val lastFill = log.last()
-    val cap = car.capacityL
     val gauge = level?.takeIf {
         !multiTank &&
             it.at > (lastFill.at ?: lastFill.date.endOfDate(zone)) &&
@@ -355,17 +397,23 @@ fun Summary.progress(
                     gauge.speed != null && gauge.speed > 0 ||
                     gauge.odometer == null && gauge.at - anchor > 300000)
         )
-            cap * (1 - gauge.tank / 100) + partial
+            if (relative)
+                (recorded!!.tankAfterL!! + laterTopUps - cap * gauge.tank / 100).takeIf {
+                    it >= 0.0
+                }
+            else cap * (1 - gauge.tank / 100) + partial
         else null
     val source =
         when {
             counter != null && distance < .0001 && liters == 0.0 -> FuelSource.COUNTER
+            useLevel && distance < .0001 && liters == 0.0 -> FuelSource.TOP_UP
             mark != null && distance < .0001 && liters == 0.0 -> FuelSource.METER
             missing < .0001 && (seen > 0 || liters > 0) -> FuelSource.FLOW
             distance < .0001 && fromLevel != null && fromLevel > partial -> FuelSource.LEVEL
             distance < .0001 -> FuelSource.EMPTY
             forecastRate != null ->
-                if (seen > 0 || liters > 0 || mark != null || counter != null) FuelSource.HYBRID
+                if (seen > 0 || liters > 0 || useLevel || mark != null || counter != null)
+                    FuelSource.HYBRID
                 else FuelSource.MODEL
             fromLevel != null -> FuelSource.LEVEL
             else -> FuelSource.UNKNOWN
@@ -376,6 +424,16 @@ fun Summary.progress(
             FuelSource.LEVEL -> fromLevel
             else -> explicit + liters + missing * (forecastRate ?: 0.0) / 100
         }
+    val currentKm = observed!! + remainingKm
+    val remaining =
+        when {
+            relative && consumed != null -> recorded!!.tankAfterL!! + laterTopUps - consumed
+            !relative && cap != null && consumed != null -> cap + partial - consumed
+            recorded != null && currentKm == recorded.km -> recorded.tankAfterL!! + laterTopUps
+            recorded != null && cap == null && forecastRate != null ->
+                recorded.tankAfterL!! + laterTopUps - (currentKm - recorded.km) * forecastRate / 100
+            else -> null
+        }?.coerceIn(0.0, cap ?: 1e6)
     return FuelProgress(
         full,
         observed,
@@ -384,10 +442,13 @@ fun Summary.progress(
         gap,
         memory,
         rate,
-        consumed,
+        consumed.takeUnless { relative },
         source,
         flow,
         max(at, latest ?: 0L),
-        fromLevel,
+        fromLevel.takeUnless { relative },
+        remaining,
+        cap,
+        recorded,
     )
 }

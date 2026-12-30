@@ -7,6 +7,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
 class GarageApp : Application() {
+    internal val updates by lazy { io.github.panizzutti.pitstop.updates.Updates(this) }
     val store by lazy { Store(this) }
     val connection by lazy { ConnectionPrefs(this) }
     val watch by lazy { io.github.panizzutti.pitstop.stops.Watch(this) }

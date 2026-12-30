@@ -11,17 +11,49 @@
 3. Con **Prova la demo** puoi esplorare il garage di esempio e provare la scansione senza toccare il tuo registro. Apri **OBD-II**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Per aggiornare PitStop alla **1.3.0**, crea un backup da **Altro → Importa ed esporta**, apri il nuovo APK e scegli **Aggiorna**. Se sincronizzi con un server 1.0, [aggiorna prima il server](../server/README.md#upgrading-from-10) e gli altri telefoni collegati.
+Per passare alla **1.4.0**, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Se sincronizzi il garage, [aggiorna anche il server](../server/README.md#upgrading-an-existing-server) e gli altri telefoni prima della prossima sincronizzazione.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
+## Aggiornamenti dall’app
+
+Dalla 1.4.0 puoi aprire **Altro → Aggiornamenti → Controlla aggiornamenti** anche senza server personale. Se il garage è vuoto trovi **Aggiornamenti** in fondo alla schermata iniziale.
+
+1. Per ricevere un avviso nella home, abilita **Controlla all’apertura**. È facoltativo e inizialmente disattivato. PitStop legge un [file pubblico di GitHub](../downloads/update.json) al massimo una volta al giorno. Puoi controllare manualmente quando vuoi.
+2. Quando è disponibile una nuova versione, controlla novità e dimensione. Tocca **Scarica aggiornamento**. PitStop verifica dimensione, SHA-256, identificativo dell’app, versione e firma rispetto all’app installata.
+3. Termina eventuali registrazioni GPS, OBD o di una sosta in corso. Tocca **Installa aggiornamento**. La prima volta Android può chiedere di consentire a PitStop l’installazione di app da questa fonte. Torna indietro e conferma **Aggiorna**. Puoi togliere il permesso dopo l’installazione.
+
+Il controllo e il download contattano GitHub. I dati del veicolo, le foto e il token del server restano sul telefono. Se manca la connessione puoi riprovare più tardi. Se Android segnala una firma incompatibile, conserva il registro e verifica di usare la stessa distribuzione dell’app.
+
 ## Portare il registro da Fuelio
 
-Conserva una copia del file originale. Esporta da Fuelio un CSV di un singolo veicolo. Aprilo in PitStop e controlla anteprima, unità, valuta e date. Puoi creare un veicolo o aggiungere le voci a un veicolo esistente. PitStop segnala le righe non valide e tenta di escludere i duplicati.
+Esporta da Fuelio il CSV di un singolo veicolo. Conserva l’originale, anche con le date nel formato `2026-03-19 11:08`. In PitStop scegli **Importa da Fuelio** alla prima apertura oppure **Altro → Importa ed esporta → Apri CSV Fuelio**.
+
+1. Confronta date, erogazioni, importo e litri con l’originale. Le righe illeggibili sono segnalate. Le coordinate `0,0` e l’ID interno di Fuelio non assegnano un distributore.
+2. In **Verifica i carburanti**, controlla i nomi suggeriti per i codici numerici. Modificando un nome lo applichi a tutte le erogazioni associate. Una nota che indica solo HVO può suggerire il prodotto per lo stesso codice. I codici personalizzati possono variare.
+3. Scegli il veicolo in cui aggiungere le voci o creane uno nuovo. Il nome uguale preseleziona l’auto esistente. PitStop mantiene la capacità già impostata e usa quella del CSV se manca. I duplicati riconosciuti vengono saltati.
+4. Tocca **Importa** e controlla il **Registro**. Due prodotti diversi alla stessa ora o a pochi minuti di distanza, con stessa data, stesso serbatoio, stessi km e riferimenti all’impianto coerenti, possono formare una sosta unica. Mantengono prezzi e quantità distinti. Solo l’ultima erogazione chiude il pieno.
+
+Per una prova puoi usare il [CSV di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/fuelio.csv) e scegliere **Nuovo veicolo**. Contiene 4 erogazioni in 3 soste, 76 L, 142,60 € e un livello di 28 L dopo l’ultimo rabbocco. Puoi poi eliminare il veicolo **Demo Fuelio**.
 
 Il lettore riconosce le sezioni veicolo, rifornimenti, categorie e spese del [formato CSV di Fuelio](https://www.fuel.io/en-US/faq/import-from-other-apps/). Non importa allegati, modelli di spesa ricorrente o ogni campo proprietario. Verifica i prodotti quando il file contiene solo codici numerici. Il CSV esportato da PitStop contiene anche colonne per il nome del carburante, l’unità e l’ID dell’impianto. Per ripristinare **tutto il registro** di PitStop usa il backup JSON.
 
 <br clear="right">
+
+## Quanto carburante rimane dopo un rabbocco
+
+In **Rifornisci** disattiva **Pieno completo**. In **Carburante rimasto** scegli **Dopo il rabbocco** per inserire il totale presente nel serbatoio oppure **Prima** per indicare il residuo prima di erogare. Il valore comprende tutti i prodotti nello stesso serbatoio. Se non lo conosci, lascia il campo vuoto. Puoi anche correggerlo dal **Registro**.
+
+- In un serbatoio da 50 L, con 8 L prima e 20 L aggiunti, restano **28 L** e mancano **22 L** al pieno. Per la capacità usa **Garage**. Senza capacità puoi comunque salvare il livello.
+- Se usi **HVO e gasolio** o confermi più foto, indica il livello una sola volta per l’intera sosta. Per esempio, con 22 L da reintegrare al 30/70, il calcolatore propone 6,60 L di HVO e 15,40 L di gasolio. La composizione del residuo richiede una percentuale nota.
+- L’importatore legge `Full=2` e `TankCalc` come [rabbocco con livello](https://www.fuel.io/en-US/faq/fuel-consumption/). Un livello impossibile viene segnalato e l’erogazione rimane nel registro. Quando conosci due livelli, **Aggiorna km** stima i litri consumati sommando il livello iniziale e gli acquisti e sottraendo il livello finale.
+- I km continuano dall’ultimo pieno reale. Il livello corregge la stima del momento. Al pieno successivo il consumo medio si basa sull’intero intervallo, includendo i rabbocchi una volta sola. **Rifornimento saltato** interrompe il conteggio.
+
+<p align="center">
+  <img src="screens/fuelio-preview-it.webp" width="31%" alt="Anteprima importazione da Fuelio">
+  <img src="screens/tank-before-it.webp" width="31%" alt="Residuo prima di aggiungere 20 litri">
+  <img src="screens/tank-saved-it.webp" width="31%" alt="Livello dopo il rabbocco con km e consumo stimato">
+</p>
 
 ## Km e litri dall’ultimo pieno
 

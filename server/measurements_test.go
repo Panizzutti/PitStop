@@ -5,6 +5,26 @@ import (
 	"testing"
 )
 
+func TestPartialFillLevel(t *testing.T) {
+	const data = `{"schema":1,"vehicles":[{"id":"c","name":"Demo","units":"METRIC","currency":"EUR"}],
+        "fills":[{"id":"f","car":"c","date":"2026-03-20","km":4500,"liters":12.5,"tank":1,
+        "full":false,"measure":"L","tankAfterL":31.5,"fuelioType":201}],"costs":[],"drives":[]}`
+	if !validBook([]byte(data)) {
+		t.Fatal("partial fill rejected")
+	}
+	for _, bad := range [][2]string{
+		{`"full":false`, `"full":true`},
+		{`"measure":"L"`, `"measure":"kg"`},
+		{`"tankAfterL":31.5`, `"tankAfterL":12`},
+		{`"tankAfterL":31.5`, `"tankAfterL":-1`},
+		{`"fuelioType":201`, `"fuelioType":0`},
+	} {
+		if validBook([]byte(strings.Replace(data, bad[0], bad[1], 1))) {
+			t.Errorf("accepted %s", bad[1])
+		}
+	}
+}
+
 func TestTripAndDPFCompatibility(t *testing.T) {
 	const data = `{"schema":1,"vehicles":[{"id":"car","name":"Grandland","units":"METRIC","seedL100":6.2,"currency":"EUR"}],
         "fills":[{"id":"a","car":"car","date":"2026-03-20","at":1200,"km":1200,"liters":34.1,"tank":1,"full":true}],

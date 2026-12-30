@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        ui.app.updates.onOpen()
         if (startedBefore) ui.reviewOnOpen = true
         startedBefore = true
     }

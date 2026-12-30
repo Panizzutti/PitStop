@@ -153,6 +153,29 @@ fun FillEditor(id: String) {
     }
 
     val quantity = qty.decimal()
+    val earlierL =
+        remember(s, old, tank) {
+            if (old == null || old.stop.isEmpty()) 0.0
+            else
+                s.fills
+                    .asSequence()
+                    .takeWhile { it.id != old.id }
+                    .filter {
+                        it.stop == old.stop &&
+                            it.measure == "L" &&
+                            it.tank == tank &&
+                            it.date == old.date &&
+                            it.km == old.km
+                    }
+                    .sumOf { it.liters }
+        }
+    val level =
+        rememberTankEntry(
+            !full && measure == "L",
+            earlierL + (quantity ?: 0.0) * factor,
+            tank,
+            old?.tankAfterL,
+        )
     val unitPrice = price.decimal()
     val amount = total.toCents()
     val distance = odo.decimal()?.times(units.km)
@@ -199,6 +222,8 @@ fun FillEditor(id: String) {
                 old?.stop.orEmpty(),
                 if (old?.date == day) old.at
                 else if (day == LocalDate.now().toString()) System.currentTimeMillis() else null,
+                tankAfterL = level.afterL,
+                fuelioType = old?.fuelioType.takeIf { fuel.trim() == old?.fuel },
             )
         u.edit(t("Fill-up saved", "Rifornimento salvato")) {
             it.saveFillAtStation(entry)
@@ -436,6 +461,16 @@ fun FillEditor(id: String) {
             ) {
                 full = it
             }
+            if (level.visible && earlierL > 0)
+                Hint(
+                    t("Also included from this stop", "Già erogati in questa sosta") +
+                        " · " +
+                        t.num(earlierL / factor, 3) +
+                        " " +
+                        volumeUnit,
+                    Blue,
+                )
+            TankField(level)
             HorizontalDivider(color = Line)
             Setting(
                 t("Missed a fill-up", "Rifornimento saltato"),
@@ -451,7 +486,11 @@ fun FillEditor(id: String) {
         }
         Input(note, { note = it.take(4000) }, t("Notes", "Note"), lines = 2)
         if (error.isNotBlank()) Hint(error, Danger)
-        Primary(t("Save fill-up", "Salva rifornimento"), Icons.Rounded.Check, enabled = !u.busy) {
+        Primary(
+            t("Save fill-up", "Salva rifornimento"),
+            Icons.Rounded.Check,
+            enabled = !u.busy && !level.invalid,
+        ) {
             if (verifyFuel || fuel.isBlank()) {
                 error = t("Choose a fuel type first.", "Scegli prima il carburante.")
                 return@Primary

@@ -14,6 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [37], qualifiers = "en-rGB-w392dp-h824dp-xxhdpi")
@@ -21,11 +22,13 @@ import org.robolectric.annotation.GraphicsMode
 class UiTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
-    private fun capture(file: String) {
+    private fun capture(file: String, dialog: Boolean = false) {
         val dir = System.getenv("PITSTOP_SCREENSHOTS") ?: return
         ui.waitForIdle()
         val bitmap = ui.runOnIdle {
-            val view = ui.activity.window.decorView
+            val view =
+                if (dialog) requireNotNull(ShadowDialog.getLatestDialog()?.window?.decorView)
+                else ui.activity.window.decorView
             Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also {
                 view.draw(Canvas(it))
             }
@@ -246,6 +249,107 @@ class UiTest {
         capture("smart-history-it")
         ui.onNodeWithText("Cancella storico soste").performClick()
         ui.onNodeWithText("Cancellare lo storico soste?").assertExists()
+    }
+
+    @Test
+    fun fuelioImportAndEditPartial() {
+        waitForApp()
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[GarageUi::class.java] }
+        val csv = File(ui.activity.cacheDir, "example.csv")
+        csv.writeText(
+            """
+            |## Vehicle
+            |Name,Tank1Type,Tank1Capacity,ImportCSVDateFormat
+            |Aurora GT,200,50.0,yyyy-MM-dd
+            |## Log
+            |Data,Odo (km),Fuel (litres),Full,Price (optional),FuelType,Notes (optional),TankCalc
+            |2026-03-19 11:08,1500,20,2,40,220,HVO,37
+            |2026-03-15 17:59,1000,30,1,55,201,,0
+            """
+                .trimMargin()
+        )
+        fun open() {
+            val uri = android.net.Uri.parse("content://example.test/vehicle.csv")
+            val resolver = model.app.contentResolver
+            val shadow = org.robolectric.Shadows.shadowOf(resolver)
+            shadow.registerInputStream(uri, csv.inputStream())
+            ui.runOnIdle { model.importFile(uri, "csv") }
+            ui.waitUntil(20000) {
+                ui.onAllNodesWithText("Review import").fetchSemanticsNodes().isNotEmpty()
+            }
+            ui.onNodeWithText("Visits in file · 2", substring = true).assertExists()
+        }
+        fun tap(text: String) =
+            ui.onNodeWithText(text)
+                .performScrollTo()
+                .performSemanticsAction(SemanticsActions.OnClick)
+        open()
+        ui.runOnIdle { model.language(true) }
+        capture("fuelio-preview-it", true)
+        ui.runOnIdle { model.language(false) }
+        ui.onNodeWithText("HVO").performScrollTo().performTextReplacement("HVO100")
+        tap("Import 2")
+        ui.waitUntil(20000) {
+            ui.onAllNodesWithText("In tank · 37 L / 50 L").fetchSemanticsNodes().isNotEmpty()
+        }
+        val partial = model.book.fills.single { !it.full }
+        Assert.assertEquals("HVO100", partial.fuel)
+        Assert.assertEquals(37.0, partial.tankAfterL)
+        ui.onNodeWithText("In tank · 37 L / 50 L").assertExists()
+        ui.runOnIdle { model.go(Page.FILL, partial.id) }
+        tap("Before")
+        ui.onNodeWithText("37").performScrollTo().performTextReplacement("32")
+        ui.onNodeWithText("Tank capacity exceeded", substring = true).assertExists()
+        ui.onNodeWithText("Save fill-up").assertIsNotEnabled()
+        ui.onNodeWithText("32").performTextReplacement("8")
+        ui.onNodeWithText("After filling · 28 L", substring = true).assertExists()
+        ui.runOnIdle { model.language(true) }
+        ui.onNodeWithText("Residuo prima del rabbocco").assertExists()
+        ui.onNodeWithText("Salva rifornimento").performScrollTo()
+        ui.mainClock.advanceTimeBy(6000)
+        capture("tank-before-it")
+        ui.runOnIdle { model.language(false) }
+        tap("Save fill-up")
+        ui.waitUntil(20000) {
+            ui.onAllNodesWithText("In tank · 28 L / 50 L").fetchSemanticsNodes().isNotEmpty()
+        }
+        Assert.assertEquals(28.0, model.book.fills.single { !it.full }.tankAfterL)
+        ui.onNodeWithText("In tank · 28 L / 50 L").assertExists()
+        ui.mainClock.advanceTimeBy(6000)
+        capture("tank-saved-en")
+        ui.runOnIdle { model.language(true) }
+        capture("tank-saved-it")
+        ui.runOnIdle { model.language(false) }
+        open()
+        ui.onNodeWithText("Import 0").assertIsNotEnabled()
+        ui.onNodeWithText("Duplicates ignored · 2").assertExists()
+    }
+
+    @Test
+    fun updateEntryPointsAreAvailableOfflineAndAutoCheckIsOffByDefault() {
+        waitForApp()
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[GarageUi::class.java] }
+        Assert.assertFalse(model.app.updates.automatic)
+        Assert.assertEquals(0L, model.app.updates.checkedAt)
+        ui.onNodeWithText("App updates")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onNodeWithText("Check for updates").assertIsEnabled()
+        ui.onNodeWithText("Check on launch").assertExists()
+        ui.runOnIdle { model.language(true) }
+        ui.onNodeWithText("Controlla aggiornamenti").assertExists()
+        capture("updates-it")
+        ui.onNodeWithContentDescription("Indietro").performClick()
+        ui.onNodeWithText("Prova la demo")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.runOnIdle { model.switch(Page.MORE) }
+        ui.onNodeWithText("Aggiornamenti")
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        ui.onNodeWithText("Controlla aggiornamenti").assertIsEnabled()
+        Assert.assertFalse(model.app.updates.automatic)
+        Assert.assertEquals(0L, model.app.updates.checkedAt)
     }
 
     @Test

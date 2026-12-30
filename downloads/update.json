@@ -1,0 +1,10 @@
+{
+  "applicationId": "io.github.panizzutti.pitstop",
+  "versionCode": 7,
+  "versionName": "1.4.0",
+  "minSdk": 26,
+  "bytes": 37815398,
+  "sha256": "783b987d40aadf715812df83c2a36dc3be14b102b5039ad982998f22b4620a98",
+  "it": "Importa i CSV Fuelio con orari, codici carburante e livelli. Per i rabbocchi puoi indicare quanto rimane prima o dopo. Controlla le prossime versioni da Altro → Aggiornamenti.",
+  "en": "Import Fuelio CSVs with timestamps, fuel codes and tank levels. Enter the fuel remaining before or after a top-up. Check future versions in More → App updates."
+}

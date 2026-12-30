@@ -1,6 +1,6 @@
 package io.github.panizzutti.pitstop
 
-import android.graphics.BitmapFactory
+import android.net.Uri
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.stops.*
 import java.io.File
@@ -150,9 +150,11 @@ class PersistenceTest {
     fun offlinePhotoThroughAndroidDecoderWhenAvailable() {
         val fixtures = System.getenv("PITSTOP_FIXTURES")
         org.junit.Assume.assumeTrue(fixtures != null)
-        val image = BitmapFactory.decodeFile(File(fixtures, "pump-test.png").path)
-        requireNotNull(image)
-        val scan = runBlocking { Scanner.inspectStop(Scanner.prepare(image)) }
+        val uri = Uri.parse("content://example.test/receipt.png")
+        val resolver = RuntimeEnvironment.getApplication().contentResolver
+        org.robolectric.Shadows.shadowOf(resolver)
+            .registerInputStream(uri, File(fixtures, "pump-test.png").inputStream())
+        val scan = runBlocking { Scanner.inspectStop(Scanner.photo(resolver, uri)) }
         assertEquals(Engine.DISPLAY, scan?.engine)
         assertFalse(requireNotNull(scan).receipt.mismatch())
         val expected =

@@ -55,11 +55,16 @@ fun blendEntries(
     full: Boolean,
     now: Long = System.currentTimeMillis(),
     stationId: String = "",
+    tankAfterL: Double? = null,
 ): List<Fill> {
     require(tank in 1..99 && km in 0.0..1e9 && station.length <= 512)
     val factor = car.units.liters
     require(hvo in 0.0..1e6 && diesel in 0.0..1e6 && (hvo + diesel) * factor in .0001..1e6)
     require(listOfNotNull(hvoPrice, dieselPrice).all { it in 0.0..1e8 })
+    require(
+        tankAfterL == null ||
+            (!full && validTankLevel(tankAfterL, (hvo + diesel) * factor, car.capacityFor(tank)))
+    )
     val stop = uuid()
     val stamp = now.takeIf { date == LocalDate.now().toString() }
     val lines =
@@ -81,6 +86,7 @@ fun blendEntries(
             stop = stop,
             at = stamp,
             stationId = stationId,
+            tankAfterL = tankAfterL.takeIf { i == lines.lastIndex },
         )
     }
 }

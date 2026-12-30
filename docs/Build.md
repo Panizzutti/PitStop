@@ -36,7 +36,20 @@ sh tools/check_ocr.sh /private/path/PitStop.apk
 
 The [release check](../tools/check_ocr.sh) uses `apkanalyzer` from the Android SDK command-line tools. It checks the packaged manifest and DEX files for the ML Kit classes and constructors loaded through reflection. Run the scanner samples on a device as well.
 
-Use your own signing key and let the signing tool prompt for credentials. Keep the private key, passwords and all real logs outside the repository. Android requires the original signing identity for updates. Back up your garage before uninstalling a build signed with a different key. Maintainers should increase `versionCode` on subsequent releases and regenerate `downloads/PitStop.apk.sha256` from the signed binary.
+Use your own signing key and let the signing tool prompt for credentials. Keep the private key, passwords and all real logs outside the repository. Android requires the original signing identity for updates. Back up your garage before uninstalling a build signed with a different key.
+
+### Publishing an Android update
+
+For the official GitHub build, increment `versionCode` and `versionName`, sign and test the release, then place the APK at `downloads/PitStop.apk`. Use Android SDK `apksigner` and `aapt2` on your PATH.
+
+```sh
+python3 tools/update_manifest.py --it "Novità in questa versione" --en "Changes in this release"
+python3 tools/update_manifest.py --check
+```
+
+The [generator](../tools/update_manifest.py) verifies the public release certificate fingerprint and reads metadata from the APK. It regenerates `downloads/update.json` and `downloads/PitStop.apk.sha256`. Publish all three files in the same commit on `main`. Run `--check` on the public downloads as well. A fork needs its own distribution URL, application ID and release fingerprint. Keep the signing key private.
+
+`More → App updates` reads the manifest from a fixed HTTPS endpoint. An opt-in foreground check runs at most once per 24 hours. An explicit download is bounded to the advertised size and an absolute 128 MiB limit. The client rejects redirects, mismatching digests, unsupported SDKs, unexpected package names, signing certificates and versions. It offers only a higher version code. The app grants read access to a private APK through [FileProvider](https://developer.android.com/reference/androidx/core/content/FileProvider) and requests confirmation through Android. [Installation permission](https://developer.android.com/reference/android/content/pm/PackageManager#canRequestPackageInstalls()) is needed only for installing from PitStop. The GitHub updater is for the sideloaded APK. The optional Go server has a separate [upgrade procedure](../server/README.md#upgrading-an-existing-server).
 
 ## Source layout
 
@@ -46,6 +59,7 @@ Use your own signing key and let the signing tool prompt for credentials. Keep t
 | Seven-segment pump and odometer readings | [Segments.java](../mobile/src/main/java/io/github/panizzutti/pitstop/data/Segments.java) and [Scanner.kt](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/data/Scanner.kt) |
 | Station directory, price matches, timed photo windows and review queue | [stops](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/stops) |
 | ELM327 transport, supported sensor decoding and recordings | [obd](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/obd) |
+| GitHub version checks, APK verification and Android installer | [updates](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/updates) |
 | Italian and English screens | [ui](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/ui) |
 | Go service, web viewer and reverse proxy example | [server](../server/README.md) |
 
@@ -110,7 +124,7 @@ The [consumption tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/C
 
 For a reproducible blend test, open the demo and select **HVO & diesel**. Replace the amount with 40 L. At 30%, expect 12.00 L HVO and 28.00 L diesel. Use **Find a station → Mix 30/70**, tap a station, then choose **Use both prices**. Review and save the two quantities. Check both share a station and close a single interval. Leave the demo to discard the simulated changes.
 
-Version 1.3.0 passed all 88 Android tests with the private fixtures present. A build from the published sources can run 85 tests without external files. The [station survey](#national-station-matching-test) needs two public CSVs and two other tests need private fixtures. The following checks used signed builds from the 1.1 and 1.2 series on Android emulators.
+Version 1.4.0 passed all 107 Android tests with the optional fixtures present. The published sources include 104 tests that can run without external files. The [station survey](#national-station-matching-test) needs two public CSVs and two other tests need private fixtures. The following checks used signed builds from the 1.1 and 1.2 series on Android emulators.
 
 | Check | Result |
 | --- | --- |
@@ -164,6 +178,14 @@ python3 tools/elm_simulator.py --refuel 300
 Connect from PitStop within 30 minutes of the fill. The emulator stays at the pump for 300 seconds after connection. It then drives 9 km at 60 km/h, taking nine minutes, and parks. Keep recording until the next sample arrives. Expect **85,403 km** on the odometer, **9.0 km** since the full tank and **0.54 L** used. The blend calculator rounds this to **0.16 L HVO** and **0.38 L diesel**. The initial counter is 5,125.00 L. The final counter is 5,125.54 L. Reconnecting resets the simulation.
 
 The optional number after `--refuel` is the waiting time in seconds. Use `--refuel 15` for a quicker start. This is a local sensor simulation. Recording a trip in your real vehicle profile would change your log.
+
+### CSV, tank levels and updates in 1.4.0
+
+- Import [the synthetic CSV](samples/fuelio.csv) into a new garage. The preview should show four purchases in three visits. Check €142.60, 76 L and a 50 L tank. The two products at 1,000 km total 30 L and close one cycle. The last top-up leaves 28 L at 1,500 km. The dashboard should show 500 km, 42 L used and 22 L to refill. Reimport the file to the same vehicle and check that all four purchases are skipped.
+- Turn **Full tank** off and enter 8 L before adding 20 L or 28 L after. The two entries have the same meaning. The level is carried in the JSON backup and the CSV export. Use a separate test garage to check a mixture, a photo review or a later correction.
+- For an update test, keep a populated garage in an older build signed with the same key. Verify the available version and release notes before downloading. Check that Android offers an update, then reopen the log and pending reviews. To verify the distribution files, run `python3 tools/update_manifest.py --check` from a checkout containing the signed APK.
+
+The [import tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/FuelioTest.kt) cover timestamps, partial levels, distinct products at equal prices, imperial units, duplicate imports and export round trips. The [update tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/UpdateTest.kt) include time limits, incompatible versions, malformed metadata, truncated files and invalid digests.
 
 ### Confirmations in 1.3.0
 

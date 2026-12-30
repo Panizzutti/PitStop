@@ -487,6 +487,14 @@ fun Review(id: String) {
             }
         Setting(t("Full tank", "Pieno completo"), checked = full) { full = it }
         val included = lines.filter { it.include }
+        val volumes = included.filter { it.unit == "L" }
+        val level =
+            rememberTankEntry(
+                !full && volumes.isNotEmpty(),
+                volumes.sumOf { it.volume.decimal() ?: 0.0 },
+                1,
+            )
+        TankField(level)
         Tile(padding = 14, gap = 5) {
             Caption(t("To be saved", "Riepilogo"), Blue)
             Txt(
@@ -521,7 +529,11 @@ fun Review(id: String) {
                 )
         }
         if (error.isNotBlank()) Hint(error, Danger)
-        Primary(t("Confirm and save", "Conferma e salva"), Icons.Rounded.Check, enabled = !u.busy) {
+        Primary(
+            t("Confirm and save", "Conferma e salva"),
+            Icons.Rounded.Check,
+            enabled = !u.busy && !level.invalid,
+        ) {
             val km = odo.decimal()?.times(c.units.km)
             val chosen = lines.filter { it.include }
             if (selectedStation == null && !unlinked)
@@ -555,6 +567,10 @@ fun Review(id: String) {
                         liters = l.volume.decimal()!!,
                         cents = l.amount.toCents(),
                         full = full && chosen.indexOfLast { it.unit == l.unit } == i,
+                        tankAfterL =
+                            level.afterL.takeIf {
+                                chosen.indexOfLast { line -> line.unit == "L" } == i
+                            },
                         fuel = l.fuel,
                         station = station.trim(),
                         pricePerLiter = l.price.decimal(),

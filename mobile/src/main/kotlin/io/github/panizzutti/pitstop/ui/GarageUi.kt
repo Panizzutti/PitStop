@@ -29,6 +29,7 @@ enum class Page {
     DRIVE,
     SYNC,
     TRANSFER,
+    UPDATES,
     WATCH,
     REVIEW,
     TRIP,

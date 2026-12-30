@@ -76,6 +76,19 @@ fun Home() {
     val entries = remember(s) { timeline(s) }
     Screen {
         VehicleHeader(t("Overview", "Panoramica"))
+        if (!u.demo)
+            u.app.updates.release?.let { info ->
+                Tile(padding = 12, gap = 0, click = { u.go(Page.UPDATES) }) {
+                    ActionRow(
+                        "PitStop " + info.versionName,
+                        t("Update available", "Aggiornamento disponibile"),
+                        Icons.Rounded.SystemUpdate,
+                        Mint,
+                    ) {
+                        u.go(Page.UPDATES)
+                    }
+                }
+            }
         Box(
             Modifier.fillMaxWidth()
                 .clip(Radius)
@@ -149,6 +162,9 @@ fun Home() {
                     )
                 }
             }
+        }
+        if (trip.lastLevel != null) {
+            Tile(padding = 14, gap = 2, click = { u.go(Page.TRIP) }) { TankBalance(trip) }
         }
         if (!u.demo && (u.inbox.pending.isNotEmpty() || u.inbox.active != null)) {
             val pending = u.inbox.pending
@@ -388,6 +404,17 @@ private fun LogRow(item: Event) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Txt(label, 15, White, FontWeight.ExtraBold, lines = 1)
             Txt(secondary, 12, Muted, lines = 1)
+            if (fill?.tankAfterL != null)
+                Txt(
+                    t("After", "Dopo") +
+                        " · " +
+                        t.num(fill.tankAfterL / c.units.liters, 2) +
+                        " " +
+                        c.units.volume,
+                    12,
+                    Mint,
+                    lines = 1,
+                )
             if (fill != null && fill.station.isNotBlank()) {
                 Txt(fill.station, 12, Muted, lines = 1)
                 if (fill.stationId.isNotBlank())

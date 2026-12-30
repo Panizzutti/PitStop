@@ -228,6 +228,9 @@ function render() {
     const row = element("tr");
     const what = element("td",i.title || i.fuel || t("Fill-up","Rifornimento"));
     what.append(element("small",i.station || i.category || ""));
+    if (i.tankAfterL != null) {
+      what.append(element("small",t("After filling","Dopo il rabbocco") + " · " + volume({liters:i.tankAfterL})));
+    }
     if (i.stationId) {
       const label = element("small",siteLabel(i.stationId));
       label.className = "station-id";

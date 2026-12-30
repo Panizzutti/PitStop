@@ -39,6 +39,151 @@ class ConsumptionTest {
         assertEquals(want, requireNotNull(got), .00001)
 
     @Test
+    fun tankEntryWorksBeforeOrAfterAndRejectsImpossibleAmounts() {
+        assertNear(27.5, tankLevelAfter(7.5, true, 20.0, 53.0))
+        assertNear(27.5, tankLevelAfter(27.5, false, 20.0, 53.0))
+        assertNear(20.0, tankLevelAfter(0.0, true, 20.0, 53.0))
+        assertNear(
+            7 * Units.US.liters,
+            tankLevelAfter(2.0, true, 5 * Units.US.liters, 53.0, Units.US),
+        )
+        assertNull(tankLevelAfter(-1.0, true, 20.0, null))
+        assertNull(tankLevelAfter(19.9, false, 20.0, null))
+        assertNull(tankLevelAfter(34.0, true, 20.0, 53.0))
+        assertNull(tankLevelAfter(Double.NaN, true, 2.0, 53.0))
+        assertTrue(runCatching { book(full.copy(tankAfterL = 50.0)) }.isFailure)
+        assertTrue(
+            runCatching { book(full.copy(full = false, measure = "kg", tankAfterL = 50.0)) }
+                .isFailure
+        )
+    }
+
+    private val top =
+        full.copy(
+            id = "top",
+            km = 1500.0,
+            liters = 20.0,
+            full = false,
+            tankAfterL = 38.0,
+            at = now + 1200000,
+        )
+
+    @Test
+    fun recordedLevelCorrectsUseWithoutMovingRealFullOrLearningTwice() {
+        val p = book(first, last, top).progress(car)
+        assertNear(500.0, p.distance)
+        assertNear(35.0, p.usedL)
+        assertNear(38.0, p.remainingL)
+        assertNear(15.0, p.neededL)
+        assertEquals(FuelSource.TOP_UP, p.source)
+        assertEquals(1, p.history.size)
+        val later = book(first, last, top, drives = listOf(mark(1600.0))).progress(car)
+        assertNear(41.0, later.usedL)
+        assertNear(32.0, later.remainingL)
+        assertNear(21.0, later.neededL)
+        assertNear(6.3, blend(later.neededL!!)?.hvo)
+        val more =
+            top.copy(id = "more", km = 1600.0, liters = 8.0, tankAfterL = null, at = now + 3600000)
+        val again = book(first, last, top, more).progress(car)
+        assertNear(41.0, again.usedL)
+        assertNear(40.0, again.remainingL)
+        assertNear(13.0, again.neededL)
+        val next = full.copy(id = "next", km = 1800.0, liters = 26.0, at = now + 7200000)
+        val s = book(first, last, top, more, next)
+        assertEquals(2, s.cycles.size)
+        assertNear(54.0, s.cycles.last().volume)
+        assertNear(0.0, s.progress(car).neededL)
+        assertNull(s.progress(car).lastLevel)
+        assertEquals(s.cycles, book(first, last, top.copy(tankAfterL = 37.0), more, next).cycles)
+    }
+
+    @Test
+    fun standaloneReadingDoesNotCreateFullAndCannotCrossAMissedStop() {
+        val p = book(top).progress(car)
+        assertNull(p.full)
+        assertNull(p.usedL)
+        assertNull(p.distance)
+        assertNear(38.0, p.remainingL)
+        assertNear(15.0, p.neededL)
+        val unknown = book(top).progress(car.copy(capacityL = null))
+        assertNear(38.0, unknown.remainingL)
+        assertNull(unknown.neededL)
+        val drive = listOf(mark(1600.0))
+        assertNull(book(top, drives = drive).progress(car).remainingL)
+        val more = book(top, drives = drive).progress(car.copy(seedL100 = 5.0))
+        assertNear(33.0, more.remainingL)
+        assertNear(20.0, more.neededL)
+        val newBase = book(full, top.copy(missed = true)).progress(car)
+        assertTrue(newBase.gap)
+        assertNear(38.0, newBase.remainingL)
+        assertNull(newBase.usedL)
+        val missing =
+            top.copy(id = "gap", km = 1700.0, missed = true, tankAfterL = null, at = now + 3600000)
+        val broken = book(full, top, missing).progress(car)
+        assertTrue(broken.gap)
+        assertNull(broken.neededL)
+        assertNull(broken.remainingL)
+        assertNull(book(full, top.copy(tank = 2)).progress(car).lastLevel)
+    }
+
+    @Test
+    fun manualConsumptionAfterPartialOverridesLevelAndEarlierReadingDoesNot() {
+        val prev = mark(1200.0, now + 600000, 14.0)
+        val later = mark(1600.0, now + 3600000, 40.5)
+        assertNear(35.0, book(full, top, drives = listOf(prev)).progress(car).usedL)
+        val p = book(full, top, drives = listOf(prev, later)).progress(car)
+        assertNear(40.5, p.usedL)
+        assertNear(32.5, p.remainingL)
+        assertNear(20.5, p.neededL)
+        assertEquals(FuelSource.METER, p.source)
+    }
+
+    @Test
+    fun twoStandaloneReadingsSupplyAnEstimateUntilTheNextFull() {
+        val second =
+            top.copy(
+                id = "again",
+                km = 1800.0,
+                liters = 18.0,
+                tankAfterL = 35.0,
+                at = now + 2400000,
+            )
+        val s = book(top, second, drives = listOf(mark(1900.0)))
+        val p = s.progress(car)
+        assertNull(p.full)
+        assertNull(p.usedL)
+        assertTrue(p.history.isEmpty())
+        assertNear(21.0, s.levelIntervals(car, 1).single().volume)
+        assertNear(28.0, p.remainingL)
+        assertNear(25.0, p.neededL)
+        assertTrue(book(top, second.copy(missed = true)).levelIntervals(car, 1).isEmpty())
+    }
+
+    @Test
+    fun newMixtureStoresOnlyOnePostFillReading() {
+        fun generate(level: Double) =
+            blendEntries(
+                car,
+                1,
+                top.date,
+                top.km,
+                6.0,
+                14.0,
+                null,
+                null,
+                "",
+                false,
+                tankAfterL = level,
+            )
+        assertTrue(runCatching { generate(18.0) }.isFailure)
+        val entries = generate(38.0)
+        assertEquals(1, entries.count { it.tankAfterL != null })
+        val p = book(full, *entries.reversed().toTypedArray()).progress(car)
+        assertNear(35.0, p.usedL)
+        assertNear(15.0, p.neededL)
+    }
+
+    @Test
     fun splitKeepsEveryCentilitreAndHonoursResidual() {
         assertEquals(Blend(40.0, 12.0, 28.0, 30.0, false), blend(40.0))
         val pump = blend(26.91)!!

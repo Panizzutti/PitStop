@@ -71,6 +71,9 @@ data class Fill(
     val stationId: String = "",
     val stop: String = "",
     val at: Long? = null,
+    // Observed total after this purchase, in litres. A missing reading is different from zero.
+    val tankAfterL: Double? = null,
+    val fuelioType: Int? = null,
 ) : Owned {
     fun volumeFactor(u: Units) = if (measure == "L") u.liters else 1.0
 
@@ -79,6 +82,11 @@ data class Fill(
     val price: Double?
         get() = pricePerLiter ?: cents?.let { it / (liters * 100) }
 }
+
+// A mixed stop closes once. Put a level recorded for the whole stop after other
+// products with the same timestamp, even after the database has reordered rows.
+private val fillOrder =
+    compareBy<Fill>({ it.date }, { it.km }, { it.full }, { it.at }, { it.tankAfterL != null })
 
 @Serializable
 data class Cost(
@@ -151,9 +159,7 @@ data class Book(
 
     fun summary(car: String) =
         Summary(
-            fills
-                .filter { it.car == car }
-                .sortedWith(compareBy<Fill>({ it.date }, { it.km }, { it.full })),
+            fills.filter { it.car == car }.sortedWith(fillOrder),
             costs.filter { it.car == car }.sortedBy { it.date },
             drives.filter { it.car == car }.sortedByDescending { it.start },
         )
@@ -191,6 +197,13 @@ data class Book(
             require(it.at == null || it.at in 1..32_503_680_000_000L)
             require(it.km in 0.0..1e9 && it.liters > 0 && it.liters <= 1e6 && it.tank in 1..99)
             require(it.cents == null || it.cents in 0..1_000_000_000_000L)
+            require(it.fuelioType == null || it.fuelioType in 1..999999)
+            require(
+                it.tankAfterL == null ||
+                    (!it.full &&
+                        it.measure == "L" &&
+                        validTankLevel(it.tankAfterL, it.liters, null))
+            )
             require(it.pricePerLiter == null || it.pricePerLiter in 0.0..1e8)
             require(
                 it.measure in setOf("L", "kg", "kWh") &&
@@ -324,7 +337,7 @@ fun intervals(fills: List<Fill>): List<Interval> =
             var liters = 0.0
             var cents: Long? = 0L
             buildList {
-                for (f in group.sortedWith(compareBy<Fill>({ it.date }, { it.km }, { it.full }))) {
+                for (f in group.sortedWith(fillOrder)) {
                     if (f.missed || f.km < lastKm) base = null
                     lastKm = f.km
                     liters += f.liters

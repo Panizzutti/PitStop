@@ -145,6 +145,8 @@ fun BlendScreen(id: String) {
     var stationId by rememberSaveable { mutableStateOf(preset?.station?.id.orEmpty()) }
     var picker by rememberSaveable { mutableStateOf(false) }
     var full by rememberSaveable { mutableStateOf(true) }
+    val level =
+        rememberTankEntry(!full, ((h.decimal() ?: 0.0) + (d.decimal() ?: 0.0)) * units.liters, tank)
     var error by rememberSaveable { mutableStateOf("") }
     var confirm by remember { mutableStateOf<List<Fill>?>(null) }
     var scan by remember { mutableStateOf(false) }
@@ -263,21 +265,23 @@ fun BlendScreen(id: String) {
                 }
             }
             Tile {
+                if (p.lastLevel != null) TankBalance(p)
                 if (calculated != null) {
                     Hint(p.explain(t))
-                    Hint(
-                        t("Used", "Consumato") +
-                            " " +
-                            t.num(p.usedL?.div(units.liters), 2) +
-                            " " +
-                            unit +
-                            "  −  " +
-                            t.num(p.topUps / units.liters, 2) +
-                            " " +
-                            unit +
-                            " " +
-                            t("added", "di rabbocchi")
-                    )
+                    if (p.usedL != null)
+                        Hint(
+                            t("Used", "Consumato") +
+                                " " +
+                                t.num(p.usedL.div(units.liters), 2) +
+                                " " +
+                                unit +
+                                "  −  " +
+                                t.num(p.topUps / units.liters, 2) +
+                                " " +
+                                unit +
+                                " " +
+                                t("added", "di rabbocchi")
+                        )
                 } else if (!manual) {
                     Hint(p.explain(t), Blue)
                     Hint(
@@ -329,8 +333,14 @@ fun BlendScreen(id: String) {
                     compensate,
                 ) { v ->
                     compensate = v
-                    if (v && left.isBlank() && c.capacityL != null && n != null)
-                        left = t.plain((c.capacityL / units.liters - n).coerceAtLeast(0.0), 2)
+                    if (v && left.isBlank()) {
+                        val residual =
+                            p.remainingL?.div(units.liters)
+                                ?: c.capacityFor(tank)?.let { capacity ->
+                                    n?.let { (capacity / units.liters - it).coerceAtLeast(0.0) }
+                                }
+                        left = t.plain(residual, 2)
+                    }
                 }
                 if (compensate) {
                     Input(
@@ -499,7 +509,12 @@ fun BlendScreen(id: String) {
             full = it
         }
         if (error.isNotBlank()) Hint(error, Danger)
-        Primary(t("Check entries", "Controlla le voci"), Icons.Rounded.Check, enabled = !u.busy) {
+        TankField(level)
+        Primary(
+            t("Check entries", "Controlla le voci"),
+            Icons.Rounded.Check,
+            enabled = !u.busy && !level.invalid,
+        ) {
             val values = runCatching {
                 val distance = requireNotNull(odo.decimal()) * units.km
                 require(day <= LocalDate.now().toString())
@@ -527,6 +542,7 @@ fun BlendScreen(id: String) {
                     station,
                     full,
                     stationId = stationId,
+                    tankAfterL = level.afterL,
                 )
             }
                 .getOrNull()
