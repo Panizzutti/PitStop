@@ -47,6 +47,8 @@ python3 tools/update_manifest.py --it "Novità in questa versione" --en "Changes
 python3 tools/update_manifest.py --check
 ```
 
+On Android 9, the [archive parser](https://android.googlesource.com/platform/frameworks/base/+/android-9.0.0_r1/core/java/android/content/pm/PackageManager.java#4414) needs `GET_SIGNATURES` to collect certificates. For APKs on API 28 and above, request both flags and compare the current signers from `SigningInfo`. Reject a missing or mismatched signer. To test a release, install a lower version signed with the same certificate on an emulator. Exercise the GitHub download, the first-use installer permission and package replacement. Verify that the new build opens the same garage.
+
 The [generator](../tools/update_manifest.py) verifies the public release certificate fingerprint and reads metadata from the APK. It regenerates `downloads/update.json` and `downloads/PitStop.apk.sha256`. Publish all three files in the same commit on `main`. Run `--check` on the public downloads as well. A fork needs its own distribution URL, application ID and release fingerprint. Keep the signing key private.
 
 `More → App updates` reads the manifest from a fixed HTTPS endpoint. An opt-in foreground check runs at most once per 24 hours. An explicit download is bounded to the advertised size and an absolute 128 MiB limit. The client rejects redirects, mismatching digests, unsupported SDKs, unexpected package names, signing certificates and versions. It offers only a higher version code. The app grants read access to a private APK through [FileProvider](https://developer.android.com/reference/androidx/core/content/FileProvider) and requests confirmation through Android. [Installation permission](https://developer.android.com/reference/android/content/pm/PackageManager#canRequestPackageInstalls()) is needed only for installing from PitStop. The GitHub updater is for the sideloaded APK. The optional Go server has a separate [upgrade procedure](../server/README.md#upgrading-an-existing-server).
@@ -124,7 +126,7 @@ The [consumption tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/C
 
 For a reproducible blend test, open the demo and select **HVO & diesel**. Replace the amount with 40 L. At 30%, expect 12.00 L HVO and 28.00 L diesel. Use **Find a station → Mix 30/70**, tap a station, then choose **Use both prices**. Review and save the two quantities. Check both share a station and close a single interval. Leave the demo to discard the simulated changes.
 
-Version 1.4.0 passed all 107 Android tests with the optional fixtures present. The published sources include 104 tests that can run without external files. The [station survey](#national-station-matching-test) needs two public CSVs and two other tests need private fixtures. The following checks used signed builds from the 1.1 and 1.2 series on Android emulators.
+Version 1.4.1 passed all 108 Android tests with the optional fixtures present. The published sources include 105 tests that can run without external files. The [station survey](#national-station-matching-test) needs two public CSVs and two other tests need private fixtures. The following checks used signed builds from the 1.1 and 1.2 series on Android emulators.
 
 | Check | Result |
 | --- | --- |

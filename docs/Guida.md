@@ -11,13 +11,15 @@
 3. Con **Prova la demo** puoi esplorare il garage di esempio e provare la scansione senza toccare il tuo registro. Apri **OBD-II**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Per passare alla **1.4.0**, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Se sincronizzi il garage, [aggiorna anche il server](../server/README.md#upgrading-an-existing-server) e gli altri telefoni prima della prossima sincronizzazione.
+Per passare alla **1.4.1**, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Se sincronizzi il garage, [aggiorna anche il server](../server/README.md#upgrading-an-existing-server) e gli altri telefoni prima della prossima sincronizzazione.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
 ## Aggiornamenti dall’app
 
-Dalla 1.4.0 puoi aprire **Altro → Aggiornamenti → Controlla aggiornamenti** anche senza server personale. Se il garage è vuoto trovi **Aggiornamenti** in fondo alla schermata iniziale.
+Se la 1.4.0 mostra **Verifica fallita**, apri il [download ufficiale](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk) e scegli **Aggiorna**. La 1.4.1 corregge la lettura del certificato su Android 9 e sulle altre versioni interessate.
+
+Puoi aprire **Altro → Aggiornamenti → Controlla aggiornamenti** anche senza server personale. Se il garage è vuoto trovi **Aggiornamenti** in fondo alla schermata iniziale.
 
 1. Per ricevere un avviso nella home, abilita **Controlla all’apertura**. È facoltativo e inizialmente disattivato. PitStop legge un [file pubblico di GitHub](../downloads/update.json) al massimo una volta al giorno. Puoi controllare manualmente quando vuoi.
 2. Quando è disponibile una nuova versione, controlla novità e dimensione. Tocca **Scarica aggiornamento**. PitStop verifica dimensione, SHA-256, identificativo dell’app, versione e firma rispetto all’app installata.

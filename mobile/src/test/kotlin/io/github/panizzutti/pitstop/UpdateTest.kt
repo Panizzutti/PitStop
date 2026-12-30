@@ -1,5 +1,6 @@
 package io.github.panizzutti.pitstop
 
+import android.content.pm.PackageManager
 import io.github.panizzutti.pitstop.updates.*
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
@@ -13,6 +14,15 @@ class UpdateTest {
     private val digest =
         MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) }
     private val latest = Release(OFFICIAL_PACKAGE, 12, "1.5.0", 26, data.size.toLong(), digest)
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun archiveRequestsCertificateCollectionAndCurrentSigners() {
+        val collect = PackageManager.GET_SIGNATURES
+        val current = PackageManager.GET_SIGNING_CERTIFICATES
+        assertEquals(collect, archiveFlags(collect)) // Android 8
+        assertEquals(collect or current, archiveFlags(current)) // Android 9 and above
+    }
 
     @Test
     fun onlyOfferNewerCompatibleReleases() {
