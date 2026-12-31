@@ -7,11 +7,11 @@
 ## Prima prova
 
 1. Apri il link sul telefono. Se Android lo chiede, autorizza il browser o l’app File a installare l’APK. Dopo l’installazione puoi togliere di nuovo il permesso.
-2. Avvia **PitStop**. L’APK di GitHub non comunica il paese del download. Al primo avvio PitStop usa la regione di Android, senza chiederti posizione o configurazione. Propone italiano, francese o tedesco nelle regioni corrispondenti e usa l’inglese come lingua predefinita altrove. Puoi cambiare lingua dall’ingranaggio iniziale o in **Altro → Lingua**. Gli aggiornamenti conservano la tua scelta.
+2. Avvia **PitStop**. L’APK di GitHub non comunica il paese del download. Al primo avvio PitStop usa la regione di Android, senza chiederti posizione o configurazione. Parte in italiano in Italia, a San Marino, nella Città del Vaticano e in Svizzera con il telefono in italiano. Altrove parte in inglese. Puoi cambiare lingua dall’ingranaggio iniziale o in **Altro → Lingua**. Gli aggiornamenti conservano la scelta fra italiano e inglese. Chi usava francese o tedesco passa all’inglese.
 3. Con **Prova la demo** puoi esplorare il cruscotto e provare la scansione senza toccare il tuo registro. Apri **OBD-II → Schema auto**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Se hai **PitStop 1.4.1 o successivo**, per installare la **1.6.1** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
+Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.0** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
@@ -21,7 +21,7 @@ Se la 1.4.0 mostra **Verifica fallita**, apri il [download ufficiale](https://ra
 
 Puoi aprire **Altro → Aggiornamenti → Controlla aggiornamenti** anche senza server personale. Se il garage è vuoto trovi **Aggiornamenti** in fondo alla schermata iniziale.
 
-1. Nella 1.6.1 **Controlla all’apertura** è attivo per impostazione predefinita. Anche la 1.6.0 di prova può proporti la 1.6.1. Dalla 1.5.1 puoi avviare subito il controllo manuale. Se l’avevi disattivato, PitStop rispetta la tua scelta. L’app controlla il [file di versione su GitHub](../downloads/update.json) alla prima apertura e poi dopo almeno 24 ore. Se il collegamento fallisce, riprova alla prima apertura dopo un’ora. Il controllo manuale rimane sempre disponibile.
+1. Dalla 1.6.1 **Controlla all’apertura** è attivo per impostazione predefinita. Se l’avevi disattivato, PitStop rispetta la tua scelta. L’app controlla il [file di versione su GitHub](../downloads/update.json) alla prima apertura e poi dopo almeno 24 ore. Se il collegamento fallisce, riprova alla prima apertura dopo un’ora. Il controllo manuale rimane sempre disponibile.
 2. Se c’è una versione compatibile, in alto nella home trovi numero e dimensione anche a garage vuoto. **Aggiorna** apre le novità. **Più tardi** rimanda l’avviso di quella versione di 24 ore. PitStop evita di mostrartelo durante una registrazione GPS, OBD o di una sosta. Da **Altro → Aggiornamenti** puoi disattivare il controllo.
 3. Tocca **Scarica aggiornamento**. PitStop verifica dimensione, SHA-256, identificativo, versione e certificato di firma dell’APK. Se uno dei controlli fallisce l’installazione si ferma.
 4. Termina eventuali registrazioni GPS, OBD o di una sosta in corso. Tocca **Installa aggiornamento**. La prima volta Android può chiedere di consentire a PitStop l’installazione di app da questa fonte. Conferma l’aggiornamento nel pannello di Android senza disinstallare la versione precedente.
@@ -113,6 +113,26 @@ Apri **HVO e gasolio**. Il calcolatore parte dai litri consumati meno i rabbocch
 Cambia il rapporto con il cursore o i tasti + e −. Se sai quanto carburante rimane e quanto HVO contiene, attiva **Correggi per il residuo** per puntare alla percentuale finale dell’intero serbatoio. Se la quantità da aggiungere non basta per raggiungerla, l’app mostra il valore ottenibile. La soglia del 30% è una preferenza di calcolo. Prima di usare HVO verifica la sigla XTL sullo sportellino o l’idoneità della vettura con il costruttore. Vedi le [indicazioni di Stellantis](https://www.media.stellantis.com/it-it/corporate/press/gamma-stellantis-compatibile-con-il-green-diesel-hvo).
 
 Con **Cerca un distributore** puoi riportare entrambi i prezzi nel calcolatore e vedere il costo previsto. Dalla mappa aperta dalla home puoi anche scegliere **Mix 30/70**, aprire un impianto e premere **Calcola miscela**. Premi **Verifica rifornimento**, inserisci le quantità effettive lette alla pompa e conferma. Ottieni due righe distinte collegate alla stessa sosta. Il conteggio riparte solo dopo il secondo prodotto e solo se selezioni **Pieno completo**.
+
+## Conviene deviare?
+
+<img src="screens/detour-it.webp" align="right" width="222" alt="Confronto fra due prezzi e costo della deviazione">
+
+Apri **Altro → Conviene deviare?** oppure parti da un distributore sulla mappa. Scegli lo stesso carburante per entrambi i prezzi. Come riferimento usa un impianto che incontreresti comunque. Inserisci il prezzo per litro, quanti litri vuoi comprare, il consumo e i chilometri in più fra andata e ritorno.
+
+Con i prezzi della demo risparmi **4,78 €** su 45 litri dopo aver tolto il gasolio per 8,4 km extra. La distanza di pareggio indica fin dove conviene deviare considerando solo il carburante. Il calcolo esclude il valore del tempo, le commissioni e i pedaggi.
+
+- Con **Calcola su strada** scegli il punto di partenza e il distributore. Aggiungi la destinazione se vuoi proseguire il viaggio. PitStop sottrae il tragitto diretto da quello con la sosta. Senza destinazione somma andata e ritorno. Il calcolo invia i punti a OSRM solo su richiesta. Puoi sempre inserire la distanza a mano.
+- Per valute diverse usa il cambio manuale o il tasso indicativo della BCE, se disponibile.
+
+<br clear="all">
+
+### Distributori in Europa
+
+1. Scegli il Paese e imposta la zona sulla mappa, con le coordinate o con il mirino del GPS. La distanza nell’elenco è in linea d’aria dal centro di ricerca.
+2. **Tutti gli impianti** propone un download facoltativo di 3,56 MB. Contiene 173.615 punti in 51 Paesi e territori, escluso il Regno Unito. Puoi cercare anche senza connessione per nome, via o città. Le indicazioni sui prodotti dipendono dai dati disponibili. Verifica alla pompa. Dati © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+3. **Prezzi locali** usa fonti separate in Italia, Francia, Spagna, Portogallo continentale, Croazia, Moldova, Islanda, Danimarca e Germania. In Danimarca sono coperte alcune reti. In Germania serve una chiave personale [Tankerkönig · MTS-K](https://creativecommons.tankerkoenig.de/) e la ricerca invia al fornitore centro e raggio. Vedi [fonti e limiti](StationAtlas.md). Se manca il prezzo o il tipo di carburante, inseriscilo a mano.
+4. Tocca l’impianto e **Aggiungi rifornimento**. Il modulo conserva il collegamento al distributore. Controlla il prezzo con lo scontrino. Un prezzo in valuta diversa, privo di data, più vecchio di sette giorni o calcolato per una miscela resta da inserire. L’abbinamento automatico delle foto continua a usare il MIMIT in Italia.
 
 ## Mappa dei distributori
 
@@ -238,9 +258,44 @@ Le immagini usano un veicolo di prova. **Portata OBD** indica il dato della cent
 
 Il cruscotto usa la velocità GPS quando manca quella della centralina e lo indica accanto all’unità di misura. Se il telefono fornisce solo le posizioni, PitStop può ricavare la velocità da due punti recenti con uno spostamento superiore al margine di errore. All’avvio di un viaggio scarta le posizioni precedenti.
 
-Il registratore di viaggio salva solo distanze cumulative e orari. I tratti sovrapposti all’OBD vengono conteggiati una volta. Il rilevamento delle soste per le foto ha un interruttore separato.
+Per impostazione predefinita il registratore salva distanze cumulative e orari. Puoi attivare separatamente il salvataggio del percorso per il [replay](#rivedi-il-tragitto). I tratti sovrapposti all’OBD vengono conteggiati una volta. Il rilevamento delle soste per le foto ha un interruttore separato.
 
 <br clear="right">
+
+## Viaggi e momenti
+
+Apri **Viaggi e momenti** sotto il cruscotto o da **Altro**. Il riepilogo dell’ultimo viaggio rimane qui. Quando termini una registrazione puoi consultarlo senza interruzioni durante la guida.
+
+<p align="center">
+  <img src="screens/trips-it.webp" width="31%" alt="Riepilogo dell’ultimo viaggio e storico">
+  <img src="screens/replay-it.webp" width="31%" alt="Percorso GPS e letture del viaggio sincronizzate">
+  <img src="screens/moment-it.webp" width="31%" alt="Regime motore e sensori attorno a un momento segnato">
+</p>
+
+### Segna questo momento
+
+Con OBD attivo il segnalibro nella vista guida, sul cruscotto o nella notifica conserva fino a **60 secondi prima e 60 dopo**. Per usare il comando vocale tocca il microfono della vista guida e pronuncia «PitStop, segna questo momento», «Salva questo momento» o «Segna adesso». Vale l’istante del tocco. Se la risposta vocale arriva dopo 20 secondi o nel frattempo cambia la sessione OBD, riprova con il segnalibro. Il comando è indipendente dal caricamento delle schede ONU. Il riconoscimento viene avviato su richiesta e dipende dal servizio vocale di Android. Usa i comandi da fermo o con l’aiuto di un passeggero.
+
+Apri **Momenti** e scegli la scheda. Puoi riprodurre le letture, toccare un sensore nello schema dell’auto, aggiungere una nota o **condividere il CSV** con il meccanico. Il CSV riporta tempi relativi e valori dei sensori. Esclude nota, coordinate, orario, targa, identificativi e chilometraggio totale. La scheda mostra quanto è stato registrato realmente. Se la connessione è iniziata da poco o cade, il momento può essere più corto.
+
+I giri motore possono essere presenti nel momento anche con il salvataggio dei giri nello storico disattivato. La registrazione normale resta separata. Il telefono conserva in memoria una finestra scorrevole e salva sul disco le letture rapide solo per i momenti che segni.
+
+### Rivedi il tragitto
+
+Per avere la traccia attiva **Conserva il percorso sul telefono** prima di una registrazione GPS. L’opzione è separata per ogni auto ed è disattivata all’inizio. In **Replay** trascina il cursore o cambia la velocità. Il disegno del percorso funziona offline. **Mappa stradale** scarica da OpenFreeMap i riquadri dell’area mostrata. Le registrazioni precedenti senza coordinate conservano i grafici disponibili.
+
+Puoi eliminare la traccia di un viaggio o tutte le tracce dell’auto. I momenti rimangono disponibili se cancelli la singola sessione. Li puoi eliminare dalla galleria. Eliminando il veicolo vengono rimossi anche i suoi percorsi e momenti. Entrambi restano fuori dal backup del garage e dalla sincronizzazione. Prima di disinstallare l’app esporta i CSV che vuoi tenere.
+
+### Tendenze e HVO Lab
+
+<p align="center">
+  <img src="screens/trends-it.webp" width="35%" alt="Stima DPF e confronto con i viaggi precedenti">
+  <img src="screens/lab-it.webp" width="35%" alt="Consumi osservati con diverse quote di HVO">
+</p>
+
+- **Tendenze** confronta i tre viaggi recenti con almeno cinque precedenti di distanza e velocità simili. Considera separatamente consumo misurato, refrigerante e tensione. Gli scostamenti rimangono nella pagina. Da soli non identificano un guasto.
+- La stima della **prossima rigenerazione DPF** si riferisce all’ultima lettura. Usa la mediana di tre fino a cinque intervalli osservati o la media della centralina. Se mancano dati affidabili, gli intervalli sono discordanti o la rigenerazione è già in corso, la distanza residua resta vuota.
+- **HVO Lab** raggruppa i cicli tra due pieni in base alla quota acquistata al pieno iniziale. Per esempio, 15 L di HVO e 35 L di gasolio nella stessa sosta entrano nel gruppo 30%. Il carburante già presente può cambiare la miscela effettiva. **Uso simile** richiede almeno due cicli per ciascuna di due miscele, percorsi comparabili per velocità e lunghezza e copertura OBD di almeno il 60% della distanza. Temperatura, traffico, carico e stile di guida possono influire sui risultati. Vedi i [criteri di calcolo](Journeys.md).
 
 ## Collegare l’auto
 
@@ -276,6 +331,6 @@ Il filtro agisce solo sul registro della pagina. Il riepilogo del veicolo, il gr
 
 ## Backup e riconoscimento
 
-**Altro → Importa ed esporta → Crea backup** salva veicoli, rifornimenti, spese, letture del contachilometri, distanze GPS e sessioni OBD in un file JSON leggibile. Tienilo al sicuro. Il ripristino sostituisce il registro dopo conferma. Le foto, le coordinate degli impianti salvati, le soste in attesa, lo storico delle soste, il token e le preferenze non sono inclusi. Disinstallare l’app cancella i dati locali.
+**Altro → Importa ed esporta → Crea backup** salva veicoli, rifornimenti, spese, letture del contachilometri, distanze GPS e sessioni OBD in un file JSON leggibile. Tienilo al sicuro. Il ripristino sostituisce il registro dopo conferma. Restano esclusi i momenti salvati, le tracce dei percorsi, le foto, le coordinate degli impianti salvati, le soste in attesa, lo storico delle soste, il token e le preferenze. Disinstallare l’app cancella i dati locali.
 
 Il lettore di display e l’OCR sono inclusi. Se il telefono supporta [Gemini Nano](https://developers.google.com/ml-kit/genai/prompt/android), **Altro** ne mostra lo stato e l’eventuale download. Il modello lavora sul testo OCR delle scansioni manuali. Per usare i modelli OpenAI imposta il [server personale](../server/README.md), poi scegli l’analisi online per la singola foto. Servono un’API key sul server e un account API con fatturazione. Il rilevamento automatico delle soste resta locale.

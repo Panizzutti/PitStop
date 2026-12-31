@@ -3,6 +3,8 @@ package io.github.panizzutti.pitstop.ui
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -10,8 +12,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
@@ -42,17 +46,51 @@ private fun Status(
     modifier: Modifier,
     onClick: (() -> Unit)? = null,
 ) {
-    Row(
+    BoxWithConstraints(
         modifier
             .heightIn(min = 40.dp)
             .clip(SmallRadius)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.size(8.dp).background(color, CircleShape))
-        InstrumentText(name, 13, color, weight = FontWeight.Bold)
+        // Four driving controls share this row. Keep the two status labels readable even
+        // on a 320 dp phone while exposing their original, complete text to TalkBack.
+        if (maxWidth < 104.dp * LocalDensity.current.fontScale) {
+            Column(
+                Modifier.fillMaxWidth().clearAndSetSemantics { text = AnnotatedString(name) },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(6.dp).background(color, CircleShape))
+                    InstrumentText(name.substringBefore(" · "), 11, color, weight = FontWeight.Bold)
+                }
+                BasicText(
+                    text = name.substringAfter(" · "),
+                    style =
+                        MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            color = color,
+                            textAlign = TextAlign.Center,
+                            lineHeight = TextUnit.Unspecified,
+                            letterSpacing = (-.15).sp,
+                        ),
+                    maxLines = 2,
+                    autoSize = TextAutoSize.StepBased(10.sp, 13.sp, 1.sp),
+                )
+            }
+        } else {
+            Row(
+                Modifier.padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(8.dp).background(color, CircleShape))
+                InstrumentText(name, 13, color, weight = FontWeight.Bold)
+            }
+        }
     }
 }
 
@@ -120,10 +158,20 @@ private fun Indicators(
         ) {
             u.go(Page.TRIP)
         }
+        if (active && !u.demo) {
+            Disc(Icons.Rounded.BookmarkAdd, if (live) Mint else Muted, 42, t(R.string.j_mark)) {
+                u.markMoment()
+            }
+        }
         if (expanded) {
-            Disc(Icons.Rounded.Mic, Mint, 42, t(R.string.ps_dictate_un_number)) {
+            Disc(
+                Icons.Rounded.Mic,
+                Mint,
+                42,
+                t(if (active && !u.demo) R.string.j_voice else R.string.ps_dictate_un_number),
+            ) {
                 if (!u.spotter.quick) u.spotter.enter(quickVoice = true)
-                else u.spotter.listen = true
+                else if (u.spotter.canDictate) u.spotter.listen = true
             }
         }
         if (active) {

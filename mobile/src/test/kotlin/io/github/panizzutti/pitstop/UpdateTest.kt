@@ -59,17 +59,9 @@ class UpdateTest {
     }
 
     @Test
-    fun translationsAreOptionalAndBoundToTheApk() {
+    fun bothLanguagesArePresentInThePrimaryManifest() {
         val info = latest.copy(it = "Italiano", en = "English")
-        val notes = ReleaseNotes(digest, "Français", "Deutsch")
-        assertEquals(notes, ReleaseNotes.read(Json.encodeToString(notes)))
-        for (lang in Language.entries) assertEquals(lang.nativeName, info.summary(lang, notes))
-        assertEquals("English", info.summary(Language.FR, null))
-        assertEquals("English", info.summary(Language.DE, notes.copy(sha256 = "0".repeat(64))))
-        assertNull(ReleaseNotes.read(Json.encodeToString(notes.copy(de = ""))))
-        assertNull(ReleaseNotes.read(Json.encodeToString(notes.copy(fr = "x".repeat(481)))))
-        assertNull(ReleaseNotes.read(Json.encodeToString(info)))
-        assertNull(ReleaseNotes.read("<!doctype html>"))
+        for (lang in Language.entries) assertEquals(lang.nativeName, info.summary(lang))
     }
 
     @Test

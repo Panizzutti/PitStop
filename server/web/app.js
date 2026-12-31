@@ -2,7 +2,7 @@
 
 const $ = id => document.getElementById(id);
 const labels = [...document.querySelectorAll("[data-label]")];
-const locales = { en: "en-GB", it: "it-IT", fr: "fr-FR", de: "de-DE" };
+const locales = { en: "en-GB", it: "it-IT" };
 let lang = (navigator.languages?.length ? navigator.languages : [navigator.language])
   .map(tag => tag.split("-")[0].toLowerCase())
   .find(code => Object.hasOwn(locales, code)) || "en";

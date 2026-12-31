@@ -33,7 +33,7 @@ import java.time.*
 import kotlin.math.*
 import kotlinx.coroutines.*
 
-private enum class Sensor(
+internal enum class Sensor(
     @androidx.annotation.StringRes val titleId: Int,
     val label: String,
     val tone: Color,
@@ -176,7 +176,7 @@ internal fun phaseText(phase: LinkPhase, t: Lang) =
     }
 
 @Composable
-private fun CarMap(point: Reading?, sensor: Sensor, pick: (Sensor) -> Unit) {
+internal fun CarMap(point: Reading?, sensor: Sensor, pick: (Sensor) -> Unit) {
     val t = LocalLang.current
     val c = LocalCar.current
     var shell by rememberSaveable { mutableStateOf(false) }
@@ -532,6 +532,9 @@ fun DriveDetail(id: String) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Caption(t.time(drive.start) + " · " + duration(drive), Mint)
+        Secondary(t(R.string.j_replay), Icons.Rounded.PlayCircle, tint = Mint) {
+            u.go(Page.REPLAY, drive.id)
+        }
         CarMap(point, sensor) { sensor = it }
         Tile {
             val pairs =

@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.lifecycle.ViewModelProvider
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
@@ -246,6 +247,20 @@ class UiTest {
         val model = dashboardFixture()
         ui.runOnIdle { model.go(Page.COCKPIT) }
         capture("driving-small-it")
+        for (text in listOf("OBD · LIVE", "GPS · REC auto")) {
+            ui.onNodeWithText(text).assertIsDisplayed().assertHasClickAction()
+        }
+        for (text in listOf("LIVE", "REC auto")) {
+            val node = ui.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed()
+            val layouts = mutableListOf<TextLayoutResult>()
+            node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) {
+                Assert.assertTrue(it(layouts))
+            }
+            Assert.assertFalse(
+                "$text truncated on the compact cockpit",
+                layouts.single().hasVisualOverflow,
+            )
+        }
         ui.onNodeWithText("1872", useUnmergedTree = true).assertIsDisplayed()
         ui.onNodeWithText("4,65", useUnmergedTree = true).assertIsDisplayed()
         ui.onNodeWithText("DPF e fuliggine").assertIsDisplayed()

@@ -110,6 +110,7 @@ fun Home() {
                 u.go(Page.COST)
             }
         }
+        JourneyShortcut()
         PlateShortcut()
         Tile(padding = 12, gap = 2) {
             ActionRow(
@@ -331,8 +332,7 @@ private fun LogRow(item: Event) {
                 Txt(fill.station, 12, Muted, lines = 1)
                 if (fill.stationId.isNotBlank())
                     Txt(
-                        if (fill.stationId.startsWith("local-")) t(R.string.ps_my_station)
-                        else "MIMIT · " + fill.stationId,
+                        t.stationLabel(fill.stationId),
                         11,
                         Blue,
                         FontWeight.Bold,

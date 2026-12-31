@@ -1,7 +1,5 @@
 package io.github.panizzutti.pitstop.obd
 
-import io.github.panizzutti.pitstop.i18n.appText
-
 import android.app.*
 import android.content.*
 import android.os.IBinder
@@ -9,6 +7,8 @@ import android.os.PowerManager
 import android.os.SystemClock
 import io.github.panizzutti.pitstop.*
 import io.github.panizzutti.pitstop.data.*
+import io.github.panizzutti.pitstop.i18n.appText
+import io.github.panizzutti.pitstop.journal.Mark
 import io.github.panizzutti.pitstop.stops.TripService
 import java.net.SocketTimeoutException
 import java.util.concurrent.Executors
@@ -61,6 +61,28 @@ class ObdService : Service() {
 
     @OptIn(DelicateCoroutinesApi::class)
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == "MARK") {
+            val link = app.link.value
+            val result =
+                if (link.phase == LinkPhase.READING)
+                    app.journal.moments.mark(link.car, link.session, System.currentTimeMillis())
+                else Mark.NO_SIGNAL
+            if (job?.isActive != true) stopSelf()
+            else
+                android.widget.Toast.makeText(
+                        this,
+                        appText(
+                            when (result) {
+                                Mark.OK -> R.string.j_marked
+                                Mark.RECENT -> R.string.j_recent
+                                Mark.NO_SIGNAL -> R.string.j_no_obd
+                            }
+                        ),
+                        android.widget.Toast.LENGTH_SHORT,
+                    )
+                    .show()
+            return START_NOT_STICKY
+        }
         if (intent?.action == "STOP") {
             if (job?.isActive == true) {
                 stopping = true
@@ -113,6 +135,8 @@ class ObdService : Service() {
                             throw e
                         } catch (_: Exception) {
                             failed.set(true)
+                            app.journal.moments.finish(session)
+                            app.journal.flush()
                             pending.close()
                             channel?.close()
                         }
@@ -166,6 +190,7 @@ class ObdService : Service() {
                             gps.speed?.takeIf { gps.car == car && gps.fresh(observation.at) }
                         val point = integration.record(observation, gpsKph)
                         val snapshot = recorder.push(point, elm.dtcs)
+                        app.journal.moments.push(car, session, recorder.drive?.id, point)
                         // Avoid repainting for each auxiliary reply in a fast startup burst.
                         val tick = SystemClock.elapsedRealtime()
                         if (
@@ -208,6 +233,8 @@ class ObdService : Service() {
                         recorder.finish()?.let { tail ->
                             if (runCatching { pending.send(tail) }.isFailure) failed.set(true)
                         }
+                        app.journal.moments.finish(session)
+                        app.journal.flush()
                         pending.close()
                         writer.join()
                         if (failed.get()) outcome = LinkPhase.STORAGE
@@ -232,6 +259,13 @@ class ObdService : Service() {
             )
         )
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        val mark =
+            PendingIntent.getService(
+                this,
+                3,
+                Intent(this, ObdService::class.java).setAction("MARK"),
+                flags,
+            )
         val stop =
             PendingIntent.getService(
                 this,
@@ -253,6 +287,7 @@ class ObdService : Service() {
             .setContentIntent(show)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
+            .addAction(Notification.Action.Builder(null, appText(R.string.j_mark), mark).build())
             .addAction(Notification.Action.Builder(null, appText(R.string.stop), stop).build())
             .build()
     }

@@ -83,7 +83,7 @@ func TestAuthorizationAndWeb(t *testing.T) {
 }
 
 func TestViewerLanguages(t *testing.T) {
-	// All four languages ship with the executable. Verify every key used in the page
+	// Both languages ship with the executable. Verify every key used in the page
 	// and in the renderer so missing labels cannot pass silently via the English fallback.
 	text := func(name string) string {
 		b, err := assets.ReadFile("web/" + name)
@@ -109,7 +109,10 @@ func TestViewerLanguages(t *testing.T) {
 	if len(used) < 50 {
 		t.Fatalf("too few translations in use: %d", len(used))
 	}
-	for _, language := range []string{"en", "it", "fr", "de"} {
+	if len(dict) != 2 || strings.Count(html, "<option value=") != 2 {
+		t.Fatal("only English and Italian are active")
+	}
+	for _, language := range []string{"en", "it"} {
 		if !strings.Contains(html, `<option value="`+language+`"`) {
 			t.Errorf("no choice for %s", language)
 		}

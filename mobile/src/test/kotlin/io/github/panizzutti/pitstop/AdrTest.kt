@@ -49,11 +49,9 @@ class AdrTest {
                 assertEquals(p.shown, p, PlateReader.read(p.shown))
                 for (it in Language.entries) {
                     val story = g.narrate(hin, it)
-                    // "null" is the German pronunciation of 0 in the spoken number.
-                    val body = story.substringAfter(". ")
                     assertTrue(
                         g.un + " " + it.code + " " + story.length,
-                        story.length in 60..825 && !body.contains("null"),
+                        story.length in 60..825 && !story.contains("null"),
                     )
                     assertTrue(g.un, g.name(it).isNotBlank() && g.use(it).length > 20)
                     val report = g.report(hin, it)
@@ -204,6 +202,10 @@ class AdrTest {
         assertTrue(catalog.search("benzina").any { it.un == "1203" })
         assertTrue(catalog.search("gasoline").any { it.un == "1203" })
         assertTrue(catalog.search("HVO").any { it.un == "1202" })
+        assertTrue(catalog.search("gasolio").any { it.un == "1202" })
+        assertTrue(catalog.search("heizöl").any { it.un == "1202" })
+        assertTrue(catalog.search("sans plomb").any { it.un == "1203" })
+        assertTrue(catalog.search("propane").any { it.un == "1965" })
         assertTrue(catalog.search("litio").any { it.un == "3480" })
         assertTrue(catalog.search("X423").any { it.un == "1428" })
         assertTrue(catalog.search("00").any { it.un == "0004" })

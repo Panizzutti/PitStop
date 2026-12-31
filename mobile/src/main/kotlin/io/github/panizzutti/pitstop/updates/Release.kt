@@ -67,29 +67,7 @@ internal data class Release(
     }
 }
 
-/**
- * Optional translations stay outside update.json so installed 1.4 and 1.5 clients can still parse
- * it.
- */
-@Serializable
-internal data class ReleaseNotes(val sha256: String, val fr: String, val de: String) {
-    companion object {
-        fun read(raw: String): ReleaseNotes? =
-            try {
-                Json.decodeFromString<ReleaseNotes>(raw).takeIf {
-                    it.sha256.matches(Regex("[0-9a-f]{64}")) &&
-                        listOf(it.fr, it.de).all { s -> s.isNotBlank() && s.length <= 480 }
-                }
-            } catch (_: IllegalArgumentException) {
-                null
-            }
-    }
-}
-
-internal fun Release.summary(language: Language, translation: ReleaseNotes?): String {
-    val notes = translation?.takeIf { it.sha256 == sha256 }
-    return language(en, it, notes?.fr ?: en, notes?.de ?: en)
-}
+internal fun Release.summary(language: Language): String = language(en, it)
 
 // A failed check (e.g. the adapter's Wi-Fi has no internet) should not cost a whole day.
 internal fun checkDue(enabled: Boolean, last: Long, now: Long, checkedAt: Long = last): Boolean {

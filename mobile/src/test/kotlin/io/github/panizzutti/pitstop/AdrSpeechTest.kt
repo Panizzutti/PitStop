@@ -22,14 +22,8 @@ class AdrSpeechTest {
             "zero, uno, due, tre, quattro, cinque, sei, sette, otto, nove",
             PlateReader.say(digits, Language.IT),
         )
-        assertEquals(
-            "zéro, un, deux, trois, quatre, cinq, six, sept, huit, neuf",
-            PlateReader.say(digits, Language.FR),
-        )
-        assertEquals(
-            "null, eins, zwei, drei, vier, fünf, sechs, sieben, acht, neun",
-            PlateReader.say(digits, Language.DE),
-        )
+        assertEquals(PlateReader.say(digits, Language.EN), PlateReader.say(digits, false))
+        assertEquals(PlateReader.say(digits, Language.IT), PlateReader.say(digits, true))
         for (good in AdrTest.catalog.goods) for (language in Language.entries) {
             val speech = PlateReader.say(good.un, language)
             assertEquals(speech, Plate(good.un), PlateReader.read(speech))
@@ -37,101 +31,70 @@ class AdrSpeechTest {
     }
 
     @Test
-    fun unCanBeAnIdentifierOrAFrenchDigit() {
+    fun identifierCasePunctuationAndRepeatedDigits() {
         expect(
             Plate("1203"),
-            "un deux zéro trois",
-            "Un, deux, zéro, trois",
-            "un-deux-zéro-trois",
-            "eins-zwei-null-drei",
-            "ONU un deux zéro trois",
-            "UN un deux zéro trois",
-            "UN, un deux zéro trois",
             "un one two zero three",
-            "un eins zwei null drei",
-            "numéro ONU douze zéro trois",
-            "U.N. mille deux cent trois",
+            "un uno due zero tre",
+            "UN one two zero three",
+            "UN, uno due zero tre",
+            "U.N. one thousand two hundred and three",
             "N° ONU 1’203",
             "ONU 1'203",
             "nº ONU 1\u202f203",
-            "cherche le numéro ONU 1203",
-            "UN-Nummer eins zwei null drei",
             "UN-Nr. 1.203",
-            "U N Nummer zwölf null drei",
-            "Suche UN Nummer eintausendzweihundertdrei",
-            "tausend zwei hundert drei",
-            "zwölfhundertdrei",
+            "leggi il numero ONU uno due zero tre",
+            "look up UN number twelve oh three",
             "twelve hundred and three",
             "milleduecentotre",
         )
-        expect(Plate("1111"), "un un un un", "ONU un un un un")
-        expect(Plate("1017"), "un zéro un sept", "eins null eins sieben")
-        expect(Plate("0004"), "triple zéro quatre", "dreimal null vier", "Doppelnull null vier")
-        expect(Plate("0337"), "zéro double trois sept", "null zweimal drei sieben")
+        expect(Plate("1111"), "one one one one", "ONU uno uno uno uno")
+        expect(Plate("1017"), "one nought one seven", "uno zero diciassette")
+        expect(Plate("0004"), "triple zero four", "triplo zero quattro")
+        expect(Plate("0337"), "zero double three seven", "zero doppio tre sette")
     }
 
     @Test
-    fun regionalFormsAndCompoundsHaveTheSameMeaning() {
-        expect(
-            Plate("3082"),
-            "trente quatre-vingt-deux",
-            "trente, quatre vingt deux",
-            "trente huitante-deux",
-            "trois mille quatre-vingt-deux",
-            "dreißig zweiundachtzig",
-            "dreissig zwei und achtzig",
-            "dreitausendzweiundachtzig",
-        )
-        expect(Plate("0310"), "null drei, zehn")
-        expect(Plate("0422"), "zéro quatre, vingt-deux")
-        expect(Plate("6012"), "soixante, douze")
-        expect(Plate("3422"), "trente-quatre vingt-deux")
-        expect(
-            Plate("1971"),
-            "dix-neuf soixante et onze",
-            "dix neuf septante et un",
-            "neunzehn einundsiebzig",
-        )
-        expect(
-            Plate("1993"),
-            "mille neuf cent quatre-vingt-treize",
-            "dix-neuf nonante-trois",
-            "neunzehnhundertdreiundneunzig",
-        )
-        expect(Plate("3480"), "trente-quatre quatre-vingts", "dreitausendvierhundertachtzig")
-        expect(Plate("1088"), "milleottantotto", "mille quatre-vingt-huit", "tausendachtundachtzig")
+    fun groupsPausesAndCompoundsHaveTheSameMeaning() {
+        expect(Plate("3082"), "thirty eighty two", "trenta ottantadue", "tremilaottantadue")
+        expect(Plate("0310"), "zero three, ten", "zero tre, dieci")
+        expect(Plate("0422"), "oh four, twenty-two", "zero quattro, ventidue")
+        expect(Plate("6012"), "sixty, twelve", "sessanta, dodici")
+        expect(Plate("3422"), "thirty-four twenty-two", "trentaquattro ventidue")
+        expect(Plate("1971"), "nineteen seventy-one", "diciannove settantuno")
+        expect(Plate("1993"), "nineteen hundred and ninety-three", "millenovecentonovantatré")
+        expect(Plate("3480"), "thirty-four eighty", "tremilaquattrocentottanta")
+        expect(Plate("1088"), "milleottantotto", "one thousand and eighty-eight")
         expect(Plate("1188"), "millecentottantotto", "millecentoottantotto")
-        expect(Plate("3555"), "drei fünf fünf fünf", "fünfunddreißig fünfundfünfzig")
+        expect(Plate("3555"), "thirty-five fifty-five", "trentacinque cinquantacinque")
+        expect(Plate("2011"), "twenty, one one")
+        assertNull(PlateReader.read("twenty one one"))
     }
 
     @Test
     fun bothRowsAndExplicitLabelsSurviveSpokenSeparators() {
         expect(
             Plate("1203", "33"),
-            "trente-trois sur un deux zéro trois",
-            "trente-trois barre oblique douze zéro trois",
-            "trente-trois barre oblique un deux zéro trois",
-            "en haut trente-trois en bas un deux zéro trois",
-            "33 numéro ONU 1203",
+            "thirty three slash one two zero three",
+            "top thirty three bottom twelve oh three",
+            "33 numero ONU 1203",
             "33 / UN 1203",
-            "dreiunddreißig Schrägstrich eins zwei null drei",
-            "oben drei drei unten zwölf null drei",
-            "33 UN-Nummer 1203",
-            "33 über zwölf null drei",
+            "33 UN number 1203",
+            "sopra tre tre sotto dodici zero tre",
             "trenta tré sopra dodici zero tre",
         )
         expect(
             Plate("1402", "X423"),
-            "ix quatre deux trois sur un quatre zéro deux",
+            "ex four two three over one four oh two",
+            "ics quattro due tre fratto uno quattro zero due",
             "X423 ONU 1402",
-            "iks vier zwei drei Schrägstrich eins vier null zwei",
             "X423 / UN-Nr. 1402",
         )
         expect(
             Plate("0331", "1.5D"),
             "1,5D / ONU 0331",
-            "un virgule cinq D sur zéro trois trois un",
-            "eins Komma fünf D Schrägstrich null drei drei eins",
+            "uno virgola cinque D barra zero tre tre uno",
+            "one point five D slash zero three three one",
         )
     }
 
@@ -139,36 +102,35 @@ class AdrSpeechTest {
     fun noMissingDigitsExtraGuessesOrIncompatibleTopRows() {
         for (phrase in
             listOf(
-                "un deux trois",
-                "un deux zéro trois quatre",
-                "un deux trois quatre cinq six sept huit",
-                "trente quatre vingt deux",
+                "one two three",
+                "uno due zero tre quattro",
+                "one two three four five six seven eight",
                 "UN 203",
                 "UN, 203",
+                "un two zero three",
                 "33 UN, 203",
-                "-eins zwei null drei",
+                "-uno due zero tre",
                 "ONU 203",
-                "UN-Nummer 203",
-                "eins zwei drei",
-                "trente trois sur douze trois",
+                "UN number 203",
+                "trenta tre sopra dodici tre",
                 "X 423 / 142",
-                "X423 1402 oder 1403",
-                "33 sur 1203 sur 1202",
-                "33 / 1203 oui",
-                "benzin 1203",
-                "doppel zwölf null drei",
-                "triple douze trois",
+                "X423 1402 or 1403",
+                "33 over 1203 over 1202",
+                "33 / 1203 sì",
+                "benzina 1203",
+                "doppio dodici zero tre",
+                "triple twelve three",
                 "1,5D/",
-                "1.5D / sur 0331",
+                "1.5D / slash 0331",
                 "12?03",
                 "33 / -1203",
             )) assertNull(phrase, PlateReader.read(phrase))
         val catalog = AdrTest.catalog
-        val same = listOf("un deux zéro trois", "eins zwei null drei")
+        val same = listOf("one two zero three", "uno due zero tre")
         assertTrue(PlateReader.interpret(catalog, same, enteredHin = "33").certain)
         assertFalse(PlateReader.interpret(catalog, same, floatArrayOf(.5f)).certain)
-        assertFalse(PlateReader.interpret(catalog, listOf("eins zwei", same.first())).certain)
-        assertFalse(PlateReader.interpret(catalog, same + "douze zéro deux").certain)
+        assertFalse(PlateReader.interpret(catalog, listOf("one two", same.first())).certain)
+        assertFalse(PlateReader.interpret(catalog, same + "dodici zero due").certain)
         assertTrue(PlateReader.interpret(catalog, same, enteredHin = "30").choices.isEmpty())
     }
 }

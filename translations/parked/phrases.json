@@ -1,0 +1,744 @@
+[
+  {
+    "context": "adr.Hazards.11",
+    "en": "Explosive",
+    "it": "Esplosivo",
+    "fr": "Explosif",
+    "de": "Explosiv"
+  },
+  {
+    "context": "adr.Hazards.13",
+    "en": "Mass explosion",
+    "it": "Esplosione in massa",
+    "fr": "Explosion en masse",
+    "de": "Massenexplosion"
+  },
+  {
+    "context": "adr.Hazards.20",
+    "en": "Explosive · fragments",
+    "it": "Esplosivo · proiezioni",
+    "fr": "Explosif · projections",
+    "de": "Explosiv · Splitterflug"
+  },
+  {
+    "context": "adr.Hazards.27",
+    "en": "Explosive · fire",
+    "it": "Esplosivo · incendio",
+    "fr": "Explosif · incendie",
+    "de": "Explosiv · Brandgefahr"
+  },
+  {
+    "context": "adr.Hazards.34",
+    "en": "Explosive · local effects",
+    "it": "Esplosivo · effetti locali",
+    "fr": "Explosif · effets locaux",
+    "de": "Explosiv · örtliche Wirkung"
+  },
+  {
+    "context": "adr.Hazards.41",
+    "en": "Mass explosion",
+    "it": "Esplosione in massa",
+    "fr": "Explosion en masse",
+    "de": "Massenexplosion"
+  },
+  {
+    "context": "adr.Hazards.48",
+    "en": "Explosive article",
+    "it": "Oggetto esplosivo",
+    "fr": "Objet explosif",
+    "de": "Explosiver Gegenstand"
+  },
+  {
+    "context": "adr.Hazards.54",
+    "en": "Gas",
+    "it": "Gas",
+    "fr": "Gaz",
+    "de": "Gas"
+  },
+  {
+    "context": "adr.Hazards.55",
+    "en": "Flammable gas",
+    "it": "Gas infiammabile",
+    "fr": "Gaz inflammable",
+    "de": "Entzündbares Gas"
+  },
+  {
+    "context": "adr.Hazards.57",
+    "en": "Non-flammable gas",
+    "it": "Gas non infiammabile",
+    "fr": "Gaz non inflammable",
+    "de": "Nicht entzündbares Gas"
+  },
+  {
+    "context": "adr.Hazards.63",
+    "en": "Toxic gas",
+    "it": "Gas tossico",
+    "fr": "Gaz toxique",
+    "de": "Giftiges Gas"
+  },
+  {
+    "context": "adr.Hazards.65",
+    "en": "Flammable liquid",
+    "it": "Liquido infiammabile",
+    "fr": "Liquide inflammable",
+    "de": "Entzündbare Flüssigkeit"
+  },
+  {
+    "context": "adr.Hazards.72",
+    "en": "Flammable solid or reactive material",
+    "it": "Solido infiammabile o materia reattiva",
+    "fr": "Solide inflammable ou matière réactive",
+    "de": "Entzündbarer Feststoff oder reaktiver Stoff"
+  },
+  {
+    "context": "adr.Hazards.79",
+    "en": "Spontaneous ignition",
+    "it": "Accensione spontanea",
+    "fr": "Inflammation spontanée",
+    "de": "Selbstentzündung"
+  },
+  {
+    "context": "adr.Hazards.86",
+    "en": "Water-reactive",
+    "it": "Reattivo con acqua",
+    "fr": "Réagit avec l’eau",
+    "de": "Reagiert mit Wasser"
+  },
+  {
+    "context": "adr.Hazards.92",
+    "en": "Oxidiser",
+    "it": "Comburente",
+    "fr": "Comburant",
+    "de": "Brandfördernd"
+  },
+  {
+    "context": "adr.Hazards.94",
+    "en": "Organic peroxide",
+    "it": "Perossido organico",
+    "fr": "Peroxyde organique",
+    "de": "Organisches Peroxid"
+  },
+  {
+    "context": "adr.Hazards.100",
+    "en": "Toxic",
+    "it": "Tossico",
+    "fr": "Toxique",
+    "de": "Giftig"
+  },
+  {
+    "context": "adr.Hazards.101",
+    "en": "Infectious",
+    "it": "Infettivo",
+    "fr": "Infectieux",
+    "de": "Ansteckungsgefährlich"
+  },
+  {
+    "context": "adr.Hazards.102",
+    "en": "Radioactive",
+    "it": "Radioattivo",
+    "fr": "Radioactif",
+    "de": "Radioaktiv"
+  },
+  {
+    "context": "adr.Hazards.103",
+    "en": "Corrosive",
+    "it": "Corrosivo",
+    "fr": "Corrosif",
+    "de": "Ätzend"
+  },
+  {
+    "context": "adr.Hazards.104",
+    "en": "Other hazards",
+    "it": "Altri pericoli",
+    "fr": "Autres dangers",
+    "de": "Sonstige Gefahren"
+  },
+  {
+    "context": "adr.Hazards.114",
+    "en": "Blast, heat and flying fragments are possible.",
+    "it": "Sono possibili onde d’urto, calore e proiezioni di frammenti.",
+    "fr": "Une onde de choc, de la chaleur et des projections de fragments sont possibles.",
+    "de": "Druckwellen, Hitze und umherfliegende Splitter sind möglich."
+  },
+  {
+    "context": "adr.Hazards.121",
+    "en": "The entire load can be involved in an explosion.",
+    "it": "Un’esplosione può coinvolgere tutto il carico.",
+    "fr": "Une explosion peut toucher tout le chargement.",
+    "de": "Eine Explosion kann die gesamte Ladung erfassen."
+  },
+  {
+    "context": "adr.Hazards.128",
+    "en": "An explosion can throw dangerous fragments.",
+    "it": "L’esplosione può proiettare frammenti pericolosi.",
+    "fr": "Une explosion peut projeter des fragments dangereux.",
+    "de": "Eine Explosion kann gefährliche Splitter umherschleudern."
+  },
+  {
+    "context": "adr.Hazards.135",
+    "en": "Fire, intense heat and smaller blasts or fragments are possible.",
+    "it": "Possibili incendio, calore intenso e scoppi o proiezioni locali.",
+    "fr": "Un incendie, une chaleur intense et de petites explosions ou des projections sont possibles.",
+    "de": "Brände, starke Hitze, kleinere Explosionen oder Splitterflug sind möglich."
+  },
+  {
+    "context": "adr.Hazards.142",
+    "en": "There is an explosion hazard, usually limited to the package.",
+    "it": "Esiste un rischio di scoppio, in genere circoscritto all’imballaggio.",
+    "fr": "Le risque d’explosion se limite en général au colis.",
+    "de": "Die Explosionsgefahr ist meist auf das einzelne Versandstück begrenzt."
+  },
+  {
+    "context": "adr.Hazards.149",
+    "en": "Very insensitive material, still capable of a mass explosion.",
+    "it": "Materia molto poco sensibile, con rischio di esplosione in massa.",
+    "fr": "La matière est très peu sensible, mais une explosion en masse reste possible.",
+    "de": "Der Stoff ist sehr unempfindlich. Eine Massenexplosion ist dennoch möglich."
+  },
+  {
+    "context": "adr.Hazards.156",
+    "en": "Extremely insensitive articles. Individual items can still explode.",
+    "it": "Oggetti estremamente poco sensibili. Singoli elementi possono esplodere.",
+    "fr": "Ces objets sont extrêmement peu sensibles. Un objet isolé peut néanmoins exploser.",
+    "de": "Die Gegenstände sind extrem unempfindlich. Einzelne Stücke können dennoch explodieren."
+  },
+  {
+    "context": "adr.Hazards.163",
+    "en": "A release can make the surrounding air unsafe to breathe.",
+    "it": "Una fuga può rendere l’aria pericolosa da respirare.",
+    "fr": "En cas de fuite, l’air ambiant peut devenir dangereux à respirer.",
+    "de": "Tritt Gas aus, kann das Einatmen der Luft gefährlich sein."
+  },
+  {
+    "context": "adr.Hazards.170",
+    "en": "A gas leak can ignite and cause serious burns.",
+    "it": "Una fuga di gas può incendiarsi e causare ustioni gravi.",
+    "fr": "Le gaz qui s’échappe peut s’enflammer et causer de graves brûlures.",
+    "de": "Austretendes Gas kann sich entzünden und schwere Verbrennungen verursachen."
+  },
+  {
+    "context": "adr.Hazards.177",
+    "en": "A gas release can displace oxygen and cause suffocation.",
+    "it": "Una fuoriuscita può ridurre l’ossigeno e causare asfissia.",
+    "fr": "Le gaz qui s’échappe peut chasser l’oxygène et provoquer une asphyxie.",
+    "de": "Austretendes Gas kann Sauerstoff verdrängen und zum Ersticken führen."
+  },
+  {
+    "context": "adr.Hazards.184",
+    "en": "Inhaling the gas can cause severe poisoning.",
+    "it": "Respirare il gas può provocare gravi intossicazioni.",
+    "fr": "L’inhalation du gaz peut provoquer une intoxication grave.",
+    "de": "Das Einatmen des Gases kann zu schweren Vergiftungen führen."
+  },
+  {
+    "context": "adr.Hazards.191",
+    "en": "Spilled liquid or its vapours can catch fire.",
+    "it": "Il liquido disperso o i suoi vapori possono incendiarsi.",
+    "fr": "Le liquide répandu ou ses vapeurs peuvent s’enflammer.",
+    "de": "Ausgelaufene Flüssigkeit oder ihre Dämpfe können sich entzünden."
+  },
+  {
+    "context": "adr.Hazards.198",
+    "en": "The material can ignite or decompose with intense heat release.",
+    "it": "La materia può incendiarsi o decomporsi liberando calore intenso.",
+    "fr": "La matière peut s’enflammer ou se décomposer en dégageant beaucoup de chaleur.",
+    "de": "Der Stoff kann sich entzünden oder unter starker Wärmeentwicklung zersetzen."
+  },
+  {
+    "context": "adr.Hazards.205",
+    "en": "The material can heat up and catch fire on its own.",
+    "it": "La materia può scaldarsi e prendere fuoco spontaneamente.",
+    "fr": "La matière peut chauffer et s’enflammer spontanément.",
+    "de": "Der Stoff kann sich von selbst erwärmen und entzünden."
+  },
+  {
+    "context": "adr.Hazards.212",
+    "en": "Contact with water can release flammable gases.",
+    "it": "A contatto con l’acqua può liberare gas infiammabili.",
+    "fr": "Le contact avec l’eau peut libérer des gaz inflammables.",
+    "de": "Bei Kontakt mit Wasser können entzündbare Gase entstehen."
+  },
+  {
+    "context": "adr.Hazards.219",
+    "en": "It can start a fire or make it burn more fiercely.",
+    "it": "Può innescare o intensificare un incendio.",
+    "fr": "La matière peut déclencher ou aggraver un incendie.",
+    "de": "Der Stoff kann einen Brand auslösen oder verstärken."
+  },
+  {
+    "context": "adr.Hazards.226",
+    "en": "It can decompose violently and release heat and gases.",
+    "it": "Può decomporsi violentemente liberando calore e gas.",
+    "fr": "La matière peut se décomposer violemment en dégageant de la chaleur et des gaz.",
+    "de": "Der Stoff kann sich heftig zersetzen und dabei Wärme und Gase freisetzen."
+  },
+  {
+    "context": "adr.Hazards.233",
+    "en": "Exposure can cause serious poisoning.",
+    "it": "L’esposizione può causare gravi intossicazioni.",
+    "fr": "L’exposition peut provoquer une intoxication grave.",
+    "de": "Der Stoff kann schwere Vergiftungen verursachen."
+  },
+  {
+    "context": "adr.Hazards.240",
+    "en": "Exposure can transmit disease to people or animals.",
+    "it": "L’esposizione può trasmettere malattie a persone o animali.",
+    "fr": "L’exposition peut transmettre des maladies aux humains ou aux animaux.",
+    "de": "Krankheiten können auf Menschen oder Tiere übertragen werden."
+  },
+  {
+    "context": "adr.Hazards.247",
+    "en": "There may be a risk of radiation exposure or contamination.",
+    "it": "Possibile esposizione a radiazioni o contaminazione radioattiva.",
+    "fr": "Une exposition aux rayonnements ou une contamination radioactive est possible.",
+    "de": "Eine Strahlenbelastung oder eine radioaktive Kontamination ist möglich."
+  },
+  {
+    "context": "adr.Hazards.254",
+    "en": "Contact can severely burn skin and eyes or damage metals.",
+    "it": "Il contatto può ustionare pelle e occhi o danneggiare i metalli.",
+    "fr": "Le contact peut causer de graves brûlures de la peau et des yeux ou endommager les métaux.",
+    "de": "Bei Kontakt kann der Stoff Haut und Augen schwer verätzen oder Metalle angreifen."
+  },
+  {
+    "context": "adr.Hazards.261",
+    "en": "The risks depend on the material and how it is carried.",
+    "it": "I rischi dipendono dal materiale e dalle condizioni di trasporto.",
+    "fr": "Les risques dépendent de la matière et des conditions de transport.",
+    "de": "Die Risiken hängen vom Stoff und von den Transportbedingungen ab."
+  },
+  {
+    "context": "adr.Hazards.326",
+    "en": "It evaporates easily and its vapours can catch fire.",
+    "it": "Evapora facilmente e i vapori possono incendiarsi.",
+    "fr": "Elle s’évapore facilement et ses vapeurs peuvent s’enflammer.",
+    "de": "Es verdunstet leicht. Seine Dämpfe können sich entzünden."
+  },
+  {
+    "context": "adr.Hazards.335",
+    "en": "The contents are under pressure and may be flammable, toxic, corrosive or oxidising.",
+    "it": "Il contenuto sotto pressione può essere infiammabile, tossico, corrosivo o comburente.",
+    "fr": "Le contenu sous pression peut être inflammable, toxique, corrosif ou comburant.",
+    "de": "Der Inhalt steht unter Druck und kann entzündbar, giftig, ätzend oder brandfördernd sein."
+  },
+  {
+    "context": "adr.Hazards.344",
+    "en": "Damaged batteries can overheat, catch fire and release hazardous fumes.",
+    "it": "Le batterie danneggiate possono surriscaldarsi, incendiarsi e liberare fumi pericolosi.",
+    "fr": "Les piles et batteries endommagées peuvent surchauffer, s’enflammer et dégager des fumées dangereuses.",
+    "de": "Beschädigte Batterien können überhitzen, Feuer fangen und gefährliche Dämpfe freisetzen."
+  },
+  {
+    "context": "adr.Hazards.353",
+    "en": "A spill can pollute soil and water and harm aquatic life.",
+    "it": "Una dispersione può contaminare il suolo e l’acqua e danneggiare gli organismi acquatici.",
+    "fr": "En cas de déversement, le produit peut polluer les sols et l’eau et nuire à la vie aquatique.",
+    "de": "Ausgetretener Stoff kann Böden und Gewässer verschmutzen und Wasserlebewesen schädigen."
+  },
+  {
+    "context": "adr.Hazards.362",
+    "en": "A spill can cause severe burns from the high temperature.",
+    "it": "Una fuoriuscita può causare gravi ustioni per l’alta temperatura.",
+    "fr": "En cas de fuite, la chaleur du produit peut causer de graves brûlures.",
+    "de": "Tritt der heiße Stoff aus, kann er schwere Verbrennungen verursachen."
+  },
+  {
+    "context": "adr.Hazards.373",
+    "en": "Extreme cold can injure skin. Carbon dioxide can displace oxygen.",
+    "it": "Il freddo può ustionare la pelle. L’anidride carbonica può ridurre l’ossigeno.",
+    "fr": "Le froid extrême peut abîmer la peau. Le dioxyde de carbone peut chasser l’oxygène.",
+    "de": "Extreme Kälte kann die Haut schädigen. Kohlendioxid kann Sauerstoff verdrängen."
+  },
+  {
+    "context": "adr.Hazards.382",
+    "en": "Airborne asbestos fibres can cause serious lung disease.",
+    "it": "Le fibre di amianto disperse in aria possono provocare gravi malattie polmonari.",
+    "fr": "Les fibres d’amiante en suspension dans l’air peuvent causer de graves maladies pulmonaires.",
+    "de": "Asbestfasern in der Luft können schwere Lungenerkrankungen verursachen."
+  },
+  {
+    "context": "adr.Hazards.391",
+    "en": "A leak can cause persistent environmental contamination.",
+    "it": "Una perdita può contaminare l’ambiente a lungo.",
+    "fr": "Une fuite peut contaminer durablement l’environnement.",
+    "de": "Bei einem Leck kann die Umwelt langfristig verunreinigt werden."
+  },
+  {
+    "context": "adr.Hazards.400",
+    "en": "The material can give off flammable vapours.",
+    "it": "La materia può liberare vapori infiammabili.",
+    "fr": "La matière peut dégager des vapeurs inflammables.",
+    "de": "Der Stoff kann entzündbare Dämpfe freisetzen."
+  },
+  {
+    "context": "adr.Hazards.409",
+    "en": "Residual fumigant gas may be toxic.",
+    "it": "I residui gassosi del trattamento possono essere tossici.",
+    "fr": "Les gaz qui subsistent après la fumigation peuvent être toxiques.",
+    "de": "Gasreste nach der Begasung können giftig sein."
+  },
+  {
+    "context": "adr.Hazards.418",
+    "en": "Fuel leaks or damage to the power system may start a fire.",
+    "it": "Una perdita di carburante o danni all’alimentazione possono causare un incendio.",
+    "fr": "Une fuite de carburant ou des dégâts au système d’alimentation peuvent causer un incendie.",
+    "de": "Austretender Kraftstoff oder Schäden an der Energieversorgung können einen Brand auslösen."
+  },
+  {
+    "context": "adr.Hazards.427",
+    "en": "Damage to the power system may start a fire.",
+    "it": "Danni al sistema di alimentazione possono causare un incendio.",
+    "fr": "Des dommages au système d’alimentation électrique peuvent provoquer un incendie.",
+    "de": "Schäden an der Stromversorgung können einen Brand auslösen."
+  },
+  {
+    "context": "adr.Hazards.436",
+    "en": "Infectious for animals. There is a risk of spreading disease.",
+    "it": "Infettante per gli animali. Possibile diffusione di malattie.",
+    "fr": "Cette matière peut propager des maladies chez les animaux.",
+    "de": "Der Stoff ist für Tiere ansteckend und kann Krankheiten verbreiten."
+  },
+  {
+    "context": "adr.Hazards.455",
+    "en": "The X warns that a reaction with water can release flammable gases.",
+    "it": "La X segnala che il contatto con l’acqua può liberare gas infiammabili.",
+    "fr": "La lettre X indique que le contact avec l’eau peut dégager des gaz inflammables.",
+    "de": "Das X warnt davor, dass bei Kontakt mit Wasser entzündbare Gase entstehen können."
+  },
+  {
+    "context": "adr.Hazards.465",
+    "en": "The X warns of a dangerous reaction with water.",
+    "it": "La X segnala una reazione pericolosa con l’acqua.",
+    "fr": "La lettre X signale une réaction dangereuse avec l’eau.",
+    "de": "Das X weist auf eine gefährliche Reaktion mit Wasser hin."
+  },
+  {
+    "context": "adr.Hazards.479",
+    "en": "A dangerous reaction with water is possible.",
+    "it": "Può reagire pericolosamente con l’acqua.",
+    "fr": "Une réaction dangereuse avec l’eau est possible.",
+    "de": "Eine gefährliche Reaktion mit Wasser ist möglich."
+  },
+  {
+    "context": "adr.Hazards.493",
+    "en": "Extreme cold can cause frostbite.",
+    "it": "Il freddo estremo può causare lesioni da congelamento.",
+    "fr": "Le froid extrême peut causer des gelures.",
+    "de": "Extreme Kälte kann Erfrierungen verursachen."
+  },
+  {
+    "context": "adr.Hazards.507",
+    "en": "Some products in this group react strongly with water.",
+    "it": "Alcuni prodotti del gruppo reagiscono violentemente con l’acqua.",
+    "fr": "Certains produits de ce groupe réagissent violemment avec l’eau.",
+    "de": "Einige Produkte dieser Gruppe reagieren heftig mit Wasser."
+  },
+  {
+    "context": "adr.Hazards.519",
+    "en": "If vapours build up in an enclosed space, a spark can cause an explosion.",
+    "it": "Se i vapori si accumulano in uno spazio chiuso, una scintilla può provocare un’esplosione.",
+    "fr": "Si les vapeurs s’accumulent dans un espace clos, une étincelle peut provoquer une explosion.",
+    "de": "Sammeln sich die Dämpfe in einem geschlossenen Raum, kann ein Funke eine Explosion auslösen."
+  },
+  {
+    "context": "adr.Hazards.529",
+    "en": "Yes. This division has a mass explosion hazard.",
+    "it": "Sì. Questa divisione presenta un rischio di esplosione in massa.",
+    "fr": "Oui. Cette division présente un risque d’explosion en masse.",
+    "de": "Ja. Bei dieser Unterklasse besteht die Gefahr einer Massenexplosion."
+  },
+  {
+    "context": "adr.Hazards.539",
+    "en": "Yes. Local explosions are possible. This division is not classed for mass explosion.",
+    "it": "Sì. Sono possibili esplosioni locali. La divisione non indica un rischio di esplosione in massa.",
+    "fr": "Oui. Des explosions locales sont possibles. Cette division n’indique pas de risque d’explosion en masse.",
+    "de": "Ja. Örtlich begrenzte Explosionen sind möglich. Die Einstufung weist keine Gefahr einer Massenexplosion aus."
+  },
+  {
+    "context": "adr.Hazards.546",
+    "en": "Yes. This is an explosive material or article.",
+    "it": "Sì. Si tratta di una materia o di un oggetto esplosivo.",
+    "fr": "Oui. Il s’agit d’une matière ou d’un objet explosif.",
+    "de": "Ja. Es handelt sich um einen explosiven Stoff oder Gegenstand."
+  },
+  {
+    "context": "adr.Hazards.554",
+    "en": "Overheating can rupture cells or release gases that may ignite.",
+    "it": "Il surriscaldamento può rompere le celle o liberare gas che possono incendiarsi.",
+    "fr": "En cas de surchauffe, les cellules peuvent éclater ou libérer des gaz inflammables.",
+    "de": "Bei Überhitzung können Batteriezellen platzen oder entzündbare Gase freisetzen."
+  },
+  {
+    "context": "adr.Hazards.561",
+    "en": "Heated containers may burst. Some contents can also ignite.",
+    "it": "I recipienti riscaldati possono scoppiare. Alcuni contenuti possono anche incendiarsi.",
+    "fr": "La chaleur peut faire éclater les récipients. Selon sa nature, le contenu peut aussi s’enflammer.",
+    "de": "Bei Hitze können Behälter bersten. In manchen Fällen kann sich auch der Inhalt entzünden."
+  },
+  {
+    "context": "adr.Hazards.568",
+    "en": "Escaped gas may form an explosive cloud. A heated container can burst.",
+    "it": "Una fuga può formare una nube esplosiva. Un recipiente riscaldato può scoppiare.",
+    "fr": "Le gaz qui s’échappe peut former un nuage explosif. Un récipient chauffé peut éclater.",
+    "de": "Austretendes Gas kann eine explosionsfähige Wolke bilden. Bei Hitze kann der Behälter bersten."
+  },
+  {
+    "context": "adr.Hazards.576",
+    "en": "A pressurised container can burst if heated.",
+    "it": "Un recipiente in pressione può scoppiare se riscaldato.",
+    "fr": "Un récipient sous pression peut éclater sous l’effet de la chaleur.",
+    "de": "Ein Druckbehälter kann bei Hitze bersten."
+  },
+  {
+    "context": "adr.Hazards.583",
+    "en": "The gases released can catch fire or explode.",
+    "it": "I gas liberati possono incendiarsi o esplodere.",
+    "fr": "Les gaz dégagés peuvent s’enflammer ou exploser.",
+    "de": "Die freigesetzten Gase können sich entzünden oder explodieren."
+  },
+  {
+    "context": "adr.Hazards.590",
+    "en": "A reaction with water can release gas and lead to fire or explosion.",
+    "it": "La reazione con acqua può liberare gas e provocare incendi o esplosioni.",
+    "fr": "La réaction avec l’eau peut libérer du gaz et provoquer un incendie ou une explosion.",
+    "de": "Bei der Reaktion mit Wasser kann Gas frei werden und einen Brand oder eine Explosion auslösen."
+  },
+  {
+    "context": "adr.Hazards.597",
+    "en": "Yes. Some materials in this group can regain explosive properties.",
+    "it": "Sì. Alcune materie di questo gruppo possono riacquistare proprietà esplosive.",
+    "fr": "Oui. Certaines matières de ce groupe peuvent retrouver leurs propriétés explosives.",
+    "de": "Ja. Manche Stoffe dieser Gruppe können ihre explosiven Eigenschaften wiedererlangen."
+  },
+  {
+    "context": "adr.Hazards.604",
+    "en": "Violent decomposition may cause fire or explosion.",
+    "it": "Una decomposizione violenta può provocare un incendio o un’esplosione.",
+    "fr": "Une décomposition violente peut provoquer un incendie ou une explosion.",
+    "de": "Eine heftige Zersetzung kann einen Brand oder eine Explosion auslösen."
+  },
+  {
+    "context": "adr.Hazards.611",
+    "en": "Violent reactions, including explosions, are possible.",
+    "it": "Sono possibili reazioni violente, anche esplosive.",
+    "fr": "Des réactions violentes, voire des explosions, sont possibles.",
+    "de": "Heftige Reaktionen bis hin zu Explosionen sind möglich."
+  },
+  {
+    "context": "adr.Hazards.618",
+    "en": "A build-up of flammable vapour may explode. Heated containers may burst.",
+    "it": "Un accumulo di vapori infiammabili può esplodere. I recipienti riscaldati possono scoppiare.",
+    "fr": "Des vapeurs inflammables peuvent s’accumuler et exploser. Les récipients chauffés peuvent éclater.",
+    "de": "Entzündbare Dämpfe können sich ansammeln und explodieren. Bei Hitze können Behälter bersten."
+  },
+  {
+    "context": "adr.Hazards.625",
+    "en": "Fine metal dust can present a fire or explosion hazard.",
+    "it": "Le polveri metalliche fini possono comportare un rischio di incendio o esplosione.",
+    "fr": "Les poussières métalliques fines peuvent présenter un risque d’incendie ou d’explosion.",
+    "de": "Bei feinem Metallstaub besteht unter Umständen Brand- oder Explosionsgefahr."
+  },
+  {
+    "context": "adr.Hazards.632",
+    "en": "Fire is a concern. Some materials in this group can also explode.",
+    "it": "Il rischio principale è l’incendio. Alcune materie del gruppo possono anche esplodere.",
+    "fr": "Le risque principal est l’incendie. Certaines matières de ce groupe peuvent aussi exploser.",
+    "de": "Die Hauptgefahr ist ein Brand. Einige Stoffe dieser Gruppe können auch explodieren."
+  },
+  {
+    "context": "adr.Hazards.639",
+    "en": "Gas can build up and burst a sealed container.",
+    "it": "L’accumulo di gas può far scoppiare un contenitore chiuso.",
+    "fr": "Une accumulation de gaz peut faire éclater un récipient fermé hermétiquement.",
+    "de": "Angesammeltes Gas kann einen dicht verschlossenen Behälter zum Bersten bringen."
+  },
+  {
+    "context": "adr.Hazards.651",
+    "en": "The number does not establish an explosion risk. A damaged or heated container can still be dangerous.",
+    "it": "Il numero non basta per valutare il rischio di esplosione. Un recipiente danneggiato o caldo può comunque essere pericoloso.",
+    "fr": "Le numéro seul ne suffit pas à évaluer le risque d’explosion. Un récipient abîmé ou chauffé peut être dangereux.",
+    "de": "Die Nummer allein genügt nicht, um die Explosionsgefahr zu beurteilen. Erhitzte oder beschädigte Behälter können gefährlich sein."
+  },
+  {
+    "context": "adr.Hazards.663",
+    "en": "Transport listed as prohibited in ADR 2025.",
+    "it": "Trasporto indicato come vietato nell’ADR 2025.",
+    "fr": "Transport indiqué comme interdit par l’ADR 2025.",
+    "de": "Im ADR 2025 als nicht zur Beförderung zugelassen aufgeführt."
+  },
+  {
+    "context": "adr.Hazards.670",
+    "en": "Listed as outside the scope of ADR 2025.",
+    "it": "Voce indicata come non soggetta all’ADR 2025.",
+    "fr": "Cette rubrique est indiquée comme non soumise à l’ADR 2025.",
+    "de": "Laut Eintrag unterliegt der Transport nicht dem ADR 2025."
+  },
+  {
+    "context": "adr.Hazards.677",
+    "en": "Historical ADR 2025 entry removed in the 2027 amendments.",
+    "it": "Voce storica ADR 2025 eliminata negli emendamenti 2027.",
+    "fr": "Cette rubrique de l’ADR 2025 a été supprimée dans les amendements de 2027.",
+    "de": "Dieser Eintrag aus dem ADR 2025 entfällt mit den Änderungen von 2027."
+  },
+  {
+    "context": "adr.Hazards.684",
+    "en": "New entry in the 2027 amendments.",
+    "it": "Nuova voce degli emendamenti 2027.",
+    "fr": "Nouvelle rubrique introduite par les amendements de 2027.",
+    "de": "Neuer Eintrag mit den Änderungen von 2027."
+  },
+  {
+    "context": "adr.Hazards.691",
+    "en": "2025 and 2027 entries differ. This card includes the additional hazards and plate combinations.",
+    "it": "La voce cambia tra il 2025 e il 2027. La scheda include anche i pericoli e le combinazioni aggiunti.",
+    "fr": "La rubrique change entre 2025 et 2027. Cette fiche inclut les dangers et les combinaisons de codes ajoutés.",
+    "de": "Der Eintrag ändert sich von 2025 auf 2027. Die Karte enthält auch die zusätzlichen Gefahren und Nummernkombinationen."
+  },
+  {
+    "context": "adr.Hazards.743",
+    "en": " percent",
+    "it": " per cento",
+    "fr": " pour cent",
+    "de": " Prozent"
+  },
+  {
+    "context": "adr.Hazards.745",
+    "en": " degrees Celsius",
+    "it": " gradi Celsius",
+    "fr": " degrés Celsius",
+    "de": " Grad Celsius"
+  },
+  {
+    "context": "adr.Hazards.751",
+    "en": " kilopascals",
+    "it": " chilopascal",
+    "fr": " kilopascals",
+    "de": " Kilopascal"
+  },
+  {
+    "context": "adr.Hazards.752",
+    "en": " watt hours",
+    "it": " wattora",
+    "fr": " wattheures",
+    "de": " Wattstunden"
+  },
+  {
+    "context": "adr.Hazards.756",
+    "en": "alpha",
+    "it": "alfa",
+    "fr": "alpha",
+    "de": "Alpha"
+  },
+  {
+    "context": "adr.Hazards.757",
+    "en": "beta",
+    "it": "beta",
+    "fr": "bêta",
+    "de": "Beta"
+  },
+  {
+    "context": "adr.Hazards.762",
+    "en": "P C Bs",
+    "it": "pi ci bi",
+    "fr": "P C B",
+    "de": "P C B"
+  },
+  {
+    "context": "adr.Hazards.785",
+    "en": "Code",
+    "it": "Codice",
+    "fr": "Numéro",
+    "de": "Nummer"
+  },
+  {
+    "context": "adr.Hazards.789",
+    "en": "Hazards vary by product.",
+    "it": "I pericoli dipendono dalla variante.",
+    "fr": "Les dangers varient selon le produit.",
+    "de": "Die Gefahren hängen von der Variante ab."
+  },
+  {
+    "context": "adr.Hazards.805",
+    "en": "The number alone cannot tell you if it could explode.",
+    "it": "Il numero non basta per dire se può esplodere.",
+    "fr": "Le numéro seul ne permet pas de dire si une explosion est possible.",
+    "de": "Ob etwas explodieren kann, lässt sich an der Nummer allein nicht erkennen."
+  },
+  {
+    "context": "adr.Hazards.811",
+    "en": "Yes. ",
+    "it": "Sì. ",
+    "fr": "Oui. ",
+    "de": "Ja. "
+  },
+  {
+    "context": "ui.Spotter.374",
+    "en": "Uncertain number. Please dictate again.",
+    "it": "Numero incerto. Ripeti la dettatura.",
+    "fr": "Numéro incertain. Répète le numéro.",
+    "de": "Nummer unklar. Bitte wiederholen."
+  },
+  {
+    "context": "ui.Spotter.381",
+    "en": "Please confirm the number or dictate it again.",
+    "it": "Conferma il numero o ripeti la dettatura.",
+    "fr": "Confirme le numéro ou répète-le.",
+    "de": "Bitte bestätige die Nummer oder wiederhole sie."
+  },
+  {
+    "context": "ui.Spotter.388",
+    "en": "The two rows do not match. Repeat the bottom four digits.",
+    "it": "Le due righe non corrispondono. Ripeti le quattro cifre in basso.",
+    "fr": "Les deux lignes ne correspondent pas. Répète les quatre chiffres du bas.",
+    "de": "Die zwei Zeilen passen nicht zusammen. Wiederhole die vier Ziffern unten."
+  },
+  {
+    "context": "ui.Spotter.395",
+    "en": "Unknown number. Nothing saved.",
+    "it": "Numero sconosciuto. Nessun salvataggio.",
+    "fr": "Numéro inconnu. Rien de sauvegardé.",
+    "de": "Unbekannte Nummer. Nichts gespeichert."
+  },
+  {
+    "context": "ui.Spotter.402",
+    "en": "Please repeat the four digits one at a time.",
+    "it": "Ripeti le quattro cifre, una alla volta.",
+    "fr": "Répète les quatre chiffres un par un.",
+    "de": "Bitte die vier Ziffern einzeln wiederholen."
+  },
+  {
+    "context": "ui.PlateVoice.31",
+    "en": "UN number · one digit at a time",
+    "it": "Numero ONU · una cifra alla volta",
+    "fr": "Numéro ONU · chiffre par chiffre",
+    "de": "UN-Nummer · Ziffer für Ziffer"
+  },
+  {
+    "context": "ui.PlateVoice.74",
+    "en": "On-device input is unavailable. Try the system dialog or enter the number.",
+    "it": "Dettatura locale non disponibile. Puoi usare il dialogo di sistema o digitare il numero.",
+    "fr": "Dictée locale indisponible. Utilise la dictée Android ou saisis le numéro.",
+    "de": "Lokale Spracherkennung nicht verfügbar. Verwende den Systemdialog oder gib die Nummer ein."
+  },
+  {
+    "context": "ui.Journeys.239",
+    "en": "partial",
+    "it": "parziale",
+    "fr": "partiel",
+    "de": "Teilstrecke"
+  },
+  {
+    "context": "ui.Journeys.251",
+    "en": "Used",
+    "it": "Usato",
+    "fr": "Utilisé",
+    "de": "Verbraucht"
+  },
+  {
+    "context": "ui.RouteDrawing.98",
+    "en": "Map unavailable",
+    "it": "Mappa non disponibile",
+    "fr": "Carte indisponible",
+    "de": "Karte nicht verfügbar"
+  }
+]

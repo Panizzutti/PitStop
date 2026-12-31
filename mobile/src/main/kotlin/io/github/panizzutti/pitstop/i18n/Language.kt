@@ -10,19 +10,15 @@ import java.util.Locale
 /** Order of voice choices and persisted identifiers is stable across releases. */
 enum class Language(val locale: Locale, val nativeName: String) {
     EN(Locale.UK, "English"),
-    IT(Locale.ITALY, "Italiano"),
-    FR(Locale.FRANCE, "Français"),
-    DE(Locale.GERMANY, "Deutsch");
+    IT(Locale.ITALY, "Italiano");
 
     val code
         get() = locale.language
 
-    operator fun invoke(en: String, it: String, fr: String, de: String) =
+    operator fun invoke(en: String, it: String) =
         when (this) {
             EN -> en
             IT -> it
-            FR -> fr
-            DE -> de
         }
 
     fun configuration(context: Context): Configuration =
@@ -54,26 +50,7 @@ enum class Language(val locale: Locale, val nativeName: String) {
                 "IT",
                 "SM",
                 "VA" -> IT
-                "DE",
-                "AT",
-                "LI" -> DE
-                "FR",
-                "MC" -> FR
-                "CH" ->
-                    when (locale.language) {
-                        "it" -> IT
-                        "fr" -> FR
-                        "de" -> DE
-                        else -> EN
-                    }
-                "BE",
-                "LU" ->
-                    when (locale.language) {
-                        "fr" -> FR
-                        "de" -> DE
-                        else -> EN
-                    }
-                "CA" -> if (locale.language == "fr") FR else EN
+                "CH" -> if (locale.language == "it") IT else EN
                 "" -> fromCode(locale.language) ?: EN
                 else -> EN
             }
@@ -85,8 +62,13 @@ enum class Language(val locale: Locale, val nativeName: String) {
                 return it
             }
             val selection =
-                if (prefs.contains("italian")) legacy(prefs.getBoolean("italian", false))
-                else initial(context.resources.configuration.locales[0])
+                when {
+                    // Users upgrading from a paused language get English, consistently across
+                    // borders.
+                    prefs.contains("language") -> EN
+                    prefs.contains("italian") -> legacy(prefs.getBoolean("italian", false))
+                    else -> initial(context.resources.configuration.locales[0])
+                }
             selection.save(context)
             return selection
         }

@@ -42,8 +42,6 @@ def main():
     parser.add_argument("--check", action="store_true", help="compare without changing files")
     parser.add_argument("--it", help="short Italian release notes")
     parser.add_argument("--en", help="short English release notes")
-    parser.add_argument("--fr", help="short French release notes")
-    parser.add_argument("--de", help="short German release notes")
     args = parser.parse_args()
     base = ROOT / "downloads"
     info = read_info(base / "PitStop.apk")
@@ -52,20 +50,20 @@ def main():
     hashes = base / "PitStop.apk.sha256"
     old = json.loads(metadata.read_text(encoding="utf-8")) if metadata.exists() else {}
     if args.check:
-        supplement = json.loads(translations.read_text(encoding="utf-8")) if translations.exists() else {}
         notes = [old.get(key, "") for key in ("it", "en")]
-        notes += [supplement.get(key, "") for key in ("fr", "de")]
     else:
-        notes = [args.it, args.en, args.fr, args.de]
+        notes = [args.it, args.en]
         if old.get("versionCode", 0) > info["versionCode"] or (
             old.get("versionCode") == info["versionCode"] and old.get("sha256") != info["sha256"]
         ):
             parser.error("Increase the version code before publishing a different APK")
     if not all(isinstance(s, str) and 0 < len(s.encode("utf-16le")) <= 960 for s in notes):
-        parser.error("Provide --it, --en, --fr and --de notes of up to 480 characters")
+        parser.error("Provide --it and --en notes of up to 480 characters")
     # Keep the original strict schema for updates from 1.4 and 1.5.
     info.update(it=notes[0], en=notes[1])
-    extra = json.dumps(dict(sha256=info["sha256"], fr=notes[2], de=notes[3]),
+    # The 1.6.1 updater may still ask for the discontinued language supplement.
+    # Provide its English fallback automatically, without a second translation workflow.
+    extra = json.dumps(dict(sha256=info["sha256"], fr=notes[1], de=notes[1]),
                        indent=2, ensure_ascii=False) + "\n"
     raw = json.dumps(info, indent=2, ensure_ascii=False) + "\n"
     expected = info["sha256"] + "  PitStop.apk\n"

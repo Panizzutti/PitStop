@@ -115,7 +115,7 @@ class SessionTest {
                     fuel = name,
                     pricePerLiter = 2.0,
                     measure = listOf("L", "L", "kg", "kWh")[i],
-                    stationId = "8901",
+                    stationId = listOf("8901", "local-12", "osm-n234", "fr-33")[i],
                 )
             }
         val csv = Fuelio.export(car, Book(vehicles = listOf(car), fills = rows).summary(car.id))
@@ -127,7 +127,7 @@ class SessionTest {
             assertEquals(r.measure, result.measure)
             assertEquals(r.liters, result.liters, 0.00001)
             assertEquals(2.0, result.price!!, 0.00001)
-            assertEquals("8901", result.stationId)
+            assertEquals(r.stationId, result.stationId)
         }
     }
 }

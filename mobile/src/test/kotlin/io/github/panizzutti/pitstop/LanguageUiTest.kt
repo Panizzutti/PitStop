@@ -96,31 +96,37 @@ class LanguageUiTest {
         val u = start()
         ui.onNodeWithText("English").assertDoesNotExist()
         ui.onNodeWithContentDescription("Settings").performClick()
-        ui.onNodeWithText("Français").performClick()
-        ui.onNodeWithText("Fermer").performClick()
-        ui.onNodeWithText("Numéros ONU").assertExists()
-        assertEquals(Language.FR, Language.current(ui.activity))
-        checkText("welcome-fr")
+        ui.onNodeWithText("Français").assertDoesNotExist()
+        ui.onNodeWithText("Deutsch").assertDoesNotExist()
+        ui.onNodeWithText("Italiano").performClick()
+        ui.onNodeWithText("Chiudi").performClick()
+        ui.onNodeWithText("Codici ONU").assertExists()
+        assertEquals(Language.IT, Language.current(ui.activity))
+        checkText("welcome-it")
         ui.runOnIdle {
             u.demo(true)
             u.switch(Page.MORE)
         }
-        ui.onNodeWithText("Deutsch").performScrollTo().performClick()
-        ui.onNodeWithText("Deutsch").assertIsSelected()
-        assertEquals(Language.DE, Language.current(ui.activity))
-        checkText("language-de")
+        ui.onNodeWithText("English").performScrollTo().performClick()
+        ui.onNodeWithText("English").assertIsSelected()
+        assertEquals(Language.EN, Language.current(ui.activity))
+        checkText("language-en")
         ui.runOnIdle { u.switch(Page.HOME) }
-        checkText("dashboard-de")
+        checkText("dashboard-en")
         ui.runOnIdle { u.switch(Page.MORE) }
         ui.onNodeWithText("Italiano").performScrollTo().performClick()
         assertEquals(Language.IT, Language.current(ui.activity))
+        // The text above the choices grows after switching languages. Recenter both selectors.
+        ui.onNodeWithText("Manrope", substring = true).performScrollTo()
+        ui.onNodeWithText("Italiano").assertIsSelected().assertIsDisplayed()
+        ui.onNodeWithText("English").assertIsDisplayed()
         checkText("language-it")
         done()
     }
 
     @Test
     @Config(qualifiers = "en-rGB-w320dp-h640dp-xhdpi")
-    fun denseScreensFitInAllFourLanguages() {
+    fun denseScreensFitInBothLanguages() {
         val u = start()
         ui.runOnIdle { u.demo(true) }
         for (lang in Language.entries) {
@@ -160,7 +166,7 @@ class LanguageUiTest {
     fun translatedInstrumentPanelAndCollection() {
         val u = start()
         ui.runOnIdle { u.demo(true) }
-        for (lang in listOf(Language.FR, Language.DE)) {
+        for (lang in Language.entries) {
             val code = lang.code
             ui.runOnIdle {
                 u.switch(Page.HOME)

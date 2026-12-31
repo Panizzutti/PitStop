@@ -156,6 +156,7 @@ internal fun PlateResolution(s: Spotter, v: PlateVoice) {
 /** A single read-out in the cockpit. Never persists an ambiguous result and never loops the mic. */
 @Composable
 internal fun PlateQuick(s: Spotter, modifier: Modifier = Modifier) {
+    val uContext = androidx.compose.ui.platform.LocalContext.current
     val t = LocalLang.current
     val v = rememberPlateVoice(s)
     val hit = s.selected
@@ -169,7 +170,7 @@ internal fun PlateQuick(s: Spotter, modifier: Modifier = Modifier) {
             s.toRead != null ||
             s.listen ||
             v.mic.external ||
-            !s.ready
+            !s.canDictate
     val problem = v.reader.problem
     BackHandler { s.closeQuick() }
     LaunchedEffect(busy, hit, s.issue, s.failed) {
@@ -206,7 +207,11 @@ internal fun PlateQuick(s: Spotter, modifier: Modifier = Modifier) {
                 val title =
                     when {
                         s.failed -> t(R.string.ps_log_unavailable)
-                        !s.ready || s.writing -> t(R.string.ps_un_numbers)
+                        !s.canDictate || s.writing -> t(R.string.ps_un_numbers)
+                        (listening || v.mic.external || s.listen) && s.dualCommand ->
+                            remember(s.readingLanguage) {
+                                Lang(uContext, s.readingLanguage)(R.string.j_voice)
+                            }
                         listening -> micLabel(v.mic.phase)
                         s.candidates.isNotEmpty() -> t(R.string.ps_not_saved_try_again)
                         s.issue.isNotEmpty() -> s.issue
@@ -222,7 +227,7 @@ internal fun PlateQuick(s: Spotter, modifier: Modifier = Modifier) {
                     )
                 }
             }
-            if (s.ready && !s.writing && !listening) {
+            if (s.canDictate && !s.writing && !listening && !v.mic.external) {
                 if (reading)
                     Disc(Icons.Rounded.Stop, Mint, 44, t(R.string.ps_stop_reading)) {
                         v.reader.stop()

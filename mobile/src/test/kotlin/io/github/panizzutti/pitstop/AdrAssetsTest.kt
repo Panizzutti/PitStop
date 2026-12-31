@@ -57,7 +57,14 @@ class AdrAssetsTest {
                 assertTrue(index.size > 600)
                 index
             }
-        assertEquals(3266, stored.values.sumOf { it.size })
+        assertEquals(
+            mapOf(Language.EN to 959, Language.IT to 647),
+            stored.mapValues { it.value.size },
+        )
+        assertEquals(
+            Language.entries.map { it.code + ".tsv" }.toSet(),
+            root.resolve("wiki").list()!!.toSet(),
+        )
         val topics = mutableSetOf<String>()
         for (g in catalog.goods) {
             assertTrue(g.un, g.illustration in 0..31)
@@ -91,7 +98,10 @@ class AdrAssetsTest {
         val local = assets.resolve(petrol.snapshotPath).bufferedReader().use(petrol::introduction)!!
         assertEquals(stored.getValue(Language.IT).getValue("Benzina").body, local.body)
         assertNull("Benzina speciale".reader().buffered().use(petrol::introduction))
-        assertTrue(data.getValue("1003").articles(Language.DE).first().related)
+        // The title "Colla" is a broader reading for the specific UN entry in Italian.
+        assertTrue(data.getValue("1133").articles(Language.IT).first().related)
+        assertFalse(data.getValue("1133").articles(Language.EN).first().related)
+        assertEquals(295, data.values.count { Language.IT.code in it.broader })
         assertTrue(data.getValue("1993").articles(Language.IT).all { it.related })
         assertFalse(data.getValue("1993").topic.en.contains("Thiirane"))
     }

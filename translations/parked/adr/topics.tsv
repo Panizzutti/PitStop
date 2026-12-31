@@ -1,0 +1,959 @@
+0	Explosif	Sprengstoff
+1	Munition	Munition
+2	Pyrotechnie	Pyrotechnik
+3	Feu de Bengale	Bengalisches Feuer
+4	Puits de pétrole	Erdölgewinnung
+5	Fusée (astronautique)	Rakete
+6	Moteur-fusée	Raketentriebwerk
+7	Feu d'artifice	Feuerwerk
+8	Extincteur	Feuerlöscher
+9	Acétylène	Ethin
+10	Bouteille de gaz	Gasflasche
+11	Air comprimé	Druckluft
+12	Air liquide (chimie)	Luft
+13	Ammoniac	Ammoniak
+14	Argon	Argon
+15	Trifluorure de bore	Bortrifluorid
+16	Gaz	Gas
+17	Bromotrifluorométhane	Bromtrifluormethan
+18	Fluide frigorigène	Kältemittel
+19	Hydrocarbure	Kohlenwasserstoffe
+20	Butane	Butan
+21	Gaz de pétrole liquéfié	Flüssiggas
+22	-	Butene
+23	Dioxyde de carbone	Kohlenstoffdioxid
+24	Monoxyde de carbone	Kohlenstoffmonoxid
+25	Chlore	Chlor
+26	Chlorodifluorométhane	Chlordifluormethan
+27	Chloropentafluoroéthane	Chlorpentafluorethan
+28	1-Chloro-1,2,2,2-tétrafluoroéthane	1-Chlor-1,2,2,2-tetrafluorethan
+29	Chlorotrifluorométhane	Chlortrifluormethan
+30	Gaz de houille	Stadtgas
+31	Cyanogène	Dicyan
+32	Cyclopropane	Cyclopropan
+33	Dichlorodifluorométhane	Dichlordifluormethan
+34	Dichlorofluorométhane	Dichlorfluormethan
+35	1,1-Difluoroéthane	1,1-Difluorethan
+36	Diméthylamine	Dimethylamin
+37	Méthoxyméthane	Dimethylether
+38	Éthane	Ethan
+39	Éthylamine	Ethylamin
+40	Chloroéthane	Chlorethan
+41	Éthylène	Ethen
+42	Méthoxyéthane	Ethylmethylether
+43	Oxyde d'éthylène	Ethylenoxid
+44	Engrais	Dünger
+45	Accord relatif au transport international des marchandises dangereuses par route	Übereinkommen über die internationale Beförderung gefährlicher Güter auf der Straße
+46	Fluor	Fluor
+47	Hélium	Helium
+48	Bromure d'hydrogène	Bromwasserstoff
+49	Hydrogène	Wasserstoff
+50	Chlorure d'hydrogène	Chlorwasserstoff
+51	Cyanure d'hydrogène	Cyanwasserstoff
+52	Toxicité	Toxizität
+53	Fluorure d'hydrogène	Fluorwasserstoff
+54	Corrosion	Korrosion
+55	Sulfure d'hydrogène	Schwefelwasserstoff
+56	Isobutène	-
+57	Krypton	Krypton
+58	Méthylamine	Methylamin
+59	Bromométhane	Brommethan
+60	Chlorométhane	Chlormethan
+61	Méthanethiol	Methanthiol
+62	Néon	Neon
+63	Azote	Stickstoff
+64	Peroxyde d'azote	Distickstofftetroxid
+65	Chlorure de nitrosyle	Nitrosylchlorid
+66	Protoxyde d'azote	Distickstoffmonoxid
+67	Oxygène	Sauerstoff
+68	Oxygène liquide	Flüssigsauerstoff
+69	Phosgène	Phosgen
+70	Propène	Propen
+71	Dioxyde de soufre	Schwefeldioxid
+72	Hexafluorure de soufre	Schwefelhexafluorid
+73	Tétrafluoroéthylène	Tetrafluorethylen
+74	-	Chlortrifluorethen
+75	Triméthylamine	Trimethylamin
+76	-	Bromethen
+77	Polymère	Polymer
+78	Chlorure de vinyle	Vinylchlorid
+79	Méthyl vinyl éther	Methylvinylether
+80	Acétal et cétal	Acetale
+81	Inflammabilité	Entflammbarkeit
+82	Acétaldéhyde	Acetaldehyd
+83	Acétone	Aceton
+84	Solvant	Lösungsmittel
+85	Acroléine	Acrolein
+86	Acrylonitrile	Acrylnitril
+87	Alcool allylique	Allylalkohol
+88	Bromure d'allyle	Allylbromid
+89	Chlorure d'allyle	Allylchlorid
+90	Acétate de pentyle	Essigsäurepentylester
+91	Alcool amylique	Pentanole
+92	Pentylamine	1-Pentylamin
+93	-	-
+94	Pentène	Pentene
+95	Heptan-2-one	2-Heptanon
+96	Nitrate d'amyle	Amylnitrat
+97	Nitrite d'amyle	-
+98	Benzène	Benzol
+99	Butanol	Butanole
+100	Acétate de butyle	Essigsäurebutylester
+101	N-Butylamine	N-Butylamin
+102	1-Bromobutane	1-Brombutan
+103	Chlorobutane	Chlorbutane
+104	Butanal	Butanal
+105	Camphre	Campher
+106	Disulfure de carbone	Kohlenstoffdisulfid
+107	Adhésif	Klebstoff
+108	Chlorobenzène	Chlorbenzol
+109	2-Chloroéthanol	2-Chlorethanol
+110	Enrobage	-
+111	Peinture (matière)	Anstrichmittel
+112	Crotonaldéhyde	Crotonaldehyde
+113	But-2-yne	2-Butin
+114	Cyclohexane	Cyclohexan
+115	Cyclopentane	Cyclopentan
+116	Décaline	Decalin
+117	Diacétone alcool	Diacetonalkohol
+118	Éther dibutylique	Di-n-butylether
+119	1,2-Dichloroéthène	1,2-Dichlorethen
+120	-	Ethylenglycoldiethylether
+121	Diéthylamine	Diethylamin
+122	Éther diéthylique	Diethylether
+123	Pentan-3-one	3-Pentanon
+124	Diisopropylamine	Diisopropylamin
+125	Éther diisopropylique	Diisopropylether
+126	Carbonate de diméthyle	Kohlensäuredimethylester
+127	Diméthyldichlorosilane	Dichlor(dimethyl)silan
+128	1,1-Diméthylhydrazine	1,1-Dimethylhydrazin
+129	Sulfure de diméthyle	Dimethylsulfid
+130	1,4-Dioxane	1,4-Dioxan
+131	Dioxolane	1,3-Dioxolan
+132	-	-
+133	Éthanol	Ethanol
+134	2-Éthoxyéthanol	Ethylenglycolmonoethylether
+135	-	2-Ethoxyethylacetat
+136	Acétate d'éthyle	Essigsäureethylester
+137	Éthylbenzène	Ethylbenzol
+138	Borate de triéthyle	Borsäuretriethylester
+139	Butanoate d'éthyle	Buttersäureethylester
+140	-	Chloressigsäureethylester
+141	Chloroformiate d'éthyle	Chlorameisensäureethylester
+142	Réaction chimique	Reaktivität (Chemie)
+143	1,2-Dichloroéthane	1,2-Dichlorethan
+144	Aziridine	Aziridin
+145	2-Méthoxyéthanol	Methylglycol
+146	Éther de glycol	Glycolether
+147	Formiate d'éthyle	Ameisensäureethylester
+148	-	Milchsäureethylester
+149	Butanone	Butanon
+150	Nitrite d'éthyle	Ethylnitrit
+151	Propanoate d'éthyle	Propionsäureethylester
+152	Parfum	Parfüm
+153	Méthanal	Formaldehyd
+154	Alcools de fusel	Fuselöl
+155	Gazole	Dieselkraftstoff
+156	Essence (hydrocarbure)	Motorenbenzin
+157	Nitroglycérine	Nitroglycerin
+158	-	Heptane
+159	Hexanal	Hexanal
+160	Hexane	Hexan
+161	Encre	Tinte
+162	2-Méthylpropan-1-ol	2-Methyl-1-propanol
+163	Acétate d'isobutyle	Essigsäureisobutylester
+164	-	Isobutylamin
+165	Isoprène	Isopren
+166	Alcool isopropylique	2-Propanol
+167	Acétate d'isopropyle	Essigsäureisopropylester
+168	Isopropylamine	Isopropylamin
+169	-	Isopropylnitrat
+170	Kérosène	Petroleum
+171	Oxyde de mésityle	4-Methyl-3-penten-2-on
+172	Méthanol	Methanol
+173	Acétate de méthyle	Essigsäuremethylester
+174	Diméthoxyméthane	Dimethoxymethan
+175	Butanoate de méthyle	Buttersäuremethylester
+176	Chloroformiate de méthyle	Chlorameisensäuremethylester
+177	Chlorométhoxyméthane	(Chlormethyl)methylether
+178	Formiate de méthyle	Ameisensäuremethylester
+179	-	-
+180	Méthylisobutylcétone	Methylisobutylketon
+181	Méthacrylate de méthyle	Methacrylsäuremethylester
+182	Propanoate de méthyle	Propionsäuremethylester
+183	Pentan-2-one	2-Pentanon
+184	Méthyltrichlorosilane	Trichlor(methyl)silan
+185	Méthylvinylcétone	3-Buten-2-on
+186	Tétracarbonyle de nickel	Nickeltetracarbonyl
+187	Nitrométhane	Nitromethan
+188	Octane	Octan
+189	Paraldéhyde	Paraldehyd
+190	Pentane	Pentan
+191	Pétrole	Erdöl
+192	-	-
+193	Propan-1-ol	1-Propanol
+194	Propanal	Propionaldehyd
+195	Acétate de propyle	Essigsäurepropylester
+196	Propylamine	Propylamin
+197	-	1-Chlorpropan
+198	1,2-Dichloropropane	1,2-Dichlorpropan
+199	Oxyde de propylène	Propylenoxid
+200	Pyridine	Pyridin
+201	Huile de schiste	-
+202	Méthanolate de sodium	Natriummethanolat
+203	Catalyse	Katalyse
+204	Orthosilicate de tétraéthyle	Tetraethylorthosilicat
+205	Alcoolature	Tinktur
+206	Toluène	Toluol
+207	Trichlorosilane	Trichlorsilan
+208	Triéthylamine	Triethylamin
+209	Chlorure de triméthylsilyle	Chlor(trimethyl)silan
+210	-	Terpentin
+211	Naphta lourd	Testbenzin
+212	Acétate de vinyle	Vinylacetat
+213	1,1-Dichloroéthène	1,1-Dichlorethen
+214	Traitements conservateurs des bois	Holzschutz
+215	Xylène	Xylole
+216	Métal	Metalle
+217	Picrate d'ammonium	Ammoniumpikrat
+218	Sel (chimie)	Salze
+219	Bornéol	Borneole
+220	Dinitrophénol	Dinitrophenole
+221	Pierre à briquet	Auermetall
+222	Pellicule photographique	Fotografischer Film
+223	Hafnium	Hafnium
+224	Industrie chimique	Chemische Industrie
+225	Méthénamine	Hexamethylentetramin
+226	Métaldéhyde	Metaldehyd
+227	Naphtalène	Naphthalin
+228	Nitroguanidine	Nitroguanidin
+229	Nitrostarch	-
+230	Phosphore	Phosphor
+231	Pentasulfure de diphosphore	Phosphor(V)-sulfid
+232	Sesquisulfure de phosphore	Tetraphosphortrisulfid
+233	-	-
+234	Acide picrique	Pikrinsäure
+235	Acide	Säuren
+236	Déchet	Abfall
+237	Silicium amorphe	Amorphes Silicium
+238	Soufre	Schwefel
+239	Titane	Titan (Element)
+240	-	-
+241	Trinitrotoluène	Trinitrotoluol
+242	-	Harnstoffnitrat
+243	Zirconium	Zirconium
+244	Phosphure de calcium	Calciumphosphid
+245	Combustion spontanée (physique)	Selbstentzündung
+246	Charbon actif	Aktivkohle
+247	Coprah	Kopra
+248	Coton	Baumwollfaser
+249	-	-
+250	Phosphore blanc	Phosphor
+251	Sulfure de potassium	Kaliumsulfid
+252	Dithionite de sodium	Natriumdithionit
+253	Métal alcalin	Alkalimetalle
+254	Métal alcalino-terreux	Erdalkalimetalle
+255	Carbure d'aluminium	Aluminiumcarbid
+256	Phosphure d'aluminium	Aluminiumphosphid
+257	Baryum	Barium
+258	Calcium	Calcium
+259	Carbure de calcium	Calciumcarbid
+260	Cyanamide calcique	Calciumcyanamid
+261	Hydrure de calcium	Calciumhydrid
+262	Césium	Caesium
+263	Ferrosilicium	Ferrosilicium
+264	Alanate de lithium	Lithiumaluminiumhydrid
+265	Boranate de lithium	Lithiumborhydrid
+266	Hydrure de lithium	Lithiumhydrid
+267	Lithium	Lithium
+268	Rubidium	Rubidium
+269	Boranate de sodium	Natriumborhydrid
+270	Hydrure de sodium	Natriumhydrid
+271	Sodium	Natrium
+272	-	Natriumphosphid
+273	Zinc	Zink
+274	-	-
+275	Nitrate d'aluminium	Aluminiumnitrat
+276	Oxydant	Oxidationsmittel
+277	Dichromate d'ammonium	Ammoniumdichromat
+278	Perchlorate d'ammonium	Ammoniumperchlorat
+279	Persulfate d'ammonium	Ammoniumperoxodisulfat
+280	Chlorate de baryum	Bariumchlorat
+281	Nitrate de baryum	Bariumnitrat
+282	-	Bariumperchlorat
+283	Permanganate de baryum	Bariumpermanganat
+284	Peroxyde de baryum	Bariumperoxid
+285	Nitrate de césium	Caesiumnitrat
+286	Chlorate de calcium	Calciumchlorat
+287	Nitrate de calcium	Calciumnitrat
+288	Perchlorate de calcium	Calciumperchlorat
+289	Permanganate de calcium	Calciumpermanganat
+290	Peroxyde de calcium	Calciumperoxid
+291	Trioxyde de chrome	Chrom(VI)-oxid
+292	Nitrate de fer(III)	Eisen(III)-nitrat
+293	Nitrate de guanidine	Guanidiniumnitrat
+294	Nitrate de plomb(II)	Blei(II)-nitrat
+295	-	Blei(II)-perchlorat
+296	-	Lithiumhypochlorit
+297	Peroxyde de lithium	Lithiumperoxid
+298	Nitrate de magnésium	Magnesiumnitrat
+299	-	Magnesiumperchlorat
+300	Peroxyde de magnésium	Magnesiumperoxid
+301	Bromate de potassium	Kaliumbromat
+302	Chlorate de potassium	Kaliumchlorat
+303	Nitrate de potassium	Kaliumnitrat
+304	Nitrite de potassium	Kaliumnitrit
+305	Perchlorate de potassium	Kaliumperchlorat
+306	Permanganate de potassium	Kaliumpermanganat
+307	Peroxyde de potassium	Kaliumperoxid
+308	Persulfate de potassium	Kaliumperoxodisulfat
+309	Nitrate d'argent	Silbernitrat
+310	Bromate de sodium	Natriumbromat
+311	Chlorate de sodium	Natriumchlorat
+312	Chlorite de sodium	Natriumchlorit
+313	Nitrate de sodium	Natriumnitrat
+314	Nitrite de sodium	Natriumnitrit
+315	Perchlorate de sodium	Natriumperchlorat
+316	Permanganate de sodium	Natriumpermanganat
+317	Peroxyde de sodium	Natriumperoxid
+318	Persulfate de sodium	Natriumpersulfat
+319	-	-
+320	Nitrate de strontium	Strontiumnitrat
+321	Perchlorate de strontium	-
+322	-	Strontiumperoxid
+323	Tétranitrométhane	Tetranitromethan
+324	Peroxyde de carbamide	Carbamidperoxid
+325	-	Zinkchlorat
+326	Nitrate de zinc	Zinknitrat
+327	Peroxyde de zinc	Zinkperoxid
+328	Cyanhydrine d'acétone	Acetoncyanhydrin
+329	Isothiocyanate d'allyle	Allylisothiocyanat
+330	-	Ammoniumarsenat
+331	Aniline	Anilin
+332	-	Aniliniumchlorid
+333	Tartrate d'antimoine et de potassium	Kaliumantimonyltartrat
+334	Acide arsénique	Arsensäure
+335	-	Arsen(III)-bromid
+336	Arsenic	Arsen
+337	Pentoxyde d'arsenic	Arsen(V)-oxid
+338	Trichlorure d'arsenic	Arsen(III)-chlorid
+339	Anhydride arsénieux	Arsen(III)-oxid
+340	-	Bariumcyanid
+341	Béryllium	Beryllium
+342	Bromacétone	Bromaceton
+343	Brucine	Brucin
+344	-	Bariumazid
+345	Acide cacodylique	Dimethylarsinsäure
+346	-	Calciumarsenat
+347	Cyanure de calcium	Calciumcyanid
+348	-	-
+349	-	4-Chlor-o-toluidin
+350	Chloropicrine	Chlorpikrin
+351	Vert de Paris	Schweinfurter Grün
+352	Hydrogénoarsénite de cuivre	Kupfer(II)-arsenit
+353	-	Kupfer(I)-cyanid
+354	Chlorure de cyanogène	Chlorcyan
+355	-	Dichloraniline
+356	1,2-Dichlorobenzène	Dichlorbenzole
+357	Dichlorométhane	Dichlormethan
+358	Sulfate de diéthyle	Diethylsulfat
+359	Sulfate de diméthyle	Dimethylsulfat
+360	Dinitroaniline	Dinitroaniline
+361	-	Dinitrobenzole
+362	-	-
+363	Dinitrotoluène	Dinitrotoluole
+364	Colorant	Farbstoffe
+365	Bromoacétate d'éthyle	Bromessigsäureethylester
+366	Éthylènediamine	Ethylendiamin
+367	1,2-Dibromoéthane	1,2-Dibromethan
+368	-	-
+369	-	-
+370	Chlorure de mercure(II)	Quecksilber(II)-chlorid
+371	Nitrate de mercure(II)	Quecksilber(II)-nitrat
+372	Nitrate de mercure(I)	Quecksilber(I)-nitrat
+373	Acétate de mercure(II)	Quecksilber(II)-acetat
+374	-	-
+375	Cyanure de mercure(II)	Quecksilber(II)-cyanid
+376	-	-
+377	-	-
+378	-	-
+379	-	-
+380	Thiocyanate de mercure(II)	Quecksilber(II)-thiocyanat
+381	Acétonitrile	Acetonitril
+382	Combustible	Brennstoff
+383	Bêta-Naphtylamine	2-Naphthylamin
+384	-	Α-Naphthylthioharnstoff
+385	-	Nickel(II)-cyanid
+386	Nicotine	Nicotin
+387	Monoxyde d'azote	Stickstoffmonoxid
+388	-	-
+389	Nitrobenzène	Nitrobenzol
+390	Nitrophénol (famille)	Nitrosubstituierte Phenole
+391	Nitrotoluène	Nitrotoluole
+392	Pentachloroéthane	Pentachlorethan
+393	-	Trichlormethansulfenylchlorid
+394	Phénol (composé)	Phenol
+395	-	Phenylcarbylaminchlorid
+396	-	-
+397	-	Phenylquecksilberacetat
+398	-	-
+399	-	Kaliummetaarsenit
+400	-	-
+401	Cyanure de potassium	Kaliumcyanid
+402	Cyanure d'argent	Silbercyanid
+403	Arséniate de sodium	Natriumarsenat
+404	Métaarsénite de sodium	Natriumarsenit
+405	Azoture de sodium	Natriumazid
+406	Cyanure de sodium	Natriumcyanid
+407	Fluorure de sodium	Natriumfluorid
+408	Strychnine	Strychnin
+409	Cyanure de bromobenzyle	Brombenzylcyanid
+410	Chloracétone	Chloraceton
+411	Chloroacétophénone	Ω-Chloracetophenon
+412	Diphénylchlorarsine	Diphenylarsinchlorid
+413	Bromure de xylyle	Xylylbromide
+414	1,1,2,2-Tétrachloroéthane	1,1,2,2-Tetrachlorethan
+415	-	Sulfotep
+416	Toluidine	Toluidine
+417	Trichloréthylène	Trichlorethen
+418	Xylidine	Xylidine
+419	-	Zinkcyanid
+420	Phosphure de zinc	Zinkphosphid
+421	Anhydride acétique	Essigsäureanhydrid
+422	-	Acetylbromid
+423	Chlorure d'acétyle	Acetylchlorid
+424	-	Allyliodid
+425	-	Allyltrichlorsilan
+426	Bromure d'aluminium	Aluminiumbromid
+427	Chlorure d'aluminium	Aluminiumchlorid
+428	Bifluorure d'ammonium	Ammoniumhydrogendifluorid
+429	Verre	Glas
+430	-	-
+431	Pentachlorure d'antimoine	Antimon(V)-chlorid
+432	Pentafluorure d'antimoine	Antimon(V)-fluorid
+433	Trichlorure d'antimoine	Antimon(III)-chlorid
+434	Chlorure de benzoyle	Benzoylchlorid
+435	Bromure de benzyle	Benzylbromid
+436	Chlorure de benzyle	Benzylchlorid
+437	Chloroformiate de benzyle	Chlorameisensäurebenzylester
+438	Trichlorure de bore	Bortrichlorid
+439	Brome	Brom
+440	Pentafluorure de brome	Brompentafluorid
+441	Trifluorure de brome	Bromtrifluorid
+442	Hypochlorite de calcium	Calciumhypochlorit
+443	Trifluorure de chlore	Chlortrifluorid
+444	Acide chloroacétique	Chloressigsäure
+445	Chlorure de chloroacétyle	Chloressigsäurechlorid
+446	Acide chlorosulfurique	Chlorsulfonsäure
+447	Acide chromique	Chromsäure
+448	-	Chrom(III)-fluorid
+449	Chlorure de chromyle	Chrom(VI)-oxiddichlorid
+450	Acide dichloroacétique	Dichloressigsäure
+451	Chlorure de dichloroacétyle	Dichloracetylchlorid
+452	Acide difluorophosphorique	-
+453	Chlorure de fer(III)	Eisen(III)-chlorid
+454	Acide tétrafluoroborique	Tetrafluoroborsäure
+455	Acide fluorophosphorique	Fluorphosphorsäure
+456	Acide fluorosulfurique	Fluorsulfonsäure
+457	Acide hexafluorosilicique	Hexafluoridokieselsäure
+458	Acide méthanoïque	Ameisensäure
+459	Acide hexafluorophosphorique	Hexafluorphosphorsäure
+460	Hexaméthylènediamine	Hexamethylendiamin
+461	Acide iodhydrique	Iodwasserstoffsäure
+462	Acide bromhydrique	Bromwasserstoffsäure
+463	Acide chlorhydrique	Salzsäure
+464	Acide fluorhydrique	Flusssäure
+465	Eau de Javel	Bleichen
+466	Monochlorure d'iode	Iodchlorid
+467	Octadécyltrichlorosilane	Octadecyltrichlorsilan
+468	Acide perchlorique	Perchlorsäure
+469	Acide phosphorique	Phosphorsäure
+470	Pentachlorure de phosphore	Phosphorpentachlorid
+471	Pentoxyde de phosphore	Phosphorpentoxid
+472	Tribromure de phosphore	Phosphortribromid
+473	Trichlorure de phosphore	Phosphortrichlorid
+474	Trichlorure de phosphoryle	Phosphoroxychlorid
+475	Bifluorure de potassium	Kaliumhydrogendifluorid
+476	Fluorure de potassium	Kaliumfluorid
+477	Hydroxyde de potassium	Kaliumhydroxid
+478	Chlorure de propanoyle	Propionsäurechlorid
+479	-	Pyrosulfurylchlorid
+480	Tétrachlorure de silicium	Tetrachlorsilan
+481	Aluminate de sodium	Aluminiumnatriumdioxid
+482	Hydroxyde de sodium	Natriumhydroxid
+483	Oxyde de sodium	Natriumoxid
+484	Chlorure d'étain (IV)	Zinn(IV)-chlorid
+485	-	-
+486	Trioxyde de soufre	Schwefeltrioxid
+487	Acide sulfurique	Schwefelsäure
+488	Oléum	Schwefelsäure
+489	Acide sulfureux	Schweflige Säure
+490	Chlorure de sulfuryle	Sulfurylchlorid
+491	-	Tetramethylammoniumhydroxid
+492	Chlorure de thionyle	Thionylchlorid
+493	-	Thiophosphoryltrichlorid
+494	Tétrachlorure de titane	Titan(IV)-chlorid
+495	Acide trichloroacétique	Trichloressigsäure
+496	Chlorure de zinc	Zinkchlorid
+497	Dioxyde de carbone	Trockeneis
+498	Tétrachlorométhane	Tetrachlormethan
+499	Acide propanoïque	Propionsäure
+500	Sulfure de sodium	Natriumsulfid
+501	Textile	Textilie
+502	Hexafluoropropylène	Hexafluorpropen
+503	Tétrafluorure de silicium	Tetrafluorsilan
+504	Fluorure de vinyle	Fluorethen
+505	Carburant aviation	Kerosin
+506	Résine	Harz (Material)
+507	Décaborane	Decaboran
+508	-	Kaliumborhydrid
+509	Hydrure de titane	Titandihydrid
+510	Dioxyde de plomb	Blei(IV)-oxid
+511	Oxyde de baryum	Bariumoxid
+512	Benzidine	Benzidin
+513	(Dichlorométhyl)benzène	Benzalchlorid
+514	Bromochlorométhane	Bromchlormethan
+515	Chloroforme	Chloroform
+516	Bromure de cyanogène	Bromcyan
+517	Bromoéthane	Bromethan
+518	Éthyldichloroarsine	Ethylarsindichlorid
+519	-	Phenylquecksilber(II)-nitrat
+520	Perchloroéthylène	Tetrachlorethen
+521	Iodure d'acétyle	Acetyliodid
+522	Acide sélénique	Selensäure
+523	Chaux sodée	Atemkalk
+524	Chlorite (chimie)	Chlorite (Stoffgruppe)
+525	Oxyde de calcium	Calciumoxid
+526	Diborane	Diboran
+527	Propanoate de butyle	Propionsäurebutylester
+528	Cyclohexanone	Cyclohexanon
+529	Éther de dichloroéthyle	Bis(2-chlorethyl)ether
+530	Acrylate d'éthyle	Acrylsäureethylester
+531	Cumène	Cumol
+532	Acrylate de méthyle	Acrylsäuremethylester
+533	Nonane	Nonan
+534	-	2-Methylaziridin
+535	Pyrrolidine	Pyrrolidin
+536	Dithionite de potassium	-
+537	Acide bromoacétique	Bromessigsäure
+538	-	Phosphoroxidbromid
+539	Acide thioglycolique	Mercaptoessigsäure
+540	Dibromodifluorométhane	Dibromdifluormethan
+541	Nitrate d'ammonium	Ammoniumnitrat
+542	Allumette	Streichholz
+543	Générateur d'aérosols	Sprühdose
+544	Deutérium	Deuterium
+545	1,1-Difluoroéthène	1,1-Difluorethen
+546	Hydrogène liquide	Wasserstoff
+547	Pesticide	Pestizid
+548	Isobutane	Isobutan
+549	Gaz naturel comprimé	Erdgas
+550	Gaz naturel liquéfié	Flüssigerdgas
+551	Bromochlorodifluorométhane	Bromchlordifluormethan
+552	Octafluorocyclobutane	Octafluorcyclobutan
+553	Azote liquide	Flüssigstickstoff
+554	Propane	Propan
+555	Tétrafluorure de carbone	Tetrafluormethan
+556	Trifluorométhane	Fluoroform
+557	Benzaldéhyde	Benzaldehyd
+558	Chloroprène	Chloropren
+559	-	-
+560	Pentacarbonyle de fer	Eisenpentacarbonyl
+561	Bitume	Bitumen
+562	Celluloïd	Zelluloid
+563	Hydrure de magnésium	Magnesiumhydrid
+564	-	Kaliumphosphid
+565	-	-
+566	Peroxyde d'hydrogène	Wasserstoffperoxid
+567	-	Chloraniline
+568	Chlorophénol	-
+569	Crésol	Kresole
+570	Épichlorohydrine	Epichlorhydrin
+571	Hydrazine	Hydrazin
+572	Acide nitrique	Salpetersäure
+573	Acide nitrique fumant rouge	RFNA
+574	Oxyde de potassium	Kaliumoxid
+575	1,1,1-Trifluoroéthane	1,1,1-Trifluorethan
+576	Xénon	Xenon
+577	2,2-Diméthylpropane	Neopentan
+578	2-Méthylpropanal	Isobutanal
+579	-	Cymole
+580	Dicyclopentadiène	Dicyclopentadien
+581	-	Diethylbenzole
+582	Diméthylaminoéthanol	N,N-Dimethylethanolamin
+583	Limonène	Limonen
+584	-	4-Methyl-2-pentanol
+585	Morpholine	Morpholin
+586	Styrène	Styrol
+587	Tétrahydrofurane	Tetrahydrofuran
+588	-	-
+589	Pentanal	Valeraldehyd
+590	Nitrocellulose	Cellulosenitrat
+591	Ammoniaque	Ammoniakwasser
+592	Acrylamide	Acrylamid
+593	Chloral	Chloral
+594	1-Naphtylamine	1-Naphthylamin
+595	Diisocyanate de toluène	Toluol-2,4-diisocyanat
+596	Diéthylènetriamine	Diethylentriamin
+597	-	-
+598	Trihydrure d'arsenic	Arsenwasserstoff
+599	Dichlorosilane	Dichlorsilan
+600	Difluorure d'oxygène	Sauerstoffdifluorid
+601	Fluorure de sulfuryle	Sulfurylfluorid
+602	Germane	Monogerman
+603	Hexafluoroéthane	Hexafluorethan
+604	Hexafluorure de sélénium	Selenhexafluorid
+605	Hexafluorure de tellure	Tellurhexafluorid
+606	Hexafluorure de tungstène	Wolfram(VI)-fluorid
+607	Iodure d'hydrogène	Iodwasserstoff
+608	Pentafluorure de phosphore	Phosphorpentafluorid
+609	Phosphine	Monophosphan
+610	Propadiène	Propadien
+611	Séléniure d'hydrogène	Selenwasserstoff
+612	Silane (composé)	Monosilan
+613	Oxysulfure de carbone	Carbonylsulfid
+614	Adiponitrile	Adiponitril
+615	Amiante	Asbest
+616	-	Paraformaldehyd
+617	Anhydride phtalique	Phthalsäureanhydrid
+618	Anhydride maléique	Maleinsäureanhydrid
+619	Acide acrylique	Acrylsäure
+620	-	Allylglycidylether
+621	Anisole	Anisol
+622	Benzonitrile	Benzonitril
+623	-	Benzolsulfonylchlorid
+624	(Trichlorométhyl)benzène	Benzotrichlorid
+625	Méthacrylate de butyle	Methacrylsäurebutylester
+626	-	Chloracetaldehyd
+627	Chlorotoluène	Chlortoluole
+628	Cycloheptane	Cycloheptan
+629	-	Cyclohepten
+630	-	Cyclohexylacetat
+631	Cyclopentanol	Cyclopentanol
+632	Cyclopentanone	Cyclopentanon
+633	Cyclopentène	Cyclopenten
+634	Décane	Decan
+635	-	Dibutylamin
+636	Norbornadiène	Norbornadien
+637	Diméthoxyéthane	Ethylenglycoldimethylether
+638	N,N-Diméthylaniline	N,N-Dimethylanilin
+639	Cyclohexène	Cyclohexen
+640	Potassium	Kalium
+641	-	1,2-Diaminopropan
+642	Triéthylènetétramine	Triethylentetramin
+643	-	Tripropylamin
+644	Xylénol	Xylenole
+645	-	Dimethylcarbamoylchlorid
+646	N,N-Diméthylformamide	Dimethylformamid
+647	-	2-Ethyl-1-butanol
+648	Méthacrylate d'éthyle	Methacrylsäureethylester
+649	Hexachlorobutadiène	Hexachlorbuta-1,3-dien
+650	1,6-Diisocyanatohexane	Hexamethylendiisocyanat
+651	-	Hexanole
+652	Isobutyronitrile	Isobutyronitril
+653	-	Isophorondiisocyanat
+654	-	N-Methylanilin
+655	Méthylcyclohexane	Methylcyclohexan
+656	-	-
+657	Méthylcyclopentane	Methylcyclopentan
+658	2-Méthylfurane	2-Methylfuran
+659	-	5-Methyl-2-hexanon
+660	Alpha-Méthylstyrène	-
+661	Acide nitrosylsulfurique	Nitrosylschwefelsäure
+662	Acétylacétone	Acetylaceton
+663	Picoline	Picoline
+664	Polychlorobiphényle	Polychlorierte Biphenyle
+665	Hydrogénosulfure de sodium	Natriumhydrogensulfid
+666	-	Tetraethylenpentamin
+667	Trichlorobenzène	Trichlorbenzole
+668	Phosphite de triéthyle	Triethylphosphit
+669	Mésitylène	Mesitylen
+670	-	-
+671	Phosphite de triméthyle	Trimethylphosphit
+672	Undécane	Undecan
+673	Acétaldoxime	Acetaldehydoxim
+674	-	Essigsäureallylester
+675	Allylamine	Allylamin
+676	Thiophénol	Thiophenol
+677	-	Benzotrifluorid
+678	-	2-Brombutan
+679	-	2-Brompentan
+680	Bromure de propargyle	3-Brompropin
+681	Diacétyle	Diacetyl
+682	-	-
+683	Acrylate de butyle	Acrylsäurebutylester
+684	Ester	Ester
+685	Nitrite de butyle	Butylnitrit
+686	Chlorure de butyryle	Butyrylchlorid
+687	-	2-Chlorpropan
+688	Cyclohexylamine	Cyclohexylamin
+689	-	Cyclooctatetraen
+690	-	Diallylamin
+691	-	Diisobutylamin
+692	1,1-Dichloroéthane	1,1-Dichlorethan
+693	Éthanethiol	Ethanthiol
+694	-	Propylbenzol
+695	-	Kohlensäurediethylester
+696	Α-Pinène	Pinene
+697	Hex-1-ène	1-Hexen
+698	Tétraméthyléthylènediamine	Tetramethylethylendiamin
+699	Sulfure de diéthyle	Diethylsulfid
+700	Dihydropyrane	Dihydropyran
+701	-	1,3-Dimethylbutylamin
+702	Diméthyldiéthoxysilane	Diethoxy(dimethyl)silan
+703	Diméthyldisulfure	Dimethyldisulfid
+704	-	-
+705	-	Dipropylamin
+706	Propoxypropane	Di-n-propylether
+707	Fluorobenzène	Fluorbenzol
+708	Furane	Furan
+709	-	2-Iodbutan
+710	-	Ameisensäureisobutylester
+711	-	Isobutyrylchlorid
+712	Méthylpropénal	Methacrolein
+713	3-Méthylbutan-2-one	3-Methylbutanon
+714	Méthyl tert-butyl éther	Methyl-tert-butylether
+715	-	1-Methylpiperidin
+716	Pipéridine	Piperidin
+717	-	-
+718	-	Essigsäureisopropenylester
+719	Propionitrile	Propionitril
+720	-	Propionsäureisopropylester
+721	Butyronitrile	Butyronitril
+722	Tétrahydrothiophène	Tetrahydrothiophen
+723	Thiophène	Thiophen
+724	Borate de triméthyle	Borsäuretrimethylester
+725	Fluorure de carbonyle	Carbonylfluorid
+726	Tétrafluorure de soufre	Schwefeltetrafluorid
+727	-	-
+728	Hexafluoroacétone	Hexafluoraceton
+729	Trioxyde de diazote	Distickstofftrioxid
+730	Octafluoropropane	Octafluorpropan
+731	Anisidine	Anisidine
+732	Diéthylaniline	N,N-Diethylanilin
+733	Acide thioacétique	Thioessigsäure
+734	-	Pivaloylchlorid
+735	Bifluorure de sodium	Natriumhydrogendifluorid
+736	-	Trichloracetylchlorid
+737	Oxytrichlorure de vanadium	Vanadium(V)-oxidtrichlorid
+738	-	Vanadium(IV)-chlorid
+739	Trifluorure d'azote	Stickstofftrifluorid
+740	But-1-yne	1-Butin
+741	Fluoroéthane	Fluorethan
+742	Fluorométhane	Fluormethan
+743	Nitrite de méthyle	Methylnitrit
+744	-	2-Chlorpropen
+745	2,3-Diméthylbutane	2,3-Dimethylbutan
+746	2-Méthylbut-2-ène	2-Methyl-2-buten
+747	Hydrure d'aluminium	Aluminiumhydrid
+748	-	Berylliumnitrat
+749	-	Dichlorisocyanursäure
+750	Superoxyde de potassium	Kaliumhyperoxid
+751	-	Trichlorisocyanursäure
+752	Phénylacétonitrile	Phenylacetonitril
+753	Tétroxyde d'osmium	Osmium(VIII)-oxid
+754	Thiophosgène	Thiophosgen
+755	Chlorure de vanadium(III)	Vanadium(III)-chlorid
+756	Isothiocyanate de méthyle	Methylisothiocyanat
+757	Isocyanate de méthyle	Methylisocyanat
+758	Isocyanate d'éthyle	Ethylisocyanat
+759	-	Phenylisocyanat
+760	Éthanolamine	Monoethanolamin
+761	Azépane	Azepan
+762	Pentafluorure d'iode	Iodpentafluorid
+763	-	Propionsäureanhydrid
+764	-	-
+765	Chlorure de zirconium(IV)	Zirconium(IV)-chlorid
+766	-	1,1,2,2-Tetrabromethan
+767	Fluorure d'ammonium	Ammoniumfluorid
+768	Bisulfate d'ammonium	Ammoniumhydrogensulfat
+769	Acide chloroplatinique	Hexachloroplatinsäure
+770	Chlorure de molybdène(V)	Molybdän(V)-chlorid
+771	Hydrogénosulfate de potassium	Kaliumhydrogensulfat
+772	-	2-Chlorpropansäure
+773	-	-
+774	Bromobenzène	Brombenzol
+775	Bromoforme	Bromoform
+776	Tétrabromure de carbone	Tetrabrommethan
+777	-	1-Chlor-1,1-difluorethan
+778	Cyclooctadiène	-
+779	Dicétène	Diketen
+780	Orthoformiate d'éthyle	Orthoameisensäuretriethylester
+781	-	Furfurylamin
+782	Acide isobutyrique	Isobuttersäure
+783	Acide méthacrylique	Methacrylsäure
+784	-	-
+785	2-Méthyltétrahydrofurane	2-Methyltetrahydrofuran
+786	-	Nitronaphthaline
+787	Terpinène	Terpinene
+788	-	Tributylamin
+789	-	Natriumhyperoxid
+790	Pentafluorure de chlore	Chlorpentafluorid
+791	-	2-Methyl-2-pentanol
+792	-	Dicyclohexylamin
+793	Pentachlorophénol	Pentachlorphenol
+794	Cadmium	Cadmium
+795	Phénylhydrazine	Phenylhydrazin
+796	Phosphate de tricrésyle	Trikresylphosphate
+797	Trioxyde de phosphore	Phosphortrioxid
+798	Pipérazine	Piperazin
+799	Épuration des eaux	Wasseraufbereitung
+800	-	-
+801	Chrysotile	Chrysotil
+802	Cyclobutane	Cyclobutan
+803	Cycloheptatriène	Cycloheptatrien
+804	Orthosilicate de tétraméthyle	Tetramethylorthosilicat
+805	-	-
+806	-	Triallylamin
+807	1-Chloro-2-propanol	1-Chlor-2-propanol
+808	Méthoxypropane	Methyl-n-propylether
+809	-	Benzyldimethylamin
+810	3-Hydroxybutanone	3-Hydroxy-2-butanon
+811	-	-
+812	Siliciure de magnésium	Magnesiumsilicid
+813	Acide chlorique	Chlorsäure
+814	Fluoroacétate de sodium	Natriumfluoracetat
+815	Acide fluoroacétique	Fluoressigsäure
+816	-	Bromessigsäuremethylester
+817	Iodométhane	Iodmethan
+818	Bromure de phénacyle	Ω-Bromacetophenon
+819	-	Hexachlorcyclopentadien
+820	Malononitrile	Malonsäuredinitril
+821	1,3-Dichloracétone	1,3-Dichloraceton
+822	4,4'-Diaminodiphénylméthane	4,4′-Diaminodiphenylmethan
+823	Iodure de benzyle	Benzyliodid
+824	-	Kaliumhexafluorosilicat
+825	Quinoléine	Chinolin
+826	Disulfure de sélénium	Selensulfide
+827	-	Natriumchloracetat
+828	Hexachloracétone	Hexachloraceton
+829	Dibromométhane	Dibrommethan
+830	-	Chloracetonitril
+831	-	-
+832	Chlorure cyanurique	Cyanurchlorid
+833	-	-
+834	Fluorosilicate de sodium	Natriumhexafluorosilicat
+835	Hydrure d'antimoine	Stiban
+836	Hydroxyde de rubidium	Rubidiumhydroxid
+837	Hydroxyde de lithium	Lithiumhydroxid
+838	Hydroxyde de césium	Caesiumhydroxid
+839	Diéthyléthanolamine	2-Diethylaminoethanol
+840	-	1-Brom-3-chlorpropan
+841	Pentabromure de phosphore	Phosphorpentabromid
+842	Tribromure de bore	Bortribromid
+843	-	-
+844	Acide trifluoroacétique	Trifluoressigsäure
+845	Heptan-4-one	4-Heptanon
+846	Acridine	Acridin
+847	But-2-yne-1,4-diol	2-Butin-1,4-diol
+848	Bromate de baryum	Bariumbromat
+849	-	Chrom(III)-nitrat
+850	-	-
+851	Nitrate de lithium	Lithiumnitrat
+852	-	-
+853	-	Mangan(II)-nitrat
+854	Nitrate de nickel(II)	Nickel(II)-nitrat
+855	-	-
+856	-	-
+857	Nitrate de zirconium	Zirconiumnitrat
+858	Hexachlorobenzène	Hexachlorbenzol
+859	-	Nitroanisole
+860	-	Buttersäureanhydrid
+861	-	Bariumhypochlorit
+862	-	-
+863	Tétraméthylsilane	Tetramethylsilan
+864	-	1,3-Dichlor-2-propanol
+865	Acide acétique	Essigsäure
+866	Pile électrique	Batterie (Elektrotechnik)
+867	Chlorure de cuivre(II)	Kupfer(II)-chlorid
+868	Gallium	Gallium
+869	Nitrure de lithium	Lithiumnitrid
+870	Mercure (chimie)	Quecksilber
+871	Acide butanoïque	Buttersäure
+872	-	2-Chlorpyridin
+873	Acide crotonique	Crotonsäure
+874	Acide hexanoïque	Capronsäure
+875	1,1,1-Trichloroéthane	1,1,1-Trichlorethan
+876	Acide phosphoreux	Phosphonsäure
+877	Alanate de sodium	Natriumaluminiumhydrid
+878	Hydrogénosulfate	-
+879	Aldol	Aldole
+880	Nitroéthane	Nitroethan
+881	-	Ammoniumhexafluorosilicat
+882	Vanadate d'ammonium	Ammoniummetavanadat
+883	Vanadium	Vanadium
+884	-	Bis(hydroxylammonium)sulfat
+885	Chlorure de titane(III)	Titan(III)-chlorid
+886	Boranate d'aluminium	-
+887	Antimoine	Antimon
+888	Alcool furfurylique	Furfurylalkohol
+889	Hexachlorophène	Hexachlorophen
+890	Résorcine	Resorcin
+891	-	Selenoxidchlorid
+892	Monochlorure de brome	Bromchlorid
+893	Dinitrate d'isosorbide	Isosorbiddinitrat
+894	Décroissance radioactive	Radioaktivität
+895	-	Vanadylsulfat
+896	Acide thiolactique	2-Mercaptopropionsäure
+897	1-Phényléthanol	1-Phenylethanol
+898	-	Fluoraniline
+899	-	Aminobenzotrifluoride
+900	-	Moschusxylol
+901	2-Mercaptoéthanol	Mercaptoethanol
+902	Acide sulfamique	Amidosulfonsäure
+903	Hexafluorure d'uranium	Uran(VI)-fluorid
+904	Gilet de sauvetage	Rettungsweste
+905	-	-
+906	-	Cyclohexanthiol
+907	Heptanal	Heptanal
+908	-	Trifluoracetylchlorid
+909	Boisson alcoolisée	Getränk
+910	Boisson spiritueuse	Spirituose
+911	-	-
+912	Pollution	Umweltgefährliche Stoffe
+913	Méthacrylonitrile	Methacrylnitril
+914	Fluorure de perchloryle	Perchlorylfluorid
+915	-	-
+916	Pile au lithium	Lithiumbatterie
+917	-	1-Methoxy-2-propanol
+918	Peroxyde organique	Peroxide
+919	-	-
+920	1,1,1,2-Tétrafluoroéthane	1,1,1,2-Tetrafluorethan
+921	Transport de marchandises	Güterverkehr
+922	Disulfure de titane	Titan(IV)-sulfid
+923	Pentafluoroéthane	Pentafluorethan
+924	Bronopol	Bronopol
+925	Azodicarbonamide	Azodicarboxamid
+926	Chlorure de méthanesulfonyle	Methansulfonylchlorid
+927	Mononitrate d'isosorbide	Isosorbidmononitrat
+928	Difluorométhane	Difluormethan
+929	Silicate de sodium	Natriumsilicate
+930	Tributylphosphine	Tributylphosphin
+931	-	Tert-Butylhypochlorit
+932	Matière dangereuse	Gefahrgut
+933	Airbag	Airbag
+934	Déchet médical	Abfall
+935	Acrylate de diméthylaminoéthyle	Dimethylaminoethylacrylat
+936	Pigment	Pigmente
+937	Échantillon (matière)	Analysenprobe
+938	-	Aminoiminomethansulfinsäure
+939	Xanthate	Xanthogenate
+940	Générateur chimique d'oxygène	Sauerstoffkerze
+941	Fumigation	Begasung
+942	Perborate de sodium	Natriumperborat
+943	Percarbonate de sodium	Natriumpercarbonat
+944	Chimie organométallique	Metallorganische Chemie
+945	Chlorure de magnésium	Magnesiumchlorid
+946	Pile à combustible	Brennstoffzelle
+947	-	1-Hydroxybenzotriazol
+948	Accumulateur lithium-ion	Lithium-Ionen-Akkumulator
+949	-	-
+950	Iode	Iod
+951	Accumulateur nickel-hydrure métallique	Nickel-Metallhydrid-Akkumulator
+952	Euphausiacea	Leuchtgarnelen
+953	Supercondensateur	Superkondensator
+954	Condensateur	Kondensator (Elektrotechnik)
+955	Hydroxyde de cobalt(II)	Cobalt(II)-hydroxid
+956	Accumulateur sodium-ion	Natrium-Ionen-Akkumulator
+957	Disilane	Disilan
+958	Véhicule électrique	Elektromobilität

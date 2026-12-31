@@ -1,10 +1,10 @@
 {
   "applicationId": "io.github.panizzutti.pitstop",
-  "versionCode": 12,
-  "versionName": "1.6.1",
+  "versionCode": 13,
+  "versionName": "1.7.0",
   "minSdk": 26,
-  "bytes": 39180581,
-  "sha256": "4e712a81451f354109a42c2a5bc1f20f74fd8a42cb0769af484cd07758dfc315",
-  "it": "Digita o detta le quattro cifre del pannello arancione. Trovi 2.351 schede ONU offline con descrizioni brevi, pericoli, immagini, fonti e lettura ad alta voce. Salva gli avvistamenti e scopri la rarità stimata. L’app è disponibile in italiano, inglese, francese e tedesco. Nuovo avviso di aggiornamento nella home e cinque letture DPF corrette per la Grandland X 1.5.",
-  "en": "Type or say the four digits on an orange plate. Explore 2,351 offline UN cards with short explanations, hazards, images, sources and read-aloud support. Save sightings and see the estimated rarity of each number. PitStop now speaks English, Italian, French and German. The home screen offers available updates. Five DPF readings have been corrected for the Grandland X 1.5."
+  "bytes": 38070429,
+  "sha256": "a8b8749d6042fe1c27be81ed27441713d6735076e0bc94f61795b45000566e9e",
+  "it": "Segna un momento dal cruscotto o dal microfono della vista guida. PitStop conserva fino a 60 secondi di dati OBD prima e dopo, con replay e CSV per il meccanico. In Viaggi e momenti trovi riepiloghi, percorsi GPS facoltativi, tendenze, stima DPF e HVO Lab. Confronta i prezzi e il costo della deviazione con la nuova ricerca europea. Italiano e inglese restano attivi. Chi usava francese o tedesco passa all’inglese.",
+  "en": "Bookmark up to 60 seconds of OBD readings before and after a moment from the dashboard or driving microphone. Replay it and share a CSV with your mechanic. Trips & moments adds summaries, optional GPS routes, trends, a DPF estimate and HVO Lab. Compare pump prices and travel costs in European stations. The app now uses English and Italian. If you previously used French or German, the interface switches to English."
 }

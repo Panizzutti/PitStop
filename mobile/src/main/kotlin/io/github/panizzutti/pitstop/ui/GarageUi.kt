@@ -8,6 +8,7 @@ import io.github.panizzutti.pitstop.GarageApp
 import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.i18n.Language
+import io.github.panizzutti.pitstop.journal.Mark
 import io.github.panizzutti.pitstop.obd.Endpoint
 import io.github.panizzutti.pitstop.obd.Link
 import io.github.panizzutti.pitstop.obd.ObdService
@@ -42,6 +43,10 @@ enum class Page {
     FILTER,
     MAP,
     PLATES,
+    JOURNEYS,
+    MOMENT,
+    REPLAY,
+    DETOUR,
 }
 
 data class Route(val page: Page, val id: String = "")
@@ -51,6 +56,13 @@ enum class Export {
     LOG,
     SENSORS,
 }
+
+internal data class FillPreset(
+    val station: Station,
+    val label: String? = null,
+    val amount: Double? = null,
+    val unit: String = "L",
+)
 
 @Stable
 class GarageUi
@@ -71,6 +83,17 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
     internal val spotter by lazy { Spotter(this, viewModelScope) }
     val messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     var local by mutableStateOf(Local())
+    var journeyTab by mutableIntStateOf(0)
+    var journeyScroll = 0
+    internal var detourOffer: Offer? = null
+    internal var detourHere: Pin? = null
+
+    internal fun compare(offer: Offer?, here: Pin?) {
+        go(Page.DETOUR)
+        detourOffer = offer
+        detourHere = here
+    }
+
     var link by mutableStateOf(Link())
     var inbox by mutableStateOf(Inbox())
     var reviewOnOpen by mutableStateOf(true)
@@ -149,8 +172,14 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
     var restore by mutableStateOf<Book?>(null)
     var export by mutableStateOf<Export?>(null)
     var importType by mutableStateOf("")
-    var pickedStation by mutableStateOf<Station?>(null)
-    var pickedFuel by mutableStateOf<Price?>(null)
+    internal var fillPreset by mutableStateOf<FillPreset?>(null)
+        private set
+
+    internal fun startFill(preset: FillPreset) {
+        go(Page.FILL)
+        fillPreset = preset
+    }
+
     var pickedBlend by mutableStateOf<Offer?>(null)
 
     private val foregroundState =
@@ -219,6 +248,32 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
                 )
     }
 
+    internal fun markMoment(
+        at: Long = System.currentTimeMillis(),
+        session: String = app.link.value.session,
+    ) {
+        val link = app.link.value
+        val carId = car?.id
+        val result =
+            if (
+                !demo &&
+                    carId != null &&
+                    link.car == carId &&
+                    link.phase == io.github.panizzutti.pitstop.obd.LinkPhase.READING
+            )
+                app.journal.moments.mark(carId, session, at, System.currentTimeMillis())
+            else Mark.NO_SIGNAL
+        message(
+            t(
+                when (result) {
+                    Mark.OK -> R.string.j_marked
+                    Mark.NO_SIGNAL -> R.string.j_no_obd
+                    Mark.RECENT -> R.string.j_recent
+                }
+            )
+        )
+    }
+
     fun message(s: String) {
         messages.tryEmit(s)
     }
@@ -229,11 +284,24 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
             message(t(R.string.ps_exit_the_demo_to_use_this_feature))
             return
         }
+        if (page == Page.DETOUR) {
+            detourOffer = null
+            detourHere = null
+        }
+        if (page == Page.JOURNEYS) {
+            journeyTab =
+                when (id) {
+                    "moments" -> 1
+                    "trends" -> 2
+                    "hvo" -> 3
+                    else -> 0
+                }
+            journeyScroll = 0
+        }
         if (page == Page.PLATES) spotter.enter(requestVoice = id == "voice")
         if (page == Page.BLEND) pickedBlend = null
         if (page == Page.FILL) {
-            pickedStation = null
-            pickedFuel = null
+            fillPreset = null
         }
         stack.add(Route(page, id))
     }
@@ -441,5 +509,25 @@ fun sampleBook(t: Lang? = null): Book {
                 }
             Drive("drive$d", car.id, "BLE", samples, if (d == 1) listOf("P0301") else emptyList())
         }
-    return Book(vehicles = listOf(car), fills = fills, costs = costs, drives = drives)
+    val demoFills = fills.flatMapIndexed { i, f ->
+        if (i !in listOf(1, 3, 5, 8)) listOf(f)
+        else {
+            val stop = "sample-$i"
+            val hvo = round(f.liters * 300) / 1000.0
+            val diesel = f.liters - hvo
+            val amount = totalCents(hvo, f.pricePerLiter!!)!!
+            listOf(
+                f.copy(
+                    id = "hvo$i",
+                    stop = stop,
+                    full = false,
+                    fuel = "HVO",
+                    liters = hvo,
+                    cents = amount,
+                ),
+                f.copy(stop = stop, fuel = "Diesel", liters = diesel, cents = f.cents!! - amount),
+            )
+        }
+    }
+    return Book(vehicles = listOf(car), fills = demoFills, costs = costs, drives = drives)
 }

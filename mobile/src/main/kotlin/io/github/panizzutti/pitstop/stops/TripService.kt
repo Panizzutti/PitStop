@@ -1,7 +1,5 @@
 package io.github.panizzutti.pitstop.stops
 
-import io.github.panizzutti.pitstop.i18n.appText
-
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.*
@@ -11,6 +9,9 @@ import android.location.*
 import android.os.*
 import io.github.panizzutti.pitstop.*
 import io.github.panizzutti.pitstop.data.*
+import io.github.panizzutti.pitstop.i18n.appText
+import io.github.panizzutti.pitstop.journal.TracePoint
+import io.github.panizzutti.pitstop.journal.traceKey
 import io.github.panizzutti.pitstop.obd.Link
 import io.github.panizzutti.pitstop.obd.LinkPhase
 import kotlinx.coroutines.*
@@ -45,7 +46,15 @@ class TripService : Service(), LocationListener {
     private var car = ""
     private var startedNanos = 0L
     private val trip = GpsRecorder()
-    private val points = Channel<List<Reading>>(Channel.UNLIMITED)
+
+    private data class Batch(val readings: List<Reading>, val positions: List<TracePoint>)
+
+    private val points = Channel<Batch>(Channel.UNLIMITED)
+
+    private fun enqueue(batch: List<Reading>) {
+        if (batch.isNotEmpty()) points.trySend(Batch(batch, trip.drain(batch.last().at)))
+    }
+
     private var finishing = false
     private var linkedJob: Job? = null
 
@@ -56,7 +65,7 @@ class TripService : Service(), LocationListener {
         finishing = true
         linkedJob?.cancel()
         lm.removeUpdates(this)
-        trip.finish().takeIf { it.isNotEmpty() }?.let { points.trySend(it) }
+        enqueue(trip.finish())
         points.close()
         if (car.isEmpty()) {
             if (app.gps.value.awaitingForeground) app.gps.value = GpsStatus()
@@ -138,6 +147,7 @@ class TripService : Service(), LocationListener {
             return START_NOT_STICKY
         }
         car = selected.id
+        trip.keepRoute = app.settings.getBoolean(traceKey(car), false)
         app.gps.value = GpsStatus(car, linked = owner.isNotEmpty())
         if (owner.isNotEmpty()) {
             linkedJob =
@@ -151,7 +161,8 @@ class TripService : Service(), LocationListener {
             var drive: Drive? = null
             var error = false
             try {
-                for (batch in points) {
+                var lastPosition: TracePoint? = null
+                for ((batch, positions) in points) {
                     val old = drive
                     val next =
                         when {
@@ -166,6 +177,17 @@ class TripService : Service(), LocationListener {
                             else -> old.copy(samples = old.samples + batch)
                         }
                     app.store.edit { it.copy(drives = it.drives.upsert(next)) }
+                    if (positions.isNotEmpty()) {
+                        val overlap = lastPosition?.takeIf {
+                            old != null && old.id != next.id && it.at == old.end
+                        }
+                        app.journal.append(
+                            car,
+                            next.id,
+                            if (overlap == null) positions else listOf(overlap) + positions,
+                        )
+                        lastPosition = positions.last()
+                    }
                     drive = next
                 }
             } catch (e: CancellationException) {
@@ -200,7 +222,7 @@ class TripService : Service(), LocationListener {
                     p.speed.takeIf { p.hasSpeed() && it in 0f..72f }?.times(3.6)
                         ?: trip.inferredKph,
             )
-        if (batch.isNotEmpty()) points.trySend(batch)
+        enqueue(batch)
     }
 
     @Deprecated("Legacy listener")

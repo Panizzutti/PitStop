@@ -1,6 +1,6 @@
-# PitStop
+# PitStop 1.6.1 · Archive
 
-[PitStop für Android herunterladen](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk) · Signierte APK ab Android 8 · [SHA-256](../downloads/PitStop.apk.sha256)
+[PitStop für Android herunterladen](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk) · Signierte APK ab Android 8 · [SHA-256](../../../downloads/PitStop.apk.sha256)
 
 Mit PitStop führst du dein Tankbuch ohne Anmeldung.
 
@@ -32,7 +32,7 @@ Tippe aufs Pluszeichen und auf **Säule/Beleg**. Fotografiere die Zapfsäule ode
 
 Öffne im Stand **UN-Nummern**, tippe auf **Diktieren** und sag „eins zwei null drei“. Die untere Zahl 1203 steht für Benzin. Eindeutige Treffer speichert PitStop sofort. Androids Spracheingabe braucht eventuell Internet.
 
-Mit **Vorlesen** hörst du eine kurze Erklärung zu Verwendung und Gefahren. Unter **Quellen zur Karte** findest du den ADR-Eintrag und [weitere Quellen](ADR.md). Die Tafel verrät weder die genaue Ladung noch die Menge. Im **Katalog** suchst du offline, ohne Sichtungen zu speichern.
+Mit **Vorlesen** hörst du eine kurze Erklärung zu Verwendung und Gefahren. Unter **Quellen zur Karte** findest du den ADR-Eintrag und [weitere Quellen](../../../docs/ADR.md). Die Tafel verrät weder die genaue Ladung noch die Menge. Im **Katalog** suchst du offline, ohne Sichtungen zu speichern.
 
 PitStop speichert Sichtungen lokal ohne Standort und Tonaufnahmen. Der Verlauf bleibt vom Garagen-Backup und Server getrennt. Unter **Stimme & Verlauf** kannst du Sichtungen separat exportieren und importieren.
 
@@ -42,11 +42,11 @@ PitStop speichert Sichtungen lokal ohne Standort und Tonaufnahmen. Der Verlauf b
 
 ## Live-Dashboard und GPS
 
-Richte deinen [OBD-II-Adapter](../README.md#diagnostics-and-history) im Stand ein. **Verbinden und aufzeichnen** öffnet die Fahransicht mit Tempo, Drehzahl und Verbrauch.
+Richte deinen [OBD-II-Adapter](../../../README.md#diagnostics-and-history) im Stand ein. **Verbinden und aufzeichnen** öffnet die Fahransicht mit Tempo, Drehzahl und Verbrauch.
 
 **GPS mit OBD starten** ist standardmäßig aus. Wenn du die Option für dein Fahrzeug aktivierst, erlaube Benachrichtigungen und den Zugriff auf deinen genauen Standort. Die GPS-Aufzeichnung speichert nur Zeiten und Entfernungen.
 
-[Eigenen Server einrichten](../server/README.md)
+[Eigenen Server einrichten](../../../server/README.md)
 
 Die Webansicht übernimmt die Sprache deines Browsers. Du kannst sie oben rechts ändern. Wenn PitStop Diesel und HVO für denselben Halt erfasst hat, siehst du unter **Logbuch → Tankstelle** einen Tankstopp mit zwei Käufen.
 

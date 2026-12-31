@@ -11,6 +11,14 @@ import androidx.compose.ui.unit.dp
 import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.stops.*
 
+internal fun Lang.stationLabel(id: String): String =
+    when {
+        id.startsWith("local-") -> this(R.string.ps_my_station)
+        id.startsWith("osm-") -> "OpenStreetMap · " + id.removePrefix("osm-")
+        id.all { it.isDigit() } -> "MIMIT · " + id
+        else -> this(R.string.ps_saved_station) + " · " + id
+    }
+
 /** Station IDs identify an installation, even when two locations use the same brand. */
 @Composable
 internal fun LinkedStation(id: String, onSelect: (Station) -> Unit) {
@@ -40,7 +48,7 @@ internal fun LinkedStation(id: String, onSelect: (Station) -> Unit) {
             ) {
                 Icon(Icons.Rounded.Link, null, modifier = Modifier.size(20.dp), tint = Mint)
                 Txt(
-                    if (listed) "MIMIT · " + id else t(R.string.ps_saved_station),
+                    t.stationLabel(id),
                     14,
                     Mint,
                     FontWeight.Bold,

@@ -36,13 +36,13 @@ class LanguageTest {
 
     @Test
     fun regionIsResolvedOnceAndManualSelectionSurvivesTravelling() {
-        assertEquals(Language.DE, Language.current(region("en-AT")))
-        assertEquals(Language.DE, Language.current(region("it-IT")))
-        Language.FR.save(app)
-        assertEquals(Language.FR, Language.current(region("en-US")))
-        assertEquals("fr", prefs.getString("language", null))
+        assertEquals(Language.EN, Language.current(region("en-AT")))
+        assertEquals(Language.EN, Language.current(region("it-IT")))
+        Language.IT.save(app)
+        assertEquals(Language.IT, Language.current(region("en-US")))
+        assertEquals("it", prefs.getString("language", null))
         assertEquals(
-            Language.FR.resourcesIn(app).getString(R.string.gps_label),
+            Language.IT.resourcesIn(app).getString(R.string.gps_label),
             app.appText(R.string.gps_label),
         )
         assertNotEquals(app.getString(R.string.gps_label), app.appText(R.string.gps_label))
@@ -64,21 +64,21 @@ class LanguageTest {
     fun regionChoosesLanguageAndDefaultsToEnglishElsewhere() {
         mapOf(
                 "it-CH" to Language.IT,
-                "de-CH" to Language.DE,
-                "fr-CH" to Language.FR,
-                "fr-BE" to Language.FR,
+                "de-CH" to Language.EN,
+                "fr-CH" to Language.EN,
+                "fr-BE" to Language.EN,
                 "nl-BE" to Language.EN,
-                "de-LU" to Language.DE,
-                "it-DE" to Language.DE,
+                "de-LU" to Language.EN,
+                "it-DE" to Language.EN,
                 "en-IT" to Language.IT,
-                "en-FR" to Language.FR,
+                "en-FR" to Language.EN,
                 "pt-PT" to Language.EN,
                 "en-GB" to Language.EN,
                 "it-ES" to Language.EN,
                 "en-IN" to Language.EN,
-                "fr-CA" to Language.FR,
+                "fr-CA" to Language.EN,
                 "en-CA" to Language.EN,
-                "de" to Language.DE,
+                "de" to Language.EN,
                 "ja" to Language.EN,
             )
             .forEach { (tag, want) ->
@@ -87,9 +87,22 @@ class LanguageTest {
     }
 
     @Test
+    fun previouslySelectedPausedLanguagesReturnToEnglishAndNeverPointAtItalianVoice() {
+        assertEquals(listOf("en", "it"), Language.entries.map { it.code })
+        for ((i, code) in listOf("fr", "de").withIndex()) {
+            prefs.edit().putString("language", code).putInt("unVoiceLanguage", i + 3).commit()
+            assertEquals(Language.EN, Language.current(region("it-IT")))
+            assertEquals("en", prefs.getString("language", null))
+            val ui = io.github.panizzutti.pitstop.ui.GarageUi(app as GarageApp)
+            assertEquals(0, ui.spotter.voiceLanguage)
+            assertEquals(Language.EN, ui.spotter.readingLanguage)
+        }
+    }
+
+    @Test
     fun stringsAndNumbersUseTheAppLocale() {
-        val digits = listOf("12.34", "12,34", "12,34", "12,34")
-        val settings = listOf("Language", "Lingua", "Langue", "Sprache")
+        val digits = listOf("12.34", "12,34")
+        val settings = listOf("Language", "Lingua")
         for ((i, lang) in Language.entries.withIndex()) {
             val t = Lang(app, lang)
             assertEquals(lang.code, lang.resourcesIn(app).configuration.locales[0].language)

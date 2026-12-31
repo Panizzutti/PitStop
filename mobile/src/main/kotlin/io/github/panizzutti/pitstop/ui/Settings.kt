@@ -59,6 +59,9 @@ fun More() {
             ) {
                 u.go(Page.UPDATES)
             }
+            ActionRow(t(R.string.j_title), t(R.string.j_tagline), Icons.Rounded.Route, Blue) {
+                u.go(Page.JOURNEYS)
+            }
             ActionRow(
                 t(R.string.ps_un_numbers_1),
                 t(R.string.ps_sightings_catalogue_and_voice),
@@ -96,6 +99,14 @@ fun More() {
                 Blue,
             ) {
                 u.go(Page.MAP)
+            }
+            ActionRow(
+                t(R.string.d_title),
+                t(R.string.d_link),
+                Icons.AutoMirrored.Rounded.AltRoute,
+                Mint,
+            ) {
+                u.go(Page.DETOUR)
             }
             ActionRow(
                 t(R.string.ps_statistics),

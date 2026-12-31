@@ -9,19 +9,13 @@ object PlateReader {
     private val accents = Regex("""\p{M}+""")
 
     private fun fold(text: String): String =
-        Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)
-            .replace(accents, "")
-            .replace("ß", "ss")
-            .replace("fuenf", "funf")
-            .replace("zwoelf", "zwolf")
+        Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD).replace(accents, "")
 
     private val small =
         Language.entries.associateWith { lang ->
             lang(
                     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen",
                     "zero uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove",
-                    "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dixsept dixhuit dixneuf",
-                    "null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn",
                 )
                 .split(' ')
         }
@@ -41,8 +35,6 @@ object PlateReader {
             language(
                     "_ _ twenty thirty forty fifty sixty seventy eighty ninety",
                     "_ _ venti trenta quaranta cinquanta sessanta settanta ottanta novanta",
-                    "_ _ vingt trente quarante cinquante soixante septante huitante nonante",
-                    "_ _ zwanzig dreissig vierzig funfzig sechzig siebzig achtzig neunzig",
                 )
                 .split(' ')
 
@@ -58,37 +50,16 @@ object PlateReader {
                         when (language) {
                             Language.EN -> head + tail
                             Language.IT -> (if (u == 1 || u == 8) head.dropLast(1) else head) + tail
-                            Language.DE ->
-                                when (u) {
-                                    0 -> head
-                                    1 -> "einund" + head
-                                    else -> tail + "und" + head
-                                }
-                            Language.FR -> {
-                                // Both Swiss/Belgian and French forms, including the irregular 71
-                                // and 81.
-                                if (t == 7)
-                                    put("soixante" + (if (u == 1) "et" else "") + units[u + 10], n)
-                                if (t == 8) put("quatrevingt" + tail, n)
-                                if (t == 9) put("quatrevingt" + units[u + 10], n)
-                                head + (if (u == 1) "et" else "") + tail
-                            }
                         }
                     put(name, n)
                 }
-                when (language) {
-                    Language.EN -> for (alias in listOf("o", "oh", "nought")) put(alias, 0)
-                    Language.DE -> {
-                        put("ein", 1)
-                        put("zwo", 2)
-                    }
-                    Language.FR -> put("quatrevingts", 80)
-                    Language.IT -> Unit
+                if (language == Language.EN) {
+                    for (alias in listOf("o", "oh", "nought")) put(alias, 0)
                 }
             }
 
-        private val thousandRoot = language("thousand", "mil", "mil", "tausend")
-        private val hundredRoot = language("hundred", "cent", "cent", "hundert")
+        private val thousandRoot = language("thousand", "mil")
+        private val hundredRoot = language("hundred", "cent")
         private val thousands = buildMap {
             for (n in 1..9) {
                 val unit = units[n]
@@ -96,13 +67,10 @@ object PlateReader {
                     language(
                         unit + "thousand",
                         if (n == 1) "mille" else unit + "mila",
-                        if (n == 1) "mille" else unit + "mille",
-                        if (n == 1) "eintausend" else unit + "tausend",
                     ),
                     n * 1000,
                 )
             }
-            if (language == Language.DE) put("tausend", 1000)
         }
 
         private val hundreds = buildMap {
@@ -112,31 +80,22 @@ object PlateReader {
                     language(
                         unit + "hundred",
                         if (n == 1) "cento" else unit + "cento",
-                        if (n == 1) "cent" else unit + "cent",
-                        if (n == 1) "einhundert" else unit + "hundert",
                     ),
                     n * 100,
                 )
             }
-            if (language == Language.DE) put("hundert", 100)
-            if (language == Language.EN || language == Language.DE) {
-                val scale = if (language == Language.EN) "hundred" else "hundert"
-                for (n in 10..19) put(units[n] + scale, n * 100)
+            if (language == Language.EN) {
+                for (n in 10..19) put(units[n] + "hundred", n * 100)
             }
         }
 
-        // ASR may separate all words or join an entire compound such as eintausendzweihundertdrei.
+        // Speech recognition may join or separate compounds such as milleduecentotre.
         private fun number(word: String): Int? {
             pairs[word]?.let {
                 return it
             }
             if (thousandRoot !in word && hundredRoot !in word) return null
-            var rest =
-                when (language) {
-                    Language.IT -> word.replace("centott", "centoott")
-                    Language.FR -> if (word.endsWith("cents")) word.dropLast(1) else word
-                    else -> word
-                }
+            var rest = if (language == Language.IT) word.replace("centott", "centoott") else word
             var value = 0
             for ((prefix, n) in thousands) {
                 if (rest.startsWith(prefix)) {
@@ -198,35 +157,24 @@ object PlateReader {
     }
 
     private val vocabularies by lazy { Language.entries.associateWith(::Numbers) }
-    private val repetitions =
-        mapOf(
-            "double" to 2,
-            "doppio" to 2,
-            "doppel" to 2,
-            "zweimal" to 2,
-            "triple" to 3,
-            "triplo" to 3,
-            "dreimal" to 3,
-        )
-    private val germanRepeat = Regex("""\b(doppel|zweimal|dreimal)(?=[a-z])""")
-    // Preserve spoken pauses so "null drei, zehn" cannot collapse to "null dreizehn".
+    private val repetitions = mapOf("double" to 2, "doppio" to 2, "triple" to 3, "triplo" to 3)
+
+    // Preserve pauses between groups, for example "twenty, one" versus "twenty one".
     private val tokens = Regex("""[a-z]+|[0-9]+|,""")
 
     private fun digits(part: String): String? {
         val s = part.trim(' ', ',')
         if (s.isEmpty() || '/' in s) return null
         if (s.all { it.isDigit() || it == ' ' || it == ',' }) return s.filter(Char::isDigit)
-        val terms = tokens.findAll(s.replace(germanRepeat, "$1 ")).map { it.value }.toList()
+        val terms = tokens.findAll(s).map { it.value }.toList()
         if (terms.size !in 1..18) return null
         for (vocabulary in vocabularies.values) vocabulary.digits(terms)?.let {
             return it
         }
-        // A lowercase "un" can also label an English, Italian or German UN number.
-        // Never retry French without its leading one when a group is malformed.
+        // Some recognizers return the UN label in lowercase before a spoken number.
         if (terms.first() == "un") {
             val words = terms.drop(1)
-            for ((language, vocabulary) in vocabularies) {
-                if (language == Language.FR) continue
+            for (vocabulary in vocabularies.values) {
                 val number = vocabulary.digits(words)
                 if (number?.length == 4) return number
             }
@@ -235,42 +183,29 @@ object PlateReader {
     }
 
     private val whiteSpace = Regex("""[\s\p{Zs}]+""")
-    private val frenchEighty = Regex("""\bquatre[-‐‑]vingt""")
     private val negative = Regex("""(?:^|/) *-""")
-    // "trente quatre vingt deux" can be 34 22 or 30 82. Don't pick one without a boundary.
-    private val ambiguousFrench =
-        Regex(
-            """\b(?:vingt|trente|quarante|cinquante|soixante|septante|huitante|nonante) quatre vingt\b"""
-        )
     private val punctuation = Regex("""[.:;#‐‑–—-]+""")
-    private val swissThousands = Regex("""(?<=\d)['’](?=\d{3}\b)""")
+    private val thousandsSeparator = Regex("""(?<=\d)['’](?=\d{3}\b)""")
     private val numberSymbol = Regex("""\bn[°º]""")
     private val valid = Regex("""[a-z0-9 ,/]+""")
     private val prefix =
         Regex(
-            """^(?:(?:adr|kemler|cerca(?:mi)?|trova|leggi|codice|(?:le |il )?numero|pannello|sopra|""" +
-                """lookup|look up|find|search|code|number|hazmat|top|""" +
-                """cherche|recherche|trouve|lis|panneau|plaque|en haut|haut|""" +
-                """suche(?: die)?|finde(?: die)?|nummer|nr|warntafel|gefahrnummer|kemlerzahl|kemlernummer|oben) +)+"""
+            """^(?:(?:adr|kemler|cerca(?:mi)?|trova|leggi|codice|(?:il )?numero|pannello|sopra|""" +
+                """lookup|look up|find|search|code|number|hazmat|top|nr) +)+"""
         )
     private val special =
-        Regex(
-            """^(?:adr )?(?:1[.,]5|uno virgola cinque|one point five|un virgule cinq|eins komma funf) *d(?![a-z]) *"""
-        )
+        Regex("""^(?:adr )?(?:1[.,]5|uno virgola cinque|one point five) *d(?![a-z]) *""")
     private val identifier =
         Regex(
-            """(?<![a-z])(?:o *n *u|u +n|u *enne|u +en|you en|united nations|un *(?:nummer|nr|number)|un(?=[ ,]*[0-9]))(?![a-z])"""
+            """(?<![a-z])(?:o *n *u|u +n|u *enne|u +en|you en|united nations|un *(?:nr|number)|un(?=[ ,]*[0-9]))(?![a-z])"""
         )
     private val upperUn = Regex("""\bUN(?=[ ,]+\p{Ll})""")
-    private val x = Regex("""^(?:ics|iks|ix|ex|x)(?![a-z]) *""")
-    private val divider =
-        Regex(
-            """\b(?:barra|slash|over|fratto|sotto|sopra|bottom|barre(?: oblique)?|sur|en bas|bas|schragstrich|schraegstrich|uber|unten)\b"""
-        )
-    private val marker = Regex("""(?:\b(?:numero|number|nummer) +)?\bonu\b *""")
+    private val x = Regex("""^(?:ics|ix|ex|x)(?![a-z]) *""")
+    private val divider = Regex("""\b(?:barra|slash|over|fratto|sotto|sopra|bottom)\b""")
+    private val marker = Regex("""(?:\b(?:numero|number) +)?\bonu\b *""")
 
-    private val leadingMarker = Regex("""^(?:(?:numero|number|nummer) +)?onu\b *""")
-    private val numberLabel = Regex("""^(?:numero|number|nummer|nr) +""")
+    private val leadingMarker = Regex("""^(?:(?:numero|number) +)?onu\b *""")
+    private val numberLabel = Regex("""^(?:numero|number|nr) +""")
 
     private fun bottom(part: String) =
         digits(part.trim().replaceFirst(leadingMarker, "").replace(numberLabel, ""))
@@ -290,10 +225,8 @@ object PlateReader {
         if (negative.containsMatchIn(s)) return null
         val specialTop = special.find(s)
         if (specialTop != null) s = s.substring(specialTop.range.last + 1)
-        if (ambiguousFrench.containsMatchIn(s)) return null
-        s = s.replace(frenchEighty, "quatrevingt")
         s =
-            s.replace(swissThousands, " ")
+            s.replace(thousandsSeparator, " ")
                 .replace(numberSymbol, "numero ")
                 .replace(punctuation, " ")
                 .replace(",", " , ")

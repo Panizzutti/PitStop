@@ -7,6 +7,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
 class GarageApp : Application() {
+    internal val journal by lazy { io.github.panizzutti.pitstop.journal.JourneyStore(this) }
     internal val updates by lazy { io.github.panizzutti.pitstop.updates.Updates(this) }
     internal val roadLog by lazy { io.github.panizzutti.pitstop.adr.RoadLog(this) }
     val store by lazy { Store(this) }
@@ -21,11 +22,25 @@ class GarageApp : Application() {
         scope.cancel()
         store.close()
         roadLog.close()
+        journal.close()
         super.onTerminate()
     }
 
     override fun onCreate() {
         super.onCreate()
+        scope.launch(Dispatchers.Default) {
+            store.state
+                .filter { it.ready && !it.failed }
+                .map { state ->
+                    state.book.vehicles.map { it.id }.toSet() to
+                        state.book.drives
+                            .filter { it.source == "GPS" }
+                            .map { it.car to it.id }
+                            .toSet()
+                }
+                .distinctUntilChanged()
+                .collect { journal.prune() }
+        }
         scope.launch {
             runCatching { watch.open() }.onFailure { watch.status.value = "error" }
             store.open()

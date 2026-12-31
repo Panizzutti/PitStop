@@ -117,6 +117,10 @@ fun GarageRoot(u: GarageUi) {
                                         current.page == Page.BLEND -> BlendScreen(current.id)
                                         current.page == Page.FILTER -> FilterScreen(current.id)
                                         current.page == Page.MAP -> StationMap()
+                                        current.page == Page.DETOUR -> DetourScreen()
+                                        current.page == Page.JOURNEYS -> Journeys()
+                                        current.page == Page.MOMENT -> MomentDetail(current.id)
+                                        current.page == Page.REPLAY -> TripReplay(current.id)
                                     }
                                 }
                             }
@@ -329,6 +333,10 @@ fun TopBar(route: Route) {
                     PlatePage.HELP -> t(R.string.ps_reading_a_panel)
                 }
             Page.MAP -> t(R.string.ps_station_map)
+            Page.DETOUR -> t(R.string.d_title)
+            Page.JOURNEYS -> t(R.string.j_title)
+            Page.MOMENT -> t(R.string.j_moment)
+            Page.REPLAY -> t(R.string.j_replay)
             else -> "PitStop"
         }
     Row(
@@ -339,6 +347,13 @@ fun TopBar(route: Route) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, t(R.string.ps_back), tint = White)
         }
         Txt(title, 21, White, FontWeight.ExtraBold, Modifier.weight(1f), lines = 2)
+        if (route.page == Page.MAP) {
+            TextButton({ u.go(Page.DETOUR, "find") }) {
+                Icon(Icons.Rounded.Public, t(R.string.d_link), tint = Mint)
+                Spacer(Modifier.width(6.dp))
+                Text("EU", color = Mint)
+            }
+        }
         if (route.page == Page.PLATES && u.spotter.page == PlatePage.SHELVES) {
             IconButton({ u.spotter.navigate(PlatePage.HELP) }, enabled = !u.spotter.writing) {
                 Icon(

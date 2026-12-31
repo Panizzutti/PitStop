@@ -83,6 +83,35 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
     var quick by mutableStateOf(false)
         private set
 
+    // A cold catalogue must not delay the microphone or consume the OBD speech window.
+    private class PendingPlate(val alternatives: List<String>, val confidence: FloatArray?)
+
+    private var pendingPlate by mutableStateOf<PendingPlate?>(null)
+    internal val canDictate
+        get() = ready || (quick && pendingPlate == null)
+
+    private var firstTap: Long? = null
+    private var voiceAt = 0L
+    private var voiceSession = ""
+
+    internal val dualCommand
+        get() = quick && !u.demo && u.link.active && u.link.car == u.car?.id
+
+    internal fun startCommand() {
+        voiceAt = firstTap ?: System.currentTimeMillis()
+        if (firstTap == null) voiceSession = app.link.value.session
+        firstTap = null
+    }
+
+    internal fun spokenIntent() =
+        recognitionIntent(readingLanguage).apply {
+            if (dualCommand)
+                putExtra(
+                    android.speech.RecognizerIntent.EXTRA_PROMPT,
+                    Lang(app, readingLanguage)(R.string.j_voice),
+                )
+        }
+
     var listen by mutableStateOf(false)
     var toRead by mutableStateOf<SpokenText?>(null)
     var candidates by mutableStateOf<List<Plate>>(emptyList())
@@ -91,7 +120,9 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
         private set
 
     var voiceLanguage by
-        mutableIntStateOf(settings.getInt("unVoiceLanguage", 0).coerceIn(0, Language.entries.size))
+        mutableIntStateOf(
+            settings.getInt("unVoiceLanguage", 0).takeIf { it in 0..Language.entries.size } ?: 0
+        )
         private set
 
     val readingLanguage
@@ -211,9 +242,15 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
                         loadedDemo = wanted
                     }
                 }
+                // A dismissed panel clears the pending result before the I/O can finish.
+                val pending = pendingPlate
+                pendingPlate = null
+                if (quick && pending != null && ready)
+                    interpret(pending.alternatives, pending.confidence)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
+                pendingPlate = null
                 failed = true
                 listen = false
             }
@@ -225,13 +262,16 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
             sample = u.demo
             journal = Journal(emptyList())
             loadedDemo = null
-            voiceLanguage = settings.getInt("unVoiceLanguage", 0).coerceIn(0, Language.entries.size)
+            voiceLanguage =
+                settings.getInt("unVoiceLanguage", 0).takeIf { it in 0..Language.entries.size } ?: 0
             pace = settings.getInt("unPace", 1).coerceIn(0, 2)
             systemDialog = settings.getBoolean("unSystemDialog", false)
             readAloud = settings.getBoolean("unRead", true)
             preferred = savedVoices()
         }
         quick = quickVoice
+        firstTap = if (quickVoice) System.currentTimeMillis() else null
+        voiceSession = app.link.value.session
         selected = null
         focused = null
         shelf = Shelf.SEEN
@@ -240,7 +280,7 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
         clearMessages()
         page = PlatePage.SHELVES
         listen = requestVoice || quickVoice
-        load()
+        if (quickVoice) failed = false else load()
     }
 
     fun retry() = load()
@@ -248,6 +288,7 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
     var enteredHin = ""
 
     private fun clearMessages() {
+        pendingPlate = null
         enteredHin = ""
         issue = ""
         toRead = null
@@ -336,6 +377,23 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
     }
 
     fun interpret(alternatives: List<String>, confidence: FloatArray? = null) {
+        if (
+            quick &&
+                io.github.panizzutti.pitstop.journal.momentCommand(
+                    alternatives.firstOrNull().orEmpty()
+                )
+        ) {
+            u.markMoment(voiceAt, voiceSession)
+            closeQuick()
+            return
+        }
+        if (quick && !ready) {
+            if (pendingPlate == null) {
+                pendingPlate = PendingPlate(alternatives.toList(), confidence?.copyOf())
+                load()
+            }
+            return
+        }
         val c = catalog ?: return
         val result = PlateReader.interpret(c, alternatives, confidence, enteredHin)
         if (result.certain && editing == null) {
@@ -350,36 +408,26 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
                     Terms(
                         "Uncertain number. Please dictate again.",
                         "Numero incerto. Ripeti la dettatura.",
-                        "Numéro incertain. Répète le numéro.",
-                        "Nummer unklar. Bitte wiederholen.",
                     )
                 result.choices.isNotEmpty() ->
                     Terms(
                         "Please confirm the number or dictate it again.",
                         "Conferma il numero o ripeti la dettatura.",
-                        "Confirme le numéro ou répète-le.",
-                        "Bitte bestätige die Nummer oder wiederhole sie.",
                     )
                 first != null && c[first.un] != null ->
                     Terms(
                         "The two rows do not match. Repeat the bottom four digits.",
                         "Le due righe non corrispondono. Ripeti le quattro cifre in basso.",
-                        "Les deux lignes ne correspondent pas. Répète les quatre chiffres du bas.",
-                        "Die zwei Zeilen passen nicht zusammen. Wiederhole die vier Ziffern unten.",
                     )
                 first != null ->
                     Terms(
                         "Unknown number. Nothing saved.",
                         "Numero sconosciuto. Nessun salvataggio.",
-                        "Numéro inconnu. Rien de sauvegardé.",
-                        "Unbekannte Nummer. Nichts gespeichert.",
                     )
                 else ->
                     Terms(
                         "Please repeat the four digits one at a time.",
                         "Ripeti le quattro cifre, una alla volta.",
-                        "Répète les quatre chiffres un par un.",
-                        "Bitte die vier Ziffern einzeln wiederholen.",
                     )
             }
         issue = inaudible(t.language)

@@ -338,6 +338,7 @@ object Fuelio {
                                         get("localstationid")
                                             .takeIf { it.startsWith("local-") }
                                             .orEmpty()
+                                            .ifBlank { get("otherstationid") }
                                     },
                                 tank = tank,
                                 location =
@@ -605,6 +606,7 @@ object Fuelio {
                 "Measure",
                 "MIMITID",
                 "LocalStationID",
+                "OtherStationID",
             )
         )
         val dateTime = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm", Locale.ROOT)
@@ -636,8 +638,11 @@ object Fuelio {
                     f.stop,
                     f.fuel,
                     f.measure,
-                    f.stationId.takeUnless { it.startsWith("local-") },
+                    f.stationId.takeIf { id -> id.all { it.isDigit() } },
                     f.stationId.takeIf { it.startsWith("local-") },
+                    f.stationId.takeUnless { id ->
+                        id.startsWith("local-") || id.all { it.isDigit() }
+                    },
                 )
             )
         }

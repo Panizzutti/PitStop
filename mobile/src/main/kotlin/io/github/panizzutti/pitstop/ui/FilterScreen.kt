@@ -326,6 +326,10 @@ fun FilterScreen(id: String) {
                     Coral,
                 )
         }
+        if (id.isBlank())
+            ActionRow(t(R.string.j_dpf), t(R.string.j_trends), Icons.Rounded.Insights, Blue) {
+                u.go(Page.JOURNEYS, "trends")
+            }
         if (id.isBlank() && !u.demo && u.link.car == c.id) ProfileDiagnostics(u.link)
         if (id.isBlank() && f?.sootG == null) EngineProfile()
         if (id.isBlank() && !u.demo && !u.link.active)

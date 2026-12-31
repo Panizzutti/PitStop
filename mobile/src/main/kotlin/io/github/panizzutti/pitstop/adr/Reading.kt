@@ -101,8 +101,8 @@ data class Reading(
                     .lineSequence()
                     .map {
                         val words = it.split('\t')
-                        require(words.size == 4 && words[0] != "-" && words.none(String::isBlank))
-                        Terms(words[0], words[1], words[2], words[3])
+                        require(words.size == 2 && words[0] != "-" && words.none(String::isBlank))
+                        Terms(words[0], words[1])
                     }
                     .toList()
             val pictures =
@@ -118,13 +118,14 @@ data class Reading(
                     val cols = it.split('\t')
                     require(cols.size == 6 && Plate.isUn(cols[0]) && cols[3] in listOf("0", "1"))
                     val example = if (cols[4] == "-") null else pictures.getValue(cols[4])
+                    require(cols[5] == "-" || cols[5] == Language.IT.code)
                     cols[0] to
                         Reading(
                             subjects[cols[1].toInt()],
                             subjects[cols[2].toInt()],
                             cols[3] == "1",
                             example,
-                            if (cols[5] == "-") emptySet() else cols[5].chunked(2).toSet(),
+                            if (cols[5] == "-") emptySet() else setOf(cols[5]),
                         )
                 }
                 .also { require(it.size == Catalog.COUNT) }

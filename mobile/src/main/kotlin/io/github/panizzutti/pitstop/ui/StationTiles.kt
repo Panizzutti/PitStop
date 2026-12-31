@@ -21,6 +21,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.*
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.panizzutti.pitstop.R
+import io.github.panizzutti.pitstop.journal.TracePoint
+import io.github.panizzutti.pitstop.journal.segments
 import io.github.panizzutti.pitstop.stops.*
 import kotlin.math.*
 import kotlinx.coroutines.*
@@ -202,12 +204,16 @@ internal fun StationTiles(
     onStation: (String) -> Unit,
     onMove: (Viewport) -> Unit,
     onFailure: () -> Unit,
+    track: List<TracePoint> = emptyList(),
+    onPin: ((Pin) -> Unit)? = null,
+    currency: String = "€",
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
     val owner = LocalLifecycleOwner.current
     val t = LocalLang.current
     val select by rememberUpdatedState(onStation)
+    val mapPin by rememberUpdatedState(onPin)
     val visible by rememberUpdatedState(onMove)
     val fail by rememberUpdatedState(onFailure)
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
@@ -336,6 +342,10 @@ internal fun StationTiles(
                 }
                 m.addOnMapClickListener { coord ->
                     if (disposed || style == null) return@addOnMapClickListener false
+                    mapPin?.let {
+                        it(Pin(coord.latitude, coord.longitude))
+                        return@addOnMapClickListener true
+                    }
                     val p = m.projection.toScreenLocation(coord)
                     badges
                         .firstOrNull { it.mark.sid != null && it.rect.contains(p.x, p.y) }
@@ -394,6 +404,35 @@ internal fun StationTiles(
             view.onDestroy()
         }
     }
+    LaunchedEffect(style, track) {
+        val s = style ?: return@LaunchedEffect
+        if (track.isNotEmpty()) {
+            val shape =
+                withContext(Dispatchers.Default) {
+                    val lines =
+                        track.segments().joinToString(",") { segment ->
+                            segment.joinToString(",", "[", "]") { p ->
+                                "[" + p.lon + "," + p.lat + "]"
+                            }
+                        }
+                    """{"type":"MultiLineString","coordinates":[$lines]}"""
+                }
+            if (s.getSource("ps-route") == null) {
+                s.addSource(GeoJsonSource("ps-route"))
+                s.addLayerBelow(
+                    LineLayer("ps-track", "ps-route")
+                        .withProperties(
+                            lineColor(Mint.toArgb()),
+                            lineWidth(4.5f),
+                            lineJoin(Property.LINE_JOIN_ROUND),
+                            lineCap(Property.LINE_CAP_ROUND),
+                        ),
+                    "ps-picked",
+                )
+            }
+            s.getSourceAs<GeoJsonSource>("ps-route")?.setGeoJson(shape)
+        }
+    }
     LaunchedEffect(style, json) {
         points = null
         style?.getSourceAs<GeoJsonSource>(PUMPS)?.setGeoJson(json)
@@ -417,7 +456,8 @@ internal fun StationTiles(
             val isGroup = m.sid == null
             val tone = if (isGroup) Ink else Mint
             val bg = if (isGroup) Mint else Ink
-            val label = if (isGroup) b.label + " " + t(R.string.ps_stations) else b.label + " €"
+            val label =
+                if (isGroup) b.label + " " + t(R.string.ps_stations) else b.label + " " + currency
             Box(
                 Modifier.offset { IntOffset(b.rect.left.roundToInt(), b.rect.top.roundToInt()) }
                     .size(if (isGroup) 38.dp else 64.dp, if (isGroup) 38.dp else 29.dp)

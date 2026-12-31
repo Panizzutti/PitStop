@@ -28,12 +28,7 @@ internal fun recognitionIntent(language: Language): Intent =
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language.locale.toLanguageTag())
         .putExtra(
             RecognizerIntent.EXTRA_PROMPT,
-            language(
-                "UN number · one digit at a time",
-                "Numero ONU · una cifra alla volta",
-                "Numéro ONU · chiffre par chiffre",
-                "UN-Nummer · Ziffer für Ziffer",
-            ),
+            language("UN number · one digit at a time", "Numero ONU · una cifra alla volta"),
         )
         .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
         .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
@@ -74,8 +69,6 @@ internal class DigitMic(val s: Spotter, private val context: Context) {
             s.readingLanguage(
                 "On-device input is unavailable. Try the system dialog or enter the number.",
                 "Dettatura locale non disponibile. Puoi usare il dialogo di sistema o digitare il numero.",
-                "Dictée locale indisponible. Utilise la dictée Android ou saisis le numéro.",
-                "Lokale Spracherkennung nicht verfügbar. Verwende den Systemdialog oder gib die Nummer ein.",
             )
         fallback = true
     }
@@ -133,7 +126,7 @@ internal class DigitMic(val s: Spotter, private val context: Context) {
                     }
                 }
             )
-            recognizer.startListening(recognitionIntent(s.readingLanguage))
+            recognizer.startListening(s.spokenIntent())
         } catch (_: RuntimeException) {
             unavailable()
         }
@@ -187,6 +180,7 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
             audio.reload()
         }
     fun prepare() {
+        s.startCommand()
         audio.stop()
         audio.clearProblem()
         mic.cancel()
@@ -196,11 +190,11 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
         s.candidates = emptyList()
     }
     fun system() {
-        if (s.writing || !s.ready || mic.external) return
+        if (s.writing || !s.canDictate || mic.external) return
         prepare()
         try {
             mic.external = true
-            dialog.launch(recognitionIntent(s.readingLanguage))
+            dialog.launch(s.spokenIntent())
         } catch (_: RuntimeException) {
             unavailable()
         }
@@ -210,7 +204,7 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
             mic.cancel()
             return
         }
-        if (s.writing || mic.external || !s.ready) return
+        if (s.writing || mic.external || !s.canDictate) return
         if (!mic.onDevice || s.systemDialog) return system()
         prepare()
         if (
@@ -246,8 +240,8 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
             mic.unavailable()
         }
     }
-    LaunchedEffect(s.listen, s.ready, stage) {
-        if (s.listen && s.ready && stage == Lifecycle.State.RESUMED) {
+    LaunchedEffect(s.listen, s.canDictate, stage) {
+        if (s.listen && s.canDictate && stage == Lifecycle.State.RESUMED) {
             s.listen = false
             dictate()
         }

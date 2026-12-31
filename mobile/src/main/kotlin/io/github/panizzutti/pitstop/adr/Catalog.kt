@@ -26,18 +26,18 @@ data class Plate(val un: String, val hin: String = "") {
     }
 }
 
-data class Terms(val en: String, val it: String, val fr: String, val de: String) {
-    operator fun invoke(language: Language) = language(en, it, fr, de)
+data class Terms(val en: String, val it: String) {
+    operator fun invoke(language: Language) = language(en, it)
 
     operator fun invoke(italian: Boolean) = if (italian) it else en
 }
 
 enum class Rarity(val title: Terms) {
-    COMMON(Terms("Common", "Comune", "Commun", "Häufig")),
-    UNCOMMON(Terms("Uncommon", "Non comune", "Peu commun", "Ungewöhnlich")),
-    RARE(Terms("Rare", "Raro", "Rare", "Selten")),
-    EPIC(Terms("Epic", "Epico", "Épique", "Episch")),
-    LEGENDARY(Terms("Legendary", "Leggendario", "Légendaire", "Legendär")),
+    COMMON(Terms("Common", "Comune")),
+    UNCOMMON(Terms("Uncommon", "Non comune")),
+    RARE(Terms("Rare", "Raro")),
+    EPIC(Terms("Epic", "Epico")),
+    LEGENDARY(Terms("Legendary", "Leggendario")),
 }
 
 data class Variant(val hazards: Set<String>, val labels: List<String>)
@@ -66,19 +66,10 @@ class Good(
     fun labels(hin: String): List<String> =
         variants.filter { hin.isEmpty() || hin in it.hazards }.flatMap { it.labels }.distinct()
 
+    // Keep regional fuel aliases searchable on both sides of a border.
     val searchText: String =
         searchable(
-            name.en +
-                " " +
-                name.it +
-                " " +
-                name.fr +
-                " " +
-                name.de +
-                " " +
-                (synonyms[un] ?: "") +
-                " " +
-                hazards.joinToString(" ")
+            name.en + " " + name.it + " " + (synonyms[un] ?: "") + " " + hazards.joinToString(" ")
         )
 
     // Personal sightings can only lower the initial rarity. Repeated taps on one day have no
@@ -168,12 +159,12 @@ class Catalog private constructor(val goods: List<Good>) {
                     .lineSequence()
                     .associate {
                         val cols = it.split('\t')
-                        require(cols.size == 6 && Plate.isUn(cols[0]))
-                        val references = cols[5].split(',')
+                        require(cols.size == 4 && Plate.isUn(cols[0]))
+                        val references = cols[3].split(',')
                         require(
                             references.all { it == "A" || it == "W" || it in Sources.materials }
                         )
-                        cols[0] to (Terms(cols[1], cols[2], cols[3], cols[4]) to references)
+                        cols[0] to (Terms(cols[1], cols[2]) to references)
                     }
                     .also { require(it.size == COUNT) }
             val cards =
@@ -181,7 +172,7 @@ class Catalog private constructor(val goods: List<Good>) {
                     .lineSequence()
                     .map { line ->
                         val c = line.split('\t')
-                        require(c.size == 15 && Plate.isUn(c[0]))
+                        require(c.size == 13 && Plate.isUn(c[0]))
                         val (description, credits) = descriptions.getValue(c[0])
                         val variants =
                             c[4].split('|').map {
@@ -195,14 +186,14 @@ class Catalog private constructor(val goods: List<Good>) {
                             }
                         Good(
                             c[0],
-                            Terms(c[1], c[2], c[12], c[13]),
+                            Terms(c[1], c[2]),
                             c[3],
                             variants,
                             if (c[5] == "-") emptyList() else c[5].split(',').map(String::toInt),
                             description,
                             c[6],
                             credits,
-                            c[14].toIntOrNull(),
+                            c[12].toIntOrNull(),
                             c[7],
                             Rarity.entries[c[8].toInt() - 1],
                             c[9].toInt(),

@@ -96,7 +96,7 @@ fun UpdateScreen() {
             Tile(tone = Deep) {
                 Caption(t(R.string.ps_update_available), Mint)
                 Txt("PitStop " + info.versionName, 22, White, FontWeight.ExtraBold)
-                val notes = info.summary(t.language, updates.translations)
+                val notes = info.summary(t.language)
                 if (notes.isNotBlank()) Hint(notes, White)
                 Hint("GitHub  ·  " + t.num(info.bytes / 1e6, 1) + " MB")
                 when {

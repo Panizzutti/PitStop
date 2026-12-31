@@ -134,6 +134,7 @@ fun AutoGpsSetting() {
                 Text(t(R.string.ps_grant_access))
             }
     }
+    RouteOptions()
 }
 
 @Composable

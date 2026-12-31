@@ -18,7 +18,6 @@ import okhttp3.Request
 private const val AUTO = "updates.auto"
 private const val CHECKED = "updates.checked"
 private const val MANIFEST = "updates.release"
-private const val NOTES = "updates.notes"
 private const val ATTEMPT = "updates.lastAttempt"
 private const val LATER_CODE = "updates.laterCode"
 private const val LATER_AT = "updates.laterAt"
@@ -51,9 +50,6 @@ internal class Updates(private val app: GarageApp, val installedPackage: String 
                 ?.let { runCatching { Release.read(it) }.getOrNull() }
                 ?.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
         )
-        private set
-
-    var translations by mutableStateOf(saved.getString(NOTES, null)?.let(ReleaseNotes::read))
         private set
 
     var phase by mutableStateOf(if (release != null) UpdatePhase.AVAILABLE else UpdatePhase.IDLE)
@@ -160,10 +156,10 @@ internal class Updates(private val app: GarageApp, val installedPackage: String 
                 saved.edit {
                     putLong(CHECKED, checkedAt)
                     putString(MANIFEST, text)
+                    remove("updates.notes")
                 }
                 release = info.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
                 phase = if (release == null) UpdatePhase.CURRENT else UpdatePhase.AVAILABLE
-                if (release != null && translations?.sha256 != info.sha256) readNotes(info)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: IOException) {
@@ -171,30 +167,6 @@ internal class Updates(private val app: GarageApp, val installedPackage: String 
             } catch (_: Exception) {
                 phase = UpdatePhase.INVALID
             }
-        }
-    }
-
-    // Extra copy is optional. Its absence cannot delay or disable an update.
-    private fun readNotes(info: Release) {
-        app.scope.launch {
-            val text =
-                try {
-                    withContext(Dispatchers.IO) {
-                        read(DOWNLOADS + "notes.json?v=" + info.versionCode) {
-                            it.bounded(8192).decodeToString(throwOnInvalidSequence = true)
-                        }
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: IOException) {
-                    return@launch
-                } catch (_: IllegalArgumentException) {
-                    return@launch
-                }
-            val next = ReleaseNotes.read(text) ?: return@launch
-            if (next.sha256 != info.sha256 || release?.sha256 != next.sha256) return@launch
-            saved.edit { putString(NOTES, text) }
-            translations = next
         }
     }
 

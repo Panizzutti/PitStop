@@ -12,7 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ViewList
+import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,7 +33,7 @@ import java.time.*
 import kotlin.math.*
 import kotlinx.coroutines.*
 
-private fun sampleStations(): Stations {
+internal fun sampleStations(): Stations {
     val center = Pin(45.073, 7.684)
     val day = LocalDate.now().toString()
     val positions =
@@ -279,11 +279,7 @@ fun StationMap(
     fun pick(st: Station, price: Price?) {
         val valid = price.takeIf { c.currency == "EUR" }
         if (onPick != null) onPick(st, valid)
-        else {
-            u.go(Page.FILL)
-            u.pickedStation = st
-            u.pickedFuel = valid
-        }
+        else u.startFill(FillPreset(st, valid?.label, valid?.amount, valid?.unit ?: "L"))
     }
     LaunchedEffect(Unit) { reload(false) }
     LaunchedEffect(board, query, filter, self, ratio, live, t.decimalComma) {
@@ -636,6 +632,15 @@ fun StationMap(
                                     u.pickedBlend = choice
                                 }
                         }
+                    }
+                }
+                if (onPick == null && onBlend == null && choice.main?.unit == "L") {
+                    Secondary(
+                        t(R.string.d_title),
+                        Icons.AutoMirrored.Rounded.AltRoute,
+                        tint = Mint,
+                    ) {
+                        u.compare(choice, here)
                     }
                 }
                 val listed =

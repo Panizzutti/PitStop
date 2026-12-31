@@ -2,6 +2,7 @@ package io.github.panizzutti.pitstop.stops
 
 import io.github.panizzutti.pitstop.data.Motion
 import io.github.panizzutti.pitstop.data.Reading
+import io.github.panizzutti.pitstop.journal.TracePoint
 
 /** Use only short, accurate GPS segments and ignore stationary jitter. This object stays in RAM. */
 class GpsTrip {
@@ -55,6 +56,26 @@ class GpsTrip {
  */
 class GpsRecorder {
     private val trip = GpsTrip()
+    internal var keepRoute = false
+    private var accepted: Fix? = null
+    private var lastMovingAt: Long? = null
+    private val trace = ArrayDeque<TracePoint>()
+
+    internal fun drain(until: Long): List<TracePoint> = buildList {
+        while (trace.isNotEmpty() && trace.first().at <= until) add(trace.removeFirst())
+    }
+
+    private fun addPosition(fix: Fix, before: Double, next: Double) {
+        if (!keepRoute || trip.lastAt != fix.at || fix.at == (accepted?.at)) return
+        val prev = accepted
+        accepted = fix
+        if (next <= before || prev == null) return
+        // Every jump across a GPS outage or stop starts a new section; don't draw a phantom road.
+        if (lastMovingAt != prev.at) trace.addLast(TracePoint(prev.at, prev.lat, prev.lon, true))
+        trace.addLast(TracePoint(fix.at, fix.lat, fix.lon))
+        lastMovingAt = fix.at
+    }
+
     val km
         get() = trip.km
 
@@ -80,6 +101,7 @@ class GpsRecorder {
         val previous = trip.lastAt
         val before = km
         val next = trip.push(fix)
+        addPosition(fix, before, next)
         if (previous == null) return emptyList()
         if (next == before) {
             // Save the last moving fix, never stretch it across a stop or loss of signal.

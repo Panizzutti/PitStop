@@ -404,6 +404,9 @@ fun BlendScreen(id: String) {
                     }
                 }
             Hint(t(R.string.ps_30_70_is_a_preference_confirm_xtl))
+            ActionRow(t(R.string.j_lab), t(R.string.j_lab_link), Icons.Rounded.Insights, Mint) {
+                u.go(Page.JOURNEYS, "hvo")
+            }
         }
         return
     }

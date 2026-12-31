@@ -45,7 +45,7 @@ Run `-init` only once. It creates a private `access.token` file and refuses to o
 3. Check `https://garage.example/pitstop/healthz` using your host. It must return `ok`. Open `https://garage.example/pitstop/` to use the web viewer.
 4. In Android, go to **More → Personal server** or **Altro → Server personale**. Use the same HTTPS base address with `/pitstop/` and the private access token. Preview the changes, choose a side for conflicts and confirm. Do not append `api/v1`. On Android 17, grant local network access for LAN hosts when needed.
 
-The web viewer follows the browser’s language preferences and falls back to English. Select **English**, **Italiano**, **Français** or **Deutsch** in the header to change the language for the current page. The station filter stays selected while you change languages. The interface and its translations are included in the server binary. The UN sighting log stays on the phone.
+The web viewer follows the browser’s language preferences and falls back to English. Select **English** or **Italiano** in the header to change the language for the current page. The station filter stays selected while you change languages. The interface and its translations are included in the server binary. The UN sighting log stays on the phone.
 
 In the web dashboard, use **Logbook → Station** to view the purchases from one linked station for the selected vehicle. The filter uses the saved ID. A diesel and HVO pair with a shared stop ID counts as one visit. Older entries without a stop ID count individually. The table shows spending at that location and marks incomplete totals. The vehicle summary, chart and backup remain unfiltered. The filter stays in the current page and clears when you lock the dashboard.
 

@@ -44,7 +44,7 @@ class UpdateUiTest {
         Release(
             OFFICIAL_PACKAGE,
             BuildConfig.VERSION_CODE + 1,
-            "1.6.2",
+            "1.7.1",
             26,
             42_800_000L,
             "a".repeat(64),
@@ -132,7 +132,7 @@ class UpdateUiTest {
         ui.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed().performSemanticsAction(
             SemanticsActions.GetTextLayoutResult
         ) {
-            it(layouts)
+            assertTrue(it(layouts))
         }
         val layout = layouts.single()
         assertFalse(text, layout.multiParagraph.didExceedMaxLines)
@@ -145,14 +145,7 @@ class UpdateUiTest {
     fun aCompactPhoneShowsBothActionsAndMatchingReleaseNotesInEachLanguage() {
         val release =
             next.copy(en = "Read the UN guide offline.", it = "Consulta i codici ONU offline.")
-        val translations =
-            ReleaseNotes(
-                release.sha256,
-                "Consulte les numéros ONU hors ligne.",
-                "UN-Nummern offline nachschlagen.",
-            )
         seed(release)
-        app.settings.edit().putString("updates.notes", Json.encodeToString(translations)).apply()
         val model = start()
         for (language in Language.entries) {
             val t = ui.runOnIdle {
@@ -164,7 +157,7 @@ class UpdateUiTest {
             readable(t(R.string.ps_update_action))
             capture(ui.activity, "compact-offer-" + language.code)
             ui.onNodeWithText(t(R.string.ps_update_action)).performClick()
-            readable(release.summary(language, translations))
+            readable(release.summary(language))
             ui.onNodeWithText(t(R.string.ps_download_update)).performScrollTo()
             readable(t(R.string.ps_download_update))
             assertEquals(UpdatePhase.AVAILABLE, model.updates.phase)
@@ -198,10 +191,6 @@ class UpdateUiTest {
         ui.runOnIdle { model.link = Link() }
         action.assertIsDisplayed()
         capture(activity)
-        ui.runOnIdle { model.language(Language.DE) }
-        ui.onNodeWithText("Aktualisieren").assertIsDisplayed()
-        ui.runOnIdle { model.language(Language.FR) }
-        ui.onNodeWithText("Mettre à jour").assertIsDisplayed()
         ui.runOnIdle { model.language(Language.EN) }
         ui.onNodeWithText("Update").assertIsDisplayed()
         ui.onNodeWithText("Later").performClick()

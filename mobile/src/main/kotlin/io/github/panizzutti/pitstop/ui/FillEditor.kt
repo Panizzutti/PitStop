@@ -34,8 +34,8 @@ fun FillEditor(id: String) {
     val car = LocalCar.current
     val s = LocalSummary.current
     val old = s.fills.find { it.id == id }
-    val preset = if (old == null) u.pickedFuel else null
-    val located = if (old == null) u.pickedStation else null
+    val preset = if (old == null) u.fillPreset else null
+    val located = preset?.station
     val units = car.units
     val symbol = t.currency(car.currency)
     var day by rememberSaveable { mutableStateOf(old?.date ?: LocalDate.now().toString()) }

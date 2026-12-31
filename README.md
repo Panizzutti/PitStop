@@ -1,20 +1,20 @@
 # PitStop
 
-An Android fuel log with a live OBD-II dashboard, mileage estimates, station prices and an offline guide to the orange UN plates on trucks. Available in English, Italian, French and German. No sign-in required.
+An Android fuel log with a live OBD-II dashboard, trip replay, station prices and an offline guide to orange UN plates. Works in English and Italian without an account.
 
 <a href="https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk"><img align="right" src="docs/install.png" width="145" alt="Scan to download the signed Android APK"></a>
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.6.1** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.7.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
-In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, then download and install. Android asks you to confirm. If you have an earlier version, back up your garage, open the signed APK above and choose **Update**. Keep the existing app installed. PitStop checks the [GitHub manifest](downloads/update.json), size, SHA-256, signing certificate and version before handing an update to Android. The signed 1.6.1 APK and the 1.6.0 preview check for newer releases when you open the app, normally once a day. Choose **Update** on the home screen to see the release notes and download size, or **Later** to hide that version for 24 hours. An explicit opt-out in **More → App updates → Check on launch** is preserved.
+In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, then download and install. Android asks you to confirm. If you have an earlier version, back up your garage, open the signed APK above and choose **Update**. Keep the existing app installed. PitStop checks the [GitHub manifest](downloads/update.json), size, SHA-256, signing certificate and version before handing an update to Android. Official releases from 1.6.1 onwards check for newer releases when you open the app, normally once a day. Choose **Update** on the home screen to see the release notes and download size, or **Later** to hide that version for 24 hours. An explicit opt-out in **More → App updates → Check on launch** is preserved.
 
 The garage and sync formats are unchanged from 1.4.1. If your server predates the 1.4 series, [upgrade it](server/README.md#upgrading-an-existing-server) and all your phones before syncing.
 
-**[Italiano](docs/Guida.md)** · **[Français](docs/Demarrage.md)** · **[Deutsch](docs/Schnellstart.md)** · [Server with Nginx](server/README.md) · [Build and test](docs/Build.md)
+**[Italiano](docs/Guida.md)** · [Server with Nginx](server/README.md) · [Build and test](docs/Build.md)
 
 <br clear="right">
 
@@ -26,7 +26,7 @@ The garage and sync formats are unchanged from 1.4.1. If your server predates th
 
 ## Try it in a minute
 
-PitStop uses the Android region at first launch, defaults to English elsewhere and remembers your choice. Change it in **More → Language** or open settings from the welcome screen. Upgrades keep your previous setting. The GitHub APK has no download-country information.
+PitStop uses the Android region once on first launch. Italy, San Marino, Vatican City and Italian-speaking Switzerland start in Italian. Other regions start in English. You can switch in **More → Language** or in settings on the welcome screen. Existing English and Italian selections persist. An upgrade from a [paused language](translations/README.md) selects English. The GitHub APK has no download-country information.
 
 Choose **Explore demo** on the welcome screen. The dashboard shows simulated speed, RPM, fuel flow, distance since a full tank and filter data. Tap the expand icon for driving view. In **OBD-II → Car diagram**, tap a component or open a saved session. Use **+ → Pump / receipt** to try a photo. Demo changes are discarded on exit.
 
@@ -35,6 +35,18 @@ No photos handy? Save a [test receipt](https://raw.githubusercontent.com/Panizzu
 Start your own garage with **Add a vehicle** or **Import from Fuelio**. Use **More → Import & export** for subsequent imports. Bring one vehicle CSV at a time and review the units, currency, dates and skipped rows. Keep your original [Fuelio CSV](https://www.fuel.io/en-US/faq/import-from-other-apps/) until you've checked the result. Attachments, recurring templates and some proprietary fields do not transfer. The preview shows purchases, visits, level readings and editable suggestions for numeric fuel codes. A mixed visit can contain separate purchases at the same mileage, each with its own price and time.
 
 Try the [sample CSV](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/fuelio.csv) as a new vehicle. It has four purchases in three visits, 76 L, €142.60 and one partial reading. Importing it into the same vehicle a second time should show zero new entries.
+
+## Save a moment and replay your drive
+
+With OBD connected, tap the bookmark to keep up to **60 seconds before and after** a noise or hesitation. The driving microphone also accepts **Mark this moment**. From **Trips & moments**, replay the readings, add a note or share a sensor CSV. Trip summaries and trends stay out of the way while you drive. Enable **Keep the route on this phone** before recording GPS to see a route on replay.
+
+<p align="center">
+  <img src="docs/screens/moment-en.webp" width="31%" alt="RPM and sensors around the time of a bookmark">
+  <img src="docs/screens/replay-en.webp" width="31%" alt="Trip playback with a local GPS trace">
+  <img src="docs/screens/lab-en.webp" width="31%" alt="Comparison of HVO and diesel purchases">
+</p>
+
+**HVO Lab** compares consumption across full-to-full cycles grouped by the mix purchased. **Trends** compares similar drives and can estimate the distance to the next DPF regeneration when the vehicle supplies enough readings. See [measurements, controls and privacy](docs/Journeys.md). Bookmarks and route traces are device-only, outside the garage sync and backup.
 
 ## Read an orange plate
 
@@ -66,7 +78,7 @@ Turn **Full tank** off. You can enter the fuel in the tank **before** or **after
 
 ## Since the last full tank
 
-Open **Update mileage**. Enter the odometer, take a photo of it or connect OBD-II. For a trip without the adapter, start **GPS trip** before leaving and stop it once parked. A foreground notification stays visible. PitStop stores times and accumulated distances only. The GPS trip and automatic photo detection can run independently.
+Open **Update mileage**. Enter the odometer, take a photo of it or connect OBD-II. For a trip without the adapter, start **GPS trip** before leaving and stop it once parked. A foreground notification stays visible. By default PitStop records times and accumulated distances. You can opt into [route playback](docs/Journeys.md#replay-a-trip) for future GPS sessions. The GPS trip and automatic photo detection can run independently.
 
 If the trip computer reports litres used since the full tank, enter the total. Otherwise PitStop combines supported ECU counters or fuel flow with estimates for uncovered kilometres. A new total odometer replaces the earlier distance estimate. With no history, enter a starting rate in the vehicle settings. The app compares each completed interval with the earlier prediction and adjusts the average, giving longer and more recent intervals more weight. A partial fill reduces what you need to add.
 
@@ -83,6 +95,18 @@ Search and price matching use the downloaded Italian directory. The background m
   <img src="docs/screens/prices.webp" alt="Stations with both fuels, ordered by the weighted price" width="31%">
   <img src="docs/screens/station.webp" alt="Single-station pricing and directions" width="31%">
 </p>
+
+## Worth the detour?
+
+<img align="right" src="docs/screens/detour-en.webp" width="223" alt="Example detour savings after fuel costs">
+
+Open **More → Worth the detour?** to see how much a cheaper fill-up could save after allowing for the fuel used to get there. Enter the complete extra distance, or request a route estimate. A destination compares the direct route with a trip via the station. Without one PitStop counts a return trip. A currency selector and optional ECB exchange rates support cross-border comparisons.
+
+**European stations** offers a one-time 3.56 MB [offline position index](docs/StationAtlas.md) of 173,615 points in 51 countries and territories, excluding the UK. Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Select a point to start a linked fill-up.
+
+Separate price sources cover Italy, France, Spain, mainland Portugal, Croatia, Moldova, Iceland, selected Danish networks and Germany with a personal [Tankerkönig · MTS-K](https://creativecommons.tankerkoenig.de/) key under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Enter the posted price manually wherever a grade or feed is missing. Check [coverage, sources and network requests](docs/StationAtlas.md).
+
+<br clear="all">
 
 ## At the pump
 
@@ -134,7 +158,7 @@ Set up the adapter while parked. **Connect and record** opens the driving view a
 
 - **ECU flow** shows the measured litres per hour. If the vehicle has no flow PID, **Estimate** uses current speed and the per-tank consumption model. The speed source is marked GPS when used. Estimates begin at 5 km/h. At idle only measured flow is shown.
 - **Trip** shows fuel consumed during this session. **Since full** includes preceding trips and partial fill-ups. A ≈ symbol marks an estimate. Fuel economy in L/100 km or mpg needs movement.
-- **Start GPS with OBD** is opt-in per vehicle. Turn it on in **Connect adapter** or **Update mileage**, then grant precise location and notification permissions. GPS begins when you connect and ends on disconnect or connection failure. An existing manual trip remains independent. The dashboard shows OFF, waiting, error, REC or REC auto. The trip recorder saves distances and times. Fuel stop detection has its own switch.
+- **Start GPS with OBD** is opt-in per vehicle. Turn it on in **Connect adapter** or **Update mileage**, then grant precise location and notification permissions. GPS begins when you connect and ends on disconnect or connection failure. An existing manual trip remains independent. The dashboard shows OFF, waiting, error, REC or REC auto. Saving precise route points for replay and detecting fuel stops have separate switches.
 
 ## Diagnostics and history
 
@@ -163,13 +187,13 @@ PitStop integrates live samples before saving history roughly every 15 seconds a
 - The bundled seven-segment reader and Latin-script OCR work on the phone. For manual scans, supported devices can use [Gemini Nano](https://developers.google.com/ml-kit/genai/prompt/android) to interpret OCR text. Check model availability under **More**.
 - Optional [OpenAI image reading](https://developers.openai.com/api/docs/guides/images-vision) works inside the app through your private server. Choose it separately for each photo. It requires a server-side API key and may incur API charges. Local reading takes over if the service fails. **Background scans always run locally.**
 - The logbook lives in the app's private SQLite database. The review queue holds extracted readings, station candidates and local photo references until the stop is saved or discarded. The linked station name and ID remain in the log, backups, CSV and optional sync. They can identify your location. PitStop does not keep a copy of the scanned image in the logbook or record your route. Original photos stay wherever your camera saved them.
-- Use **More → Import & export → Save a backup** before reinstalling, merging or restoring. JSON contains all vehicles, entries, mileage checkpoints and OBD sessions. Restoration replaces local records after confirmation. Photos, saved station coordinates, stop history, pending stops, settings and credentials are excluded. Exported JSON and CSV files are readable, so keep them private.
+- Use **More → Import & export → Save a backup** before reinstalling, merging or restoring. JSON contains all vehicles, entries, mileage checkpoints and OBD sessions. Restoration replaces local records after confirmation. Photos, bookmarked clips, route points, saved station coordinates, stop history, pending stops, settings and credentials are excluded. Exported JSON and CSV files are readable, so keep them private.
 
 ## Optional server
 
 [Run the Go server behind Nginx](server/README.md) under a path such as `/pitstop/`. Sync is manual. Review changes and resolve conflicts before applying. The server stores a readable copy and five previous snapshots, with an authenticated web viewer for the latest sync. The app works without it.
 
-The web viewer supports the same four languages as the Android app. The web [logbook filter](docs/Guida.md#registro-sul-server-facoltativo) shows all purchases at a linked station. It counts a shared diesel and HVO stop once and shows the amount spent there. Filtering never changes the full backup.
+The web viewer also supports English and Italian. The web [logbook filter](docs/Guida.md#registro-sul-server-facoltativo) shows all purchases at a linked station. It counts a shared diesel and HVO stop once and shows the amount spent there. Filtering never changes the full backup.
 
 Download a prebuilt Linux server for [x86-64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-amd64.tar.gz) or [ARM64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-arm64.tar.gz). Both include source code, the web dashboard and deployment files. [Checksums](downloads/servers.sha256)
 

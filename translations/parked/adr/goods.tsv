@@ -1,0 +1,2351 @@
+0004	Picrate d’ammonium	Ammoniumpikrat
+0005	Cartouches pour armes	Waffenpatronen
+0006	Cartouches pour armes	Waffenpatronen
+0007	Cartouches pour armes	Waffenpatronen
+0009	Munitions incendiaires	Brandmunition
+0010	Munitions incendiaires	Brandmunition
+0012	Cartouches de petit calibre ou à projectile inerte	Patronen für Handfeuerwaffen oder mit inertem Geschoss
+0014	Cartouches à blanc	Platzpatronen
+0015	Munitions fumigènes	Nebelmunition
+0016	Munitions fumigènes	Nebelmunition
+0018	Munitions lacrymogènes	Tränengasmunition
+0019	Munitions lacrymogènes	Tränengasmunition
+0020	Munitions toxiques	Giftige Munition
+0021	Munitions toxiques	Giftige Munition
+0027	Poudre noire en grains ou en poudre fine	Schwarzpulver in Korn- oder Mehlform
+0028	Poudre noire comprimée	Gepresstes Schwarzpulver
+0029	Détonateurs de mine non électriques	Nicht elektrische Sprengkapseln
+0030	Détonateurs de mine électriques	Elektrische Sprengkapseln
+0033	Bombes	Bomben
+0034	Bombes	Bomben
+0035	Bombes	Bomben
+0037	Bombes photo-éclair	Blitzlichtbomben
+0038	Bombes photo-éclair	Blitzlichtbomben
+0039	Bombes photo-éclair	Blitzlichtbomben
+0042	Renforçateurs sans détonateur	Zündverstärker ohne Detonator
+0043	Charges de dispersion	Zerleger
+0044	Amorces à percussion	Anzündhütchen
+0048	Charges de démolition	Sprengkörper
+0049	Cartouches-éclair	Blitzlichtpatronen
+0050	Cartouches-éclair	Blitzlichtpatronen
+0054	Cartouches de signalisation	Signalpatronen
+0055	Douilles de cartouches vides amorcées	Leere Treibladungshülsen mit Anzünder
+0056	Charges sous-marines	Wasserbomben
+0059	Charges creuses sans détonateur	Hohlladungen ohne Detonator
+0060	Charges de relais explosifs	Füllsprengkörper
+0065	Cordeau détonant souple	Flexible Sprengschnur
+0066	Mèche à combustion rapide	Anzündlitze
+0070	Cisailles pyrotechniques explosives	Kabelschneider mit Explosivstoff
+0072	Hexogène humidifié	Hexogen, angefeuchtet
+0073	Détonateurs pour munitions	Detonatoren für Munition
+0074	Diazodinitrophénol humidifié	Diazodinitrophenol, angefeuchtet
+0075	Dinitrate de diéthylèneglycol désensibilisé	Diethylenglycoldinitrat, desensibilisiert
+0076	Dinitrophénol	Dinitrophenol
+0077	Dinitrophénates de métaux alcalins	Dinitrophenolate der Alkalimetalle
+0078	Dinitrorésorcinol	Dinitroresorcinol
+0079	Hexanitrodiphénylamine	Hexanitrodiphenylamin (Hexyl)
+0081	Explosif de mine de type A	Sprengstoff vom Typ A
+0082	Explosif de mine de type B	Sprengstoff vom Typ B
+0083	Explosif de mine de type C	Sprengstoff vom Typ C
+0084	Explosif de mine de type D	Sprengstoff vom Typ D
+0092	Dispositifs éclairants de surface	Bodenleuchtkörper
+0093	Dispositifs éclairants aériens	Leuchtkörper für Luftfahrzeuge
+0094	Poudre éclair	Blitzlichtpulver
+0099	Torpilles de forage explosives	Lockerungssprenggeräte für Erdölbohrungen
+0101	Mèche non détonante	Nicht sprengkräftige Stoppinen
+0102	Cordeau détonant à enveloppe métallique	Metallummantelte Sprengschnur
+0103	Cordeau d’allumage	Metallummantelte Anzündschnur
+0104	Cordeau détonant à charge réduite	Sprengschnur mit geringer Wirkung
+0105	Mèche de mineur	Sicherheitszündschnur
+0106	Fusées-détonateurs	Sprengkräftige Zünder
+0107	Fusées-détonateurs	Sprengkräftige Zünder
+0110	Grenades d’exercice	Übungsgranaten
+0113	Guanylnitrosaminoguanylidène hydrazine humidifiée	Guanylnitrosaminoguanylidenhydrazin, angefeuchtet
+0114	Tétrazène humidifié	Tetrazen, angefeuchtet
+0118	Hexolite (hexotol)	Hexolit (Hexotol)
+0121	Allumeurs	Anzünder
+0124	Perforateurs pour puits de pétrole	Geladene Perforationshohlladungsträger
+0129	Azoture de plomb humidifié	Bleiazid, angefeuchtet
+0130	Styphnate de plomb humidifié	Bleistyphnat, angefeuchtet
+0131	Allumeurs pour mèche de mineur	Anzünder für Anzündschnüre
+0132	Sels métalliques déflagrants de dérivés nitrés aromatiques	Deflagrierende Metallsalze aromatischer Nitroverbindungen, n.a.g.
+0133	Hexanitrate de mannitol humidifié	Mannitolhexanitrat, angefeuchtet
+0135	Fulminate de mercure humidifié	Quecksilberfulminat, angefeuchtet
+0136	Mines	Minen
+0137	Mines	Minen
+0138	Mines	Minen
+0143	Nitroglycérine désensibilisée	Nitroglycerin, desensibilisiert
+0144	Nitroglycérine en solution alcoolique	Nitroglycerin in alkoholischer Lösung
+0146	Nitroamidon	Nitrostärke
+0147	Nitro-urée	Nitroharnstoff
+0150	Penthrite humidifiée ou désensibilisée	Pentaerythrittetranitrat, angefeuchtet oder desensibilisiert
+0151	Pentolite	Pentolit
+0153	Trinitroaniline (picramide)	Trinitroanilin (Pikramid)
+0154	Trinitrophénol (acide picrique)	Trinitrophenol (Pikrinsäure)
+0155	Trinitrochlorobenzène	Trinitrochlorbenzol (Pikrylchlorid)
+0159	Pâte de poudre humidifiée	Pulverrohmasse, angefeuchtet
+0160	Poudre sans fumée	Treibladungspulver
+0161	Poudre sans fumée	Treibladungspulver
+0167	Projectiles	Geschosse
+0168	Projectiles	Geschosse
+0169	Projectiles	Geschosse
+0171	Munitions éclairantes	Leuchtmunition
+0173	Attaches pyrotechniques explosives	Auslösevorrichtungen mit Explosivstoff
+0174	Rivets explosifs	Sprengniete
+0180	Engins autopropulsés	Raketen
+0181	Engins autopropulsés	Raketen
+0182	Engins autopropulsés	Raketen
+0183	Engins autopropulsés à tête inerte	Raketen
+0186	Propulseurs	Raketenmotoren
+0190	Échantillons d’explosifs	Explosivstoffproben
+0191	Artifices de signalisation à main	Handsignalkörper
+0192	Pétards de chemin de fer	Eisenbahnknallkapseln
+0193	Pétards de chemin de fer	Eisenbahnknallkapseln
+0194	Signaux de détresse pour navires	Seenotsignale
+0195	Signaux de détresse pour navires	Seenotsignale
+0196	Signaux fumigènes	Rauchsignale
+0197	Signaux fumigènes	Rauchsignale
+0204	Capsules de sondage explosives	Falllote mit Explosivstoff
+0207	Tétranitroaniline	Tetranitroanilin
+0208	Tétryl	Trinitrophenylmethylnitramin (Tetryl)
+0209	Trinitrotoluène (TNT)	Trinitrotoluol (TNT)
+0212	Traceurs pour munitions	Leuchtspurkörper für Munition
+0213	Trinitroanisole	Trinitroanisol
+0214	Trinitrobenzène	Trinitrobenzol
+0215	Acide trinitrobenzoïque	Trinitrobenzoesäure
+0216	Trinitro-m-crésol	Trinitro-m-kresol
+0217	Trinitronaphtalène	Trinitronaphthalin
+0218	Trinitrophénétole	Trinitrophenetol
+0219	Trinitrorésorcinol (acide styphnique)	Trinitroresorcin (Styphninsäure)
+0220	Nitrate d’urée	Harnstoffnitrat
+0221	Têtes militaires pour torpilles	Torpedogefechtsköpfe
+0222	Nitrate d’ammonium	Ammoniumnitrat
+0224	Azoture de baryum	Bariumazid
+0225	Renforçateurs avec détonateur	Zündverstärker mit Detonator
+0226	Octogène humidifié	Oktogen, angefeuchtet
+0234	Dinitro-o-crésate de sodium	Natriumdinitro-o-kresolat
+0235	Picramate de sodium	Natriumpikramat
+0236	Picramate de zirconium	Zirkoniumpikramat
+0237	Cordeau détonant à section profilée	Biegsame, gestreckte Schneidladungen
+0238	Roquettes lance-amarres	Leinenwurfraketen
+0240	Roquettes lance-amarres	Leinenwurfraketen
+0241	Explosif de mine de type E	Sprengstoff vom Typ E
+0242	Charges propulsives pour canon	Treibladungen für Geschütze
+0243	Munitions incendiaires au phosphore blanc	Brandmunition mit weißem Phosphor
+0244	Munitions incendiaires au phosphore blanc	Brandmunition mit weißem Phosphor
+0245	Munitions fumigènes au phosphore blanc	Nebelmunition mit weißem Phosphor
+0246	Munitions fumigènes au phosphore blanc	Nebelmunition mit weißem Phosphor
+0247	Munitions incendiaires à liquide ou à gel	Brandmunition mit Flüssigkeit oder Gel
+0248	Engins hydroactifs	Durch Wasser aktivierbare Vorrichtungen
+0249	Engins hydroactifs	Durch Wasser aktivierbare Vorrichtungen
+0250	Propulseurs contenant des liquides hypergoliques	Raketentriebwerke mit hypergolen Treibstoffen
+0254	Munitions éclairantes	Leuchtmunition
+0255	Détonateurs de mine électriques	Elektrische Sprengkapseln
+0257	Fusées-détonateurs	Sprengkräftige Zünder
+0266	Octolite (octol)	Oktolit (Octol)
+0267	Détonateurs de mine non électriques	Nicht elektrische Sprengkapseln
+0268	Renforçateurs avec détonateur	Zündverstärker mit Detonator
+0271	Charges propulsives	Treibsätze
+0272	Charges propulsives	Treibsätze
+0275	Cartouches pour pyromécanismes	Kartuschen für technische Zwecke
+0276	Cartouches pour pyromécanismes	Kartuschen für technische Zwecke
+0277	Cartouches pour puits de pétrole	Kartuschen für Erdölbohrlöcher
+0278	Cartouches pour puits de pétrole	Kartuschen für Erdölbohrlöcher
+0279	Charges propulsives pour canon	Treibladungen für Geschütze
+0280	Propulseurs	Raketenmotoren
+0281	Propulseurs	Raketenmotoren
+0282	Nitroguanidine (guanite)	Nitroguanidin (Picrit)
+0283	Renforçateurs sans détonateur	Zündverstärker ohne Detonator
+0284	Grenades	Hand- oder Gewehrgranaten
+0285	Grenades	Hand- oder Gewehrgranaten
+0286	Têtes militaires pour engins autopropulsés	Raketengefechtsköpfe
+0287	Têtes militaires pour engins autopropulsés	Raketengefechtsköpfe
+0288	Cordeau détonant à section profilée	Biegsame, gestreckte Schneidladungen
+0289	Cordeau détonant souple	Flexible Sprengschnur
+0290	Cordeau détonant à enveloppe métallique	Metallummantelte Sprengschnur
+0291	Bombes	Bomben
+0292	Grenades	Hand- oder Gewehrgranaten
+0293	Grenades	Hand- oder Gewehrgranaten
+0294	Mines	Minen
+0295	Engins autopropulsés	Raketen
+0296	Capsules de sondage explosives	Falllote mit Explosivstoff
+0297	Munitions éclairantes	Leuchtmunition
+0299	Bombes photo-éclair	Blitzlichtbomben
+0300	Munitions incendiaires	Brandmunition
+0301	Munitions lacrymogènes	Tränengasmunition
+0303	Munitions fumigènes	Nebelmunition
+0305	Poudre éclair	Blitzlichtpulver
+0306	Traceurs pour munitions	Leuchtspurkörper für Munition
+0312	Cartouches de signalisation	Signalpatronen
+0313	Signaux fumigènes	Rauchsignale
+0314	Allumeurs	Anzünder
+0315	Allumeurs	Anzünder
+0316	Fusées-allumeurs	Nicht sprengkräftige Zünder
+0317	Fusées-allumeurs	Nicht sprengkräftige Zünder
+0318	Grenades d’exercice	Übungsgranaten
+0319	Amorces tubulaires	Treibladungsanzünder
+0320	Amorces tubulaires	Treibladungsanzünder
+0321	Cartouches pour armes	Waffenpatronen
+0322	Propulseurs contenant des liquides hypergoliques	Raketentriebwerke mit hypergolen Treibstoffen
+0323	Cartouches pour pyromécanismes	Kartuschen für technische Zwecke
+0324	Projectiles	Geschosse
+0325	Allumeurs	Anzünder
+0326	Cartouches à blanc pour armes	Platzpatronen
+0327	Cartouches à blanc pour armes	Platzpatronen
+0328	Cartouches à projectile inerte pour armes	Waffenpatronen mit inertem Geschoss
+0329	Torpilles	Torpedos
+0330	Torpilles	Torpedos
+0331	Explosif de mine de type B	Sprengstoff vom Typ B
+0332	Explosif de mine de type E	Sprengstoff vom Typ E
+0333	Feux d’artifice	Feuerwerkskörper
+0334	Feux d’artifice	Feuerwerkskörper
+0335	Feux d’artifice	Feuerwerkskörper
+0336	Feux d’artifice	Feuerwerkskörper
+0337	Feux d’artifice	Feuerwerkskörper
+0338	Cartouches à blanc pour armes	Platzpatronen
+0339	Cartouches à projectile inerte pour armes	Patronen für Handfeuerwaffen oder mit inertem Geschoss
+0340	Nitrocellulose	Nitrocellulose
+0341	Nitrocellulose non modifiée ou plastifiée	Nitrocellulose, unbehandelt oder plastifiziert
+0342	Nitrocellulose humidifiée	Nitrocellulose, angefeuchtet
+0343	Nitrocellulose plastifiée	Nitrocellulose, plastifiziert
+0344	Projectiles	Geschosse
+0345	Projectiles inertes avec traceur	Inerte Geschosse mit Leuchtspur
+0346	Projectiles	Geschosse
+0347	Projectiles	Geschosse
+0348	Cartouches pour armes	Waffenpatronen
+0349	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0350	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0351	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0352	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0353	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0354	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0355	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0356	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0357	Matières explosives	Explosive Stoffe, n.a.g.
+0358	Matières explosives	Explosive Stoffe, n.a.g.
+0359	Matières explosives	Explosive Stoffe, n.a.g.
+0360	Assemblages de détonateurs non électriques	Nicht elektrische Zündeinrichtungen
+0361	Assemblages de détonateurs non électriques	Nicht elektrische Zündeinrichtungen
+0362	Munitions d’exercice	Übungsmunition
+0363	Munitions pour essais	Prüfmunition
+0364	Détonateurs pour munitions	Detonatoren für Munition
+0365	Détonateurs pour munitions	Detonatoren für Munition
+0366	Détonateurs pour munitions	Detonatoren für Munition
+0367	Fusées-détonateurs	Sprengkräftige Zünder
+0368	Fusées-allumeurs	Nicht sprengkräftige Zünder
+0369	Têtes militaires pour engins autopropulsés	Raketengefechtsköpfe
+0370	Têtes militaires pour engins autopropulsés	Raketengefechtsköpfe
+0371	Têtes militaires pour engins autopropulsés	Raketengefechtsköpfe
+0372	Grenades d’exercice	Übungsgranaten
+0373	Artifices de signalisation à main	Handsignalkörper
+0374	Capsules de sondage explosives	Falllote mit Explosivstoff
+0375	Capsules de sondage explosives	Falllote mit Explosivstoff
+0376	Amorces tubulaires	Treibladungsanzünder
+0377	Amorces à percussion	Anzündhütchen
+0378	Amorces à percussion	Anzündhütchen
+0379	Douilles de cartouches vides amorcées	Leere Treibladungshülsen mit Anzünder
+0380	Objets pyrophoriques	Pyrophore Gegenstände
+0381	Cartouches pour pyromécanismes	Kartuschen für technische Zwecke
+0382	Composants de chaîne pyrotechnique	Bestandteile einer Zündkette, n.a.g.
+0383	Composants de chaîne pyrotechnique	Bestandteile einer Zündkette, n.a.g.
+0384	Composants de chaîne pyrotechnique	Bestandteile einer Zündkette, n.a.g.
+0385	5-nitrobenzotriazole	5-Nitrobenzotriazol
+0386	Acide trinitrobenzènesulfonique	Trinitrobenzolsulfonsäure
+0387	Trinitrofluorénone	Trinitrofluorenon
+0388	Mélange à base de trinitrotoluène (TNT)	Sprengstoffgemisch mit Trinitrotoluol
+0389	Mélange à base de trinitrotoluène (TNT)	Sprengstoffgemisch mit Trinitrotoluol
+0390	Tritonal	Tritonal
+0391	Mélange d’explosifs humidifié ou désensibilisé	Angefeuchtetes oder desensibilisiertes Sprengstoffgemisch
+0392	Hexanitrostilbène	Hexanitrostilben
+0393	Hexotonal	Hexotonal
+0394	Acide styphnique humidifié	Trinitroresorcin (Styphninsäure), angefeuchtet
+0395	Propulseurs à propergol liquide	Raketenmotoren mit Flüssigtreibstoff
+0396	Propulseurs à propergol liquide	Raketenmotoren mit Flüssigtreibstoff
+0397	Engins autopropulsés à propergol liquide	Raketen mit Flüssigtreibstoff
+0398	Engins autopropulsés à propergol liquide	Raketen mit Flüssigtreibstoff
+0399	Bombes contenant un liquide inflammable	Bomben mit entzündbarer Flüssigkeit
+0400	Bombes contenant un liquide inflammable	Bomben mit entzündbarer Flüssigkeit
+0401	Sulfure de dipicryle	Dipikrylsulfid
+0402	Perchlorate d’ammonium	Ammoniumperchlorat
+0403	Dispositifs éclairants aériens	Leuchtkörper für Luftfahrzeuge
+0404	Dispositifs éclairants aériens	Leuchtkörper für Luftfahrzeuge
+0405	Cartouches de signalisation	Signalpatronen
+0406	Dinitrosobenzène	Dinitrosobenzol
+0407	Acide tétrazol-1-acétique	Tetrazol-1-essigsäure
+0408	Fusées-détonateurs	Sprengkräftige Zünder
+0409	Fusées-détonateurs	Sprengkräftige Zünder
+0410	Fusées-détonateurs	Sprengkräftige Zünder
+0411	Penthrite	Pentaerythrittetranitrat
+0412	Cartouches pour armes	Waffenpatronen
+0413	Cartouches à blanc pour armes	Platzpatronen
+0414	Charges propulsives pour canon	Treibladungen für Geschütze
+0415	Charges propulsives	Treibsätze
+0417	Cartouches à projectile inerte pour armes	Patronen für Handfeuerwaffen oder mit inertem Geschoss
+0418	Dispositifs éclairants de surface	Bodenleuchtkörper
+0419	Dispositifs éclairants de surface	Bodenleuchtkörper
+0420	Dispositifs éclairants aériens	Leuchtkörper für Luftfahrzeuge
+0421	Dispositifs éclairants aériens	Leuchtkörper für Luftfahrzeuge
+0424	Projectiles inertes avec traceur	Inerte Geschosse mit Leuchtspur
+0425	Projectiles inertes avec traceur	Inerte Geschosse mit Leuchtspur
+0426	Projectiles	Geschosse
+0427	Projectiles	Geschosse
+0428	Objets pyrotechniques à usage technique	Pyrotechnische Gegenstände
+0429	Objets pyrotechniques à usage technique	Pyrotechnische Gegenstände
+0430	Objets pyrotechniques à usage technique	Pyrotechnische Gegenstände
+0431	Objets pyrotechniques à usage technique	Pyrotechnische Gegenstände
+0432	Objets pyrotechniques à usage technique	Pyrotechnische Gegenstände
+0433	Pâte de poudre humidifiée	Pulverrohmasse, angefeuchtet
+0434	Projectiles	Geschosse
+0435	Projectiles	Geschosse
+0436	Engins autopropulsés	Raketen
+0437	Engins autopropulsés	Raketen
+0438	Engins autopropulsés	Raketen
+0439	Charges creuses sans détonateur	Hohlladungen ohne Detonator
+0440	Charges creuses sans détonateur	Hohlladungen ohne Detonator
+0441	Charges creuses sans détonateur	Hohlladungen ohne Detonator
+0442	Charges explosives industrielles	Gewerbliche Sprengladungen
+0443	Charges explosives industrielles	Gewerbliche Sprengladungen
+0444	Charges explosives industrielles	Gewerbliche Sprengladungen
+0445	Charges explosives industrielles	Gewerbliche Sprengladungen
+0446	Douilles combustibles vides et non amorcées	Leere, verbrennbare Treibladungshülsen ohne Anzünder
+0447	Douilles combustibles vides et non amorcées	Leere, verbrennbare Treibladungshülsen ohne Anzünder
+0448	Acide 5-mercaptotétrazol-1-acétique	5-Mercaptotetrazol-1-essigsäure
+0449	Torpilles à combustible liquide	Torpedos mit Flüssigtreibstoff
+0450	Torpilles à combustible liquide	Torpedos mit Flüssigtreibstoff
+0451	Torpilles	Torpedos
+0452	Grenades d’exercice	Übungsgranaten
+0453	Roquettes lance-amarres	Leinenwurfraketen
+0454	Allumeurs	Anzünder
+0455	Détonateurs de mine non électriques	Nicht elektrische Sprengkapseln
+0456	Détonateurs de mine électriques	Elektrische Sprengkapseln
+0457	Charges d’éclatement à liant plastique	Kunststoffgebundene Sprengladungen
+0458	Charges d’éclatement à liant plastique	Kunststoffgebundene Sprengladungen
+0459	Charges d’éclatement à liant plastique	Kunststoffgebundene Sprengladungen
+0460	Charges d’éclatement à liant plastique	Kunststoffgebundene Sprengladungen
+0461	Composants de chaîne pyrotechnique	Bestandteile einer Zündkette, n.a.g.
+0462	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0463	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0464	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0465	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0466	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0467	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0468	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0469	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0470	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0471	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0472	Objets explosifs	Gegenstände mit Explosivstoff, n.a.g.
+0473	Matières explosives	Explosive Stoffe, n.a.g.
+0474	Matières explosives	Explosive Stoffe, n.a.g.
+0475	Matières explosives	Explosive Stoffe, n.a.g.
+0476	Matières explosives	Explosive Stoffe, n.a.g.
+0477	Matières explosives	Explosive Stoffe, n.a.g.
+0478	Matières explosives	Explosive Stoffe, n.a.g.
+0479	Matières explosives	Explosive Stoffe, n.a.g.
+0480	Matières explosives	Explosive Stoffe, n.a.g.
+0481	Matières explosives	Explosive Stoffe, n.a.g.
+0482	Matières explosives très peu sensibles	Sehr unempfindliche explosive Stoffe, n.a.g.
+0483	Hexogène désensibilisé	Hexogen, desensibilisiert
+0484	Octogène désensibilisé	Oktogen, desensibilisiert
+0485	Matières explosives	Explosive Stoffe, n.a.g.
+0486	Objets explosifs extrêmement peu sensibles	Extrem unempfindliche Gegenstände mit Explosivstoff
+0487	Signaux fumigènes	Rauchsignale
+0488	Munitions d’exercice	Übungsmunition
+0489	Dinitroglycolurile	Dinitroglycoluril
+0490	Oxynitrotriazole	Oxynitrotriazol
+0491	Charges propulsives	Treibsätze
+0492	Pétards de chemin de fer	Eisenbahnknallkapseln
+0493	Pétards de chemin de fer	Eisenbahnknallkapseln
+0494	Perforateurs pour puits de pétrole	Geladene Perforationshohlladungsträger
+0495	Propergol liquide	Flüssigtreibstoff
+0496	Octonal	Octonal
+0497	Propergol liquide	Flüssigtreibstoff
+0498	Propergol solide	Festtreibstoff
+0499	Propergol solide	Festtreibstoff
+0500	Assemblages de détonateurs non électriques	Nicht elektrische Zündeinrichtungen
+0501	Propergol solide	Festtreibstoff
+0502	Engins autopropulsés à tête inerte	Raketen
+0503	Dispositifs pyrotechniques de sécurité	Pyrotechnische Sicherheitseinrichtungen
+0504	1H-tétrazole	1H-Tetrazol
+0505	Signaux de détresse pour navires	Seenotsignale
+0506	Signaux de détresse pour navires	Seenotsignale
+0507	Signaux fumigènes	Rauchsignale
+0508	1-hydroxybenzotriazole anhydre	1-Hydroxybenzotriazol, wasserfrei
+0509	Poudre sans fumée	Treibladungspulver
+0510	Propulseurs	Raketenmotoren
+0511	Détonateurs électroniques programmables	Programmierbare elektronische Sprengkapseln
+0512	Détonateurs électroniques programmables	Programmierbare elektronische Sprengkapseln
+0513	Détonateurs électroniques programmables	Programmierbare elektronische Sprengkapseln
+0514	Dispositifs d’extinction par dispersion	Vorrichtungen zur Verteilung von Löschmitteln
+1001	Acétylène dissous	Acetylen, gelöst
+1002	Air comprimé	Druckluft
+1003	Air liquide réfrigéré	Flüssige Luft, tiefgekühlt
+1005	Ammoniac anhydre	Wasserfreies Ammoniak
+1006	Argon comprimé	Argon, verdichtet
+1008	Trifluorure de bore	Bortrifluorid
+1009	Bromotrifluorométhane (gaz réfrigérant R-13B1)	Bromtrifluormethan (R-13B1)
+1010	Butadiènes stabilisés, purs ou en mélange	Stabilisierte Butadiene oder Butadiengemische
+1011	Butane	Butan
+1012	Butènes	Butene
+1013	Dioxyde de carbone	Kohlendioxid
+1016	Monoxyde de carbone comprimé	Kohlenmonoxid, verdichtet
+1017	Chlore	Chlor
+1018	Chlorodifluorométhane (gaz réfrigérant R-22)	Chlordifluormethan (R-22)
+1020	Chloropentafluoroéthane (gaz réfrigérant R-115)	Chlorpentafluorethan (R-115)
+1021	1-chloro-1,2,2,2-tétrafluoroéthane (gaz réfrigérant R-124)	1-Chlor-1,2,2,2-tetrafluorethan (R-124)
+1022	Chlorotrifluorométhane (gaz réfrigérant R-13)	Chlortrifluormethan (R-13)
+1023	Gaz de houille comprimé	Kohlegas, verdichtet
+1026	Cyanogène	Dicyan
+1027	Cyclopropane	Cyclopropan
+1028	Dichlorodifluorométhane (gaz réfrigérant R-12)	Dichlordifluormethan (R-12)
+1029	Dichlorofluorométhane (gaz réfrigérant R-21)	Dichlormonofluormethan (R-21)
+1030	1,1-difluoroéthane (gaz réfrigérant R-152a)	1,1-Difluorethan (R-152a)
+1032	Diméthylamine anhydre	Dimethylamin, wasserfrei
+1033	Éther diméthylique	Dimethylether
+1035	Éthane	Ethan
+1036	Éthylamine	Ethylamin
+1037	Chlorure d’éthyle	Ethylchlorid
+1038	Éthylène liquide réfrigéré	Flüssiges Ethylen, tiefgekühlt
+1039	Éther méthyléthylique	Ethylmethylether
+1040	Oxyde d’éthylène, pur ou mélangé à de l’azote	Ethylenoxid, rein oder mit Stickstoff
+1041	Mélange d’oxyde d’éthylène et de dioxyde de carbone	Gemisch aus Ethylenoxid und Kohlendioxid
+1043	Engrais en solution ammoniacale	Ammoniakhaltige Düngemittellösung
+1044	Extincteurs	Feuerlöscher
+1045	Fluor comprimé	Fluor, verdichtet
+1046	Hélium comprimé	Helium, verdichtet
+1048	Bromure d’hydrogène anhydre	Bromwasserstoff, wasserfrei
+1049	Hydrogène comprimé	Wasserstoff, verdichtet
+1050	Chlorure d’hydrogène anhydre	Chlorwasserstoff, wasserfrei
+1051	Cyanure d’hydrogène stabilisé	Cyanwasserstoff (Blausäure), stabilisiert
+1052	Fluorure d’hydrogène anhydre	Fluorwasserstoff, wasserfrei
+1053	Sulfure d’hydrogène	Schwefelwasserstoff
+1055	Isobutylène	Isobuten
+1056	Krypton comprimé	Krypton, verdichtet
+1057	Briquets ou recharges à gaz	Gasfeuerzeuge oder Nachfüllpatronen
+1058	Gaz liquéfiés ininflammables	Nicht entzündbare verflüssigte Gase
+1060	Mélange stabilisé de méthylacétylène et de propadiène	Stabilisiertes Gemisch aus Methylacetylen und Propadien
+1061	Méthylamine anhydre	Methylamin, wasserfrei
+1062	Bromure de méthyle	Methylbromid
+1063	Chlorure de méthyle (gaz réfrigérant R-40)	Methylchlorid (R-40)
+1064	Mercaptan méthylique	Methylmercaptan
+1065	Néon comprimé	Neon, verdichtet
+1066	Azote comprimé	Stickstoff, verdichtet
+1067	Tétroxyde de diazote (dioxyde d’azote)	Distickstofftetroxid (Stickstoffdioxid)
+1069	Chlorure de nitrosyle	Nitrosylchlorid
+1070	Protoxyde d’azote	Distickstoffmonoxid (Lachgas)
+1071	Gaz de pétrole comprimé	Ölgas, verdichtet
+1072	Oxygène comprimé	Sauerstoff, verdichtet
+1073	Oxygène liquide réfrigéré	Flüssiger Sauerstoff, tiefgekühlt
+1075	Gaz de pétrole liquéfié (GPL)	Flüssiggas (LPG)
+1076	Phosgène	Phosgen
+1077	Propylène	Propen (Propylen)
+1078	Gaz réfrigérant non précisé	Kältemittelgas, n.a.g.
+1079	Dioxyde de soufre	Schwefeldioxid
+1080	Hexafluorure de soufre	Schwefelhexafluorid
+1081	Tétrafluoroéthylène stabilisé	Tetrafluorethylen, stabilisiert
+1082	Chlorotrifluoroéthylène stabilisé (gaz réfrigérant R-1113)	Chlortrifluorethylen, stabilisiert (R-1113)
+1083	Triméthylamine anhydre	Trimethylamin, wasserfrei
+1085	Bromure de vinyle stabilisé	Vinylbromid, stabilisiert
+1086	Chlorure de vinyle stabilisé	Vinylchlorid, stabilisiert
+1087	Éther méthylvinylique stabilisé	Vinylmethylether, stabilisiert
+1088	Acétal	Acetal
+1089	Acétaldéhyde	Acetaldehyd
+1090	Acétone	Aceton
+1091	Huiles d’acétone	Acetonöle
+1092	Acroléine stabilisée	Acrolein, stabilisiert
+1093	Acrylonitrile stabilisé	Acrylnitril, stabilisiert
+1098	Alcool allylique	Allylalkohol
+1099	Bromure d’allyle	Allylbromid
+1100	Chlorure d’allyle	Allylchlorid
+1104	Acétates d’amyle	Amylacetate
+1105	Pentanols	Pentanole
+1106	Amylamines	Amylamine
+1107	Chlorures d’amyle	Amylchloride
+1108	Pent-1-ène	Pent-1-en (n-Amylen)
+1109	Formiates d’amyle	Amylformiate
+1110	n-amylméthylcétone	n-Amylmethylketon
+1111	Mercaptan amylique	Amylmercaptan
+1112	Nitrates d’amyle	Amylnitrate
+1113	Nitrites d’amyle	Amylnitrite
+1114	Benzène	Benzol
+1120	Butanols	Butanole
+1123	Acétates de butyle	Butylacetate
+1125	n-butylamine	n-Butylamin
+1126	1-bromobutane	1-Brombutan
+1127	Chlorobutanes	Chlorbutane
+1128	Formiate de n-butyle	n-Butylformiat
+1129	Butyraldéhyde	Butyraldehyd
+1130	Huile de camphre	Kampferöl
+1131	Disulfure de carbone	Kohlenstoffdisulfid (Schwefelkohlenstoff)
+1133	Adhésifs inflammables	Entzündbare Klebstoffe
+1134	Chlorobenzène	Chlorbenzol
+1135	Monochlorhydrine du glycol	Ethylenchlorhydrin
+1136	Distillats inflammables de goudron de houille	Steinkohlenteerdestillate, entzündbar
+1139	Solution d’enrobage	Schutzanstrichlösung
+1143	Crotonaldéhyde, stabilisé ou non	Crotonaldehyd, auch stabilisiert
+1144	Crotonylène	Crotonylen
+1145	Cyclohexane	Cyclohexan
+1146	Cyclopentane	Cyclopentan
+1147	Décahydronaphtalène	Decahydronaphthalin
+1148	Diacétone-alcool	Diacetonalkohol
+1149	Éthers butyliques	Dibutylether
+1150	1,2-dichloroéthylène	1,2-Dichlorethylen
+1152	Dichloropentanes	Dichlorpentane
+1153	Éther diéthylique de l’éthylène glycol	Ethylenglycoldiethylether
+1154	Diéthylamine	Diethylamin
+1155	Éther diéthylique (éther éthylique)	Diethylether (Ethylether)
+1156	Diéthylcétone	Diethylketon
+1157	Diisobutylcétone	Diisobutylketon
+1158	Diisopropylamine	Diisopropylamin
+1159	Éther diisopropylique	Diisopropylether
+1160	Diméthylamine en solution aqueuse	Dimethylamin in wässriger Lösung
+1161	Carbonate de diméthyle	Dimethylcarbonat
+1162	Diméthyldichlorosilane	Dimethyldichlorsilan
+1163	Diméthylhydrazine asymétrique	Dimethylhydrazin, asymmetrisch
+1164	Sulfure de méthyle	Dimethylsulfid
+1165	Dioxane	Dioxan
+1166	Dioxolane	Dioxolan
+1167	Éther vinylique stabilisé	Divinylether, stabilisiert
+1170	Éthanol pur ou en solution	Ethanol oder Ethanollösung
+1171	Éther monoéthylique de l’éthylène glycol	Ethylenglycolmonoethylether
+1172	Acétate de 2-éthoxyéthyle	Ethylenglycolmonoethyletheracetat
+1173	Acétate d’éthyle	Ethylacetat
+1175	Éthylbenzène	Ethylbenzol
+1176	Borate d’éthyle	Triethylborat
+1177	Acétate de 2-éthylbutyle	2-Ethylbutylacetat
+1178	2-éthylbutanal	2-Ethylbutyraldehyd
+1179	Éther éthylbutylique	Ethylbutylether
+1180	Butyrate d’éthyle	Ethylbutyrat
+1181	Chloroacétate d’éthyle	Ethylchloracetat
+1182	Chloroformiate d’éthyle	Ethylchlorformiat
+1183	Éthyldichlorosilane	Ethyldichlorsilan
+1184	Dichlorure d’éthylène	Ethylendichlorid
+1185	Éthylèneimine stabilisée	Ethylenimin, stabilisiert
+1188	Éther monométhylique de l’éthylène glycol	Ethylenglycolmonomethylether
+1189	Acétate de 2-méthoxyéthyle	Ethylenglycolmonomethyletheracetat
+1190	Formiate d’éthyle	Ethylformiat
+1191	Aldéhydes octyliques	Octylaldehyde
+1192	Lactate d’éthyle	Ethyllactat
+1193	Méthyléthylcétone (butanone)	Ethylmethylketon (Methylethylketon)
+1194	Nitrite d’éthyle en solution	Ethylnitrit in Lösung
+1195	Propionate d’éthyle	Ethylpropionat
+1196	Éthyltrichlorosilane	Ethyltrichlorsilan
+1197	Extraits aromatiques liquides	Flüssige Aromaextrakte
+1198	Formaldéhyde en solution inflammable	Formaldehydlösung, entzündbar
+1199	Furaldéhydes	Furaldehyde
+1201	Huile de fusel	Fuselöl
+1202	Gazole (diesel) ou fioul domestique	Diesel oder leichtes Heizöl
+1203	Essence	Benzin (Ottokraftstoff)
+1204	Nitroglycérine en solution alcoolique	Nitroglycerin in alkoholischer Lösung
+1206	Heptanes	Heptane
+1207	Hexaldéhyde	Hexaldehyd
+1208	Hexanes	Hexane
+1210	Encres d’imprimerie ou produits apparentés	Druckfarben oder verwandte Produkte
+1212	Isobutanol (alcool isobutylique)	Isobutanol (Isobutylalkohol)
+1213	Acétate d’isobutyle	Isobutylacetat
+1214	Isobutylamine	Isobutylamin
+1216	Isooctènes	Isooctene
+1218	Isoprène stabilisé	Isopren, stabilisiert
+1219	Alcool isopropylique (isopropanol)	Isopropanol (Isopropylalkohol)
+1220	Acétate d’isopropyle	Isopropylacetat
+1221	Isopropylamine	Isopropylamin
+1222	Nitrate d’isopropyle	Isopropylnitrat
+1223	Kérosène	Kerosin
+1224	Cétones liquides	Ketone, flüssig, n.a.g.
+1228	Mercaptans liquides inflammables et toxiques	Flüssige Mercaptane oder Mercaptangemische, entzündbar und giftig, n.a.g.
+1229	Oxyde de mésityle	Mesityloxid
+1230	Méthanol	Methanol
+1231	Acétate de méthyle	Methylacetat
+1233	Acétate de méthylamyle	Methylamylacetat
+1234	Méthylal	Methylal
+1235	Méthylamine en solution aqueuse	Methylamin in wässriger Lösung
+1237	Butyrate de méthyle	Methylbutyrat
+1238	Chloroformiate de méthyle	Methylchlorformiat
+1239	Éther méthylique monochloré	Methylchlormethylether
+1242	Méthyldichlorosilane	Methyldichlorsilan
+1243	Formiate de méthyle	Methylformiat
+1244	Méthylhydrazine	Methylhydrazin
+1245	Méthylisobutylcétone	Methylisobutylketon
+1246	Méthylisopropénylcétone stabilisée	Methylisopropenylketon, stabilisiert
+1247	Méthacrylate de méthyle monomère stabilisé	Methylmethacrylat als Monomer, stabilisiert
+1248	Propionate de méthyle	Methylpropionat
+1249	Méthylpropylcétone	Methylpropylketon
+1250	Méthyltrichlorosilane	Methyltrichlorsilan
+1251	Méthylvinylcétone stabilisée	Methylvinylketon, stabilisiert
+1259	Tétracarbonyle de nickel	Nickeltetracarbonyl
+1261	Nitrométhane	Nitromethan
+1262	Octanes	Octane
+1263	Peintures, vernis ou produits apparentés	Farben, Lacke oder verwandte Produkte
+1264	Paraldéhyde	Paraldehyd
+1265	Pentanes liquides	Pentane, flüssig
+1266	Produits de parfumerie inflammables	Entzündbare Parfümerieerzeugnisse
+1267	Pétrole brut	Rohöl
+1268	Produits pétroliers ou distillats de pétrole	Erdölprodukte oder Erdöldestillate
+1272	Huile de pin	Kiefernöl
+1274	n-propanol (alcool propylique normal)	n-Propanol (n-Propylalkohol)
+1275	Aldéhyde propionique	Propionaldehyd
+1276	Acétate de n-propyle	n-Propylacetat
+1277	Propylamine	Propylamin
+1278	1-chloropropane	1-Chlorpropan
+1279	1,2-dichloropropane	1,2-Dichlorpropan
+1280	Oxyde de propylène	Propylenoxid
+1281	Formiates de propyle	Propylformiate
+1282	Pyridine	Pyridin
+1286	Huile de colophane	Harzöl
+1287	Caoutchouc en solution	Gummilösung
+1288	Huile de schiste	Schieferöl
+1289	Méthylate de sodium en solution alcoolique	Natriummethylat in alkoholischer Lösung
+1292	Silicate de tétraéthyle	Tetraethylsilicat
+1293	Teintures médicinales	Medizinische Tinkturen
+1294	Toluène	Toluol
+1295	Trichlorosilane	Trichlorsilan
+1296	Triéthylamine	Triethylamin
+1297	Triméthylamine en solution aqueuse	Trimethylamin in wässriger Lösung
+1298	Triméthylchlorosilane	Trimethylchlorsilan
+1299	Essence de térébenthine	Terpentin
+1300	Succédané d’essence de térébenthine	Terpentinölersatz
+1301	Acétate de vinyle stabilisé	Vinylacetat, stabilisiert
+1302	Éther éthylvinylique stabilisé	Vinylethylether, stabilisiert
+1303	Chlorure de vinylidène stabilisé	Vinylidenchlorid, stabilisiert
+1304	Éther isobutylvinylique stabilisé	Vinylisobutylether, stabilisiert
+1305	Vinyltrichlorosilane	Vinyltrichlorsilan
+1306	Produits liquides de protection du bois	Holzschutzmittel, flüssig
+1307	Xylènes	Xylole
+1308	Zirconium en suspension dans un liquide inflammable	Zirkonium in einer entzündbaren Flüssigkeit suspendiert
+1309	Poudre d’aluminium enrobée	Aluminiumpulver, beschichtet
+1310	Picrate d’ammonium humidifié	Ammoniumpikrat, angefeuchtet
+1312	Bornéol	Borneol
+1313	Résinate de calcium	Calciumresinat
+1314	Résinate de calcium fondu	Calciumresinat, geschmolzen
+1318	Résinate de cobalt précipité	Cobaltresinat, gefällt
+1320	Dinitrophénol humidifié	Dinitrophenol, angefeuchtet
+1321	Dinitrophénates humidifiés	Dinitrophenolate, angefeuchtet
+1322	Dinitrorésorcinol humidifié	Dinitroresorcinol, angefeuchtet
+1323	Ferrocérium	Cereisen
+1324	Films à support nitrocellulosique	Filme auf Nitrocellulosebasis
+1325	Solide organique inflammable	Entzündbarer organischer Feststoff, n.a.g.
+1326	Poudre d’hafnium humidifiée	Hafniumpulver, angefeuchtet
+1327	Foin, paille ou paille hachée (bhusa)	Heu, Stroh oder Bhusa
+1328	Hexaméthylènetétramine	Hexamethylentetramin
+1330	Résinate de manganèse	Manganresinat
+1331	Allumettes à friction sur toute surface	Überall zündbare Streichhölzer
+1332	Métaldéhyde	Metaldehyd
+1333	Cérium en plaques, barres ou lingots	Cer in Platten, Barren oder Stangen
+1334	Naphtalène brut ou raffiné	Naphthalin, roh oder raffiniert
+1336	Nitroguanidine humidifiée	Nitroguanidin (Picrit), angefeuchtet
+1337	Nitroamidon humidifié	Nitrostärke, angefeuchtet
+1338	Phosphore amorphe	Phosphor, amorph
+1339	Heptasulfure de phosphore	Phosphorheptasulfid
+1340	Pentasulfure de phosphore	Phosphorpentasulfid
+1341	Sesquisulfure de phosphore	Phosphorsesquisulfid
+1343	Trisulfure de phosphore	Phosphortrisulfid
+1344	Trinitrophénol (acide picrique) humidifié	Trinitrophenol (Pikrinsäure), angefeuchtet
+1345	Déchets de caoutchouc en poudre ou en grains	Gummiabfälle als Pulver oder Granulat
+1346	Poudre de silicium amorphe	Siliciumpulver, amorph
+1347	Picrate d’argent humidifié	Silberpikrat, angefeuchtet
+1348	Dinitro-o-crésate de sodium humidifié	Natriumdinitro-o-kresolat, angefeuchtet
+1349	Picramate de sodium humidifié	Natriumpikramat, angefeuchtet
+1350	Soufre	Schwefel
+1352	Poudre de titane humidifiée	Titanpulver, angefeuchtet
+1353	Fibres ou tissus imprégnés de nitrocellulose	Mit schwach nitrierter Cellulose imprägnierte Fasern oder Gewebe, n.a.g.
+1354	Trinitrobenzène humidifié	Trinitrobenzol, angefeuchtet
+1355	Acide trinitrobenzoïque humidifié	Trinitrobenzoesäure, angefeuchtet
+1356	Trinitrotoluène (TNT) humidifié	Trinitrotoluol (TNT), angefeuchtet
+1357	Nitrate d’urée humidifié	Harnstoffnitrat, angefeuchtet
+1358	Poudre de zirconium humidifiée	Zirkoniumpulver, angefeuchtet
+1360	Phosphure de calcium	Calciumphosphid
+1361	Charbon d’origine animale ou végétale	Kohle oder Ruß tierischen oder pflanzlichen Ursprungs
+1362	Charbon actif	Aktivkohle
+1363	Coprah	Kopra
+1364	Déchets huileux de coton	Baumwollabfälle, ölhaltig
+1365	Coton humide	Baumwolle, nass
+1369	p-nitrosodiméthylaniline	p-Nitrosodimethylanilin
+1372	Fibres animales ou végétales brûlées ou humides	Verbrannte, nasse oder feuchte tierische oder pflanzliche Fasern
+1373	Fibres ou tissus imprégnés d’huile	Tierische, pflanzliche oder synthetische Fasern oder Gewebe, n.a.g.
+1374	Farine ou déchets de poisson non stabilisés	Fischmehl oder Fischabfälle, nicht stabilisiert
+1376	Oxyde de fer ou tournure de fer résiduaires	Gebrauchtes Eisenoxid oder gebrauchter Eisenschwamm
+1378	Catalyseur métallique humidifié	Metallkatalysator, angefeuchtet
+1379	Papier imprégné d’huiles insaturées	Mit ungesättigten Ölen behandeltes Papier
+1380	Pentaborane	Pentaboran
+1381	Phosphore blanc ou jaune	Weißer oder gelber Phosphor
+1382	Sulfure de potassium anhydre ou peu hydraté	Kaliumsulfid, wasserfrei oder wasserarm
+1383	Métal ou alliage pyrophorique	Pyrophores Metall oder pyrophore Legierung, n.a.g.
+1384	Dithionite de sodium (hydrosulfite de sodium)	Natriumdithionit (Natriumhydrosulfit)
+1385	Sulfure de sodium anhydre ou peu hydraté	Natriumsulfid, wasserfrei oder wasserarm
+1386	Tourteaux de graines oléagineuses	Ölsaatkuchen
+1387	Déchets de laine mouillés	Nasse Wollabfälle
+1389	Amalgame liquide de métaux alcalins	Alkalimetallamalgam, flüssig
+1390	Amidures de métaux alcalins	Alkalimetallamide
+1391	Métaux alcalins ou alcalino-terreux en dispersion	Dispersion von Alkali- oder Erdalkalimetallen
+1392	Amalgame liquide de métaux alcalino-terreux	Erdalkalimetallamalgam, flüssig
+1393	Alliage de métaux alcalino-terreux	Erdalkalimetalllegierung, n.a.g.
+1394	Carbure d’aluminium	Aluminiumcarbid
+1395	Alumino-ferro-silicium en poudre	Aluminiumferrosiliciumpulver
+1396	Poudre d’aluminium non enrobée	Aluminiumpulver, unbeschichtet
+1397	Phosphure d’aluminium	Aluminiumphosphid
+1398	Silico-aluminium en poudre non enrobé	Aluminium-Silicium-Pulver, unbeschichtet
+1400	Baryum	Barium
+1401	Calcium	Calcium
+1402	Carbure de calcium	Calciumcarbid
+1403	Cyanamide calcique	Calciumcyanamid
+1404	Hydrure de calcium	Calciumhydrid
+1405	Siliciure de calcium	Calciumsilicid
+1407	Césium	Cäsium
+1408	Ferrosilicium	Ferrosilicium
+1409	Hydrures métalliques hydroréactifs	Mit Wasser reagierende Metallhydride, n.a.g.
+1410	Hydrure de lithium et d’aluminium	Lithiumaluminiumhydrid
+1411	Hydrure de lithium et d’aluminium dans l’éther	Lithiumaluminiumhydrid in Ether
+1413	Borohydrure de lithium	Lithiumborhydrid
+1414	Hydrure de lithium	Lithiumhydrid
+1415	Lithium métallique	Lithium
+1417	Silico-lithium	Lithiumsilicium
+1418	Magnésium ou alliages de magnésium en poudre	Pulver aus Magnesium oder Magnesiumlegierungen
+1419	Phosphure de magnésium et d’aluminium	Magnesiumaluminiumphosphid
+1420	Alliages liquides de potassium	Kaliummetalllegierungen, flüssig
+1421	Alliage liquide de métaux alcalins	Alkalimetalllegierung, flüssig, n.a.g.
+1422	Alliages liquides de potassium et de sodium	Kaliumnatriumlegierungen, flüssig
+1423	Rubidium	Rubidium
+1426	Borohydrure de sodium	Natriumborhydrid
+1427	Hydrure de sodium	Natriumhydrid
+1428	Sodium métallique	Metallisches Natrium
+1431	Méthylate de sodium	Natriummethylat
+1432	Phosphure de sodium	Natriumphosphid
+1433	Phosphures stanniques	Zinnphosphide
+1435	Cendres de zinc	Zinkaschen
+1436	Zinc en poudre	Zinkpulver oder Zinkstaub
+1437	Hydrure de zirconium	Zirkoniumhydrid
+1438	Nitrate d’aluminium	Aluminiumnitrat
+1439	Dichromate d’ammonium	Ammoniumdichromat
+1442	Perchlorate d’ammonium	Ammoniumperchlorat
+1444	Persulfate d’ammonium	Ammoniumpersulfat
+1445	Chlorate de baryum solide	Bariumchlorat, fest
+1446	Nitrate de baryum	Bariumnitrat
+1447	Perchlorate de baryum solide	Bariumperchlorat, fest
+1448	Permanganate de baryum	Bariumpermanganat
+1449	Peroxyde de baryum	Bariumperoxid
+1450	Bromates inorganiques	Anorganische Bromate, n.a.g.
+1451	Nitrate de césium	Cäsiumnitrat
+1452	Chlorate de calcium	Calciumchlorat
+1453	Chlorite de calcium	Calciumchlorit
+1454	Nitrate de calcium	Calciumnitrat
+1455	Perchlorate de calcium	Calciumperchlorat
+1456	Permanganate de calcium	Calciumpermanganat
+1457	Peroxyde de calcium	Calciumperoxid
+1458	Mélange de chlorate et de borate	Gemisch aus Chlorat und Borat
+1459	Mélange solide de chlorate et de chlorure de magnésium	Festes Gemisch aus Chlorat und Magnesiumchlorid
+1461	Chlorates inorganiques	Anorganische Chlorate, n.a.g.
+1462	Chlorites inorganiques	Anorganische Chlorite, n.a.g.
+1463	Trioxyde de chrome anhydre	Chromtrioxid, wasserfrei
+1465	Nitrate de didyme	Didymiumnitrat
+1466	Nitrate ferrique	Eisen(III)-nitrat
+1467	Nitrate de guanidine	Guanidinnitrat
+1469	Nitrate de plomb	Bleinitrat
+1470	Perchlorate de plomb solide	Bleiperchlorat, fest
+1471	Hypochlorite de lithium sec ou en mélange	Trockenes Lithiumhypochlorit oder Lithiumhypochloritgemisch
+1472	Peroxyde de lithium	Lithiumperoxid
+1473	Bromate de magnésium	Magnesiumbromat
+1474	Nitrate de magnésium	Magnesiumnitrat
+1475	Perchlorate de magnésium	Magnesiumperchlorat
+1476	Peroxyde de magnésium	Magnesiumperoxid
+1477	Nitrates inorganiques	Anorganische Nitrate, n.a.g.
+1479	Solide comburant	Oxidierender Feststoff, n.a.g.
+1481	Perchlorates inorganiques	Anorganische Perchlorate, n.a.g.
+1482	Permanganates inorganiques	Anorganische Permanganate, n.a.g.
+1483	Peroxydes inorganiques	Anorganische Peroxide, n.a.g.
+1484	Bromate de potassium	Kaliumbromat
+1485	Chlorate de potassium	Kaliumchlorat
+1486	Nitrate de potassium	Kaliumnitrat
+1487	Mélange de nitrate de potassium et de nitrite de sodium	Gemisch aus Kaliumnitrat und Natriumnitrit
+1488	Nitrite de potassium	Kaliumnitrit
+1489	Perchlorate de potassium	Kaliumperchlorat
+1490	Permanganate de potassium	Kaliumpermanganat
+1491	Peroxyde de potassium	Kaliumperoxid
+1492	Persulfate de potassium	Kaliumpersulfat
+1493	Nitrate d’argent	Silbernitrat
+1494	Bromate de sodium	Natriumbromat
+1495	Chlorate de sodium	Natriumchlorat
+1496	Chlorite de sodium	Natriumchlorit
+1498	Nitrate de sodium	Natriumnitrat
+1499	Mélange de nitrates de sodium et de potassium	Gemisch aus Natriumnitrat und Kaliumnitrat
+1500	Nitrite de sodium	Natriumnitrit
+1502	Perchlorate de sodium	Natriumperchlorat
+1503	Permanganate de sodium	Natriumpermanganat
+1504	Peroxyde de sodium	Natriumperoxid
+1505	Persulfate de sodium	Natriumpersulfat
+1506	Chlorate de strontium	Strontiumchlorat
+1507	Nitrate de strontium	Strontiumnitrat
+1508	Perchlorate de strontium	Strontiumperchlorat
+1509	Peroxyde de strontium	Strontiumperoxid
+1510	Tétranitrométhane	Tetranitromethan
+1511	Peroxyde d’urée	Harnstoffwasserstoffperoxid
+1512	Nitrite de zinc ammoniacal	Zinkammoniumnitrit
+1513	Chlorate de zinc	Zinkchlorat
+1514	Nitrate de zinc	Zinknitrat
+1515	Permanganate de zinc	Zinkpermanganat
+1516	Peroxyde de zinc	Zinkperoxid
+1517	Picramate de zirconium humidifié	Zirkoniumpikramat, angefeuchtet
+1541	Cyanhydrine d’acétone stabilisée	Acetoncyanhydrin, stabilisiert
+1544	Alcaloïdes ou sels d’alcaloïdes solides	Feste Alkaloide oder Alkaloidsalze, n.a.g.
+1545	Isothiocyanate d’allyle stabilisé	Allylisothiocyanat, stabilisiert
+1546	Arséniate d’ammonium	Ammoniumarsenat
+1547	Aniline	Anilin
+1548	Chlorhydrate d’aniline	Anilinhydrochlorid
+1549	Composé inorganique solide de l’antimoine	Feste anorganische Antimonverbindung, n.a.g.
+1550	Lactate d’antimoine	Antimonlaktat
+1551	Tartrate d’antimoine et de potassium	Antimonylkaliumtartrat
+1553	Acide arsénique liquide	Arsensäure, flüssig
+1554	Acide arsénique solide	Arsensäure, fest
+1555	Bromure d’arsenic	Arsenbromid
+1556	Composé inorganique liquide de l’arsenic	Flüssige anorganische Arsenverbindung, n.a.g.
+1557	Composé inorganique solide de l’arsenic	Feste anorganische Arsenverbindung, n.a.g.
+1558	Arsenic	Arsen
+1559	Pentoxyde d’arsenic	Arsenpentoxid
+1560	Trichlorure d’arsenic	Arsentrichlorid
+1561	Trioxyde d’arsenic	Arsentrioxid
+1562	Poussière arsenicale	Arsenstaub
+1564	Composé du baryum	Bariumverbindung, n.a.g.
+1565	Cyanure de baryum	Bariumcyanid
+1566	Composé du béryllium	Berylliumverbindung, n.a.g.
+1567	Béryllium en poudre	Berylliumpulver
+1569	Bromoacétone	Bromaceton
+1570	Brucine	Brucin
+1571	Azoture de baryum humidifié	Bariumazid, angefeuchtet
+1572	Acide cacodylique	Kakodylsäure
+1573	Arséniate de calcium	Calciumarsenat
+1574	Mélange solide d’arséniate et d’arsénite de calcium	Festes Gemisch aus Calciumarsenat und Calciumarsenit
+1575	Cyanure de calcium	Calciumcyanid
+1577	Chlorodinitrobenzènes liquides	Chlordinitrobenzole, flüssig
+1578	Chloronitrobenzènes solides	Chlornitrobenzole, fest
+1579	Chlorhydrate de 4-chloro-o-toluidine solide	4-Chlor-o-toluidinhydrochlorid, fest
+1580	Chloropicrine	Chlorpikrin
+1581	Mélange de bromure de méthyle et de chloropicrine	Gemisch aus Chlorpikrin und Methylbromid
+1582	Mélange de chlorure de méthyle et de chloropicrine	Gemisch aus Chlorpikrin und Methylchlorid
+1583	Chloropicrine en mélange	Chlorpikringemisch, n.a.g.
+1585	Acétoarsénite de cuivre	Kupferacetoarsenit
+1586	Arsénite de cuivre	Kupferarsenit
+1587	Cyanure de cuivre	Kupfercyanid
+1588	Cyanures inorganiques solides	Feste anorganische Cyanide, n.a.g.
+1589	Chlorure de cyanogène stabilisé	Chlorcyan, stabilisiert
+1590	Dichloroanilines liquides	Dichloraniline, flüssig
+1591	o-dichlorobenzène	o-Dichlorbenzol
+1593	Dichlorométhane	Dichlormethan
+1594	Sulfate de diéthyle	Diethylsulfat
+1595	Sulfate de diméthyle	Dimethylsulfat
+1596	Dinitroanilines	Dinitroaniline
+1597	Dinitrobenzènes liquides	Dinitrobenzole, flüssig
+1598	Dinitro-o-crésol	Dinitro-o-kresol
+1599	Dinitrophénol en solution	Dinitrophenol in Lösung
+1600	Dinitrotoluènes fondus	Dinitrotoluole, geschmolzen
+1601	Désinfectant solide toxique	Desinfektionsmittel, fest, giftig, n.a.g.
+1602	Colorant liquide toxique ou produit intermédiaire apparenté	Flüssige giftige Farbstoffe oder Farbstoffzwischenprodukte, n.a.g.
+1603	Bromoacétate d’éthyle	Ethylbromacetat
+1604	Éthylènediamine	Ethylendiamin
+1605	Dibromure d’éthylène	Ethylendibromid
+1606	Arséniate ferrique	Eisen(III)-arsenat
+1607	Arsénite ferrique	Eisen(III)-arsenit
+1608	Arséniate ferreux	Eisen(II)-arsenat
+1611	Tétraphosphate d’hexaéthyle	Hexaethyltetraphosphat
+1612	Mélange de tétraphosphate d’hexaéthyle et de gaz comprimé	Gemisch aus Hexaethyltetraphosphat und verdichtetem Gas
+1613	Acide cyanhydrique en solution aqueuse	Cyanwasserstoff in wässriger Lösung (Blausäure)
+1614	Cyanure d’hydrogène stabilisé, absorbé dans un solide	Stabilisierter Cyanwasserstoff in einem porösen Feststoff
+1616	Acétate de plomb	Bleiacetat
+1617	Arséniates de plomb	Bleiarsenate
+1618	Arsénites de plomb	Bleiarsenite
+1620	Cyanure de plomb	Bleicyanid
+1621	Pourpre de Londres	London Purple
+1622	Arséniate de magnésium	Magnesiumarsenat
+1623	Arséniate mercurique	Quecksilber(II)-arsenat
+1624	Chlorure mercurique	Quecksilber(II)-chlorid
+1625	Nitrate mercurique	Quecksilber(II)-nitrat
+1626	Cyanure double de mercure et de potassium	Kaliumquecksilber(II)-cyanid
+1627	Nitrate mercureux	Quecksilber(I)-nitrat
+1629	Acétate de mercure	Quecksilberacetat
+1630	Chlorure de mercure ammoniacal	Quecksilber(II)-ammoniumchlorid
+1631	Benzoate de mercure	Quecksilber(II)-benzoat
+1634	Bromures de mercure	Quecksilberbromide
+1636	Cyanure de mercure	Quecksilbercyanid
+1637	Gluconate de mercure	Quecksilbergluconat
+1638	Iodure de mercure	Quecksilberiodid
+1639	Nucléinate de mercure	Quecksilbernucleat
+1640	Oléate de mercure	Quecksilberoleat
+1641	Oxyde de mercure	Quecksilberoxid
+1642	Oxycyanure de mercure désensibilisé	Quecksilberoxycyanid, desensibilisiert
+1643	Iodure double de mercure et de potassium	Kaliumquecksilber(II)-iodid
+1644	Salicylate de mercure	Quecksilbersalicylat
+1645	Sulfate de mercure	Quecksilbersulfat
+1646	Thiocyanate de mercure	Quecksilberthiocyanat
+1647	Mélange liquide de bromure de méthyle et de dibromure d’éthylène	Flüssiges Gemisch aus Methylbromid und Ethylendibromid
+1648	Acétonitrile	Acetonitril
+1649	Mélange antidétonant pour carburants	Antiklopfmittel für Motorkraftstoff
+1650	bêta-naphtylamine solide	β-Naphthylamin, fest
+1651	Naphtylthiourée	Naphthylthioharnstoff
+1652	Naphtylurée	Naphthylharnstoff
+1653	Cyanure de nickel	Nickelcyanid
+1654	Nicotine	Nikotin
+1655	Composé ou préparation solide de nicotine	Feste Nikotinverbindung oder Nikotinzubereitung, n.a.g.
+1656	Chlorhydrate de nicotine liquide ou en solution	Nikotinhydrochlorid, flüssig oder in Lösung
+1657	Salicylate de nicotine	Nikotinsalicylat
+1658	Sulfate de nicotine en solution	Nikotinsulfatlösung
+1659	Tartrate de nicotine	Nikotintartrat
+1660	Monoxyde d’azote comprimé	Stickstoffmonoxid, verdichtet
+1661	Nitroanilines	Nitroaniline
+1662	Nitrobenzène	Nitrobenzol
+1663	Nitrophénols	Nitrophenole
+1664	Nitrotoluènes liquides	Nitrotoluole, flüssig
+1665	Nitroxylènes liquides	Nitroxylole, flüssig
+1669	Pentachloroéthane	Pentachlorethan
+1670	Mercaptan méthylique perchloré	Perchlormethylmercaptan
+1671	Phénol solide	Phenol, fest
+1672	Chlorure de phénylcarbylamine	Phenylcarbylaminchlorid
+1673	Phénylènediamines	Phenylendiamine
+1674	Acétate de phénylmercure	Phenylquecksilber(II)-acetat
+1677	Arséniate de potassium	Kaliumarsenat
+1678	Arsénite de potassium	Kaliumarsenit
+1679	Cuprocyanure de potassium	Kaliumkupfer(I)-cyanid
+1680	Cyanure de potassium solide	Kaliumcyanid, fest
+1683	Arsénite d’argent	Silberarsenit
+1684	Cyanure d’argent	Silbercyanid
+1685	Arséniate de sodium	Natriumarsenat
+1686	Arsénite de sodium en solution aqueuse	Natriumarsenit in wässriger Lösung
+1687	Azoture de sodium	Natriumazid
+1688	Cacodylate de sodium	Natriumkakodylat
+1689	Cyanure de sodium solide	Natriumcyanid, fest
+1690	Fluorure de sodium solide	Natriumfluorid, fest
+1691	Arsénite de strontium	Strontiumarsenit
+1692	Strychnine ou sels de strychnine	Strychnin oder Strychninsalze
+1693	Matière lacrymogène liquide	Flüssiger Tränengasreizstoff, n.a.g.
+1694	Cyanures de bromobenzyle liquides	Brombenzylcyanide, flüssig
+1695	Chloroacétone stabilisée	Chloraceton, stabilisiert
+1697	Chloroacétophénone solide	Chloracetophenon, fest
+1698	Diphénylaminechlorarsine	Diphenylaminochlorarsin
+1699	Diphénylchlorarsine liquide	Diphenylchlorarsin, flüssig
+1700	Chandelles lacrymogènes	Tränengaskerzen
+1701	Bromure de xylyle liquide	Xylylbromid, flüssig
+1702	1,1,2,2-tétrachloroéthane	1,1,2,2-Tetrachlorethan
+1704	Dithiopyrophosphate de tétraéthyle	Tetraethyldithiopyrophosphat
+1707	Composé du thallium	Thalliumverbindung, n.a.g.
+1708	Toluidines liquides	Toluidine, flüssig
+1709	2,4-toluènediamine solide	2,4-Toluylendiamin, fest
+1710	Trichloréthylène	Trichlorethylen
+1711	Xylidines liquides	Xylidine, flüssig
+1712	Arséniate ou arsénite de zinc, seuls ou en mélange	Zinkarsenat, Zinkarsenit oder deren Gemisch
+1713	Cyanure de zinc	Zinkcyanid
+1714	Phosphure de zinc	Zinkphosphid
+1715	Anhydride acétique	Essigsäureanhydrid
+1716	Bromure d’acétyle	Acetylbromid
+1717	Chlorure d’acétyle	Acetylchlorid
+1718	Phosphate acide de butyle	Saures Butylphosphat
+1719	Liquide alcalin caustique	Ätzende alkalische Flüssigkeit, n.a.g.
+1722	Chloroformiate d’allyle	Allylchlorformiat
+1723	Iodure d’allyle	Allyliodid
+1724	Allyltrichlorosilane stabilisé	Allyltrichlorsilan, stabilisiert
+1725	Bromure d’aluminium anhydre	Aluminiumbromid, wasserfrei
+1726	Chlorure d’aluminium anhydre	Aluminiumchlorid, wasserfrei
+1727	Bifluorure d’ammonium solide	Ammoniumhydrogendifluorid, fest
+1728	Amyltrichlorosilane	Amyltrichlorsilan
+1729	Chlorure d’anisoyle	Anisoylchlorid
+1730	Pentachlorure d’antimoine liquide	Antimonpentachlorid, flüssig
+1731	Pentachlorure d’antimoine en solution	Antimonpentachlorid in Lösung
+1732	Pentafluorure d’antimoine	Antimonpentafluorid
+1733	Trichlorure d’antimoine	Antimontrichlorid
+1736	Chlorure de benzoyle	Benzoylchlorid
+1737	Bromure de benzyle	Benzylbromid
+1738	Chlorure de benzyle	Benzylchlorid
+1739	Chloroformiate de benzyle	Benzylchlorformiat
+1740	Hydrogénodifluorures solides	Hydrogendifluoride, fest, n.a.g.
+1741	Trichlorure de bore	Bortrichlorid
+1742	Complexe liquide de trifluorure de bore et d’acide acétique	Bortrifluorid-Essigsäure-Komplex, flüssig
+1743	Complexe liquide de trifluorure de bore et d’acide propionique	Bortrifluorid-Propionsäure-Komplex, flüssig
+1744	Brome pur ou en solution	Brom oder Bromlösung
+1745	Pentafluorure de brome	Brompentafluorid
+1746	Trifluorure de brome	Bromtrifluorid
+1747	Butyltrichlorosilane	Butyltrichlorsilan
+1748	Hypochlorite de calcium sec, pur ou en mélange	Trockenes Calciumhypochlorit oder Calciumhypochloritgemisch
+1749	Trifluorure de chlore	Chlortrifluorid
+1750	Acide chloroacétique en solution	Chloressigsäure in Lösung
+1751	Acide chloroacétique solide	Chloressigsäure, fest
+1752	Chlorure de chloroacétyle	Chloracetylchlorid
+1753	Chlorophényltrichlorosilane	Chlorphenyltrichlorsilan
+1754	Acide chlorosulfonique	Chlorsulfonsäure
+1755	Acide chromique en solution	Chromsäure in Lösung
+1756	Fluorure de chrome(III) solide	Chromfluorid, fest
+1757	Fluorure de chrome(III) en solution	Chromfluorid in Lösung
+1758	Chlorure de chromyle	Chromoxychlorid
+1759	Solide corrosif non précisé	Ätzender Feststoff, n.a.g.
+1760	Liquide corrosif non précisé	Ätzende Flüssigkeit, n.a.g.
+1761	Cupriéthylènediamine en solution	Kupferethylendiamin in Lösung
+1762	Cyclohexényltrichlorosilane	Cyclohexenyltrichlorsilan
+1763	Cyclohexyltrichlorosilane	Cyclohexyltrichlorsilan
+1764	Acide dichloroacétique	Dichloressigsäure
+1765	Chlorure de dichloroacétyle	Dichloracetylchlorid
+1766	Dichlorophényltrichlorosilane	Dichlorphenyltrichlorsilan
+1767	Diéthyldichlorosilane	Diethyldichlorsilan
+1768	Acide difluorophosphorique anhydre	Difluorphosphorsäure, wasserfrei
+1769	Diphényldichlorosilane	Diphenyldichlorsilan
+1770	Bromure de diphénylméthyle	Diphenylbrommethan
+1771	Dodécyltrichlorosilane	Dodecyltrichlorsilan
+1773	Chlorure ferrique anhydre	Eisen(III)-chlorid, wasserfrei
+1774	Charges liquides corrosives pour extincteurs	Ätzende Flüssigkeit für Feuerlöscher
+1775	Acide fluoroborique	Fluorborsäure
+1776	Acide fluorophosphorique anhydre	Fluorphosphorsäure, wasserfrei
+1777	Acide fluorosulfonique	Fluorsulfonsäure
+1778	Acide fluorosilicique	Fluorkieselsäure
+1779	Acide formique concentré	Konzentrierte Ameisensäure
+1780	Chlorure de fumaryle	Fumarylchlorid
+1781	Hexadécyltrichlorosilane	Hexadecyltrichlorsilan
+1782	Acide hexafluorophosphorique	Hexafluorphosphorsäure
+1783	Hexaméthylènediamine en solution	Hexamethylendiamin in Lösung
+1784	Hexyltrichlorosilane	Hexyltrichlorsilan
+1786	Mélange d’acides fluorhydrique et sulfurique	Gemisch aus Flusssäure und Schwefelsäure
+1787	Acide iodhydrique	Iodwasserstoffsäure
+1788	Acide bromhydrique	Bromwasserstoffsäure
+1789	Acide chlorhydrique	Salzsäure
+1790	Acide fluorhydrique	Flusssäure
+1791	Solution d’hypochlorite	Hypochloritlösung
+1792	Monochlorure d’iode solide	Iodmonochlorid, fest
+1793	Phosphate acide d’isopropyle	Saures Isopropylphosphat
+1794	Sulfate de plomb contenant de l’acide libre	Bleisulfat mit freier Säure
+1796	Mélange d’acides nitrique et sulfurique	Gemisch aus Salpeter- und Schwefelsäure
+1798	Mélange d’acides chlorhydrique et nitrique	Gemische aus Salpeter- und Salzsäure
+1799	Nonyltrichlorosilane	Nonyltrichlorsilan
+1800	Octadécyltrichlorosilane	Octadecyltrichlorsilan
+1801	Octyltrichlorosilane	Octyltrichlorsilan
+1802	Acide perchlorique en solution	Perchlorsäure in wässriger Lösung
+1803	Acide phénolsulfonique liquide	Phenolsulfonsäure, flüssig
+1804	Phényltrichlorosilane	Phenyltrichlorsilan
+1805	Acide phosphorique en solution	Phosphorsäurelösung
+1806	Pentachlorure de phosphore	Phosphorpentachlorid
+1807	Pentoxyde de phosphore	Phosphorpentoxid
+1808	Tribromure de phosphore	Phosphortribromid
+1809	Trichlorure de phosphore	Phosphortrichlorid
+1810	Oxychlorure de phosphore	Phosphoroxychlorid
+1811	Bifluorure de potassium solide	Kaliumhydrogendifluorid, fest
+1812	Fluorure de potassium solide	Kaliumfluorid, fest
+1813	Hydroxyde de potassium solide (potasse caustique)	Kaliumhydroxid, fest (Ätzkali)
+1814	Hydroxyde de potassium en solution (potasse caustique)	Kalilauge (Kaliumhydroxidlösung)
+1815	Chlorure de propionyle	Propionylchlorid
+1816	Propyltrichlorosilane	Propyltrichlorsilan
+1817	Chlorure de pyrosulfuryle	Pyrosulfurylchlorid
+1818	Tétrachlorure de silicium	Siliciumtetrachlorid
+1819	Aluminate de sodium en solution	Natriumaluminatlösung
+1823	Soude caustique solide (hydroxyde de sodium)	Natriumhydroxid, fest (Ätznatron)
+1824	Soude caustique en solution (hydroxyde de sodium)	Natronlauge (Natriumhydroxidlösung)
+1825	Monoxyde de sodium	Natriummonoxid
+1826	Mélange usé d’acides nitrique et sulfurique	Verbrauchtes Gemisch aus Salpeter- und Schwefelsäure
+1827	Chlorure d’étain(IV) anhydre	Zinntetrachlorid, wasserfrei
+1828	Chlorures de soufre	Schwefelchloride
+1829	Trioxyde de soufre stabilisé	Schwefeltrioxid, stabilisiert
+1830	Acide sulfurique à plus de 51 %	Schwefelsäure über 51 %
+1831	Acide sulfurique fumant	Rauchende Schwefelsäure
+1832	Acide sulfurique usé	Gebrauchte Schwefelsäure
+1833	Acide sulfureux	Schweflige Säure
+1834	Chlorure de sulfuryle	Sulfurylchlorid
+1835	Hydroxyde de tétraméthylammonium en solution	Tetramethylammoniumhydroxid, wässrige Lösung
+1836	Chlorure de thionyle	Thionylchlorid
+1837	Chlorure de thiophosphoryle	Thiophosphorylchlorid
+1838	Tétrachlorure de titane	Titantetrachlorid
+1839	Acide trichloroacétique	Trichloressigsäure
+1840	Chlorure de zinc en solution	Zinkchlorid in Lösung
+1841	Aldéhydate d’ammoniaque	Acetaldehydammoniak
+1843	Dinitro-o-crésate d’ammonium solide	Ammoniumdinitro-o-kresolat, fest
+1845	Glace carbonique (dioxyde de carbone solide)	Trockeneis (festes Kohlendioxid)
+1846	Tétrachlorure de carbone	Tetrachlorkohlenstoff
+1847	Sulfure de potassium hydraté	Kaliumsulfid, hydratisiert
+1848	Acide propionique en solution	Propionsäurelösung
+1849	Sulfure de sodium hydraté	Natriumsulfid, hydratisiert
+1851	Médicament liquide toxique	Medikament, flüssig, giftig, n.a.g.
+1854	Alliages pyrophoriques de baryum	Bariumlegierungen, pyrophor
+1855	Calcium ou alliages de calcium pyrophoriques	Pyrophores Calcium oder pyrophore Calciumlegierungen
+1856	Chiffons huileux	Ölhaltige Lappen
+1857	Déchets textiles mouillés	Nasse Textilabfälle
+1858	Hexafluoropropylène (gaz réfrigérant R-1216)	Hexafluorpropylen (R-1216)
+1859	Tétrafluorure de silicium	Siliciumtetrafluorid
+1860	Fluorure de vinyle stabilisé	Vinylfluorid, stabilisiert
+1862	Crotonate d’éthyle	Ethylcrotonat
+1863	Carburéacteur (carburant pour turbines d’aviation)	Flugturbinenkraftstoff
+1865	Nitrate de n-propyle	n-Propylnitrat
+1866	Résine en solution inflammable	Entzündbare Harzlösung
+1868	Décaborane	Decaboran
+1869	Magnésium ou alliages de magnésium	Magnesium oder Magnesiumlegierungen
+1870	Borohydrure de potassium	Kaliumborhydrid
+1871	Hydrure de titane	Titanhydrid
+1872	Dioxyde de plomb	Bleidioxid
+1873	Acide perchlorique concentré	Konzentrierte Perchlorsäure
+1884	Oxyde de baryum	Bariumoxid
+1885	Benzidine	Benzidin
+1886	Chlorure de benzylidène	Benzylidenchlorid
+1887	Bromochlorométhane	Bromchlormethan
+1888	Chloroforme	Chloroform
+1889	Bromure de cyanogène	Cyanbromid
+1891	Bromure d’éthyle	Ethylbromid
+1892	Éthyldichlorarsine	Ethyldichlorarsin
+1894	Hydroxyde de phénylmercure	Phenylquecksilber(II)-hydroxid
+1895	Nitrate de phénylmercure	Phenylquecksilber(II)-nitrat
+1897	Tétrachloréthylène	Tetrachlorethylen
+1898	Iodure d’acétyle	Acetyliodid
+1902	Phosphate acide de diisooctyle	Saures Diisooctylphosphat
+1903	Désinfectant liquide corrosif	Desinfektionsmittel, flüssig, ätzend, n.a.g.
+1905	Acide sélénique	Selensäure
+1906	Acide résiduaire de raffinage	Abfallschwefelsäure
+1907	Chaux sodée	Natronkalk
+1908	Chlorite en solution	Chloritlösung
+1910	Oxyde de calcium (chaux vive)	Calciumoxid
+1911	Diborane	Diboran
+1912	Mélange de chlorure de méthyle et de chlorure de méthylène	Gemisch aus Methylchlorid und Dichlormethan
+1913	Néon liquide réfrigéré	Flüssiges Neon, tiefgekühlt
+1914	Propionates de butyle	Butylpropionate
+1915	Cyclohexanone	Cyclohexanon
+1916	Éther bis(2-chloroéthylique)	2,2′-Dichlordiethylether
+1917	Acrylate d’éthyle stabilisé	Ethylacrylat, stabilisiert
+1918	Isopropylbenzène	Isopropylbenzol
+1919	Acrylate de méthyle stabilisé	Methylacrylat, stabilisiert
+1920	Nonanes	Nonane
+1921	Propylèneimine stabilisée	Propylenimin, stabilisiert
+1922	Pyrrolidine	Pyrrolidin
+1923	Dithionite de calcium (hydrosulfite de calcium)	Calciumdithionit (Calciumhydrosulfit)
+1928	Bromure de méthylmagnésium dans l’éther éthylique	Methylmagnesiumbromid in Ethylether
+1929	Dithionite de potassium (hydrosulfite de potassium)	Kaliumdithionit (Kaliumhydrosulfit)
+1931	Dithionite de zinc (hydrosulfite de zinc)	Zinkdithionit (Zinkhydrosulfit)
+1932	Déchets de zirconium	Zirkoniumabfall
+1935	Cyanure en solution	Cyanid in Lösung, n.a.g.
+1938	Acide bromoacétique en solution	Bromessigsäure in Lösung
+1939	Oxybromure de phosphore	Phosphoroxybromid
+1940	Acide thioglycolique	Thioglycolsäure
+1941	Dibromodifluorométhane	Dibromdifluormethan
+1942	Nitrate d’ammonium	Ammoniumnitrat
+1944	Allumettes de sûreté	Sicherheitsstreichhölzer
+1945	Allumettes-bougies	Wachsstreichhölzer
+1950	Aérosols sous pression	Spraydosen und andere Druckgaspackungen
+1951	Argon liquide réfrigéré	Flüssiges Argon, tiefgekühlt
+1952	Mélange de dioxyde de carbone à faible teneur en oxyde d’éthylène	Kohlendioxidgemisch mit geringem Ethylenoxidanteil
+1953	Gaz comprimé toxique et inflammable	Verdichtetes Gas, giftig, entzündbar, n.a.g.
+1954	Gaz comprimé inflammable	Verdichtetes Gas, entzündbar, n.a.g.
+1955	Gaz comprimé toxique	Verdichtetes Gas, giftig, n.a.g.
+1956	Gaz comprimé non précisé	Verdichtetes Gas, n.a.g.
+1957	Deutérium comprimé	Deuterium, verdichtet
+1958	1,2-dichloro-1,1,2,2-tétrafluoroéthane (gaz réfrigérant R-114)	1,2-Dichlor-1,1,2,2-tetrafluorethan (R-114)
+1959	1,1-difluoroéthylène (gaz réfrigérant R-1132a)	1,1-Difluorethylen (R-1132a)
+1961	Éthane liquide réfrigéré	Flüssiges Ethan, tiefgekühlt
+1962	Éthylène	Ethylen
+1963	Hélium liquide réfrigéré	Flüssiges Helium, tiefgekühlt
+1964	Mélange comprimé d’hydrocarbures gazeux	Verdichtetes Kohlenwasserstoffgasgemisch, n.a.g.
+1965	Mélange d’hydrocarbures liquéfiés, comme le GPL	Gemisch verflüssigter Kohlenwasserstoffe, etwa Autogas (LPG)
+1966	Hydrogène liquide réfrigéré	Flüssiger Wasserstoff, tiefgekühlt
+1967	Gaz insecticide toxique	Giftiges gasförmiges Insektenbekämpfungsmittel, n.a.g.
+1968	Gaz insecticide	Gasförmiges Insektenbekämpfungsmittel, n.a.g.
+1969	Isobutane	Isobutan
+1970	Krypton liquide réfrigéré	Flüssiges Krypton, tiefgekühlt
+1971	Méthane ou gaz naturel comprimé	Verdichtetes Methan oder Erdgas (CNG)
+1972	Méthane ou gaz naturel liquéfié (GNL)	Verflüssigtes Methan oder Erdgas (LNG)
+1973	Mélange de gaz réfrigérants R-502	Gemisch aus Chlordifluormethan und Chlorpentafluorethan
+1974	Bromochlorodifluorométhane (gaz réfrigérant R-12B1)	Bromchlordifluormethan (R-12B1)
+1975	Mélange de monoxyde d’azote et de tétroxyde de diazote	Gemisch aus Stickstoffmonoxid und Distickstofftetroxid
+1976	Octafluorocyclobutane (gaz réfrigérant R-C318)	Octafluorcyclobutan (R-C318)
+1977	Azote liquide réfrigéré	Flüssiger Stickstoff, tiefgekühlt
+1978	Propane	Propan
+1982	Tétrafluorométhane (gaz réfrigérant R-14)	Tetrafluormethan (R-14)
+1983	1-chloro-2,2,2-trifluoroéthane (gaz réfrigérant R-133a)	1-Chlor-2,2,2-trifluorethan (R-133a)
+1984	Trifluorométhane (gaz réfrigérant R-23)	Trifluormethan (R-23)
+1986	Alcools inflammables et toxiques	Alkohole, entzündbar, giftig, n.a.g.
+1987	Alcools non précisés	Nicht näher bezeichnete Alkohole
+1988	Aldéhydes inflammables et toxiques	Aldehyde, entzündbar, giftig, n.a.g.
+1989	Aldéhydes inflammables non précisés	Nicht näher bezeichnete entzündbare Aldehyde
+1990	Benzaldéhyde	Benzaldehyd
+1991	Chloroprène stabilisé	Chloropren, stabilisiert
+1992	Liquide inflammable et toxique	Entzündbare, giftige Flüssigkeit
+1993	Liquide inflammable non précisé	Nicht näher bezeichnete entzündbare Flüssigkeit
+1994	Pentacarbonyle de fer	Eisenpentacarbonyl
+1999	Goudrons liquides ou liants routiers apparentés	Flüssige Teere, Straßenöle oder Verschnittbitumen
+2000	Celluloïd	Zelluloid
+2001	Naphténates de cobalt en poudre	Cobaltnaphthenatpulver
+2002	Déchets de celluloïd	Zelluloidabfälle
+2004	Diamidure de magnésium	Magnesiumdiamid
+2006	Plastiques auto-échauffants à base de nitrocellulose	Selbsterhitzungsfähige Kunststoffe auf Nitrocellulosebasis, n.a.g.
+2008	Poudre de zirconium sèche	Zirkoniumpulver, trocken
+2009	Zirconium sec en feuilles, rubans ou fils	Trockenes Zirkonium in Blechen, Streifen oder Drahtrollen
+2010	Hydrure de magnésium	Magnesiumhydrid
+2011	Phosphure de magnésium	Magnesiumphosphid
+2012	Phosphure de potassium	Kaliumphosphid
+2013	Phosphure de strontium	Strontiumphosphid
+2014	Peroxyde d’hydrogène en solution de 20 à 60 %	Wasserstoffperoxidlösung mit 20 bis 60 %
+2015	Peroxyde d’hydrogène stabilisé à plus de 60 %	Stabilisiertes Wasserstoffperoxid über 60 %
+2016	Munitions toxiques non explosives	Giftige, nicht explosive Munition
+2017	Munitions lacrymogènes non explosives	Nicht explosive Tränengasmunition
+2018	Chloroanilines solides	Chloraniline, fest
+2019	Chloroanilines liquides	Chloraniline, flüssig
+2020	Chlorophénols solides toxiques	Giftige Chlorphenole, fest
+2021	Chlorophénols liquides toxiques	Giftige Chlorphenole, flüssig
+2022	Acide crésylique	Cresylsäure
+2023	Épichlorhydrine	Epichlorhydrin
+2024	Composé liquide de mercure	Quecksilberverbindung, flüssig, n.a.g.
+2025	Composé solide de mercure	Quecksilberverbindung, fest, n.a.g.
+2026	Composé phénylmercurique	Phenylquecksilberverbindung, n.a.g.
+2027	Arsénite de sodium solide	Natriumarsenit, fest
+2028	Bombes fumigènes non explosives	Nicht explosive Rauch- oder Nebelbomben
+2029	Hydrazine anhydre	Hydrazin, wasserfrei
+2030	Hydrazine en solution aqueuse concentrée	Hydrazin in wässriger Lösung
+2031	Acide nitrique, sauf l’acide nitrique fumant rouge	Salpetersäure, außer rot rauchender Salpetersäure
+2032	Acide nitrique fumant rouge	Rot rauchende Salpetersäure
+2033	Monoxyde de potassium	Kaliummonoxid
+2034	Mélange comprimé d’hydrogène et de méthane	Verdichtetes Gemisch aus Wasserstoff und Methan
+2035	1,1,1-trifluoroéthane (gaz réfrigérant R-143a)	1,1,1-Trifluorethan (R-143a)
+2036	Xénon	Xenon
+2037	Petites cartouches de gaz	Kleine Gaspatronen
+2038	Dinitrotoluènes liquides	Dinitrotoluole, flüssig
+2044	2,2-diméthylpropane	2,2-Dimethylpropan
+2045	Isobutyraldéhyde (aldéhyde isobutyrique)	Isobutyraldehyd (Isobutylaldehyd)
+2046	Cymènes	Cymene
+2047	Dichloropropènes	Dichlorpropene
+2048	Dicyclopentadiène	Dicyclopentadien
+2049	Diéthylbenzène	Diethylbenzol
+2050	Isomères du diisobutylène	Diisobutylen, isomere Verbindungen
+2051	2-diméthylaminoéthanol	2-Dimethylaminoethanol
+2052	Dipentène	Dipenten
+2053	4-méthylpentan-2-ol	Methylisobutylcarbinol
+2054	Morpholine	Morpholin
+2055	Styrène monomère stabilisé	Styrol als Monomer, stabilisiert
+2056	Tétrahydrofurane	Tetrahydrofuran
+2057	Tripropylène	Tripropylen
+2058	Valéraldéhyde	Valeraldehyd
+2059	Nitrocellulose en solution inflammable	Entzündbare Nitrocelluloselösung
+2067	Engrais au nitrate d’ammonium	Ammoniumnitrathaltiges Düngemittel
+2071	Engrais à base de nitrate d’ammonium	Ammoniumnitrathaltiges Düngemittel
+2073	Ammoniac en solution aqueuse concentrée	Ammoniaklösung, über 35 % bis 50 %
+2074	Acrylamide solide	Acrylamid, fest
+2075	Chloral anhydre stabilisé	Chloral, wasserfrei, stabilisiert
+2076	Crésols liquides	Kresole, flüssig
+2077	alpha-naphtylamine	α-Naphthylamin
+2078	Diisocyanate de toluène	Toluoldiisocyanat
+2079	Diéthylènetriamine	Diethylentriamin
+2186	Chlorure d’hydrogène liquide réfrigéré	Flüssiger Chlorwasserstoff, tiefgekühlt
+2187	Dioxyde de carbone liquide réfrigéré	Flüssiges Kohlendioxid, tiefgekühlt
+2188	Arsine	Arsenwasserstoff (Arsin)
+2189	Dichlorosilane	Dichlorsilan
+2190	Difluorure d’oxygène comprimé	Sauerstoffdifluorid, verdichtet
+2191	Fluorure de sulfuryle	Sulfurylfluorid
+2192	Germane	Germaniumwasserstoff (German)
+2193	Hexafluoroéthane (gaz réfrigérant R-116)	Hexafluorethan (R-116)
+2194	Hexafluorure de sélénium	Selenhexafluorid
+2195	Hexafluorure de tellure	Tellurhexafluorid
+2196	Hexafluorure de tungstène	Wolframhexafluorid
+2197	Iodure d’hydrogène anhydre	Iodwasserstoff, wasserfrei
+2198	Pentafluorure de phosphore	Phosphorpentafluorid
+2199	Phosphine	Phosphorwasserstoff (Phosphin)
+2200	Propadiène stabilisé	Propadien, stabilisiert
+2201	Protoxyde d’azote liquide réfrigéré	Flüssiges Lachgas, tiefgekühlt
+2202	Séléniure d’hydrogène anhydre	Selenwasserstoff, wasserfrei
+2203	Silane	Siliciumwasserstoff (Silan)
+2204	Sulfure de carbonyle	Carbonylsulfid
+2205	Adiponitrile	Adiponitril
+2206	Isocyanates toxiques, purs ou en solution	Giftige Isocyanate oder Isocyanatlösung, n.a.g.
+2208	Hypochlorite de calcium en mélange sec	Trockenes Calciumhypochloritgemisch
+2209	Formaldéhyde en solution	Formaldehydlösung
+2210	Manèbe ou préparations à base de manèbe	Maneb oder Manebzubereitungen
+2211	Polymères expansibles en granulés	Schäumbare Polymerkügelchen
+2212	Amiante amphibole	Amphibolasbest
+2213	Paraformaldéhyde	Paraformaldehyd
+2214	Anhydride phtalique	Phthalsäureanhydrid
+2215	Anhydride maléique, solide ou fondu	Maleinsäureanhydrid, auch geschmolzen
+2216	Farine ou déchets de poisson stabilisés	Fischmehl oder Fischabfälle, stabilisiert
+2217	Tourteaux de graines à faible teneur en huile	Ölsaatkuchen
+2218	Acide acrylique stabilisé	Acrylsäure, stabilisiert
+2219	Éther allylglycidique	Allylglycidylether
+2222	Anisole	Anisol
+2224	Benzonitrile	Benzonitril
+2225	Chlorure de benzènesulfonyle	Benzolsulfonylchlorid
+2226	Chlorure de benzylidyne	Benzotrichlorid
+2227	Méthacrylate de n-butyle stabilisé	n-Butylmethacrylat, stabilisiert
+2232	2-chloroéthanal	2-Chlorethanal
+2233	Chloroanisidines	Chloranisidine
+2234	Fluorures de chlorobenzylidyne	Chlorbenzotrifluoride
+2235	Chlorures de chlorobenzyle liquides	Chlorbenzylchloride, flüssig
+2236	Isocyanate de 3-chloro-4-méthylphényle liquide	3-Chlor-4-methylphenylisocyanat, flüssig
+2237	Chloronitroanilines	Chlornitroaniline
+2238	Chlorotoluènes	Chlortoluole
+2239	Chlorotoluidines solides	Chlortoluidine, fest
+2240	Acide sulfochromique	Chromschwefelsäure
+2241	Cycloheptane	Cycloheptan
+2242	Cycloheptène	Cyclohepten
+2243	Acétate de cyclohexyle	Cyclohexylacetat
+2244	Cyclopentanol	Cyclopentanol
+2245	Cyclopentanone	Cyclopentanon
+2246	Cyclopentène	Cyclopenten
+2247	n-décane	n-Decan
+2248	Di-n-butylamine	Di-n-butylamin
+2249	Éther dichlorodiméthylique symétrique	Dichlordimethylether, symmetrisch
+2250	Isocyanates de dichlorophényle	Dichlorphenylisocyanate
+2251	Norbornadiène stabilisé	Bicyclo[2.2.1]hepta-2,5-dien, stabilisiert
+2252	1,2-diméthoxyéthane	1,2-Dimethoxyethan
+2253	N,N-diméthylaniline	N,N-Dimethylanilin
+2254	Allumettes-tisons	Sturmstreichhölzer
+2256	Cyclohexène	Cyclohexen
+2257	Potassium métallique	Kalium
+2258	Propane-1,2-diamine	1,2-Propylendiamin
+2259	Triéthylènetétramine	Triethylentetramin
+2260	Tripropylamine	Tripropylamin
+2261	Xylénols solides	Xylenole, fest
+2262	Chlorure de diméthylcarbamoyle	N,N-Dimethylcarbamoylchlorid
+2263	Diméthylcyclohexanes	Dimethylcyclohexane
+2264	N,N-diméthylcyclohexylamine	N,N-Dimethylcyclohexylamin
+2265	N,N-diméthylformamide	N,N-Dimethylformamid
+2266	N,N-diméthylpropylamine	Dimethyl-n-propylamin
+2267	Chlorure de diméthylthiophosphoryle	Dimethylthiophosphorylchlorid
+2269	3,3′-iminodipropylamine	3,3′-Iminobispropylamin
+2270	Éthylamine en solution aqueuse	Ethylamin in wässriger Lösung
+2271	Éthylamylcétone	Ethylamylketon
+2272	N-éthylaniline	N-Ethylanilin
+2273	2-éthylaniline	2-Ethylanilin
+2274	N-éthyl-N-benzylaniline	N-Ethyl-N-benzylanilin
+2275	2-éthylbutanol	2-Ethylbutanol
+2276	2-éthylhexylamine	2-Ethylhexylamin
+2277	Méthacrylate d’éthyle stabilisé	Ethylmethacrylat, stabilisiert
+2278	n-heptène	n-Hepten
+2279	Hexachlorobutadiène	Hexachlorbutadien
+2280	Hexaméthylènediamine solide	Hexamethylendiamin, fest
+2281	Diisocyanate d’hexaméthylène	Hexamethylendiisocyanat
+2282	Hexanols	Hexanole
+2283	Méthacrylate d’isobutyle stabilisé	Isobutylmethacrylat, stabilisiert
+2284	Isobutyronitrile	Isobutyronitril
+2285	Fluorures d’isocyanatobenzylidyne	Isocyanatobenzotrifluoride
+2286	Pentaméthylheptane	Pentamethylheptan
+2287	Isoheptènes	Isoheptene
+2288	Isohexènes	Isohexene
+2289	Isophoronediamine	Isophorondiamin
+2290	Diisocyanate d’isophorone	Isophorondiisocyanat
+2291	Composé soluble du plomb	Bleiverbindung, löslich, n.a.g.
+2293	4-méthoxy-4-méthylpentan-2-one	4-Methoxy-4-methylpentan-2-on
+2294	N-méthylaniline	N-Methylanilin
+2295	Chloroacétate de méthyle	Methylchloracetat
+2296	Méthylcyclohexane	Methylcyclohexan
+2297	Méthylcyclohexanone	Methylcyclohexanon
+2298	Méthylcyclopentane	Methylcyclopentan
+2299	Dichloroacétate de méthyle	Methyldichloracetat
+2300	2-méthyl-5-éthylpyridine	2-Methyl-5-ethylpyridin
+2301	2-méthylfurane	2-Methylfuran
+2302	5-méthylhexan-2-one	5-Methylhexan-2-on
+2303	Isopropénylbenzène	Isopropenylbenzol
+2304	Naphtalène fondu	Naphthalin, geschmolzen
+2305	Acide nitrobenzènesulfonique	Nitrobenzolsulfonsäure
+2306	Fluorures de nitrobenzylidyne liquides	Nitrobenzotrifluoride, flüssig
+2307	Fluorure de 3-nitro-4-chlorobenzylidyne	3-Nitro-4-chlorbenzotrifluorid
+2308	Hydrogénosulfate de nitrosyle liquide	Nitrosylschwefelsäure, flüssig
+2309	Octadiènes	Octadiene
+2310	Pentane-2,4-dione	Pentan-2,4-dion
+2311	Phénétidines	Phenetidine
+2312	Phénol fondu	Phenol, geschmolzen
+2313	Picolines	Picoline
+2315	Polychlorobiphényles liquides	Polychlorierte Biphenyle, flüssig
+2316	Cuprocyanure de sodium solide	Natriumkupfer(I)-cyanid, fest
+2317	Cuprocyanure de sodium en solution	Natriumkupfer(I)-cyanid in Lösung
+2318	Hydrogénosulfure de sodium	Natriumhydrogensulfid
+2319	Hydrocarbures terpéniques	Terpenkohlenwasserstoffe, n.a.g.
+2320	Tétraéthylènepentamine	Tetraethylenpentamin
+2321	Trichlorobenzènes liquides	Trichlorbenzole, flüssig
+2322	Trichlorobutène	Trichlorbuten
+2323	Phosphite de triéthyle	Triethylphosphit
+2324	Triisobutylène	Triisobutylen
+2325	1,3,5-triméthylbenzène	1,3,5-Trimethylbenzol
+2326	Triméthylcyclohexylamine	Trimethylcyclohexylamin
+2327	Triméthylhexaméthylènediamines	Trimethylhexamethylendiamine
+2328	Diisocyanate de triméthylhexaméthylène	Trimethylhexamethylendiisocyanat
+2329	Phosphite de triméthyle	Trimethylphosphit
+2330	Undécane	Undecan
+2331	Chlorure de zinc anhydre	Zinkchlorid, wasserfrei
+2332	Acétaldoxime	Acetaldehydoxim
+2333	Acétate d’allyle	Allylacetat
+2334	Allylamine	Allylamin
+2335	Éther allyléthylique	Allylethylether
+2336	Formiate d’allyle	Allylformiat
+2337	Mercaptan phénylique	Phenylmercaptan
+2338	Fluorure de benzylidyne	Benzotrifluorid
+2339	2-bromobutane	2-Brombutan
+2340	Éther de 2-bromoéthyle et d’éthyle	2-Bromethylethylether
+2341	1-bromo-3-méthylbutane	1-Brom-3-methylbutan
+2342	Bromométhylpropanes	Brommethylpropane
+2343	2-bromopentane	2-Brompentan
+2344	Bromopropanes	Brompropane
+2345	3-bromopropyne	3-Brompropin
+2346	Butanedione	Butandion
+2347	Mercaptan butylique	Butylmercaptan
+2348	Acrylates de butyle stabilisés	Stabilisierte Butylacrylate
+2350	Éther butylméthylique	Butylmethylether
+2351	Nitrites de butyle	Butylnitrite
+2352	Éther butylvinylique stabilisé	Butylvinylether, stabilisiert
+2353	Chlorure de butyryle	Butyrylchlorid
+2354	Éther chlorométhyléthylique	Chlormethylethylether
+2356	2-chloropropane	2-Chlorpropan
+2357	Cyclohexylamine	Cyclohexylamin
+2358	Cyclooctatétraène	Cyclooctatetraen
+2359	Diallylamine	Diallylamin
+2360	Éther diallylique	Diallylether
+2361	Diisobutylamine	Diisobutylamin
+2362	1,1-dichloroéthane	1,1-Dichlorethan
+2363	Mercaptan éthylique	Ethylmercaptan
+2364	n-propylbenzène	n-Propylbenzol
+2366	Carbonate de diéthyle	Diethylcarbonat
+2367	alpha-méthylvaléraldéhyde	α-Methylvaleraldehyd
+2368	alpha-pinène	α-Pinen
+2370	Hex-1-ène	Hex-1-en
+2371	Isopentènes	Isopentene
+2372	1,2-bis(diméthylamino)éthane	1,2-Bis(dimethylamino)ethan
+2373	Diéthoxyméthane	Diethoxymethan
+2374	3,3-diéthoxypropène	3,3-Diethoxypropen
+2375	Sulfure de diéthyle	Diethylsulfid
+2376	2,3-dihydropyrane	2,3-Dihydropyran
+2377	1,1-diméthoxyéthane	1,1-Dimethoxyethan
+2378	2-diméthylaminoacétonitrile	2-Dimethylaminoacetonitril
+2379	1,3-diméthylbutylamine	1,3-Dimethylbutylamin
+2380	Diméthyldiéthoxysilane	Dimethyldiethoxysilan
+2381	Disulfure de diméthyle	Dimethyldisulfid
+2382	Diméthylhydrazine symétrique	Dimethylhydrazin, symmetrisch
+2383	Dipropylamine	Dipropylamin
+2384	Éther di-n-propylique	Di-n-propylether
+2385	Isobutyrate d’éthyle	Ethylisobutyrat
+2386	1-éthylpipéridine	1-Ethylpiperidin
+2387	Fluorobenzène	Fluorbenzol
+2388	Fluorotoluènes	Fluortoluole
+2389	Furane	Furan
+2390	2-iodobutane	2-Iodbutan
+2391	Iodométhylpropanes	Iodmethylpropane
+2392	Iodopropanes	Iodpropane
+2393	Formiate d’isobutyle	Isobutylformiat
+2394	Propionate d’isobutyle	Isobutylpropionat
+2395	Chlorure d’isobutyryle	Isobutyrylchlorid
+2396	Méthylacroléine stabilisée	Methacrylaldehyd, stabilisiert
+2397	3-méthylbutan-2-one	3-Methylbutan-2-on
+2398	Éther méthyl tert-butylique	Methyl-tert-butylether
+2399	1-méthylpipéridine	1-Methylpiperidin
+2400	Isovalérate de méthyle	Methylisovalerat
+2401	Pipéridine	Piperidin
+2402	Propanethiols	Propanthiole
+2403	Acétate d’isopropényle	Isopropenylacetat
+2404	Propionitrile	Propionitril
+2405	Butyrate d’isopropyle	Isopropylbutyrat
+2406	Isobutyrate d’isopropyle	Isopropylisobutyrat
+2407	Chloroformiate d’isopropyle	Isopropylchlorformiat
+2409	Propionate d’isopropyle	Isopropylpropionat
+2410	1,2,3,6-tétrahydropyridine	1,2,3,6-Tetrahydropyridin
+2411	Butyronitrile	Butyronitril
+2412	Tétrahydrothiophène	Tetrahydrothiophen
+2413	Orthotitanate de tétrapropyle	Tetrapropylorthotitanat
+2414	Thiophène	Thiophen
+2416	Borate de triméthyle	Trimethylborat
+2417	Fluorure de carbonyle	Carbonylfluorid
+2418	Tétrafluorure de soufre	Schwefeltetrafluorid
+2419	Bromotrifluoroéthylène	Bromtrifluorethylen
+2420	Hexafluoroacétone	Hexafluoraceton
+2421	Trioxyde de diazote	Distickstofftrioxid
+2422	Octafluorobut-2-ène (gaz réfrigérant R-1318)	Octafluorbut-2-en (R-1318)
+2424	Octafluoropropane (gaz réfrigérant R-218)	Octafluorpropan (R-218)
+2426	Nitrate d’ammonium en solution chaude concentrée	Ammoniumnitrat, flüssig
+2427	Chlorate de potassium en solution aqueuse	Kaliumchlorat in wässriger Lösung
+2428	Chlorate de sodium en solution aqueuse	Natriumchlorat in wässriger Lösung
+2429	Chlorate de calcium en solution aqueuse	Calciumchlorat in wässriger Lösung
+2430	Alkylphénols solides	Alkylphenole, fest, n.a.g.
+2431	Anisidines	Anisidine
+2432	N,N-diéthylaniline	N,N-Diethylanilin
+2433	Chloronitrotoluènes liquides	Chlornitrotoluole, flüssig
+2434	Dibenzyldichlorosilane	Dibenzyldichlorsilan
+2435	Éthylphényldichlorosilane	Ethylphenyldichlorsilan
+2436	Acide thioacétique	Thioessigsäure
+2437	Méthylphényldichlorosilane	Methylphenyldichlorsilan
+2438	Chlorure de triméthylacétyle	Trimethylacetylchlorid
+2439	Bifluorure de sodium	Natriumhydrogendifluorid
+2440	Chlorure d’étain(IV) pentahydraté	Zinntetrachloridpentahydrat
+2441	Trichlorure de titane pyrophorique, pur ou en mélange	Pyrophores Titantrichlorid oder pyrophores Titantrichloridgemisch
+2442	Chlorure de trichloroacétyle	Trichloracetylchlorid
+2443	Oxytrichlorure de vanadium	Vanadiumoxytrichlorid
+2444	Tétrachlorure de vanadium	Vanadiumtetrachlorid
+2446	Nitrocrésols solides	Nitrokresole, fest
+2447	Phosphore blanc fondu	Weißer Phosphor, geschmolzen
+2448	Soufre fondu	Schwefel, geschmolzen
+2451	Trifluorure d’azote	Stickstofftrifluorid
+2452	Éthylacétylène stabilisé	Ethylacetylen, stabilisiert
+2453	Fluorure d’éthyle (gaz réfrigérant R-161)	Ethylfluorid (R-161)
+2454	Fluorure de méthyle (gaz réfrigérant R-41)	Methylfluorid (R-41)
+2455	Nitrite de méthyle	Methylnitrit
+2456	2-chloropropène	2-Chlorpropen
+2457	2,3-diméthylbutane	2,3-Dimethylbutan
+2458	Hexadiènes	Hexadiene
+2459	2-méthylbut-1-ène	2-Methylbut-1-en
+2460	2-méthylbut-2-ène	2-Methylbut-2-en
+2461	Méthylpentadiènes	Methylpentadiene
+2463	Hydrure d’aluminium	Aluminiumhydrid
+2464	Nitrate de béryllium	Berylliumnitrat
+2465	Acide dichloroisocyanurique sec ou ses sels	Trockene Dichlorisocyanursäure oder ihre Salze
+2466	Superoxyde de potassium	Kaliumsuperoxid
+2468	Acide trichloroisocyanurique sec	Trichlorisocyanursäure, trocken
+2469	Bromate de zinc	Zinkbromat
+2470	Phénylacétonitrile liquide	Phenylacetonitril, flüssig
+2471	Tétroxyde d’osmium	Osmiumtetroxid
+2473	Arsanilate de sodium	Natriumarsanilat
+2474	Thiophosgène	Thiophosgen
+2475	Trichlorure de vanadium	Vanadiumtrichlorid
+2477	Isothiocyanate de méthyle	Methylisothiocyanat
+2478	Isocyanates inflammables et toxiques	Entzündbare, giftige Isocyanate oder Isocyanatlösung, n.a.g.
+2480	Isocyanate de méthyle	Methylisocyanat
+2481	Isocyanate d’éthyle	Ethylisocyanat
+2482	Isocyanate de n-propyle	n-Propylisocyanat
+2483	Isocyanate d’isopropyle	Isopropylisocyanat
+2484	Isocyanate de tert-butyle	tert-Butylisocyanat
+2485	Isocyanate de n-butyle	n-Butylisocyanat
+2486	Isocyanate d’isobutyle	Isobutylisocyanat
+2487	Isocyanate de phényle	Phenylisocyanat
+2488	Isocyanate de cyclohexyle	Cyclohexylisocyanat
+2490	Éther dichloroisopropylique	Dichlorisopropylether
+2491	Éthanolamine pure ou en solution	Ethanolamin oder Ethanolaminlösung
+2493	Hexaméthylèneimine	Hexamethylenimin
+2495	Pentafluorure d’iode	Iodpentafluorid
+2496	Anhydride propionique	Propionsäureanhydrid
+2498	1,2,3,6-tétrahydrobenzaldéhyde	1,2,3,6-Tetrahydrobenzaldehyd
+2501	Oxyde de tris(1-aziridinyl)phosphine en solution	Tris(1-aziridinyl)phosphinoxid in Lösung
+2502	Chlorure de valéryle	Valerylchlorid
+2503	Tétrachlorure de zirconium	Zirkoniumtetrachlorid
+2504	Tétrabromoéthane	Tetrabromethan
+2505	Fluorure d’ammonium	Ammoniumfluorid
+2506	Hydrogénosulfate d’ammonium	Ammoniumhydrogensulfat
+2507	Acide chloroplatinique solide	Hexachlorplatinsäure, fest
+2508	Pentachlorure de molybdène	Molybdänpentachlorid
+2509	Hydrogénosulfate de potassium	Kaliumhydrogensulfat
+2511	Acide 2-chloropropionique	α-Chlorpropionsäure
+2512	Aminophénols	Aminophenole
+2513	Bromure de bromoacétyle	Bromacetylbromid
+2514	Bromobenzène	Brombenzol
+2515	Bromoforme	Bromoform
+2516	Tétrabromure de carbone	Tetrabromkohlenstoff
+2517	1-chloro-1,1-difluoroéthane (gaz réfrigérant R-142b)	1-Chlor-1,1-difluorethan (R-142b)
+2518	Cyclododéca-1,5,9-triène	1,5,9-Cyclododecatrien
+2520	Cyclooctadiènes	Cyclooctadiene
+2521	Dicétène stabilisé	Diketen, stabilisiert
+2522	Méthacrylate de 2-diméthylaminoéthyle stabilisé	2-Dimethylaminoethylmethacrylat, stabilisiert
+2524	Orthoformiate d’éthyle	Ethylorthoformiat
+2525	Oxalate d’éthyle	Ethyloxalat
+2526	Furfurylamine	Furfurylamin
+2527	Acrylate d’isobutyle stabilisé	Isobutylacrylat, stabilisiert
+2528	Isobutyrate d’isobutyle	Isobutylisobutyrat
+2529	Acide isobutyrique	Isobuttersäure
+2531	Acide méthacrylique stabilisé	Methacrylsäure, stabilisiert
+2533	Trichloroacétate de méthyle	Methyltrichloracetat
+2534	Méthylchlorosilane	Methylchlorsilan
+2535	4-méthylmorpholine	4-Methylmorpholin (N-Methylmorpholin)
+2536	Méthyltétrahydrofurane	Methyltetrahydrofuran
+2538	Nitronaphtalène	Nitronaphthalin
+2541	Terpinolène	Terpinolen
+2542	Tributylamine	Tributylamin
+2545	Poudre d’hafnium sèche	Hafniumpulver, trocken
+2546	Poudre de titane sèche	Titanpulver, trocken
+2547	Superoxyde de sodium	Natriumsuperoxid
+2548	Pentafluorure de chlore	Chlorpentafluorid
+2552	Hydrate d’hexafluoroacétone liquide	Hexafluoracetonhydrat, flüssig
+2554	Chlorure de méthylallyle	Methylallylchlorid
+2555	Nitrocellulose humidifiée à l’eau	Nitrocellulose mit Wasser
+2556	Nitrocellulose humidifiée à l’alcool	Nitrocellulose mit Alkohol
+2557	Nitrocellulose en mélange	Nitrocellulosegemisch
+2558	Épibromhydrine	Epibromhydrin
+2560	2-méthylpentan-2-ol	2-Methylpentan-2-ol
+2561	3-méthylbut-1-ène	3-Methylbut-1-en
+2564	Acide trichloroacétique en solution	Trichloressigsäure in Lösung
+2565	Dicyclohexylamine	Dicyclohexylamin
+2567	Pentachlorophénate de sodium	Natriumpentachlorphenolat
+2570	Composé du cadmium	Cadmiumverbindung
+2571	Acides alkylsulfuriques	Alkylschwefelsäuren
+2572	Phénylhydrazine	Phenylhydrazin
+2573	Chlorate de thallium	Thalliumchlorat
+2574	Phosphate de tricrésyle	Tricresylphosphat
+2576	Oxybromure de phosphore fondu	Phosphoroxybromid, geschmolzen
+2577	Chlorure de phénylacétyle	Phenylacetylchlorid
+2578	Trioxyde de phosphore	Phosphortrioxid
+2579	Pipérazine	Piperazin
+2580	Bromure d’aluminium en solution	Aluminiumbromid in Lösung
+2581	Chlorure d’aluminium en solution	Aluminiumchloridlösung
+2582	Chlorure ferrique en solution	Eisen(III)-chloridlösung
+2583	Acides alkylsulfoniques ou arylsulfoniques solides avec plus de 5 % d’acide sulfurique libre	Feste Alkyl- oder Arylsulfonsäuren mit über 5 % freier Schwefelsäure
+2584	Acides alkylsulfoniques ou arylsulfoniques liquides avec plus de 5 % d’acide sulfurique libre	Flüssige Alkyl- oder Arylsulfonsäuren mit über 5 % freier Schwefelsäure
+2585	Acides alkylsulfoniques ou arylsulfoniques solides avec au plus 5 % d’acide sulfurique libre	Feste Alkyl- oder Arylsulfonsäuren mit bis zu 5 % freier Schwefelsäure
+2586	Acides alkylsulfoniques ou arylsulfoniques liquides avec au plus 5 % d’acide sulfurique libre	Flüssige Alkyl- oder Arylsulfonsäuren mit bis zu 5 % freier Schwefelsäure
+2587	Benzoquinone	Benzochinon
+2588	Pesticide solide toxique	Pestizid, fest, giftig, n.a.g.
+2589	Chloroacétate de vinyle	Vinylchloracetat
+2590	Amiante chrysotile	Chrysotilasbest (Weißasbest)
+2591	Xénon liquide réfrigéré	Flüssiges Xenon, tiefgekühlt
+2599	Mélange de gaz réfrigérants R-503	Azeotropes Gemisch aus Chlortrifluormethan und Trifluormethan
+2601	Cyclobutane	Cyclobutan
+2602	Mélange de gaz réfrigérants R-500	Azeotropes Gemisch aus Dichlordifluormethan und 1,1-Difluorethan
+2603	Cycloheptatriène	Cycloheptatrien
+2604	Éthérate diéthylique de trifluorure de bore	Bortrifluoriddiethyletherat
+2605	Isocyanate de méthoxyméthyle	Methoxymethylisocyanat
+2606	Orthosilicate de méthyle	Methylorthosilicat
+2607	Dimère d’acroléine stabilisé	Acroleindimer, stabilisiert
+2608	Nitropropanes	Nitropropane
+2609	Borate de triallyle	Triallylborat
+2610	Triallylamine	Triallylamin
+2611	Chlorhydrine de propylène	1-Chlorpropan-2-ol
+2612	Éther méthylpropylique	Methylpropylether
+2614	Alcool méthallylique	Methylallylalkohol
+2615	Éther éthylpropylique	Ethylpropylether
+2616	Borate de triisopropyle	Triisopropylborat
+2617	Méthylcyclohexanols inflammables	Entzündbare Methylcyclohexanole
+2618	Vinyltoluènes stabilisés	Vinyltoluole, stabilisiert
+2619	Benzyldiméthylamine	Benzyldimethylamin
+2620	Butyrates d’amyle	Amylbutyrate
+2621	Acétylméthylcarbinol	Acetylmethylcarbinol
+2622	Glycidaldéhyde	Glycidaldehyd
+2623	Allume-feux solides	Feueranzünder, fest
+2624	Siliciure de magnésium	Magnesiumsilicid
+2626	Acide chlorique en solution aqueuse	Chlorsäure in wässriger Lösung
+2627	Nitrites inorganiques	Anorganische Nitrite, n.a.g.
+2628	Fluoroacétate de potassium	Kaliumfluoracetat
+2629	Fluoroacétate de sodium	Natriumfluoracetat
+2630	Séléniates ou sélénites	Selenate oder Selenite
+2642	Acide fluoroacétique	Fluoressigsäure
+2643	Bromoacétate de méthyle	Methylbromacetat
+2644	Iodure de méthyle	Methyliodid
+2645	Bromure de phénacyle	Phenacylbromid
+2646	Hexachlorocyclopentadiène	Hexachlorcyclopentadien
+2647	Malononitrile	Malononitril
+2648	1,2-dibromobutan-3-one	1,2-Dibrombutan-3-on
+2649	1,3-dichloroacétone	1,3-Dichloraceton
+2650	1,1-dichloro-1-nitroéthane	1,1-Dichlor-1-nitroethan
+2651	4,4′-diaminodiphénylméthane	4,4′-Diaminodiphenylmethan
+2653	Iodure de benzyle	Benzyliodid
+2655	Fluorosilicate de potassium	Kaliumfluorosilicat
+2656	Quinoléine	Chinolin
+2657	Disulfure de sélénium	Selendisulfid
+2659	Chloroacétate de sodium	Natriumchloracetat
+2660	Mononitrotoluidines	Mononitrotoluidine
+2661	Hexachloroacétone	Hexachloraceton
+2664	Dibromométhane	Dibrommethan
+2667	Butyltoluènes	Butyltoluole
+2668	Chloroacétonitrile	Chloracetonitril
+2669	Chlorocrésols en solution	Chlorkresole in Lösung
+2670	Chlorure cyanurique	Cyanurchlorid
+2671	Aminopyridines	Aminopyridine
+2672	Ammoniaque (ammoniac en solution aqueuse)	Ammoniaklösung, über 10 % bis 35 %
+2673	2-amino-4-chlorophénol	2-Amino-4-chlorphenol
+2674	Fluorosilicate de sodium	Natriumfluorosilicat
+2676	Stibine	Antimonwasserstoff (Stibin)
+2677	Hydroxyde de rubidium en solution	Rubidiumhydroxidlösung
+2678	Hydroxyde de rubidium	Rubidiumhydroxid
+2679	Hydroxyde de lithium en solution	Lithiumhydroxidlösung
+2680	Hydroxyde de lithium	Lithiumhydroxid
+2681	Hydroxyde de césium en solution	Cäsiumhydroxidlösung
+2682	Hydroxyde de césium	Cäsiumhydroxid
+2683	Sulfure d’ammonium en solution	Ammoniumsulfid in Lösung
+2684	3-diéthylaminopropylamine	3-Diethylaminopropylamin
+2685	N,N-diéthyléthylènediamine	N,N-Diethylethylendiamin
+2686	2-diéthylaminoéthanol	2-Diethylaminoethanol
+2687	Nitrite de dicyclohexylammonium	Dicyclohexylammoniumnitrit
+2688	1-bromo-3-chloropropane	1-Brom-3-chlorpropan
+2689	alpha-monochlorhydrine du glycérol	Glycerol-α-monochlorhydrin
+2690	1-butylimidazole	N-n-Butylimidazol
+2691	Pentabromure de phosphore	Phosphorpentabromid
+2692	Tribromure de bore	Bortribromid
+2693	Hydrogénosulfites en solution aqueuse	Hydrogensulfite in wässriger Lösung, n.a.g.
+2698	Anhydrides tétrahydrophtaliques	Tetrahydrophthalsäureanhydride
+2699	Acide trifluoroacétique	Trifluoressigsäure
+2705	Pentol-1	1-Pentol
+2707	Diméthyldioxanes	Dimethyldioxane
+2709	Butylbenzènes	Butylbenzole
+2710	Dipropylcétone	Dipropylketon
+2713	Acridine	Acridin
+2714	Résinate de zinc	Zinkresinat
+2715	Résinate d’aluminium	Aluminiumresinat
+2716	But-2-yne-1,4-diol	Butin-1,4-diol
+2717	Camphre synthétique	Synthetischer Kampfer
+2719	Bromate de baryum	Bariumbromat
+2720	Nitrate de chrome	Chromnitrat
+2721	Chlorate de cuivre	Kupferchlorat
+2722	Nitrate de lithium	Lithiumnitrat
+2723	Chlorate de magnésium	Magnesiumchlorat
+2724	Nitrate de manganèse	Mangannitrat
+2725	Nitrate de nickel	Nickelnitrat
+2726	Nitrite de nickel	Nickelnitrit
+2727	Nitrate de thallium	Thalliumnitrat
+2728	Nitrate de zirconium	Zirkoniumnitrat
+2729	Hexachlorobenzène	Hexachlorbenzol
+2730	Nitroanisoles liquides	Nitroanisole, flüssig
+2732	Nitrobromobenzènes liquides	Nitrobrombenzole, flüssig
+2733	Amines ou polyamines inflammables et corrosives	Entzündbare, ätzende Amine oder Polyamine, n.a.g.
+2734	Amines liquides corrosives et inflammables	Ätzende, entzündbare Amine oder Polyamine
+2735	Amines ou polyamines liquides corrosives	Flüssige ätzende Amine oder Polyamine, n.a.g.
+2738	N-butylaniline	N-Butylanilin
+2739	Anhydride butyrique	Buttersäureanhydrid
+2740	Chloroformiate de n-propyle	n-Propylchlorformiat
+2741	Hypochlorite de baryum	Bariumhypochlorit
+2742	Chloroformiates toxiques, corrosifs et inflammables	Chlorformiate, giftig, ätzend, entzündbar, n.a.g.
+2743	Chloroformiate de n-butyle	n-Butylchlorformiat
+2744	Chloroformiate de cyclobutyle	Cyclobutylchlorformiat
+2745	Chloroformiate de chlorométhyle	Chlormethylchlorformiat
+2746	Chloroformiate de phényle	Phenylchlorformiat
+2747	Chloroformiate de tert-butylcyclohexyle	tert-Butylcyclohexylchlorformiat
+2748	Chloroformiate de 2-éthylhexyle	2-Ethylhexylchlorformiat
+2749	Tétraméthylsilane	Tetramethylsilan
+2750	1,3-dichloropropan-2-ol	1,3-Dichlorpropan-2-ol
+2751	Chlorure de diéthylthiophosphoryle	Diethylthiophosphorylchlorid
+2752	1,2-époxy-3-éthoxypropane	1,2-Epoxy-3-ethoxypropan
+2753	N-éthylbenzyltoluidines liquides	N-Ethyl-N-benzyltoluidine, flüssig
+2754	N-éthyltoluidines	N-Ethyltoluidine
+2757	Pesticide à base de carbamate, solide toxique	Carbamat-Pestizid, fest, giftig
+2758	Pesticide à base de carbamate, liquide inflammable et toxique	Carbamat-Pestizid, flüssig, entzündbar, giftig
+2759	Pesticide arsenical solide toxique	Arsenhaltiges Pestizid, fest, giftig
+2760	Pesticide arsenical liquide inflammable et toxique	Arsenhaltiges Pestizid, flüssig, entzündbar, giftig
+2761	Pesticide organochloré solide toxique	Organochlor-Pestizid, fest, giftig
+2762	Pesticide organochloré liquide inflammable et toxique	Organochlor-Pestizid, flüssig, entzündbar, giftig
+2763	Pesticide à base de triazine, solide toxique	Triazin-Pestizid, fest, giftig
+2764	Pesticide à base de triazine, liquide inflammable et toxique	Triazin-Pestizid, flüssig, entzündbar, giftig
+2771	Pesticide à base de thiocarbamate, solide toxique	Thiocarbamat-Pestizid, fest, giftig
+2772	Pesticide à base de thiocarbamate, liquide inflammable et toxique	Thiocarbamat-Pestizid, flüssig, entzündbar, giftig
+2775	Pesticide cuivrique solide toxique	Kupferhaltiges Pestizid, fest, giftig
+2776	Pesticide cuivrique liquide inflammable et toxique	Kupferhaltiges Pestizid, flüssig, entzündbar, giftig
+2777	Pesticide mercuriel solide toxique	Quecksilberhaltiges Pestizid, fest, giftig
+2778	Pesticide mercuriel liquide inflammable et toxique	Quecksilberhaltiges Pestizid, flüssig, entzündbar, giftig
+2779	Pesticide à base de nitrophénol substitué, solide toxique	Substituiertes Nitrophenol-Pestizid, fest, giftig
+2780	Pesticide à base de nitrophénol substitué, liquide inflammable et toxique	Substituiertes Nitrophenol-Pestizid, flüssig, entzündbar, giftig
+2781	Pesticide bipyridylique solide toxique	Bipyridilium-Pestizid, fest, giftig
+2782	Pesticide bipyridylique liquide inflammable et toxique	Bipyridilium-Pestizid, flüssig, entzündbar, giftig
+2783	Pesticide organophosphoré solide toxique	Organophosphor-Pestizid, fest, giftig
+2784	Pesticide organophosphoré liquide inflammable et toxique	Organophosphor-Pestizid, flüssig, entzündbar, giftig
+2785	4-thiapentanal	4-Thiapentanal
+2786	Pesticide organostannique solide toxique	Organozinn-Pestizid, fest, giftig
+2787	Pesticide organostannique liquide inflammable et toxique	Organozinn-Pestizid, flüssig, entzündbar, giftig
+2788	Composé organique liquide de l’étain	Organische Zinnverbindung, flüssig, n.a.g.
+2789	Acide acétique concentré	Konzentrierte Essigsäure oder Eisessig
+2790	Acide acétique en solution	Essigsäurelösung
+2793	Copeaux et autres débris de métaux ferreux	Selbsterhitzungsfähige Eisenspäne oder Eisenabfälle
+2794	Batteries à électrolyte liquide acide	Nassbatterien mit Säure
+2795	Batteries à électrolyte liquide alcalin	Nassbatterien mit Lauge
+2796	Acide sulfurique (51 % au plus) ou électrolyte acide pour batteries	Schwefelsäure bis 51 % oder Batteriesäure
+2797	Électrolyte alcalin pour batteries	Alkalische Batterieflüssigkeit
+2798	Dichlorophénylphosphine	Phenylphosphordichlorid
+2799	Dichloro(phényl)-thiophosphore	Phenylphosphorthiodichlorid
+2800	Batteries étanches à électrolyte liquide	Auslaufsichere Nassbatterien
+2801	Colorant liquide corrosif ou produit intermédiaire apparenté	Flüssige ätzende Farbstoffe oder Farbstoffzwischenprodukte, n.a.g.
+2802	Chlorure de cuivre	Kupferchlorid
+2803	Gallium	Gallium
+2805	Hydrure de lithium solide en pièces moulées	Lithiumhydrid, geschmolzen und erstarrt
+2806	Nitrure de lithium	Lithiumnitrid
+2807	Matières magnétisées	Magnetisierte Stoffe
+2809	Mercure	Quecksilber
+2810	Liquide organique toxique	Giftige organische Flüssigkeit, n.a.g.
+2811	Solide organique toxique	Giftiger organischer Feststoff
+2812	Aluminate de sodium solide	Natriumaluminat, fest
+2813	Solide hydroréactif	Mit Wasser reagierender Feststoff, n.a.g.
+2814	Matière infectieuse pour l’être humain	Für Menschen infektiöser Stoff
+2815	N-aminoéthylpipérazine	N-Aminoethylpiperazin
+2817	Bifluorure d’ammonium en solution	Ammoniumhydrogendifluorid in Lösung
+2818	Polysulfure d’ammonium en solution	Ammoniumpolysulfid in Lösung
+2819	Phosphate acide d’amyle	Saures Amylphosphat
+2820	Acide butyrique	Buttersäure
+2821	Phénol en solution	Phenol in Lösung
+2822	2-chloropyridine	2-Chlorpyridin
+2823	Acide crotonique solide	Crotonsäure, fest
+2826	Chlorothioformiate d’éthyle	Ethylchlorthioformiat
+2829	Acide caproïque	Capronsäure
+2830	Silico-ferro-lithium	Lithiumferrosilicid
+2831	1,1,1-trichloroéthane	1,1,1-Trichlorethan
+2834	Acide phosphoreux	Phosphorige Säure
+2835	Hydrure de sodium et d’aluminium	Natriumaluminiumhydrid
+2837	Hydrogénosulfates en solution aqueuse	Hydrogensulfate in wässriger Lösung
+2838	Butyrate de vinyle stabilisé	Vinylbutyrat, stabilisiert
+2839	Aldol	Aldol (3-Hydroxybutyraldehyd)
+2840	Butyraldoxime	Butyraldoxim
+2841	Di-n-amylamine	Di-n-amylamin
+2842	Nitroéthane	Nitroethan
+2844	Silico-mangano-calcium	Calciummangansilicium
+2845	Liquide organique pyrophorique	Pyrophore organische Flüssigkeit, n.a.g.
+2846	Solide organique pyrophorique	Pyrophorer organischer Feststoff, n.a.g.
+2849	3-chloropropan-1-ol	3-Chlorpropan-1-ol
+2850	Tétrapropylène	Tetrapropylen (Propylentetramer)
+2851	Trifluorure de bore dihydraté	Bortrifluoriddihydrat
+2852	Sulfure de dipicryle humidifié	Dipikrylsulfid, angefeuchtet
+2853	Fluorosilicate de magnésium	Magnesiumfluorosilicat
+2854	Fluorosilicate d’ammonium	Ammoniumfluorosilicat
+2855	Fluorosilicate de zinc	Zinkfluorosilicat
+2856	Fluorosilicates	Fluorosilicate, n.a.g.
+2857	Appareils de chauffage ou de réfrigération à gaz ou à l’ammoniaque	Kälte- oder Wärmemaschinen mit Gas oder Ammoniaklösung
+2858	Zirconium sec en fils, plaques ou bandes minces	Trockenes Zirkonium in Drahtrollen, Blechen oder Streifen
+2859	Métavanadate d’ammonium	Ammoniummetavanadat
+2861	Polyvanadate d’ammonium	Ammoniumpolyvanadat
+2862	Pentoxyde de vanadium non fondu	Vanadiumpentoxid, nicht geschmolzen
+2863	Vanadate double d’ammonium et de sodium	Natriumammoniumvanadat
+2864	Métavanadate de potassium	Kaliummetavanadat
+2865	Sulfate neutre d’hydroxylamine	Hydroxylaminsulfat
+2869	Trichlorure de titane en mélange	Titantrichloridgemisch
+2870	Borohydrure d’aluminium	Aluminiumborhydrid, auch in Geräten
+2871	Antimoine en poudre	Antimonpulver
+2872	Dibromochloropropanes	Dibromchlorpropane
+2873	Dibutylaminoéthanol	Dibutylaminoethanol
+2874	Alcool furfurylique	Furfurylalkohol
+2875	Hexachlorophène	Hexachlorophen
+2876	Résorcinol	Resorcinol
+2878	Éponge de titane en granulés ou en poudre	Titanschwamm als Granulat oder Pulver
+2879	Oxychlorure de sélénium	Selenoxychlorid
+2880	Hypochlorite de calcium hydraté, pur ou en mélange	Hydratisiertes Calciumhypochlorit oder Calciumhypochloritgemisch
+2881	Catalyseur métallique sec	Metallkatalysator, trocken
+2900	Matière infectieuse pour les animaux uniquement	Nur für Tiere infektiöser Stoff
+2901	Chlorure de brome	Bromchlorid
+2902	Pesticide liquide toxique	Pestizid, flüssig, giftig, n.a.g.
+2903	Pesticide liquide toxique inflammable	Pestizid, flüssig, giftig, entzündbar, n.a.g.
+2904	Chlorophénolates ou phénolates liquides	Flüssige Chlorphenolate oder Phenolate
+2905	Chlorophénolates ou phénolates solides	Feste Chlorphenolate oder Phenolate
+2907	Dinitrate d’isosorbide en mélange	Isosorbiddinitratgemisch
+2908	Emballages vides ayant contenu des matières radioactives	Leere Verpackung für radioaktive Stoffe, freigestellt
+2909	Objets en uranium ou en thorium, en colis excepté	Erzeugnisse aus Natururan, abgereichertem Uran oder natürlichem Thorium
+2910	Matières radioactives en quantité limitée, en colis excepté	Begrenzte Menge radioaktiver Stoffe im freigestellten Versandstück
+2911	Appareils ou objets radioactifs en colis excepté	Instrumente oder Erzeugnisse mit radioaktiven Stoffen, freigestellt
+2912	Matières radioactives de faible activité spécifique (LSA-I)	Radioaktive Stoffe mit geringer spezifischer Aktivität (LSA-I)
+2913	Objets contaminés en surface par des matières radioactives	Gegenstände mit radioaktiv kontaminierter Oberfläche
+2915	Matières radioactives en colis de type A	Radioaktive Stoffe in einem Versandstück vom Typ A
+2916	Matières radioactives en colis de type B(U)	Radioaktive Stoffe in einem Versandstück vom Typ B(U)
+2917	Matières radioactives en colis de type B(M)	Radioaktive Stoffe in einem Versandstück vom Typ B(M)
+2919	Matières radioactives sous arrangement spécial	Radioaktive Stoffe unter Sondervereinbarung
+2920	Liquide corrosif et inflammable	Ätzende Flüssigkeit, entzündbar, n.a.g.
+2921	Solide corrosif et inflammable	Ätzender Feststoff, entzündbar, n.a.g.
+2922	Liquide corrosif et toxique	Ätzende Flüssigkeit, giftig, n.a.g.
+2923	Solide corrosif et toxique	Ätzender Feststoff, giftig, n.a.g.
+2924	Liquide inflammable et corrosif	Entzündbare Flüssigkeit, ätzend, n.a.g.
+2925	Solide organique inflammable et corrosif	Entzündbarer organischer Feststoff, ätzend, n.a.g.
+2926	Solide organique inflammable et toxique	Entzündbarer organischer Feststoff, giftig, n.a.g.
+2927	Liquide organique toxique et corrosif	Giftige organische Flüssigkeit, ätzend, n.a.g.
+2928	Solide organique toxique et corrosif	Giftiger organischer Feststoff, ätzend, n.a.g.
+2929	Liquide organique toxique et inflammable	Giftige organische Flüssigkeit, entzündbar, n.a.g.
+2930	Solide organique toxique et inflammable	Giftiger organischer Feststoff, entzündbar, n.a.g.
+2931	Sulfate de vanadyle	Vanadylsulfat
+2933	2-chloropropionate de méthyle	Methyl-2-chlorpropionat
+2934	2-chloropropionate d’isopropyle	Isopropyl-2-chlorpropionat
+2935	2-chloropropionate d’éthyle	Ethyl-2-chlorpropionat
+2936	Acide thiolactique	Thiomilchsäure
+2937	Alcool alpha-méthylbenzylique liquide	α-Methylbenzylalkohol, flüssig
+2940	9-phosphabicyclononanes	9-Phosphabicyclononane
+2941	Fluoroanilines	Fluoraniline
+2942	2-trifluorométhylaniline	2-Trifluormethylanilin
+2943	Tétrahydrofurfurylamine	Tetrahydrofurfurylamin
+2945	N-méthylbutylamine	N-Methylbutylamin
+2946	2-amino-5-diéthylaminopentane	2-Amino-5-diethylaminopentan
+2947	Chloroacétate d’isopropyle	Isopropylchloracetat
+2948	3-trifluorométhylaniline	3-Trifluormethylanilin
+2949	Hydrogénosulfure de sodium hydraté	Natriumhydrogensulfid, hydratisiert
+2950	Granulés de magnésium enrobés	Beschichtetes Magnesiumgranulat
+2956	Musc xylène	Moschus-Xylol (Xylenmoschus)
+2965	Éthérate diméthylique de trifluorure de bore	Bortrifluoriddimethyletherat
+2966	Thioglycol	Thioglycol
+2967	Acide sulfamique	Sulfaminsäure
+2968	Manèbe stabilisé ou préparations stabilisées à base de manèbe	Maneb oder Manebzubereitungen, stabilisiert
+2969	Graines, farine, flocons ou tourteaux de ricin	Rizinussaat, Rizinusmehl, Rizinuspresskuchen oder Rizinusflocken
+2977	Hexafluorure d’uranium fissile	Radioaktives Uranhexafluorid, spaltbar
+2978	Hexafluorure d’uranium non fissile ou fissile excepté	Radioaktives Uranhexafluorid, nicht spaltbar oder freigestellt
+2983	Mélange d’oxydes d’éthylène et de propylène	Gemisch aus Ethylenoxid und Propylenoxid
+2984	Peroxyde d’hydrogène en solution aqueuse	Wasserstoffperoxidlösung mit 8 bis unter 20 %
+2985	Chlorosilanes inflammables et corrosifs	Chlorsilane, entzündbar, ätzend, n.a.g.
+2986	Chlorosilanes corrosifs et inflammables	Chlorsilane, ätzend, entzündbar, n.a.g.
+2987	Chlorosilanes corrosifs	Chlorsilane, ätzend, n.a.g.
+2988	Chlorosilanes hydroréactifs, inflammables et corrosifs	Chlorsilane, mit Wasser reagierend, entzündbar und ätzend, n.a.g.
+2989	Phosphite de plomb dibasique	Bleiphosphit, zweibasig
+2990	Engins de sauvetage autogonflables	Selbstaufblasende Rettungsmittel
+2991	Pesticide à base de carbamate, liquide toxique et inflammable	Carbamat-Pestizid, flüssig, giftig, entzündbar
+2992	Pesticide à base de carbamate, liquide toxique	Carbamat-Pestizid, flüssig, giftig
+2993	Pesticide arsenical liquide toxique et inflammable	Arsenhaltiges Pestizid, flüssig, giftig, entzündbar
+2994	Pesticide arsenical liquide toxique	Arsenhaltiges Pestizid, flüssig, giftig
+2995	Pesticide organochloré liquide toxique et inflammable	Organochlor-Pestizid, flüssig, giftig, entzündbar
+2996	Pesticide organochloré liquide toxique	Organochlor-Pestizid, flüssig, giftig
+2997	Pesticide à base de triazine, liquide toxique et inflammable	Triazin-Pestizid, flüssig, giftig, entzündbar
+2998	Pesticide à base de triazine, liquide toxique	Triazin-Pestizid, flüssig, giftig
+3005	Pesticide à base de thiocarbamate, liquide toxique et inflammable	Thiocarbamat-Pestizid, flüssig, giftig, entzündbar
+3006	Pesticide à base de thiocarbamate, liquide toxique	Thiocarbamat-Pestizid, flüssig, giftig
+3009	Pesticide cuivrique liquide toxique et inflammable	Kupferhaltiges Pestizid, flüssig, giftig, entzündbar
+3010	Pesticide cuivrique liquide toxique	Kupferhaltiges Pestizid, flüssig, giftig
+3011	Pesticide mercuriel liquide toxique et inflammable	Quecksilberhaltiges Pestizid, flüssig, giftig, entzündbar
+3012	Pesticide mercuriel liquide toxique	Quecksilberhaltiges Pestizid, flüssig, giftig
+3013	Pesticide à base de nitrophénol substitué, liquide toxique et inflammable	Substituiertes Nitrophenol-Pestizid, flüssig, giftig, entzündbar
+3014	Pesticide à base de nitrophénol substitué, liquide toxique	Substituiertes Nitrophenol-Pestizid, flüssig, giftig
+3015	Pesticide bipyridylique liquide toxique et inflammable	Bipyridilium-Pestizid, flüssig, giftig, entzündbar
+3016	Pesticide bipyridylique liquide toxique	Bipyridilium-Pestizid, flüssig, giftig
+3017	Pesticide organophosphoré liquide toxique et inflammable	Organophosphor-Pestizid, flüssig, giftig, entzündbar
+3018	Pesticide organophosphoré liquide toxique	Organophosphor-Pestizid, flüssig, giftig
+3019	Pesticide organostannique liquide toxique et inflammable	Organozinn-Pestizid, flüssig, giftig, entzündbar
+3020	Pesticide organostannique liquide toxique	Organozinn-Pestizid, flüssig, giftig
+3021	Pesticide liquide inflammable et toxique	Pestizid, flüssig, entzündbar, giftig, n.a.g.
+3022	Oxyde de 1,2-butylène stabilisé	1,2-Butylenoxid, stabilisiert
+3023	2-méthylheptane-2-thiol	2-Methyl-2-heptanthiol
+3024	Pesticide coumarinique liquide inflammable et toxique	Cumarin-Pestizid, flüssig, entzündbar, giftig
+3025	Pesticide coumarinique liquide toxique et inflammable	Cumarin-Pestizid, flüssig, giftig, entzündbar
+3026	Pesticide coumarinique liquide toxique	Cumarin-Pestizid, flüssig, giftig
+3027	Pesticide coumarinique solide toxique	Cumarin-Pestizid, fest, giftig
+3028	Batteries sèches à l’hydroxyde de potassium solide	Trockenbatterien mit festem Kaliumhydroxid
+3048	Pesticide au phosphure d’aluminium	Aluminiumphosphid-Pestizid
+3054	Mercaptan cyclohexylique	Cyclohexylmercaptan
+3055	2-(2-aminoéthoxy)éthanol	2-(2-Aminoethoxy)ethanol
+3056	n-heptaldéhyde	n-Heptaldehyd
+3057	Chlorure de trifluoroacétyle	Trifluoracetylchlorid
+3064	Nitroglycérine en solution alcoolique	Nitroglycerin in alkoholischer Lösung
+3065	Boissons alcoolisées	Alkoholische Getränke
+3066	Peintures ou produits apparentés corrosifs	Ätzende Farben, Lacke oder verwandte Produkte
+3070	Mélange d’oxyde d’éthylène et de dichlorodifluorométhane	Gemisch aus Ethylenoxid und Dichlordifluormethan
+3071	Mercaptans liquides ou mélanges de mercaptans, toxiques et inflammables	Flüssige Mercaptane oder Mercaptangemische, giftig und entzündbar, n.a.g.
+3072	Engins de sauvetage non autogonflables	Nicht selbstaufblasende Rettungsmittel
+3073	Vinylpyridines stabilisées	Vinylpyridine, stabilisiert
+3077	Solide dangereux pour l’environnement	Feststoff mit Umweltgefahr
+3078	Cérium en copeaux ou en poudre abrasive	Cer als Späne oder Grieß
+3079	Méthacrylonitrile stabilisé	Stabilisiertes Methacrylnitril
+3080	Isocyanates ou solutions d’isocyanates, toxiques et inflammables	Giftige, entzündbare Isocyanate oder Isocyanatlösung, n.a.g.
+3082	Liquide dangereux pour l’environnement	Flüssigkeit mit Umweltgefahr
+3083	Fluorure de perchloryle	Perchlorylfluorid
+3084	Solide corrosif et comburant	Ätzender Feststoff, oxidierend, n.a.g.
+3085	Solide comburant et corrosif	Oxidierender Feststoff, ätzend, n.a.g.
+3086	Solide toxique et comburant	Giftiger Feststoff, oxidierend, n.a.g.
+3087	Solide comburant et toxique	Oxidierender Feststoff, giftig, n.a.g.
+3088	Solide organique auto-échauffant	Selbsterhitzungsfähiger organischer Feststoff, n.a.g.
+3089	Poudre métallique inflammable	Entzündbares Metallpulver, n.a.g.
+3090	Piles et batteries au lithium métal	Lithium-Metall-Batterien
+3091	Piles au lithium métal intégrées ou jointes à un appareil	Lithium-Metall-Batterien in Geräten oder mit Geräten verpackt
+3092	1-méthoxypropan-2-ol	1-Methoxy-2-propanol
+3093	Liquide corrosif et comburant	Ätzende Flüssigkeit, oxidierend, n.a.g.
+3094	Liquide corrosif et hydroréactif	Ätzende Flüssigkeit, mit Wasser reagierend, n.a.g.
+3095	Solide corrosif et auto-échauffant	Ätzender Feststoff, selbsterhitzungsfähig, n.a.g.
+3096	Solide corrosif et hydroréactif	Ätzender Feststoff, mit Wasser reagierend, n.a.g.
+3097	Solide inflammable et comburant	Entzündbarer Feststoff, oxidierend, n.a.g.
+3098	Liquide comburant et corrosif	Oxidierende Flüssigkeit, ätzend, n.a.g.
+3099	Liquide comburant et toxique	Oxidierende Flüssigkeit, giftig, n.a.g.
+3100	Solide comburant et auto-échauffant	Oxidierender Feststoff, selbsterhitzungsfähig, n.a.g.
+3101	Peroxyde organique liquide de type B	Organisches Peroxid vom Typ B, flüssig
+3102	Peroxyde organique solide de type B	Organisches Peroxid vom Typ B, fest
+3103	Peroxyde organique liquide de type C	Organisches Peroxid vom Typ C, flüssig
+3104	Peroxyde organique solide de type C	Organisches Peroxid vom Typ C, fest
+3105	Peroxyde organique liquide de type D	Organisches Peroxid vom Typ D, flüssig
+3106	Peroxyde organique solide de type D	Organisches Peroxid vom Typ D, fest
+3107	Peroxyde organique liquide de type E	Organisches Peroxid vom Typ E, flüssig
+3108	Peroxyde organique solide de type E	Organisches Peroxid vom Typ E, fest
+3109	Peroxyde organique liquide de type F	Organisches Peroxid vom Typ F, flüssig
+3110	Peroxyde organique solide de type F	Organisches Peroxid vom Typ F, fest
+3111	Peroxyde organique liquide de type B à température contrôlée	Organisches Peroxid vom Typ B, flüssig, temperaturkontrolliert
+3112	Peroxyde organique solide de type B à température contrôlée	Organisches Peroxid vom Typ B, fest, temperaturkontrolliert
+3113	Peroxyde organique liquide de type C à température contrôlée	Organisches Peroxid vom Typ C, flüssig, temperaturkontrolliert
+3114	Peroxyde organique solide de type C à température contrôlée	Organisches Peroxid vom Typ C, fest, temperaturkontrolliert
+3115	Peroxyde organique liquide de type D à température contrôlée	Organisches Peroxid vom Typ D, flüssig, temperaturkontrolliert
+3116	Peroxyde organique solide de type D à température contrôlée	Organisches Peroxid vom Typ D, fest, temperaturkontrolliert
+3117	Peroxyde organique liquide de type E à température contrôlée	Organisches Peroxid vom Typ E, flüssig, temperaturkontrolliert
+3118	Peroxyde organique solide de type E à température contrôlée	Organisches Peroxid vom Typ E, fest, temperaturkontrolliert
+3119	Peroxyde organique liquide de type F à température contrôlée	Organisches Peroxid vom Typ F, flüssig, temperaturkontrolliert
+3120	Peroxyde organique solide de type F à température contrôlée	Organisches Peroxid vom Typ F, fest, temperaturkontrolliert
+3121	Solide comburant et hydroréactif	Oxidierender Feststoff, mit Wasser reagierend, n.a.g.
+3122	Liquide toxique et comburant	Giftige Flüssigkeit, oxidierend, n.a.g.
+3123	Liquide toxique et hydroréactif	Giftige Flüssigkeit, mit Wasser reagierend, n.a.g.
+3124	Solide toxique et auto-échauffant	Giftiger Feststoff, selbsterhitzungsfähig, n.a.g.
+3125	Solide toxique et hydroréactif	Giftiger Feststoff, mit Wasser reagierend, n.a.g.
+3126	Solide organique auto-échauffant et corrosif	Selbsterhitzungsfähiger organischer Feststoff, ätzend, n.a.g.
+3127	Solide auto-échauffant et comburant	Selbsterhitzungsfähiger Feststoff, oxidierend, n.a.g.
+3128	Solide organique auto-échauffant et toxique	Selbsterhitzungsfähiger organischer Feststoff, giftig, n.a.g.
+3129	Liquide hydroréactif et corrosif	Mit Wasser reagierende Flüssigkeit, ätzend, n.a.g.
+3130	Liquide hydroréactif et toxique	Mit Wasser reagierende Flüssigkeit, giftig, n.a.g.
+3131	Solide hydroréactif et corrosif	Mit Wasser reagierender Feststoff, ätzend, n.a.g.
+3132	Solide inflammable réagissant avec l’eau	Entzündbarer Feststoff, der mit Wasser reagiert
+3133	Solide hydroréactif et comburant	Mit Wasser reagierender Feststoff, oxidierend, n.a.g.
+3134	Solide hydroréactif et toxique	Mit Wasser reagierender Feststoff, giftig, n.a.g.
+3135	Solide hydroréactif et auto-échauffant	Mit Wasser reagierender Feststoff, selbsterhitzungsfähig, n.a.g.
+3136	Trifluorométhane liquide réfrigéré	Flüssiges Trifluormethan, tiefgekühlt
+3137	Solide comburant et inflammable	Oxidierender Feststoff, entzündbar, n.a.g.
+3138	Mélange liquide réfrigéré d’éthylène, d’acétylène et de propylène	Tiefgekühltes flüssiges Gemisch aus Ethylen, Acetylen und Propylen
+3139	Liquide comburant	Oxidierende Flüssigkeit, n.a.g.
+3140	Alcaloïdes ou sels d’alcaloïdes liquides	Flüssige Alkaloide oder Alkaloidsalze, n.a.g.
+3141	Composé inorganique liquide de l’antimoine	Flüssige anorganische Antimonverbindung, n.a.g.
+3142	Désinfectant liquide toxique	Desinfektionsmittel, flüssig, giftig, n.a.g.
+3143	Colorant solide toxique ou produit intermédiaire apparenté	Feste giftige Farbstoffe oder Farbstoffzwischenprodukte, n.a.g.
+3144	Composé ou préparation liquide de nicotine	Flüssige Nikotinverbindung oder Nikotinzubereitung, n.a.g.
+3145	Alkylphénols liquides	Alkylphenole, flüssig, n.a.g.
+3146	Composé organique solide de l’étain	Organische Zinnverbindung, fest, n.a.g.
+3147	Colorant solide corrosif ou produit intermédiaire apparenté	Feste ätzende Farbstoffe oder Farbstoffzwischenprodukte, n.a.g.
+3148	Liquide hydroréactif	Mit Wasser reagierende Flüssigkeit, n.a.g.
+3149	Mélange de peroxyde d’hydrogène et d’acide peracétique	Gemisch aus Wasserstoffperoxid und Peressigsäure
+3150	Petits appareils à gaz ou leurs recharges	Kleine Gasgeräte oder ihre Nachfüllpatronen
+3151	Diphényles polyhalogénés et substances apparentées, liquides	Flüssige polyhalogenierte Biphenyle und verwandte Stoffe
+3152	Diphényles polyhalogénés et substances apparentées, solides	Feste polyhalogenierte Biphenyle und verwandte Stoffe
+3153	Éther méthylvinylique perfluoré	Perfluor(methylvinylether)
+3154	Éther éthylvinylique perfluoré	Perfluor(ethylvinylether)
+3155	Pentachlorophénol	Pentachlorphenol
+3156	Gaz comprimé comburant	Verdichtetes Gas, oxidierend, n.a.g.
+3157	Gaz liquéfié comburant	Verflüssigtes Gas, oxidierend, n.a.g.
+3158	Gaz liquéfié réfrigéré non précisé	Tiefgekühltes flüssiges Gas, n.a.g.
+3159	1,1,1,2-tétrafluoroéthane (gaz réfrigérant R-134a)	1,1,1,2-Tetrafluorethan (R-134a)
+3160	Gaz liquéfié toxique et inflammable	Verflüssigtes Gas, giftig, entzündbar, n.a.g.
+3161	Gaz liquéfié inflammable	Verflüssigtes Gas, entzündbar, n.a.g.
+3162	Gaz liquéfié toxique	Verflüssigtes Gas, giftig, n.a.g.
+3163	Gaz liquéfié non précisé	Verflüssigtes Gas, n.a.g.
+3164	Objets sous pression pneumatique ou hydraulique	Gegenstände unter pneumatischem oder hydraulischem Druck
+3165	Réservoir de carburant du groupe hydraulique d’un aéronef	Kraftstofftank für Flugzeughydraulikaggregate
+3166	Véhicule à moteur thermique ou à pile à combustible	Fahrzeug mit Verbrennungsmotor oder Brennstoffzelle
+3167	Échantillon de gaz inflammable non comprimé	Drucklose Gasprobe, entzündbar, n.a.g.
+3168	Échantillon de gaz toxique et inflammable non comprimé	Drucklose Gasprobe, giftig und entzündbar, n.a.g.
+3169	Échantillon de gaz toxique non comprimé	Drucklose Gasprobe, giftig, n.a.g.
+3170	Sous-produits de la fabrication ou de la refusion d’aluminium	Nebenprodukte der Aluminiumherstellung oder -umschmelzung
+3171	Véhicule ou appareil à batterie	Batteriebetriebenes Fahrzeug oder Gerät
+3172	Toxines liquides d’origine biologique	Flüssige Toxine aus lebenden Organismen, n.a.g.
+3174	Disulfure de titane	Titandisulfid
+3175	Solides contenant un liquide inflammable	Feststoffe mit entzündbarer Flüssigkeit
+3176	Solide organique inflammable fondu	Entzündbarer organischer Feststoff in geschmolzenem Zustand, n.a.g.
+3178	Solide inorganique inflammable	Entzündbarer anorganischer Feststoff, n.a.g.
+3179	Solide inorganique inflammable et toxique	Entzündbarer anorganischer Feststoff, giftig, n.a.g.
+3180	Solide inorganique inflammable et corrosif	Entzündbarer anorganischer Feststoff, ätzend, n.a.g.
+3181	Sels métalliques inflammables de composés organiques	Entzündbare Metallsalze organischer Verbindungen, n.a.g.
+3182	Hydrures métalliques inflammables	Entzündbare Metallhydride, n.a.g.
+3183	Liquide organique auto-échauffant	Selbsterhitzungsfähige organische Flüssigkeit, n.a.g.
+3184	Liquide organique auto-échauffant et toxique	Selbsterhitzungsfähige organische Flüssigkeit, giftig, n.a.g.
+3185	Liquide organique auto-échauffant et corrosif	Selbsterhitzungsfähige organische Flüssigkeit, ätzend, n.a.g.
+3186	Liquide inorganique auto-échauffant	Selbsterhitzungsfähige anorganische Flüssigkeit, n.a.g.
+3187	Liquide inorganique auto-échauffant et toxique	Selbsterhitzungsfähige anorganische Flüssigkeit, giftig, n.a.g.
+3188	Liquide inorganique auto-échauffant et corrosif	Selbsterhitzungsfähige anorganische Flüssigkeit, ätzend, n.a.g.
+3189	Poudre métallique auto-échauffante	Selbsterhitzungsfähiges Metallpulver, n.a.g.
+3190	Solide inorganique auto-échauffant	Selbsterhitzungsfähiger anorganischer Feststoff, n.a.g.
+3191	Solide inorganique auto-échauffant et toxique	Selbsterhitzungsfähiger anorganischer Feststoff, giftig, n.a.g.
+3192	Solide inorganique auto-échauffant et corrosif	Selbsterhitzungsfähiger anorganischer Feststoff, ätzend, n.a.g.
+3194	Liquide inorganique pyrophorique	Pyrophore anorganische Flüssigkeit, n.a.g.
+3200	Solide inorganique pyrophorique	Pyrophorer anorganischer Feststoff, n.a.g.
+3205	Alcoolates de métaux alcalino-terreux	Erdalkalimetallalkoholate, n.a.g.
+3206	Alcoolates de métaux alcalins auto-échauffants et corrosifs	Alkalimetallalkoholate, selbsterhitzungsfähig und ätzend, n.a.g.
+3208	Matière métallique hydroréactive	Mit Wasser reagierender metallischer Stoff, n.a.g.
+3209	Matière métallique hydroréactive et auto-échauffante	Mit Wasser reagierender metallischer Stoff, selbsterhitzungsfähig, n.a.g.
+3210	Chlorates inorganiques en solution aqueuse	Anorganische Chlorate in wässriger Lösung, n.a.g.
+3211	Perchlorates inorganiques en solution aqueuse	Anorganische Perchlorate in wässriger Lösung, n.a.g.
+3212	Hypochlorites inorganiques	Anorganische Hypochlorite, n.a.g.
+3213	Bromates inorganiques en solution aqueuse	Anorganische Bromate in wässriger Lösung, n.a.g.
+3214	Permanganates inorganiques en solution aqueuse	Anorganische Permanganate in wässriger Lösung, n.a.g.
+3215	Persulfates inorganiques	Anorganische Persulfate, n.a.g.
+3216	Persulfates inorganiques en solution aqueuse	Anorganische Persulfate in wässriger Lösung, n.a.g.
+3218	Nitrates inorganiques en solution aqueuse	Anorganische Nitrate in wässriger Lösung, n.a.g.
+3219	Nitrites inorganiques en solution aqueuse	Anorganische Nitrite in wässriger Lösung, n.a.g.
+3220	Pentafluoroéthane (gaz réfrigérant R-125)	Pentafluorethan (R-125)
+3221	Liquide autoréactif de type B	Selbstzersetzlicher Stoff vom Typ B, flüssig
+3222	Solide autoréactif de type B	Selbstzersetzlicher Stoff vom Typ B, fest
+3223	Liquide autoréactif de type C	Selbstzersetzlicher Stoff vom Typ C, flüssig
+3224	Solide autoréactif de type C	Selbstzersetzlicher Stoff vom Typ C, fest
+3225	Liquide autoréactif de type D	Selbstzersetzlicher Stoff vom Typ D, flüssig
+3226	Solide autoréactif de type D	Selbstzersetzlicher Stoff vom Typ D, fest
+3227	Liquide autoréactif de type E	Selbstzersetzlicher Stoff vom Typ E, flüssig
+3228	Solide autoréactif de type E	Selbstzersetzlicher Stoff vom Typ E, fest
+3229	Liquide autoréactif de type F	Selbstzersetzlicher Stoff vom Typ F, flüssig
+3230	Solide autoréactif de type F	Selbstzersetzlicher Stoff vom Typ F, fest
+3231	Liquide autoréactif de type B à température contrôlée	Selbstzersetzlicher Stoff vom Typ B, flüssig, temperaturkontrolliert
+3232	Solide autoréactif de type B à température contrôlée	Selbstzersetzlicher Stoff vom Typ B, fest, temperaturkontrolliert
+3233	Liquide autoréactif de type C à température contrôlée	Selbstzersetzlicher Stoff vom Typ C, flüssig, temperaturkontrolliert
+3234	Solide autoréactif de type C à température contrôlée	Selbstzersetzlicher Stoff vom Typ C, fest, temperaturkontrolliert
+3235	Liquide autoréactif de type D à température contrôlée	Selbstzersetzlicher Stoff vom Typ D, flüssig, temperaturkontrolliert
+3236	Solide autoréactif de type D à température contrôlée	Selbstzersetzlicher Stoff vom Typ D, fest, temperaturkontrolliert
+3237	Liquide autoréactif de type E à température contrôlée	Selbstzersetzlicher Stoff vom Typ E, flüssig, temperaturkontrolliert
+3238	Solide autoréactif de type E à température contrôlée	Selbstzersetzlicher Stoff vom Typ E, fest, temperaturkontrolliert
+3239	Liquide autoréactif de type F à température contrôlée	Selbstzersetzlicher Stoff vom Typ F, flüssig, temperaturkontrolliert
+3240	Solide autoréactif de type F à température contrôlée	Selbstzersetzlicher Stoff vom Typ F, fest, temperaturkontrolliert
+3241	2-bromo-2-nitropropane-1,3-diol	2-Brom-2-nitropropan-1,3-diol
+3242	Azodicarbonamide	Azodicarbonamid
+3243	Solides contenant un liquide toxique	Feststoffe mit giftiger Flüssigkeit, n.a.g.
+3244	Solides contenant un liquide corrosif	Feststoffe mit ätzender Flüssigkeit, n.a.g.
+3245	Organismes ou micro-organismes génétiquement modifiés	Genetisch veränderte Organismen oder Mikroorganismen
+3246	Chlorure de méthanesulfonyle	Methansulfonylchlorid
+3247	Peroxoborate de sodium anhydre	Natriumperoxoborat, wasserfrei
+3248	Médicament liquide inflammable et toxique	Medikament, flüssig, entzündbar, giftig, n.a.g.
+3249	Médicament solide toxique	Medikament, fest, giftig, n.a.g.
+3250	Acide chloroacétique fondu	Chloressigsäure, geschmolzen
+3251	5-mononitrate d’isosorbide	Isosorbid-5-mononitrat
+3252	Difluorométhane (gaz réfrigérant R-32)	Difluormethan (R-32)
+3253	Trioxosilicate de disodium	Dinatriumtrioxosilicat
+3254	Tributylphosphane	Tributylphosphan
+3255	Hypochlorite de tert-butyle	tert-Butylhypochlorit
+3256	Liquide inflammable transporté à chaud	Erhitzte entzündbare Flüssigkeit
+3257	Liquide non précisé transporté à chaud	Nicht näher bezeichnete erhitzte Flüssigkeit
+3258	Solide non précisé transporté à chaud	Nicht näher bezeichneter erhitzter Feststoff
+3259	Amines ou polyamines solides corrosives	Feste ätzende Amine oder Polyamine, n.a.g.
+3260	Solide inorganique acide et corrosif	Ätzender saurer anorganischer Feststoff, n.a.g.
+3261	Solide organique acide et corrosif	Ätzender saurer organischer Feststoff, n.a.g.
+3262	Solide inorganique basique et corrosif	Ätzender basischer anorganischer Feststoff, n.a.g.
+3263	Solide organique basique et corrosif	Ätzender basischer organischer Feststoff, n.a.g.
+3264	Liquide inorganique acide et corrosif	Ätzende saure anorganische Flüssigkeit
+3265	Liquide organique acide et corrosif	Ätzende saure organische Flüssigkeit
+3266	Liquide inorganique basique et corrosif	Ätzende basische anorganische Flüssigkeit
+3267	Liquide organique basique et corrosif	Ätzende basische organische Flüssigkeit
+3268	Dispositifs de sécurité à déclenchement électrique	Elektrisch ausgelöste Sicherheitseinrichtungen
+3269	Kit de résine polyester à base liquide	Polyesterharz-Mehrkomponentensystem mit flüssigem Grundprodukt
+3270	Membranes filtrantes en nitrocellulose	Membranfilter aus Nitrocellulose
+3271	Éthers	Ether, n.a.g.
+3272	Esters	Ester, n.a.g.
+3273	Nitriles inflammables et toxiques	Nitrile, entzündbar, giftig, n.a.g.
+3274	Alcoolates en solution alcoolique	Alkoholate in alkoholischer Lösung, n.a.g.
+3275	Nitriles toxiques et inflammables	Nitrile, giftig, entzündbar, n.a.g.
+3276	Nitriles liquides toxiques	Nitrile, flüssig, giftig, n.a.g.
+3277	Chloroformiates toxiques et corrosifs	Chlorformiate, giftig, ätzend, n.a.g.
+3278	Composé organophosphoré liquide toxique	Organische Phosphorverbindung, flüssig und giftig, n.a.g.
+3279	Composé organophosphoré toxique et inflammable	Organische Phosphorverbindung, giftig und entzündbar, n.a.g.
+3280	Composé organique liquide de l’arsenic	Organische Arsenverbindung, flüssig, n.a.g.
+3281	Métaux-carbonyles liquides	Metallcarbonyle, flüssig, n.a.g.
+3282	Composé organométallique liquide toxique	Metallorganische Verbindung, flüssig und giftig, n.a.g.
+3283	Composé solide du sélénium	Selenverbindung, fest, n.a.g.
+3284	Composé du tellure	Tellurverbindung, n.a.g.
+3285	Composé du vanadium	Vanadiumverbindung, n.a.g.
+3286	Liquide inflammable, toxique et corrosif	Entzündbare Flüssigkeit, giftig, ätzend, n.a.g.
+3287	Liquide inorganique toxique	Giftige anorganische Flüssigkeit, n.a.g.
+3288	Solide inorganique toxique	Giftiger anorganischer Feststoff, n.a.g.
+3289	Liquide inorganique toxique et corrosif	Giftige anorganische Flüssigkeit, ätzend, n.a.g.
+3290	Solide inorganique toxique et corrosif	Giftiger anorganischer Feststoff, ätzend, n.a.g.
+3291	Déchets médicaux ou hospitaliers	Klinische oder medizinische Abfälle
+3292	Batteries au sodium métallique ou à un alliage de sodium	Batterien oder Zellen mit metallischem Natrium oder Natriumlegierungen
+3293	Hydrazine en solution aqueuse	Hydrazin in wässriger Lösung
+3294	Cyanure d’hydrogène en solution alcoolique	Cyanwasserstoff in alkoholischer Lösung
+3295	Hydrocarbures liquides non précisés	Nicht näher bezeichnete flüssige Kohlenwasserstoffe
+3296	Heptafluoropropane (gaz réfrigérant R-227)	Heptafluorpropan (R-227)
+3297	Mélange d’oxyde d’éthylène et de chlorotétrafluoroéthane	Gemisch aus Ethylenoxid und Chlortetrafluorethan
+3298	Mélange d’oxyde d’éthylène et de pentafluoroéthane	Gemisch aus Ethylenoxid und Pentafluorethan
+3299	Mélange d’oxyde d’éthylène et de tétrafluoroéthane	Gemisch aus Ethylenoxid und Tetrafluorethan
+3300	Mélange riche en oxyde d’éthylène avec du dioxyde de carbone	Gemisch mit hohem Ethylenoxidanteil und Kohlendioxid
+3301	Liquide corrosif et auto-échauffant	Ätzende Flüssigkeit, selbsterhitzungsfähig, n.a.g.
+3302	Acrylate de 2-diméthylaminoéthyle stabilisé	2-Dimethylaminoethylacrylat, stabilisiert
+3303	Gaz comprimé toxique et comburant	Verdichtetes Gas, giftig, oxidierend, n.a.g.
+3304	Gaz comprimé toxique et corrosif	Verdichtetes Gas, giftig, ätzend, n.a.g.
+3305	Gaz comprimé toxique, inflammable et corrosif	Verdichtetes Gas, giftig, entzündbar, ätzend, n.a.g.
+3306	Gaz comprimé toxique, comburant et corrosif	Verdichtetes Gas, giftig, oxidierend, ätzend, n.a.g.
+3307	Gaz liquéfié toxique et comburant	Verflüssigtes Gas, giftig, oxidierend, n.a.g.
+3308	Gaz liquéfié toxique et corrosif	Verflüssigtes Gas, giftig, ätzend, n.a.g.
+3309	Gaz liquéfié toxique, inflammable et corrosif	Verflüssigtes Gas, giftig, entzündbar, ätzend, n.a.g.
+3310	Gaz liquéfié toxique, comburant et corrosif	Verflüssigtes Gas, giftig, oxidierend, ätzend, n.a.g.
+3311	Gaz liquéfié réfrigéré comburant	Tiefgekühltes flüssiges Gas, oxidierend, n.a.g.
+3312	Gaz liquéfié réfrigéré inflammable	Tiefgekühltes flüssiges Gas, entzündbar, n.a.g.
+3313	Pigments organiques auto-échauffants	Selbsterhitzungsfähige organische Pigmente
+3314	Matière plastique de moulage dégageant des vapeurs inflammables	Kunststoffpressmischung
+3315	Échantillon chimique toxique	Giftige chemische Probe
+3316	Trousse de produits chimiques ou de premiers secours	Chemie-Testsatz oder Erste-Hilfe-Ausrüstung
+3317	2-amino-4,6-dinitrophénol humidifié	2-Amino-4,6-dinitrophenol, angefeuchtet
+3318	Ammoniac en solution aqueuse très concentrée	Ammoniaklösung, über 50 %
+3319	Mélange solide désensibilisé à base de nitroglycérine	Festes desensibilisiertes Nitroglyceringemisch, n.a.g.
+3320	Solution de borohydrure et d’hydroxyde de sodium	Lösung von Natriumborhydrid und Natriumhydroxid
+3321	Matières radioactives de faible activité spécifique (LSA-II)	Radioaktive Stoffe mit geringer spezifischer Aktivität (LSA-II)
+3322	Matières radioactives de faible activité spécifique (LSA-III)	Radioaktive Stoffe mit geringer spezifischer Aktivität (LSA-III)
+3323	Matières radioactives en colis de type C	Radioaktive Stoffe in einem Versandstück vom Typ C
+3324	Matières fissiles de faible activité spécifique (LSA-II)	Spaltbare radioaktive Stoffe mit geringer spezifischer Aktivität (LSA-II)
+3325	Matières fissiles de faible activité spécifique (LSA-III)	Spaltbare radioaktive Stoffe mit geringer spezifischer Aktivität (LSA-III)
+3326	Objets contaminés en surface par des matières fissiles	Gegenstände mit radioaktiv kontaminierter Oberfläche, spaltbar
+3327	Matières radioactives fissiles en colis de type A	Spaltbare radioaktive Stoffe in einem Versandstück vom Typ A
+3328	Matières radioactives fissiles en colis de type B(U)	Spaltbare radioaktive Stoffe in einem Versandstück vom Typ B(U)
+3329	Matières radioactives fissiles en colis de type B(M)	Spaltbare radioaktive Stoffe in einem Versandstück vom Typ B(M)
+3330	Matières radioactives fissiles en colis de type C	Spaltbare radioaktive Stoffe in einem Versandstück vom Typ C
+3331	Matières radioactives fissiles sous arrangement spécial	Spaltbare radioaktive Stoffe unter Sondervereinbarung
+3332	Matières radioactives sous forme spéciale en colis de type A	Radioaktive Stoffe in besonderer Form im Versandstück vom Typ A
+3333	Matières fissiles sous forme spéciale en colis de type A	Spaltbare radioaktive Stoffe in besonderer Form im Versandstück vom Typ A
+3334	Liquide réglementé pour le transport aérien	Im Luftverkehr reglementierte Flüssigkeit, n.a.g.
+3335	Solide réglementé pour le transport aérien	Im Luftverkehr reglementierter Feststoff, n.a.g.
+3336	Mercaptans liquides inflammables	Flüssige Mercaptane oder Mercaptangemische, entzündbar, n.a.g.
+3337	Gaz réfrigérant R-404A	Kältemittel R-404A
+3338	Gaz réfrigérant R-407A	Kältemittel R-407A
+3339	Gaz réfrigérant R-407B	Kältemittel R-407B
+3340	Gaz réfrigérant R-407C	Kältemittel R-407C
+3341	Dioxyde de thiourée	Thioharnstoffdioxid
+3342	Xanthates	Xanthate
+3343	Mélange liquide inflammable à base de nitroglycérine désensibilisée	Flüssiges desensibilisiertes Nitroglyceringemisch, entzündbar, n.a.g.
+3344	Mélange solide à base de penthrite désensibilisée	Festes desensibilisiertes Pentaerythrittetranitratgemisch, n.a.g.
+3345	Pesticide dérivé de l’acide phénoxyacétique, solide toxique	Phenoxyessigsäurederivat-Pestizid, fest, giftig
+3346	Pesticide dérivé de l’acide phénoxyacétique, liquide inflammable et toxique	Phenoxyessigsäurederivat-Pestizid, flüssig, entzündbar, giftig
+3347	Pesticide dérivé de l’acide phénoxyacétique, liquide toxique et inflammable	Phenoxyessigsäurederivat-Pestizid, flüssig, giftig, entzündbar
+3348	Pesticide dérivé de l’acide phénoxyacétique, liquide toxique	Phenoxyessigsäurederivat-Pestizid, flüssig, giftig
+3349	Pesticide pyréthroïde solide toxique	Pyrethroid-Pestizid, fest, giftig
+3350	Pesticide pyréthroïde liquide inflammable et toxique	Pyrethroid-Pestizid, flüssig, entzündbar, giftig
+3351	Pesticide pyréthroïde liquide toxique et inflammable	Pyrethroid-Pestizid, flüssig, giftig, entzündbar
+3352	Pesticide pyréthroïde liquide toxique	Pyrethroid-Pestizid, flüssig, giftig
+3354	Gaz insecticide inflammable	Entzündbares gasförmiges Insektenbekämpfungsmittel, n.a.g.
+3355	Gaz insecticide toxique et inflammable	Giftiges, entzündbares gasförmiges Insektenbekämpfungsmittel, n.a.g.
+3356	Générateur chimique d’oxygène	Chemischer Sauerstoffgenerator
+3357	Mélange liquide à base de nitroglycérine désensibilisée	Flüssiges desensibilisiertes Nitroglyceringemisch, n.a.g.
+3358	Appareils de chauffage ou de réfrigération à gaz inflammable	Kälte- oder Wärmemaschinen mit entzündbarem Gas
+3359	Unité de transport de marchandises sous fumigation	Begaste Güterbeförderungseinheit
+3360	Fibres végétales sèches	Trockene Pflanzenfasern
+3361	Chlorosilanes toxiques et corrosifs	Chlorsilane, giftig, ätzend, n.a.g.
+3362	Chlorosilanes toxiques, corrosifs et inflammables	Chlorsilane, giftig, ätzend, entzündbar, n.a.g.
+3363	Objets, machines ou appareils contenant des marchandises dangereuses	Gefährliche Güter in Gegenständen, Maschinen oder Geräten
+3364	Trinitrophénol (acide picrique) humidifié	Trinitrophenol (Pikrinsäure), angefeuchtet
+3365	Trinitrochlorobenzène humidifié	Trinitrochlorbenzol (Pikrylchlorid), angefeuchtet
+3366	Trinitrotoluène (TNT) humidifié	Trinitrotoluol (TNT), angefeuchtet
+3367	Trinitrobenzène humidifié	Trinitrobenzol, angefeuchtet
+3368	Acide trinitrobenzoïque humidifié	Trinitrobenzoesäure, angefeuchtet
+3369	Dinitro-o-crésate de sodium humidifié	Natriumdinitro-o-kresolat, angefeuchtet
+3370	Nitrate d’urée humidifié	Harnstoffnitrat, angefeuchtet
+3371	2-méthylbutanal	2-Methylbutanal
+3373	Matière biologique de catégorie B	Biologischer Stoff der Kategorie B
+3374	Acétylène sans solvant	Acetylen, lösungsmittelfrei
+3375	Nitrate d’ammonium en émulsion, en suspension ou en gel	Ammoniumnitrat als Emulsion, Suspension oder Gel
+3376	4-nitrophénylhydrazine	4-Nitrophenylhydrazin
+3377	Perborate de sodium monohydraté	Natriumperboratmonohydrat
+3378	Percarbonate de sodium	Natriumcarbonatperoxyhydrat
+3379	Explosif liquide désensibilisé	Desensibilisierte explosive Flüssigkeit, n.a.g.
+3380	Explosif solide désensibilisé	Desensibilisierter explosiver Feststoff, n.a.g.
+3381	Liquide toxique par inhalation	Beim Einatmen giftige Flüssigkeit, n.a.g.
+3382	Liquide toxique par inhalation	Beim Einatmen giftige Flüssigkeit, n.a.g.
+3383	Liquide toxique par inhalation et inflammable	Beim Einatmen giftige Flüssigkeit, entzündbar, n.a.g.
+3384	Liquide toxique par inhalation et inflammable	Beim Einatmen giftige Flüssigkeit, entzündbar, n.a.g.
+3385	Liquide toxique par inhalation et hydroréactif	Beim Einatmen giftige Flüssigkeit, mit Wasser reagierend, n.a.g.
+3386	Liquide toxique par inhalation et hydroréactif	Beim Einatmen giftige Flüssigkeit, mit Wasser reagierend, n.a.g.
+3387	Liquide toxique par inhalation et comburant	Beim Einatmen giftige Flüssigkeit, oxidierend, n.a.g.
+3388	Liquide toxique par inhalation et comburant	Beim Einatmen giftige Flüssigkeit, oxidierend, n.a.g.
+3389	Liquide toxique par inhalation et corrosif	Beim Einatmen giftige Flüssigkeit, ätzend, n.a.g.
+3390	Liquide toxique par inhalation et corrosif	Beim Einatmen giftige Flüssigkeit, ätzend, n.a.g.
+3391	Matière organométallique solide pyrophorique	Pyrophorer metallorganischer Feststoff
+3392	Matière organométallique liquide pyrophorique	Pyrophore metallorganische Flüssigkeit
+3393	Matière organométallique solide pyrophorique et hydroréactive	Pyrophorer metallorganischer Feststoff, mit Wasser reagierend
+3394	Matière organométallique liquide pyrophorique et hydroréactive	Pyrophore metallorganische Flüssigkeit, mit Wasser reagierend
+3395	Matière organométallique solide hydroréactive	Mit Wasser reagierender metallorganischer Feststoff
+3396	Matière organométallique solide hydroréactive et inflammable	Mit Wasser reagierender metallorganischer Feststoff, entzündbar
+3397	Matière organométallique solide hydroréactive et auto-échauffante	Mit Wasser reagierender metallorganischer Feststoff, selbsterhitzungsfähig
+3398	Matière organométallique liquide hydroréactive	Mit Wasser reagierende metallorganische Flüssigkeit
+3399	Matière organométallique liquide hydroréactive et inflammable	Mit Wasser reagierende metallorganische Flüssigkeit, entzündbar
+3400	Matière organométallique solide auto-échauffante	Selbsterhitzungsfähiger metallorganischer Feststoff
+3401	Amalgame solide de métaux alcalins	Alkalimetallamalgam, fest
+3402	Amalgame solide de métaux alcalino-terreux	Erdalkalimetallamalgam, fest
+3403	Alliages solides de potassium	Kaliummetalllegierungen, fest
+3404	Alliages solides de potassium et de sodium	Kaliumnatriumlegierungen, fest
+3405	Chlorate de baryum en solution	Bariumchlorat in Lösung
+3406	Perchlorate de baryum en solution	Bariumperchlorat in Lösung
+3407	Solution de chlorate et de chlorure de magnésium	Gemisch aus Chlorat und Magnesiumchlorid in Lösung
+3408	Perchlorate de plomb en solution	Bleiperchlorat in Lösung
+3409	Chloronitrobenzènes liquides	Chlornitrobenzole, flüssig
+3410	Chlorhydrate de 4-chloro-o-toluidine en solution	4-Chlor-o-toluidinhydrochlorid in Lösung
+3411	bêta-naphtylamine en solution	β-Naphthylamin in Lösung
+3412	Acide formique en solution	Ameisensäurelösung
+3413	Cyanure de potassium en solution	Kaliumcyanid in Lösung
+3414	Cyanure de sodium en solution	Natriumcyanid in Lösung
+3415	Fluorure de sodium en solution	Natriumfluorid in Lösung
+3416	Chloroacétophénone liquide	Chloracetophenon, flüssig
+3417	Bromure de xylyle solide	Xylylbromid, fest
+3418	2,4-toluènediamine en solution	2,4-Toluylendiamin in Lösung
+3419	Complexe solide de trifluorure de bore et d’acide acétique	Bortrifluorid-Essigsäure-Komplex, fest
+3420	Complexe solide de trifluorure de bore et d’acide propionique	Bortrifluorid-Propionsäure-Komplex, fest
+3421	Bifluorure de potassium en solution	Kaliumhydrogendifluorid in Lösung
+3422	Fluorure de potassium en solution	Kaliumfluorid in Lösung
+3423	Hydroxyde de tétraméthylammonium solide	Tetramethylammoniumhydroxid, fest
+3424	Dinitro-o-crésate d’ammonium en solution	Ammoniumdinitro-o-kresolat in Lösung
+3425	Acide bromoacétique solide	Bromessigsäure, fest
+3426	Acrylamide en solution	Acrylamid in Lösung
+3427	Chlorures de chlorobenzyle solides	Chlorbenzylchloride, fest
+3428	Isocyanate de 3-chloro-4-méthylphényle solide	3-Chlor-4-methylphenylisocyanat, fest
+3429	Chlorotoluidines liquides	Chlortoluidine, flüssig
+3430	Xylénols liquides	Xylenole, flüssig
+3431	Fluorures de nitrobenzylidyne solides	Nitrobenzotrifluoride, fest
+3432	Polychlorobiphényles solides	Polychlorierte Biphenyle, fest
+3434	Nitrocrésols liquides	Nitrokresole, flüssig
+3436	Hydrate d’hexafluoroacétone solide	Hexafluoracetonhydrat, fest
+3437	Chlorocrésols solides	Chlorkresole, fest
+3438	Alcool alpha-méthylbenzylique solide	α-Methylbenzylalkohol, fest
+3439	Nitriles solides toxiques	Nitrile, fest, giftig, n.a.g.
+3440	Composé liquide du sélénium	Selenverbindung, flüssig, n.a.g.
+3441	Chlorodinitrobenzènes solides	Chlordinitrobenzole, fest
+3442	Dichloroanilines solides	Dichloraniline, fest
+3443	Dinitrobenzènes solides	Dinitrobenzole, fest
+3444	Chlorhydrate de nicotine solide	Nikotinhydrochlorid, fest
+3445	Sulfate de nicotine solide	Nikotinsulfat, fest
+3446	Nitrotoluènes solides	Nitrotoluole, fest
+3447	Nitroxylènes solides	Nitroxylole, fest
+3448	Matière lacrymogène solide	Fester Tränengasreizstoff, n.a.g.
+3449	Cyanures de bromobenzyle solides	Brombenzylcyanide, fest
+3450	Diphénylchlorarsine solide	Diphenylchlorarsin, fest
+3451	Toluidines solides	Toluidine, fest
+3452	Xylidines solides	Xylidine, fest
+3453	Acide phosphorique solide	Phosphorsäure, fest
+3454	Dinitrotoluènes solides	Dinitrotoluole, fest
+3455	Crésols solides	Kresole, fest
+3456	Hydrogénosulfate de nitrosyle solide	Nitrosylschwefelsäure, fest
+3457	Chloronitrotoluènes solides	Chlornitrotoluole, fest
+3458	Nitroanisoles solides	Nitroanisole, fest
+3459	Nitrobromobenzènes solides	Nitrobrombenzole, fest
+3460	N-éthylbenzyltoluidines solides	N-Ethyl-N-benzyltoluidine, fest
+3462	Toxines solides d’origine biologique	Feste Toxine aus lebenden Organismen, n.a.g.
+3463	Acide propionique concentré	Konzentrierte Propionsäure
+3464	Composé organophosphoré solide toxique	Organische Phosphorverbindung, fest und giftig, n.a.g.
+3465	Composé organique solide de l’arsenic	Organische Arsenverbindung, fest, n.a.g.
+3466	Métaux-carbonyles solides	Metallcarbonyle, fest, n.a.g.
+3467	Composé organométallique solide toxique	Metallorganische Verbindung, fest und giftig, n.a.g.
+3468	Hydrogène stocké dans un hydrure métallique	Wasserstoff in einem Metallhydridspeicher
+3469	Peintures ou produits apparentés inflammables et corrosifs	Entzündbare, ätzende Farben oder Lacke
+3470	Peintures ou produits apparentés corrosifs et inflammables	Ätzende, entzündbare Farben, Lacke oder verwandte Produkte
+3471	Hydrogénodifluorures en solution	Hydrogendifluoride in Lösung, n.a.g.
+3472	Acide crotonique liquide	Crotonsäure, flüssig
+3473	Cartouches pour pile à combustible contenant un liquide inflammable	Brennstoffzellenkartuschen mit entzündbarer Flüssigkeit
+3474	1-hydroxybenzotriazole monohydraté	1-Hydroxybenzotriazol-Monohydrat
+3475	Mélange d’essence et d’éthanol à plus de 10 % d’éthanol	Benzin-Ethanol-Gemisch mit über 10 % Ethanol
+3476	Cartouches pour pile à combustible à contenu hydroréactif	Brennstoffzellenkartuschen mit wasserreaktiven Stoffen
+3477	Cartouches pour pile à combustible à contenu corrosif	Brennstoffzellenkartuschen mit ätzenden Stoffen
+3478	Cartouches pour pile à combustible contenant un gaz liquéfié inflammable	Brennstoffzellenkartuschen mit verflüssigtem entzündbarem Gas
+3479	Cartouches pour pile à combustible à hydrogène sur hydrure métallique	Brennstoffzellenkartuschen mit Wasserstoff in Metallhydrid
+3480	Piles et batteries lithium-ion	Lithium-Ionen-Batterien
+3481	Batteries lithium-ion intégrées ou jointes à un appareil	Lithium-Ionen-Batterien in Geräten oder mit Geräten verpackt
+3482	Dispersion inflammable de métaux alcalins ou alcalino-terreux	Entzündbare Dispersion von Alkali- oder Erdalkalimetallen
+3483	Mélange antidétonant inflammable pour carburants	Entzündbares Antiklopfmittel für Motorkraftstoff
+3484	Hydrazine en solution aqueuse inflammable	Entzündbare wässrige Hydrazinlösung
+3485	Hypochlorite de calcium sec et corrosif	Calciumhypochlorit oder Calciumhypochloritgemisch, trocken und ätzend
+3486	Mélange sec et corrosif à base d’hypochlorite de calcium	Trockenes ätzendes Calciumhypochloritgemisch
+3487	Hypochlorite de calcium hydraté et corrosif	Calciumhypochlorit oder Calciumhypochloritgemisch, hydratisiert und ätzend
+3488	Liquide toxique par inhalation, inflammable et corrosif	Beim Einatmen giftige Flüssigkeit, entzündbar, ätzend, n.a.g.
+3489	Liquide toxique par inhalation, inflammable et corrosif	Beim Einatmen giftige Flüssigkeit, entzündbar, ätzend, n.a.g.
+3490	Liquide toxique par inhalation, hydroréactif et inflammable	Beim Einatmen giftige Flüssigkeit, mit Wasser reagierend, entzündbar, n.a.g.
+3491	Liquide toxique par inhalation, hydroréactif et inflammable	Beim Einatmen giftige Flüssigkeit, mit Wasser reagierend, entzündbar, n.a.g.
+3494	Pétrole brut acide, inflammable et toxique	Schwefelreiches Rohöl, entzündbar und giftig
+3495	Iode	Iod (Jod)
+3496	Piles et batteries au nickel-hydrure métallique	Nickel-Metallhydrid-Batterien
+3497	Farine de krill	Krillmehl
+3498	Monochlorure d’iode liquide	Iodmonochlorid, flüssig
+3499	Condensateur électrique à double couche	Elektrischer Doppelschichtkondensator
+3500	Produit chimique sous pression	Chemikalie unter Druck, n.a.g.
+3501	Produit chimique inflammable sous pression	Chemikalie unter Druck, entzündbar, n.a.g.
+3502	Produit chimique toxique sous pression	Chemikalie unter Druck, giftig, n.a.g.
+3503	Produit chimique corrosif sous pression	Chemikalie unter Druck, ätzend, n.a.g.
+3504	Produit chimique inflammable et toxique sous pression	Chemikalie unter Druck, entzündbar, giftig, n.a.g.
+3505	Produit chimique inflammable et corrosif sous pression	Chemikalie unter Druck, entzündbar, ätzend, n.a.g.
+3506	Mercure contenu dans des objets manufacturés	Quecksilber in Erzeugnissen
+3507	Hexafluorure d’uranium en colis excepté	Uranhexafluorid in einem freigestellten Versandstück
+3508	Condensateur asymétrique	Asymmetrischer Kondensator
+3509	Emballages vides non nettoyés destinés au rebut	Leere, ungereinigte Altverpackungen
+3510	Gaz adsorbé inflammable	Adsorbiertes Gas, entzündbar, n.a.g.
+3511	Gaz adsorbé non précisé	Adsorbiertes Gas, n.a.g.
+3512	Gaz adsorbé toxique	Adsorbiertes Gas, giftig, n.a.g.
+3513	Gaz adsorbé comburant	Adsorbiertes Gas, oxidierend, n.a.g.
+3514	Gaz adsorbé toxique et inflammable	Adsorbiertes Gas, giftig, entzündbar, n.a.g.
+3515	Gaz adsorbé toxique et comburant	Adsorbiertes Gas, giftig, oxidierend, n.a.g.
+3516	Gaz adsorbé toxique et corrosif	Adsorbiertes Gas, giftig, ätzend, n.a.g.
+3517	Gaz adsorbé toxique, inflammable et corrosif	Adsorbiertes Gas, giftig, entzündbar, ätzend, n.a.g.
+3518	Gaz adsorbé toxique, comburant et corrosif	Adsorbiertes Gas, giftig, oxidierend, ätzend, n.a.g.
+3519	Trifluorure de bore adsorbé	Bortrifluorid, adsorbiert
+3520	Chlore adsorbé	Chlor, adsorbiert
+3521	Tétrafluorure de silicium adsorbé	Siliciumtetrafluorid, adsorbiert
+3522	Arsine adsorbée	Arsenwasserstoff (Arsin), adsorbiert
+3523	Germane adsorbé	Germaniumwasserstoff (German), adsorbiert
+3524	Pentafluorure de phosphore adsorbé	Phosphorpentafluorid, adsorbiert
+3525	Phosphine adsorbée	Phosphorwasserstoff (Phosphin), adsorbiert
+3526	Séléniure d’hydrogène adsorbé	Selenwasserstoff, adsorbiert
+3527	Kit de résine polyester à base solide	Polyesterharz-Mehrkomponentensystem mit festem Grundprodukt
+3528	Moteur ou machine fonctionnant avec un liquide inflammable	Motor oder Maschine mit entzündbarem Flüssigkraftstoff
+3529	Moteur ou machine fonctionnant avec un gaz inflammable	Motor oder Maschine mit entzündbarem Gas als Kraftstoff
+3530	Moteur ou machine à combustion interne	Verbrennungsmotor oder Verbrennungsmaschine
+3531	Solide polymérisable stabilisé	Polymerisierender Feststoff, stabilisiert
+3532	Liquide polymérisable stabilisé	Polymerisierende Flüssigkeit, stabilisiert
+3533	Solide polymérisable à température contrôlée	Polymerisierender Feststoff, temperaturkontrolliert
+3534	Liquide polymérisable à température contrôlée	Polymerisierende Flüssigkeit, temperaturkontrolliert
+3535	Solide inorganique toxique et inflammable	Giftiger, entzündbarer anorganischer Feststoff
+3536	Batteries au lithium dans une unité de transport de marchandises	Lithiumbatterien in Güterbeförderungseinheiten
+3537	Objets contenant un gaz inflammable	Gegenstände mit entzündbarem Gas
+3538	Objets contenant un gaz ininflammable et non toxique	Gegenstände mit nicht entzündbarem, ungiftigem Gas
+3539	Objets contenant un gaz toxique	Gegenstände mit giftigem Gas
+3540	Objets contenant un liquide inflammable	Gegenstände mit entzündbarer Flüssigkeit
+3541	Objets contenant un solide inflammable	Gegenstände mit entzündbarem Feststoff
+3542	Objets contenant une matière pouvant s’enflammer spontanément	Gegenstände mit selbstentzündlichem Stoff
+3543	Objets dont le contenu dégage des gaz inflammables au contact de l’eau	Gegenstände mit Stoffen, die bei Wasserkontakt entzündbare Gase freisetzen
+3544	Objets contenant un comburant	Gegenstände mit oxidierendem Stoff
+3545	Objets contenant un peroxyde organique	Gegenstände mit organischem Peroxid
+3546	Objets contenant une matière toxique	Gegenstände mit giftigem Stoff
+3547	Objets contenant une matière corrosive	Gegenstände mit ätzendem Stoff
+3548	Objets contenant d’autres marchandises dangereuses	Gegenstände mit anderen gefährlichen Gütern
+3549	Déchets médicaux solides de catégorie A	Feste medizinische Abfälle der Kategorie A
+3550	Dihydroxyde de cobalt en poudre	Cobaltdihydroxid in Pulverform
+3551	Batteries sodium-ion	Natrium-Ionen-Batterien
+3552	Batteries sodium-ion intégrées ou jointes à un appareil	Natrium-Ionen-Batterien in Geräten oder mit Geräten verpackt
+3553	Disilane	Disilan
+3554	Gallium contenu dans des objets manufacturés	Gallium in Erzeugnissen
+3555	Trifluorométhyltétrazolate de sodium dans l’acétone	Natriumtrifluormethyltetrazolat in Aceton
+3556	Véhicule à batterie lithium-ion	Fahrzeug mit Lithium-Ionen-Batterie
+3557	Véhicule à batterie au lithium métal	Fahrzeug mit Lithium-Metall-Batterie
+3558	Véhicule à batterie sodium-ion	Fahrzeug mit Natrium-Ionen-Batterie
+3559	Dispositifs d’extinction par dispersion	Vorrichtungen zur Verteilung von Löschmitteln
+3560	Solution aqueuse concentrée d’hydroxyde de tétraméthylammonium	Konzentrierte wässrige Tetramethylammoniumhydroxidlösung
+3561	Chlorophénols solides corrosifs et toxiques	Ätzende, giftige Chlorphenole, fest
+3562	Chlorophénols solides corrosifs	Ätzende Chlorphenole, fest
+3563	Batteries au lithium métal dans une unité de transport de marchandises	Lithium-Metall-Batterien in Güterbeförderungseinheiten
+3564	Batteries sodium-ion dans une unité de transport de marchandises	Natrium-Ionen-Batterien in Güterbeförderungseinheiten
