@@ -11,7 +11,9 @@ class LiveTest {
         val latency: Long = 38,
         val atLatency: Long = latency,
         val full: Boolean = false,
+        val varyingDelay: Boolean = false,
     ) : ElmChannel {
+        private val delays = java.util.Random(2018L)
         var clock = 0L
         var miss = emptySet<String>()
         val trace = mutableListOf<Pair<Long, String>>()
@@ -22,7 +24,9 @@ class LiveTest {
 
         override fun query(command: String, timeoutMs: Long): String {
             trace += clock to command
-            clock += if (command.startsWith("AT")) atLatency else latency
+            val wait = if (command.startsWith("AT")) atLatency else latency
+            clock +=
+                if (varyingDelay) wait * 3 / 4 + delays.nextInt((wait / 2 + 1).toInt()) else wait
             if (command in miss) return "NO DATA"
             return when (command) {
                 "ATDPN" -> "A6"
@@ -181,6 +185,57 @@ class LiveTest {
             assertTrue(largestGap("010C") < 2_500)
             assertTrue(largestGap("010D") < 2_500)
         }
+    }
+
+    @Test
+    fun flowCatchUpCannotSkipTheDpfOnSlowOrUnevenLinks() {
+        // Four sensor requests at 225 ms already consume the entire 900 ms flow period.
+        // Count startup and the last gap too, including a sensor that was never requested.
+        for (latency in listOf(225L, 250L, 300L, 375L)) {
+            for (variable in listOf(false, true)) {
+                val fake = Fake(latency, 35, full = true, varyingDelay = variable)
+                fake.run(180_000, fake.live(true))
+                for (command in listOf("010C", "010D", "015E", "22D526", "22D520")) {
+                    val times =
+                        listOf(0L) +
+                            fake.trace.filter { it.second == command }.map { it.first } +
+                            fake.clock
+                    val gap = times.zipWithNext { a, b -> b - a }.max()
+                    val bound = if (latency <= 250) 5_500L else 7_000L
+                    assertTrue(
+                        "$command stalled for $gap ms at $latency ms (variable=$variable)",
+                        gap < bound,
+                    )
+                }
+                for (cmd in listOf("0105", "0142", "012F", "017C", "0917", "22D49C")) {
+                    assertTrue(
+                        "starved $cmd at $latency",
+                        fake.trace.count { it.second == cmd } >= 2,
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun unavailableSootBacksOffAndRecoversWithoutStoppingOtherLiveReadings() {
+        val fake = Fake(250, 35, full = true, varyingDelay = true)
+        fake.miss = setOf("22D526")
+        val poller = fake.live(true)
+        var latest: Reading? = null
+        fake.run(50_000, poller) { latest = it }
+        assertNull(latest!!.filter?.sootG)
+        assertEquals(32.0, latest!!.filter?.pressureMbar)
+        assertEquals(3.6, latest!!.rate)
+        assertEquals(3, fake.trace.count { it.second == "22D526" })
+        fake.miss = emptySet()
+        fake.run(50_000, poller) { latest = it }
+        val soot = fake.trace.filter { it.second == "22D526" }.map { it.first }
+        assertTrue(soot.size >= 4)
+        assertTrue(soot[3] - soot[2] >= 60_000)
+        assertEquals(12.5, latest!!.filter?.sootG)
+        assertEquals(32.0, latest!!.filter?.pressureMbar)
+        assertEquals(1771.0, latest!!.rpm)
     }
 
     @Test

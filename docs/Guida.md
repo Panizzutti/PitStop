@@ -11,7 +11,7 @@
 3. Con **Prova la demo** puoi esplorare il cruscotto e provare la scansione senza toccare il tuo registro. Apri **OBD-II → Schema auto**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Per passare dalla **1.4.1 alla 1.5.0** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
+Se hai **PitStop 1.4.1 o successivo**, per installare la **1.5.1** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
@@ -216,7 +216,7 @@ A veicolo fermo inserisci l’adattatore compatibile ELM327 e accendi il quadro 
 - **BLE** permette la ricerca di adattatori con servizio seriale compatibile.
 - **Wi-Fi** richiede il collegamento alla rete dell’adattatore. Inserisci il suo indirizzo IPv4 locale e la porta TCP. Su Android 17 consenti l’accesso alla rete locale.
 
-PitStop dà priorità a velocità e giri motore. La frequenza dipende dai tempi dell’adattatore e della centralina. Lo storico salva un campione ogni 15 secondi circa e l’ultimo valore alla chiusura. I giri restano in diretta. Per includerli anche nello storico attiva **Salva i giri nello storico** prima del collegamento. Il cruscotto tiene acceso lo schermo durante la registrazione. Puoi interromperla anche dalla notifica. Usa i comandi a veicolo fermo.
+PitStop dà priorità a velocità e giri motore. La frequenza dipende dai tempi dell’adattatore e della centralina. La versione 1.5.1 corregge un ritardo nelle richieste DPF che poteva lasciare vuota la fuliggine sugli adattatori lenti. Lo storico salva un campione ogni 15 secondi circa e l’ultimo valore alla chiusura. I giri restano in diretta. Per includerli anche nello storico attiva **Salva i giri nello storico** prima del collegamento. Il cruscotto tiene acceso lo schermo durante la registrazione. Puoi interromperla anche dalla notifica. Usa i comandi a veicolo fermo.
 
 ### Grandland X 1.5 diesel
 

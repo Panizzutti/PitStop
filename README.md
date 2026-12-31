@@ -6,11 +6,11 @@ Fuel log, mileage tracker, station map and OBD-II history for Android. Use it en
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.5.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.5.1** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
-In PitStop 1.4.1 open **More → App updates → Check for updates**, then download and install. Android asks you to confirm. If you have an earlier version, back up your garage, open the signed APK above and choose **Update**. Keep the existing app installed. PitStop checks the [GitHub manifest](downloads/update.json), size, SHA-256, signing certificate and version before handing an update to Android. An optional daily check runs when you open the app.
+In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, then download and install. Android asks you to confirm. If you have an earlier version, back up your garage, open the signed APK above and choose **Update**. Keep the existing app installed. PitStop checks the [GitHub manifest](downloads/update.json), size, SHA-256, signing certificate and version before handing an update to Android. An optional daily check runs when you open the app.
 
 The garage and sync formats are unchanged from 1.4.1. If your server predates the 1.4 series, [upgrade it](server/README.md#upgrading-an-existing-server) and all your phones before syncing.
 

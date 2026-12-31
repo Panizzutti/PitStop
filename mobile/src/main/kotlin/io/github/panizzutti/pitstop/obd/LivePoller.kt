@@ -56,7 +56,8 @@ internal class LivePoller(
     private var burst = 0
     private var rate: Slot? = null
     private var dpf: Slot? = null
-    private var lastAuxiliaryWasRate = false
+    private var yieldAfterFlow = false
+    private var justReadFlow = false
     private var lastOtherWasDpf = false
     private var triedA6 = false
     private var good = elapsed()
@@ -168,19 +169,21 @@ internal class LivePoller(
                 .filter { !it.fast && it !== rate && it !== dpf && it.due <= now }
                 .minByOrNull { it.expires }
         val other = if (md1 != null && (!lastOtherWasDpf || regular == null)) md1 else regular
-        val auxiliary =
-            if (flow != null && (!lastAuxiliaryWasRate || other == null)) flow else other
+        val auxiliary = if (flow != null && (!yieldAfterFlow || other == null)) flow else other
         // Pick the earliest expiry among eligible sensors. Once after a flow query we can
         // fit one extra PID if it might expire during the next DPF cycle and fast reads.
-        val catchUp =
-            burst == 0 && lastAuxiliaryWasRate && regular != null && regular.expires < now + 4_000
+        val catchUp = justReadFlow && regular != null && regular.expires < now + 4_000
         val slot =
             if (catchUp) regular
             else if (quick != null && (burst < 2 || auxiliary == null)) quick
             else auxiliary ?: slots.minByOrNull { it.due } ?: throw NoVehicle()
         burst = if (slot.fast) burst + 1 else 0
+        // The extra read belongs to the preceding flow turn. It may happen once and must
+        // not clear the obligation to yield. Otherwise, when four queries take >=900 ms,
+        // flow -> extra -> RPM -> speed can repeat indefinitely without a DPF read.
+        justReadFlow = slot === rate
         if (!slot.fast) {
-            lastAuxiliaryWasRate = slot === rate
+            if (!catchUp) yieldAfterFlow = justReadFlow
             if (slot !== rate) lastOtherWasDpf = slot === dpf
         }
         lastAttempt = now

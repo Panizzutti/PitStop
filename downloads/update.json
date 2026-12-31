@@ -1,10 +1,10 @@
 {
   "applicationId": "io.github.panizzutti.pitstop",
-  "versionCode": 9,
-  "versionName": "1.5.0",
+  "versionCode": 10,
+  "versionName": "1.5.1",
   "minSdk": 26,
   "bytes": 37860454,
-  "sha256": "030e26b1ca529864845da8098cea267d64ab817a6153e908837a8fba0cd6ac8b",
-  "it": "Il nuovo cruscotto mostra giri, velocità e gasolio in tempo reale. Distingue la portata OBD dalla stima e mostra i litri del viaggio e i km dal pieno. In Collega adattatore puoi attivare Avvia GPS con OBD e scegliere se salvare i giri. Diagnostica DPF sperimentale per Grandland X 1.5 con esito delle richieste ECU.",
-  "en": "New live dashboard with RPM, speed, fuel flow, trip fuel and distance since the last full tank. Estimated flow is marked separately. In Connect adapter, choose whether to start GPS with OBD and save RPM to history. Experimental Grandland X 1.5 DPF diagnostics now show ECU responses."
+  "sha256": "44963bf18532cbc080453712a04a4d1bf15a5adb57e3b0a5fc6d25a810137e2e",
+  "it": "Cruscotto in tempo reale con portata OBD o stima del gasolio e litri del viaggio. In Collega adattatore puoi attivare Avvia GPS con OBD e scegliere se salvare i giri. La 1.5.1 corregge un ritardo delle richieste DPF con adattatori lenti. Il profilo Grandland X resta sperimentale. In Risposta ECU puoi copiare gli esiti delle letture.",
+  "en": "Live dashboard with measured or estimated fuel flow and trip fuel. Choose whether to start GPS with OBD and keep RPM in the history. Version 1.5.1 prevents fuel polling from blocking DPF reads on slow adapters. The Grandland X profile remains experimental. ECU response shows the outcome of each request."
 }
