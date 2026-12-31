@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
+import io.github.panizzutti.pitstop.i18n.Language
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
 import java.text.NumberFormat
@@ -50,7 +51,7 @@ val SmallRadius = RoundedCornerShape(15.dp)
 val Capsule = RoundedCornerShape(50)
 
 @OptIn(ExperimentalTextApi::class)
-private val Manrope =
+internal val Manrope =
     FontFamily(
         listOf(400, 500, 600, 700, 800).map { weight ->
             Font(
@@ -108,10 +109,18 @@ fun PitStopTheme(content: @Composable () -> Unit) {
 }
 
 @Immutable
-class Lang(val italian: Boolean) {
-    operator fun invoke(en: String, it: String) = if (italian) it else en
+class Lang(context: android.content.Context, val language: Language) {
+    val locale = language.locale
+    private val texts = language.resourcesIn(context)
+    val decimalComma
+        get() = language != Language.EN
 
-    val locale = if (italian) Locale.ITALY else Locale.UK
+    operator fun invoke(@androidx.annotation.StringRes id: Int) = texts.getString(id)
+
+    operator fun invoke(@androidx.annotation.StringRes id: Int, vararg args: Any) =
+        texts.getString(id, *args)
+
+    fun count(@androidx.annotation.PluralsRes id: Int, n: Int) = texts.getQuantityString(id, n, n)
 
     fun num(n: Double?, digits: Int = 1, fixed: Boolean = false): String {
         if (n == null || !n.isFinite()) return "—"
@@ -132,6 +141,27 @@ class Lang(val italian: Boolean) {
             }
             .format(n)
     }
+
+    // Only translate standard fuel names on display. Custom blends and station labels stay intact.
+    fun fuel(text: String): String =
+        when (text.trim().lowercase(java.util.Locale.ROOT)) {
+            "diesel",
+            "gasolio",
+            "gazole" -> this(R.string.ps_diesel)
+            "benzina",
+            "petrol",
+            "gasoline",
+            "essence",
+            "benzin" -> this(R.string.ps_petrol)
+            "lpg",
+            "gpl" -> this(R.string.ps_lpg)
+            "metano",
+            "gnc",
+            "cng" -> this(R.string.ps_cng)
+            "lng",
+            "gnl" -> this(R.string.lng_label)
+            else -> text
+        }
 
     fun currency(code: String): String =
         when (code) {
@@ -158,7 +188,7 @@ class Lang(val italian: Boolean) {
             )
 }
 
-val LocalLang = staticCompositionLocalOf { Lang(false) }
+val LocalLang = staticCompositionLocalOf<Lang> { error("Missing app language") }
 val LocalUi = staticCompositionLocalOf<GarageUi> { error("Missing UI") }
 val LocalSummary = compositionLocalOf { Summary(emptyList(), emptyList(), emptyList()) }
 val LocalCar = compositionLocalOf { Vehicle(name = "") }
@@ -186,7 +216,15 @@ fun Txt(
         textAlign = align,
         lineHeight = (size * 1.31).sp,
         letterSpacing = tracking.sp,
-        style = TextStyle(fontFeatureSettings = "tnum"),
+        style =
+            TextStyle(
+                fontFeatureSettings = "tnum",
+                localeList =
+                    androidx.compose.ui.text.intl.LocaleList(
+                        LocalLang.current.locale.toLanguageTag()
+                    ),
+                hyphens = if (lines == 1) Hyphens.None else Hyphens.Auto,
+            ),
     )
 }
 
@@ -287,7 +325,7 @@ fun Secondary(
         enabled = enabled,
         shape = SmallRadius,
         border = BorderStroke(1.dp, Line),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
     ) {
         if (icon != null) {
             Icon(icon, null, Modifier.size(20.dp), tint = if (enabled) tint else Muted)
@@ -447,7 +485,7 @@ fun DayField(day: String, label: String, optional: Boolean = false, change: (Str
         Column(Modifier.weight(1f)) {
             Hint(label)
             Txt(
-                if (day.isBlank()) t("Choose a date", "Scegli una data") else t.date(day),
+                if (day.isBlank()) t(R.string.ps_choose_a_date) else t.date(day),
                 16,
                 White,
                 FontWeight.Bold,
@@ -455,7 +493,7 @@ fun DayField(day: String, label: String, optional: Boolean = false, change: (Str
         }
         if (optional && day.isNotBlank())
             IconButton({ change("") }) {
-                Icon(Icons.Rounded.Close, t("Remove date", "Rimuovi data"), tint = Muted)
+                Icon(Icons.Rounded.Close, t(R.string.ps_remove_date), tint = Muted)
             }
         else Icon(Icons.Rounded.ExpandMore, null, tint = Muted)
     }
@@ -504,7 +542,7 @@ fun Confirm(
                 Txt(action, 15, if (destructive) Danger else Mint, FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(close) { Txt(t("Cancel", "Annulla")) } },
+        dismissButton = { TextButton(close) { Txt(t(R.string.ps_cancel)) } },
         containerColor = Panel,
     )
 }

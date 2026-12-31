@@ -11,120 +11,41 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.stops.*
 
 internal fun ReviewReason.explain(t: Lang) =
     when (this) {
-        ReviewReason.EXISTING ->
-            t(
-                "A purchase with these readings is already in your log.",
-                "Nel registro c’è già un acquisto con questi dati.",
-            )
-        ReviewReason.INCOMPLETE_PAIR ->
-            t(
-                "You usually buy more than one fuel. Is a picture missing?",
-                "Di solito fai più carburanti. Manca una foto?",
-            )
-        ReviewReason.ODO_CONFLICT ->
-            t(
-                "The mileage conflicts with your history or the vehicle reading.",
-                "I km non coincidono con lo storico o con la lettura dell’auto.",
-            )
-        ReviewReason.ODO_MISSING ->
-            t(
-                "The total odometer reading is missing.",
-                "Manca la lettura del contachilometri totale.",
-            )
-        ReviewReason.ODO_AMBIGUOUS ->
-            t(
-                "Check which reading is the total odometer.",
-                "Verifica quale lettura indica i km totali.",
-            )
-        ReviewReason.NO_PURCHASE ->
-            t(
-                "No purchase was recognised. Check the pump or receipt.",
-                "Mancano i dati della pompa o dello scontrino.",
-            )
-        ReviewReason.STATION_TIE ->
-            t(
-                "Several stations fit. Choose the one you used.",
-                "Ci sono più distributori compatibili. Scegli quello giusto.",
-            )
-        ReviewReason.STATION_UNKNOWN ->
-            t(
-                "No station was identified. Choose it on the map.",
-                "Impianto non identificato. Sceglilo sulla mappa.",
-            )
-        ReviewReason.STATION_PRIVATE ->
-            t(
-                "A saved station is nearby. Confirm the products and prices.",
-                "C’è un tuo impianto vicino. Conferma prodotti e prezzi.",
-            )
+        ReviewReason.EXISTING -> t(R.string.ps_a_purchase_with_these_readings_is_already)
+        ReviewReason.INCOMPLETE_PAIR -> t(R.string.ps_you_usually_buy_more_than_one_fuel)
+        ReviewReason.ODO_CONFLICT -> t(R.string.ps_the_mileage_conflicts_with_your_history_or)
+        ReviewReason.ODO_MISSING -> t(R.string.ps_the_total_odometer_reading_is_missing)
+        ReviewReason.ODO_AMBIGUOUS -> t(R.string.ps_check_which_reading_is_the_total_odometer)
+        ReviewReason.NO_PURCHASE -> t(R.string.ps_no_purchase_was_recognised_check_the_pump)
+        ReviewReason.STATION_TIE -> t(R.string.ps_several_stations_fit_choose_the_one_you)
+        ReviewReason.STATION_UNKNOWN -> t(R.string.ps_no_station_was_identified_choose_it_on)
+        ReviewReason.STATION_PRIVATE -> t(R.string.ps_a_saved_station_is_nearby_confirm_the)
         ReviewReason.STATION_CONFLICT ->
-            t(
-                "The station needs checking against the receipt and location.",
-                "Verifica il distributore rispetto allo scontrino e alla posizione.",
-            )
-        ReviewReason.OLD_PRICES ->
-            t(
-                "Some prices are out of date for this stop.",
-                "Alcuni prezzi non sono aggiornati per la data della sosta.",
-            )
-        ReviewReason.PRICE_UNKNOWN ->
-            t(
-                "The prices do not identify a unique offer. Check the photo.",
-                "I prezzi non identificano un’offerta certa. Controlla la foto.",
-            )
-        ReviewReason.UNUSUAL_FUEL ->
-            t(
-                "That price points to a different fuel from your vehicle’s setting.",
-                "Il prezzo corrisponde a un carburante diverso da quello impostato per l’auto.",
-            )
-        ReviewReason.PRODUCT_TIE ->
-            t(
-                "Different fuels have the same price. Select the right one.",
-                "Più carburanti hanno lo stesso prezzo. Scegli il prodotto.",
-            )
-        ReviewReason.PAYMENT ->
-            t(
-                "The total is missing or differs from quantity × price.",
-                "Manca il totale o non coincide con quantità × prezzo.",
-            )
-        ReviewReason.QUANTITY ->
-            t("Check the amount of fuel purchased.", "Controlla la quantità erogata.")
-        ReviewReason.PRODUCT_REPEATED ->
-            t(
-                "A product appears twice. Check for duplicate photos.",
-                "Un prodotto compare due volte. Verifica le foto doppie.",
-            )
-        ReviewReason.CAPACITY ->
-            t(
-                "The quantity exceeds the stated tank capacity.",
-                "La quantità supera la capacità indicata per il serbatoio.",
-            )
-        ReviewReason.DATE ->
-            t(
-                "The receipt date differs from the stop date.",
-                "Lo scontrino e la sosta hanno date diverse.",
-            )
-        ReviewReason.CURRENCY ->
-            t("Check the currency and measurement units.", "Controlla valuta e unità di misura.")
-        ReviewReason.SCAN ->
-            t("At least one photo could not be read.", "Non ho potuto leggere almeno una foto.")
-        ReviewReason.INTERRUPTED ->
-            t(
-                "Monitoring stopped before this visit ended.",
-                "Rilevamento interrotto durante la sosta.",
-            )
-        ReviewReason.MANUAL ->
-            t("You chose to confirm each stop.", "Hai scelto di confermare ogni sosta.")
-        ReviewReason.VEHICLE ->
-            t("This vehicle is missing from the garage.", "Il veicolo manca dal garage.")
+            t(R.string.ps_the_station_needs_checking_against_the_receipt)
+        ReviewReason.OLD_PRICES -> t(R.string.ps_some_prices_are_out_of_date_for)
+        ReviewReason.PRICE_UNKNOWN -> t(R.string.ps_the_prices_do_not_identify_a_unique)
+        ReviewReason.UNUSUAL_FUEL -> t(R.string.ps_that_price_points_to_a_different_fuel)
+        ReviewReason.PRODUCT_TIE -> t(R.string.ps_different_fuels_have_the_same_price_select)
+        ReviewReason.PAYMENT -> t(R.string.ps_the_total_is_missing_or_differs_from)
+        ReviewReason.QUANTITY -> t(R.string.ps_check_the_amount_of_fuel_purchased)
+        ReviewReason.PRODUCT_REPEATED -> t(R.string.ps_a_product_appears_twice_check_for_duplicate)
+        ReviewReason.CAPACITY -> t(R.string.ps_the_quantity_exceeds_the_stated_tank_capacity)
+        ReviewReason.DATE -> t(R.string.ps_the_receipt_date_differs_from_the_stop)
+        ReviewReason.CURRENCY -> t(R.string.ps_check_the_currency_and_measurement_units)
+        ReviewReason.SCAN -> t(R.string.ps_at_least_one_photo_could_not_be)
+        ReviewReason.INTERRUPTED -> t(R.string.ps_monitoring_stopped_before_this_visit_ended)
+        ReviewReason.MANUAL -> t(R.string.ps_you_chose_to_confirm_each_stop)
+        ReviewReason.VEHICLE -> t(R.string.ps_this_vehicle_is_missing_from_the_garage)
     }
 
 internal fun Station.reference(t: Lang) =
-    if (personal) t("My station", "Il mio impianto") else "MIMIT · " + id
+    if (personal) t(R.string.ps_my_station) else "MIMIT · " + id
 
 @Composable
 internal fun CheckReasons(check: StopCheck, firstOnly: Boolean = false) {
@@ -132,10 +53,7 @@ internal fun CheckReasons(check: StopCheck, firstOnly: Boolean = false) {
     val explanations = check.reasons.filter { it != ReviewReason.MANUAL }
     if (explanations.isEmpty()) {
         Hint(
-            t(
-                "The odometer, station prices and totals agree.",
-                "Contachilometri, prezzi dell’impianto e importi sono coerenti.",
-            ),
+            t(R.string.ps_the_odometer_station_prices_and_totals_agree),
             Mint,
         )
     } else {
@@ -167,7 +85,7 @@ private fun ScanSummary(batch: StopBatch, result: StopCheck, car: Vehicle) {
                     .joinToString(" · ")
             )
         } else if (result.options.isNotEmpty()) {
-            Caption(t("Possible stations", "Impianti possibili"), Blue)
+            Caption(t(R.string.ps_possible_stations), Blue)
             result.options.take(2).forEach { place ->
                 Txt(place.name + " · " + place.reference(t), 14, White, FontWeight.Bold, lines = 2)
                 val services =
@@ -180,12 +98,12 @@ private fun ScanSummary(batch: StopBatch, result: StopCheck, car: Vehicle) {
                 if (details.isNotBlank()) Hint(details)
             }
             if (result.options.size > 2)
-                Hint("+ " + (result.options.size - 2) + t(" more", " altri"))
+                Hint("+ " + (result.options.size - 2) + t(R.string.ps_more))
         }
         if (station != null || result.options.isNotEmpty()) HorizontalDivider(color = Line)
         if (odo != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Txt(t("Odometer", "Contachilometri"), 13, Muted, modifier = Modifier.weight(1f))
+                Txt(t(R.string.ps_odometer), 13, Muted, modifier = Modifier.weight(1f))
                 Txt(t.num(odo, 1) + " " + units, 14, White, FontWeight.Bold)
             }
         }
@@ -194,14 +112,14 @@ private fun ScanSummary(batch: StopBatch, result: StopCheck, car: Vehicle) {
             val possible =
                 if (station != null) batch.offer(station, r)
                 else result.options.flatMap { batch.offer(it, r) }
-            val names = possible.map { it.label }.distinct()
+            val names = possible.map { t.fuel(it.label) }.distinct()
             val label =
                 when {
                     price != null &&
                         station != null &&
-                        ReviewReason.UNUSUAL_FUEL !in result.reasons -> price.label
+                        ReviewReason.UNUSUAL_FUEL !in result.reasons -> t.fuel(price.label)
                     names.isNotEmpty() -> names.take(3).joinToString(" / ") + "?"
-                    else -> r.fuel ?: t("Check fuel", "Carburante da verificare")
+                    else -> r.fuel?.let(t::fuel) ?: t(R.string.ps_check_fuel_1)
                 }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f)) {
@@ -221,12 +139,12 @@ private fun ScanSummary(batch: StopBatch, result: StopCheck, car: Vehicle) {
                 )
             }
         }
-        if (items.size > 3) Hint("+ " + (items.size - 3) + t(" more", " altri acquisti"))
+        if (items.size > 3) Hint("+ " + (items.size - 3) + t(R.string.ps_more_1))
         if (result.justConfirm) {
             HorizontalDivider(color = Line)
             Row(Modifier.fillMaxWidth()) {
                 Txt(
-                    if (batch.full) t("Full tank", "Pieno completo") else t("Partial", "Parziale"),
+                    if (batch.full) t(R.string.ps_full_tank) else t(R.string.ps_partial),
                     14,
                     Muted,
                     modifier = Modifier.weight(1f),
@@ -273,12 +191,12 @@ internal fun ReviewPrompt(batch: StopBatch) {
                             Txt(t.time(batch.started), 13, Muted)
                         }
                         IconButton({ later() }) {
-                            Icon(Icons.Rounded.Close, t("Close", "Chiudi"), tint = Muted)
+                            Icon(Icons.Rounded.Close, t(R.string.ps_close), tint = Muted)
                         }
                     }
                     Txt(
-                        if (check.justConfirm) t("Confirm this stop?", "Confermi la sosta?")
-                        else t("Check this stop", "Controlla questa sosta"),
+                        if (check.justConfirm) t(R.string.ps_confirm_this_stop)
+                        else t(R.string.ps_check_this_stop),
                         22,
                         White,
                         FontWeight.ExtraBold,
@@ -287,7 +205,7 @@ internal fun ReviewPrompt(batch: StopBatch) {
                     ScanSummary(batch, check, car)
                     if (check.justConfirm)
                         Primary(
-                            t("Confirm and save", "Conferma e salva"),
+                            t(R.string.ps_confirm_and_save),
                             Icons.Rounded.Done,
                             enabled = !u.busy,
                         ) {
@@ -295,7 +213,7 @@ internal fun ReviewPrompt(batch: StopBatch) {
                         }
                     if (!check.justConfirm)
                         Primary(
-                            t("Review matches", "Verifica corrispondenze"),
+                            t(R.string.ps_review_matches),
                             Icons.Rounded.Search,
                             enabled = !u.busy,
                         ) {
@@ -303,7 +221,7 @@ internal fun ReviewPrompt(batch: StopBatch) {
                         }
                     else
                         Secondary(
-                            t("Edit details", "Modifica dati"),
+                            t(R.string.ps_edit_details),
                             Icons.Rounded.Edit,
                             Modifier.fillMaxWidth(),
                             enabled = !u.busy,
@@ -312,7 +230,7 @@ internal fun ReviewPrompt(batch: StopBatch) {
                         }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         TextButton({ later() }, enabled = !u.busy) {
-                            Txt(t("Later", "Più tardi"), 14, Muted, FontWeight.Bold)
+                            Txt(t(R.string.ps_later), 14, Muted, FontWeight.Bold)
                         }
                         if (count > 1)
                             TextButton(
@@ -323,7 +241,7 @@ internal fun ReviewPrompt(batch: StopBatch) {
                                 enabled = !u.busy,
                             ) {
                                 Txt(
-                                    t("View all", "Vedi tutte") + " (" + count + ")",
+                                    t(R.string.ps_view_all) + " (" + count + ")",
                                     14,
                                     Mint,
                                     FontWeight.Bold,

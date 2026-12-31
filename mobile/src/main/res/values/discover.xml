@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="answer_no">No</string>
+    <string name="filter_in">DPF in</string>
+    <string name="filter_out">DPF out</string>
+    <string name="demo_oil">Oil &amp; filters</string>
+    <string name="service_self">Self</string>
+    <string name="lng_label">LNG</string>
+    <string name="station_it">MIMIT · Italy</string>
+    <string name="station_fuels">MIMIT · Diesel, HVO, LPG…</string>
+    <string name="un_log_restore">Your existing sightings are kept.</string>
+    <string name="un_book">Collection</string>
+    <string name="un_progress">Collection progress</string>
+    <string name="un_road">Explorer</string>
+    <string name="un_voyager">Traveller</string>
+    <string name="un_tracker">Tracker</string>
+    <string name="un_scout">Scout</string>
+    <string name="un_enthusiast">Collector</string>
+    <string name="un_master">Expert</string>
+    <string name="un_archivist">Archivist</string>
+    <string name="un_title">Level %1$d</string>
+    <string name="un_max">Top level reached</string>
+    <string name="un_new">New card</string>
+    <string name="un_badges">Badges</string>
+    <string name="un_badge_variety">Five ADR classes</string>
+    <string name="un_badge_rainbow">All five rarities</string>
+    <string name="un_badge_fuel">Petrol and diesel</string>
+    <string name="un_badge_first">First card</string>
+    <string name="un_badge_family">Three refrigerated gases</string>
+    <string name="un_badge_series">Ten different numbers</string>
+    <string name="un_badge_done">Unlocked</string>
+    <string name="un_rarities">Cards by rarity</string>
+    <string name="un_stats_hint">Only different numbers count towards levels. Badges use the original rarity. Your log and collection stay on this phone.</string>
+    <string name="un_family">Related topic</string>
+    <string name="un_link">Open on Wikipedia</string>
+    <string name="un_open_browser">Unable to open the browser.</string>
+    <string name="un_wiki">Wikipedia</string>
+    <string name="un_illustrative">Example image</string>
+    <string name="un_credit">Image credits</string>
+    <string name="un_licence">Licence</string>
+    <string name="un_source">Original image</string>
+    <string name="un_format">Resized for offline use and converted to WebP. Original framing and licence preserved.</string>
+    <string name="un_example_note">The image illustrates the topic. It cannot confirm what is in the vehicle.</string>
+    <string name="un_lead">Read the introduction offline</string>
+    <string name="un_local">Saved on device</string>
+    <string name="un_article">Original article</string>
+    <string name="un_by">Wikipedia contributors</string>
+    <string name="un_credit_text">Introduction only. Plain text, with formatting adapted for PitStop.</string>
+    <string name="un_no_lead">The local introduction is unavailable.</string>
+    <string name="un_what">What it is and how it’s used</string>
+    <string name="un_data">Sources for this card</string>
+    <string name="un_table">Name, class and upper number</string>
+    <string name="un_info_short">PitStop summary</string>
+    <string name="un_pit_text">The voice reads the short text on this card. The article is optional background reading.</string>
+    <string name="un_source_note">Names are shortened. The plate alone cannot confirm the exact product, quantity or destination.</string>
+    <string name="un_risk_ref">Hazards and explosion risk</string>
+    <string name="un_rating_ref">Starting rarity</string>
+    <string name="un_rating_hint">A collection estimate. It does not measure danger or the odds of seeing a vehicle in Europe.</string>
+    <string name="un_table_a">Table A</string>
+    <string name="un_more_licence">Article licence</string>
+    <string name="un_updated">Amendments</string>
+    <string name="un_group_grade">Estimate by cargo group and markings</string>
+    <string name="un_technical">Short explanation of the ADR listing</string>
+    <string name="un_adr_hazards">ADR · General hazards</string>
+    <string name="un_figures">Recorded passages</string>
+    <string name="un_guide">Guide</string>
+    <string name="un_diesel_note">From 2027, this entry explicitly covers paraffinic diesel that meets EN 15940. This can include HVO.</string>
+    <string name="ps_update_action">Update</string>
+    <string name="ps_ready_to_install">Ready to install</string>
+    <string name="ps_remind_tomorrow">Reminder paused for 24 hours.</string>
+    <string name="md1_power">DV5RC · 96 kW · Bosch MD1CS003</string>
+    <string name="md1_flow_auto">Adapter uses automatic flow control</string>
+    <string name="md1_compare">PSA-RE identifies D526 as soot. Car Scanner 2.2.67 labels both D526 and D527 as additive. Check the interpretation for your ECU.</string>
+    <plurals name="entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <plurals name="readings">
+        <item quantity="one">%1$d reading</item>
+        <item quantity="other">%1$d readings</item>
+    </plurals>
+    <plurals name="unique_plates">
+        <item quantity="one">%1$d code</item>
+        <item quantity="other">%1$d codes</item>
+    </plurals>
+    <plurals name="plate_visits">
+        <item quantity="one">%1$d sighting</item>
+        <item quantity="other">%1$d sightings</item>
+    </plurals>
+    <plurals name="photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="fills">
+        <item quantity="one">%1$d refuel</item>
+        <item quantity="other">%1$d refuels</item>
+    </plurals>
+    <plurals name="expenses">
+        <item quantity="one">%1$d expense</item>
+        <item quantity="other">%1$d expenses</item>
+    </plurals>
+    <plurals name="sessions">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <plurals name="purchases">
+        <item quantity="one">%1$d purchase</item>
+        <item quantity="other">%1$d purchases</item>
+    </plurals>
+    <plurals name="un_next">
+        <item quantity="one">Next level at %1$d distinct code</item>
+        <item quantity="other">Next level at %1$d different codes</item>
+    </plurals>
+</resources>

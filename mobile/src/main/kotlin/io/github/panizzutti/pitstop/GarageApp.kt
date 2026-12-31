@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.*
 
 class GarageApp : Application() {
     internal val updates by lazy { io.github.panizzutti.pitstop.updates.Updates(this) }
+    internal val roadLog by lazy { io.github.panizzutti.pitstop.adr.RoadLog(this) }
     val store by lazy { Store(this) }
     val connection by lazy { ConnectionPrefs(this) }
     val watch by lazy { io.github.panizzutti.pitstop.stops.Watch(this) }
@@ -19,6 +20,7 @@ class GarageApp : Application() {
     override fun onTerminate() {
         scope.cancel()
         store.close()
+        roadLog.close()
         super.onTerminate()
     }
 

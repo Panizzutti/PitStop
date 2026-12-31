@@ -28,11 +28,28 @@ fun fuelKind(raw: String): String {
     val key = raw.lowercase().trim()
     return when {
         "hvo" in key -> "HVO"
-        "diesel" in key || "gasolio" in key || key == "b7" -> "Diesel"
+        "diesel" in key || "gasolio" in key || key in setOf("b7", "gazole", "gasoil", "gas-oil") ->
+            "Diesel"
         "benzina" in key ||
-            key in setOf("petrol", "gasoline", "senza piombo", "unleaded", "e5", "e10") -> "Benzina"
-        key == "lpg" || key == "gpl" -> "GPL"
-        key == "cng" || key == "metano" -> "Metano"
+            key in
+                setOf(
+                    "petrol",
+                    "gasoline",
+                    "essence",
+                    "sans plomb",
+                    "benzin",
+                    "super benzin",
+                    "super e10",
+                    "sp95",
+                    "sp98",
+                    "senza piombo",
+                    "unleaded",
+                    "e5",
+                    "e10",
+                ) -> "Benzina"
+        key == "lpg" || key in setOf("gpl", "autogas", "gpl-c") -> "GPL"
+        key == "cng" || key in setOf("metano", "erdgas", "gnv", "gnc") -> "Metano"
+        key == "gnl" || key == "lng" -> "GNL"
         else -> raw.trim()
     }
 }

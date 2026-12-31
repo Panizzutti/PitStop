@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.core.content.edit
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
@@ -46,37 +47,22 @@ fun EngineProfile() {
         u.app.settings.edit { putBoolean(key, enabled) }
     }
     Tile(gap = 5) {
-        Caption(t("Read-only profile", "Profilo in lettura"), Mint)
-        Setting("Grandland X · 1.5 BlueHDi", "DV5RC 130 CV · Bosch MD1CS003", use, !u.link.active) {
+        Caption(t(R.string.ps_read_only_profile), Mint)
+        Setting("Grandland X · 1.5 BlueHDi", t(R.string.md1_power), use, !u.link.active) {
             if (it) confirming = true else save(false)
         }
         Hint(
             when {
-                u.link.active ->
-                    t(
-                        "End recording to change the profile.",
-                        "Termina la registrazione per cambiare profilo.",
-                    )
-                use ->
-                    t(
-                        "CAN 6A8 → 688 · Standard readings stay enabled.",
-                        "CAN 6A8 → 688 · Letture standard attive.",
-                    )
-                else ->
-                    t(
-                        "Standard OBD-II. Enable only for this engine and ECU.",
-                        "OBD-II standard. Attiva solo per questo motore e questa centralina.",
-                    )
+                u.link.active -> t(R.string.ps_end_recording_to_change_the_profile)
+                use -> t(R.string.ps_can_6a8_688_standard_readings_stay_enabled)
+                else -> t(R.string.ps_standard_obd_ii_enable_only_for_this)
             }
         )
         if (use) {
             HorizontalDivider(color = Line)
             Setting(
-                t("Extended DPF session", "Sessione DPF estesa"),
-                t(
-                    "Try this if soot is missing. Connect when parked. Requires an ECU speed reading of zero.",
-                    "Provala se manca la fuliggine. Collegati da fermo. La centralina deve indicare 0 km/h.",
-                ),
+                t(R.string.ps_extended_dpf_session),
+                t(R.string.ps_try_this_if_soot_is_missing_connect),
                 extended,
                 !u.link.active,
             ) {
@@ -86,24 +72,18 @@ fun EngineProfile() {
     }
     if (confirmExtended)
         Confirm(
-            t("Request diagnostic mode?", "Richiedere la modalità diagnostica?"),
-            t(
-                "For a confirmed MD1CS003 only. Each connection can request one temporary UDS session (10 03) at standstill, then read the sensors. No coding, code clearing or forced regeneration.",
-                "Solo per MD1CS003 confermata. A ogni collegamento, da fermo, PitStop può richiedere una sessione diagnostica temporanea (10 03) e leggere i sensori. Nessuna codifica, cancellazione guasti o rigenerazione forzata.",
-            ),
-            t("Enable", "Attiva"),
+            t(R.string.ps_request_diagnostic_mode),
+            t(R.string.ps_for_a_confirmed_md1cs003_only_each_connection),
+            t(R.string.ps_enable),
             { confirmExtended = false },
         ) {
             setSession(true)
         }
     if (confirming)
         Confirm(
-            t("Use this ECU profile?", "Usare questo profilo ECU?"),
-            t(
-                "Only for a Grandland X 1.5 diesel with Bosch MD1CS003. Experimental. The ECU may not expose every sensor. Read only, no forced regeneration.",
-                "Solo per Grandland X 1.5 diesel con Bosch MD1CS003. Profilo sperimentale. Alcuni dati potrebbero mancare. Sola lettura, nessuna rigenerazione forzata.",
-            ),
-            t("Enable", "Attiva"),
+            t(R.string.ps_use_this_ecu_profile),
+            t(R.string.ps_only_for_a_grandland_x_1_5),
+            t(R.string.ps_enable),
             { confirming = false },
         ) {
             save(true)
@@ -227,6 +207,9 @@ private fun FilterDrawing(tone: Color) {
     }
 }
 
+private fun FilterReading.sootSummary(t: Lang) =
+    sootG?.let { t.num(it, 2) + " g" } ?: (closedGL ?: openGL)?.let { t.num(it, 2) + " g/L" }
+
 @Composable
 fun FilterCard(point: Reading?, driveId: String = "") {
     val t = LocalLang.current
@@ -234,15 +217,15 @@ fun FilterCard(point: Reading?, driveId: String = "") {
     val f = point?.filter
     val quick =
         listOfNotNull(
-                f?.sootG?.let { t.num(it, 2) + " g" },
+                f?.sootSummary(t),
                 f?.pressureMbar?.let { t.num(it, 1) + " mbar" },
-                f?.running?.takeIf { it }?.let { t("Regenerating", "Rigenerazione in corso") },
+                f?.running?.takeIf { it }?.let { t(R.string.ps_regenerating_1) },
             )
             .joinToString("  ·  ")
     Tile(padding = 11, gap = 0, click = { u.go(Page.FILTER, driveId) }) {
         ActionRow(
-            t("DPF & soot", "DPF e fuliggine"),
-            quick.ifBlank { t("Filter readings and profile", "Dati filtro e profilo Grandland") },
+            t(R.string.ps_dpf_soot),
+            quick.ifBlank { t(R.string.ps_filter_readings_and_profile) },
             Icons.Rounded.Grain,
             Coral,
         ) {
@@ -284,8 +267,8 @@ fun FilterScreen(id: String) {
     fun flag(b: Boolean?) =
         when (b) {
             null -> "—"
-            true -> t("Yes", "Sì")
-            false -> "No"
+            true -> t(R.string.ps_yes)
+            false -> t(R.string.answer_no)
         }
     var picked by rememberSaveable { mutableIntStateOf(0) }
     Screen {
@@ -298,23 +281,29 @@ fun FilterScreen(id: String) {
                 Caption("DPF  /  FAP", Coral)
                 Tag(
                     if (current != null) "LIVE"
-                    else if (sample == null) t("Offline", "Disconnesso")
-                    else t("Saved", "Registrato"),
+                    else if (sample == null) t(R.string.ps_offline) else t(R.string.ps_saved),
                     if (current != null) Mint else Blue,
                 )
             }
             FilterDrawing(color)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val density = if (f?.sootG == null) f?.closedGL ?: f?.openGL else null
+                val sootTitle =
+                    when {
+                        density == null -> R.string.ps_soot_mass
+                        f?.closedGL != null -> R.string.ps_closed_loop_soot
+                        else -> R.string.ps_open_loop_soot
+                    }
                 Metric(
-                    t("Soot mass", "Fuliggine"),
-                    t.num(f?.sootG, 2),
-                    "g",
+                    t(sootTitle),
+                    t.num(f?.sootG ?: density, 2),
+                    if (density == null) "g" else "g/L",
                     Modifier.weight(1f),
                     Mint,
                     24,
                 )
                 Metric(
-                    t("Pressure drop", "Pressione Δ"),
+                    t(R.string.ps_pressure_drop),
                     t.num(f?.pressureMbar, 1),
                     "mbar",
                     Modifier.weight(1f),
@@ -333,87 +322,74 @@ fun FilterScreen(id: String) {
             }
             if (f == null)
                 Hint(
-                    t(
-                        "No filter values in this reading. Check the engine profile and supported sensors.",
-                        "Nessun dato filtro in questa lettura. Controlla profilo motore e sensori disponibili.",
-                    ),
+                    t(R.string.ps_no_filter_values_in_this_reading_check),
                     Coral,
                 )
         }
         if (id.isBlank() && !u.demo && u.link.car == c.id) ProfileDiagnostics(u.link)
         if (id.isBlank() && f?.sootG == null) EngineProfile()
         if (id.isBlank() && !u.demo && !u.link.active)
-            Primary(t("Connect adapter", "Collega adattatore"), Icons.Rounded.BluetoothConnected) {
+            Primary(t(R.string.ps_connect_adapter), Icons.Rounded.BluetoothConnected) {
                 u.go(Page.CONNECT)
             }
         Tile {
-            Caption(t("Regeneration", "Rigenerazione"), Blue)
+            Caption(t(R.string.ps_regeneration), Blue)
             FilterRow(
-                t("In progress", "In corso"),
+                t(R.string.ps_in_progress),
                 flag(f?.running),
                 if (f?.running == true) Coral else White,
             )
             if (f?.active != null)
                 FilterRow(
-                    t("Type", "Tipo"),
-                    if (f.active) t("Active", "Attiva") else t("Passive", "Passiva"),
+                    t(R.string.ps_type),
+                    if (f.active) t(R.string.ps_active) else t(R.string.ps_passive),
                 )
-            FilterRow(t("Requested", "Richiesta"), flag(f?.requested))
-            FilterRow(t("Authorised", "Autorizzata"), flag(f?.allowed))
+            FilterRow(t(R.string.ps_requested), flag(f?.requested))
+            FilterRow(t(R.string.ps_authorised), flag(f?.allowed))
             HorizontalDivider(color = Line)
             FilterRow(
-                t("Since last regeneration", "Dall’ultima rigenerazione"),
+                t(R.string.ps_since_last_regeneration),
                 km(f?.sinceKm),
                 Mint,
             )
-            FilterRow(t("Mean · last 10", "Media ultime 10"), km(f?.mean10Km))
-            if (f?.averageKm != null)
-                FilterRow(t("OBD moving average", "Media mobile OBD"), km(f.averageKm))
+            FilterRow(t(R.string.ps_mean_last_10), km(f?.mean10Km))
+            if (f?.averageKm != null) FilterRow(t(R.string.ps_obd_moving_average), km(f.averageKm))
             if (f?.averageMinutes != null)
                 FilterRow(
-                    t("Average interval", "Intervallo medio"),
+                    t(R.string.ps_average_interval),
                     label(f.averageMinutes, "min", 0),
                 )
             if (f?.threshold != null) {
                 FilterRow(
-                    t("Trigger progress", "Avanzamento verso la soglia"),
+                    t(R.string.ps_trigger_progress),
                     label(f.threshold, "%"),
                 )
-                Hint(
-                    t(
-                        "The trigger may depend on distance or time as well as soot.",
-                        "La soglia può dipendere anche da km o tempo. La fuliggine è indicata separatamente.",
-                    )
-                )
+                Hint(t(R.string.ps_the_trigger_may_depend_on_distance_or))
             }
         }
         Tile {
-            Caption(t("Filter readings", "Letture filtro"), Coral)
-            FilterRow(t("Open loop soot", "Fuliggine · anello aperto"), label(f?.openGL, "g/L", 3))
+            Caption(t(R.string.ps_filter_readings), Coral)
+            FilterRow(t(R.string.ps_open_loop_soot), label(f?.openGL, "g/L", 3))
             FilterRow(
-                t("Closed loop soot", "Fuliggine · anello chiuso"),
+                t(R.string.ps_closed_loop_soot),
                 label(f?.closedGL, "g/L", 3),
             )
-            FilterRow(t("Ash clogging", "Intasamento da ceneri"), label(f?.ashPercent, "%"))
-            FilterRow(t("Inlet", "Ingresso"), label(f?.inletC, "°C"))
-            FilterRow(t("Outlet", "Uscita"), label(f?.outletC, "°C"))
-            Hint(
-                t(
-                    "A dash means no supported, valid reading. The diagram is illustrative.",
-                    "Il trattino indica un dato assente o non valido. Lo schema è illustrativo.",
-                )
-            )
+            FilterRow(t(R.string.ps_ash_clogging), label(f?.ashPercent, "%"))
+            FilterRow(t(R.string.ps_inlet), label(f?.inletC, "°C"))
+            FilterRow(t(R.string.ps_outlet), label(f?.outletC, "°C"))
+            Hint(t(R.string.ps_a_dash_means_no_supported_valid_reading))
+            if (!u.demo && f?.sootG != null) Hint(t(R.string.md1_compare))
         }
         if (readings.any { it.filter != null }) {
             val series =
                 listOf(
-                        Triple(t("Soot", "Fuliggine"), "g", { x: FilterReading -> x.sootG }),
+                        Triple(t(R.string.ps_soot), "g", { x: FilterReading -> x.sootG }),
                         Triple("ΔP", "mbar", { x: FilterReading -> x.pressureMbar }),
-                        Triple(t("Open", "Aperto"), "g/L", { x: FilterReading -> x.openGL }),
-                        Triple(t("Closed", "Chiuso"), "g/L", { x: FilterReading -> x.closedGL }),
-                        Triple(t("Ash", "Ceneri"), "%", { x: FilterReading -> x.ashPercent }),
-                        Triple(t("Inlet", "Ingresso"), "°C", { x: FilterReading -> x.inletC }),
-                        Triple(t("Outlet", "Uscita"), "°C", { x: FilterReading -> x.outletC }),
+                        Triple(t(R.string.ps_open), "g/L", { x: FilterReading -> x.openGL }),
+                        Triple(t(R.string.ps_closed), "g/L", { x: FilterReading -> x.closedGL }),
+                        Triple(t(R.string.ps_ash), "%", { x: FilterReading -> x.ashPercent }),
+                        Triple(t(R.string.ps_inlet), "°C", { x: FilterReading -> x.inletC }),
+                        Triple(t(R.string.ps_outlet), "°C", { x: FilterReading -> x.outletC }),
                     )
                     .filter { (_, _, get) -> readings.any { r -> r.filter?.let(get) != null } }
             if (series.isNotEmpty()) {
@@ -425,7 +401,7 @@ fun FilterScreen(id: String) {
                 var cursor by rememberSaveable(index, drive?.id) { mutableIntStateOf(-1) }
                 val at = if (cursor in points.indices) cursor else points.lastIndex
                 Tile {
-                    Caption(t("Session history", "Storico sessione"), Mint)
+                    Caption(t(R.string.ps_session_history_1), Mint)
                     Choose(series.map { it.first }, index) { picked = it }
                     FilterRow(
                         t.time(points[at].first, false),
@@ -457,13 +433,13 @@ fun FilterScreen(id: String) {
             val previous = s.drives.filter { d -> d.samples.any { it.filter != null } }.take(12)
             if (previous.isNotEmpty())
                 Tile(gap = 3) {
-                    Caption(t("Recorded sessions", "Sessioni registrate"), Blue)
+                    Caption(t(R.string.ps_recorded_sessions), Blue)
                     previous.forEach { d ->
                         val last = d.samples.last { it.filter != null }
                         ActionRow(
                             t.time(d.start),
                             listOfNotNull(
-                                    last.filter?.sootG?.let { label(it, "g", 2) },
+                                    last.filter?.sootSummary(t),
                                     last.filter?.pressureMbar?.let { label(it, "mbar") },
                                 )
                                 .joinToString(" · "),

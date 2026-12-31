@@ -59,7 +59,11 @@ class ReviewUiTest {
         ui.onAllNodes(hasSetTextAction())[0].performTextInput("Grandland X")
         inspect("Save vehicle")
         val model = ui.runOnIdle { ViewModelProvider(ui.activity)[GarageUi::class.java] }
-        ui.waitUntil(20000) { model.car != null && !model.busy }
+        ui.waitUntil(20000) {
+            // Let the main thread deliver the StateFlow event from the database writer.
+            ui.waitForIdle()
+            model.car != null && !model.busy
+        }
         ui.runOnIdle { model.language(true) }
         val app = model.app
         val now = System.currentTimeMillis()

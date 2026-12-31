@@ -1,17 +1,20 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
-const labels = [...document.querySelectorAll("[data-it]")];
-for (const el of labels) el.dataset.en = el.textContent;
-let it = navigator.language.startsWith("it");
+const labels = [...document.querySelectorAll("[data-label]")];
+const locales = { en: "en-GB", it: "it-IT", fr: "fr-FR", de: "de-DE" };
+let lang = (navigator.languages?.length ? navigator.languages : [navigator.language])
+  .map(tag => tag.split("-")[0].toLowerCase())
+  .find(code => Object.hasOwn(locales, code)) || "en";
+let statusKey = "";
 let book = null;
 let token = "";
 let events = [];
 let page = 0;
 let version = 0;
 let stationVehicle = "";
-const t = (en, italian) => it ? italian : en;
-const locale = () => t("en-GB", "it-IT");
+const t = key => messages[lang][key] ?? messages.en[key];
+const locale = () => locales[lang];
 const number = n => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(n);
 const date = d => new Date(d).toLocaleDateString(locale(), { dateStyle: "medium", timeZone: "UTC" });
 const element = (name, value) => {
@@ -20,24 +23,30 @@ const element = (name, value) => {
   return node;
 };
 
+function setStatus(key = "") {
+  statusKey = key;
+  $("status").textContent = key ? t(key) : "";
+}
+
 function language() {
-  const lang = t("en", "it");
   document.documentElement.lang = lang;
-  for (const el of labels) el.textContent = el.dataset[lang];
-  $("lang").textContent = t("IT", "EN");
-  $("lang").lang = t("it", "en");
-  $("status").textContent = "";
+  for (const el of labels) el.textContent = t(el.dataset.label);
+  $("lang").value = lang;
+  $("lang").setAttribute("aria-label", t("language"));
+  $("totals").setAttribute("aria-label", t("summary"));
+  setStatus(statusKey);
   if (book) render();
 }
 
 function lock() {
+  setStatus();
   version++;
   token = "";
   $("token").value = "";
   book = null;
   events = [];
   stationVehicle = "";
-  for (const id of ["totals", "session", "months", "sensors", "events", "vehicles", "stations", "station-summary", "status"])
+  for (const id of ["totals", "session", "months", "sensors", "events", "vehicles", "stations", "station-summary"])
     $(id).replaceChildren();
   $("page").hidden = $("leave").hidden = true;
   $("lock").hidden = false;
@@ -48,7 +57,7 @@ async function refresh() {
   const expected = ++version;
   const access = token || $("token").value.trim();
   $("token").value = "";
-  $("status").textContent = t("Opening…", "Apertura…");
+  setStatus("opening");
   $("reload").disabled = $("login").querySelector("button").disabled = true;
   try {
     const response = await fetch("./api/v1/book", {
@@ -58,7 +67,7 @@ async function refresh() {
     if (expected !== version) return;
     if (response.status === 401) {
       lock();
-      $("status").textContent = t("Check the access token.", "Verifica il token.");
+      setStatus("wrongToken");
       return;
     }
     if (!response.ok) throw new Error();
@@ -70,12 +79,12 @@ async function refresh() {
     token = access;
     $("vehicles").replaceChildren(...book.vehicles.map(v => new Option(v.name, v.id)));
     if (book.vehicles.some(v => v.id === selected)) $("vehicles").value = selected;
-    $("status").textContent = "";
+    setStatus();
     $("page").hidden = $("leave").hidden = false;
     $("lock").hidden = true;
     render();
   } catch {
-    if (expected === version) $("status").textContent = t("Could not load the logbook.", "Errore durante il caricamento.");
+    if (expected === version) setStatus("failed");
   } finally {
     if (expected === version) $("reload").disabled = $("login").querySelector("button").disabled = false;
   }
@@ -154,55 +163,55 @@ function render() {
     return item;
   };
   $("totals").replaceChildren(
-    tile(t("Odometer","Contachilometri"), dist(odo)),
-    tile(t("Fuel spending","Spesa carburante"), sum(fills)),
-    tile(t("Other costs","Altre spese"), sum(costs))
+    tile(t("odometer"), dist(odo)),
+    tile(t("fuelSpending"), sum(fills)),
+    tile(t("costs"), sum(costs))
   );
   chart(items, money);
   $("sensors").replaceChildren();
-  $("session").textContent = !sample ? t("No sessions yet.", "Nessuna sessione.") :
+  $("session").textContent = !sample ? t("noSessions") :
     new Date(sample.at).toLocaleString(locale()) + " · " + drive.source;
   if (sample) {
     function sensor(label, value, suffix) {
       if (value != null) $("sensors").append(element("dt", label), element("dd", number(value) + " " + suffix));
     }
-    sensor(t("Engine","Motore"),sample.rpm,"rpm");
-    sensor(t("Coolant","Refrigerante"),sample.coolant,"°C");
-    sensor(t("Battery","Batteria"),sample.volts,"V");
-    sensor(t("Fuel level","Carburante"),sample.tank,"%");
-    sensor(t("Oil","Olio"),sample.oil,"°C");
+    sensor(t("engine"),sample.rpm,t("rpm"));
+    sensor(t("coolant"),sample.coolant,"°C");
+    sensor(t("battery"),sample.volts,"V");
+    sensor(t("fuelLevel"),sample.tank,"%");
+    sensor(t("oil"),sample.oil,"°C");
     const dpf = sample.filter;
     if (dpf) {
-      sensor(t("DPF soot","Fuliggine DPF"),dpf.sootG,"g");
-      sensor(t("Soot · open loop","Fuliggine · anello aperto"),dpf.openGL,"g/L");
-      sensor(t("Soot · closed loop","Fuliggine · anello chiuso"),dpf.closedGL,"g/L");
-      sensor(t("DPF pressure drop","Pressione differenziale DPF"),dpf.pressureMbar,"mbar");
-      sensor(t("Since regeneration","Dalla rigenerazione"),dpf.sinceKm == null ? null : dpf.sinceKm/km,metric ? "km" : "mi");
-      sensor(t("Last 10 · mean","Media ultime 10"),dpf.mean10Km == null ? null : dpf.mean10Km/km,metric ? "km" : "mi");
-      sensor(t("DPF ash","Ceneri DPF"),dpf.ashPercent,"%");
-      sensor(t("DPF inlet","Ingresso DPF"),dpf.inletC,"°C");
-      sensor(t("DPF outlet","Uscita DPF"),dpf.outletC,"°C");
-      for (const [label, value] of [[t("Regeneration requested","Rigenerazione richiesta"),dpf.requested],
-          [t("Regeneration permitted","Rigenerazione consentita"),dpf.allowed],
-          [t("Regeneration in progress","Rigenerazione in corso"),dpf.running]]) {
-        if (value != null) $("sensors").append(element("dt",label),element("dd",value ? t("Yes","Sì") : "No"));
+      sensor(t("soot"),dpf.sootG,"g");
+      sensor(t("openSoot"),dpf.openGL,"g/L");
+      sensor(t("closedSoot"),dpf.closedGL,"g/L");
+      sensor(t("pressure"),dpf.pressureMbar,"mbar");
+      sensor(t("since"),dpf.sinceKm == null ? null : dpf.sinceKm/km,metric ? "km" : "mi");
+      sensor(t("mean10"),dpf.mean10Km == null ? null : dpf.mean10Km/km,metric ? "km" : "mi");
+      sensor(t("index"),dpf.ashPercent,"%");
+      sensor(t("inlet"),dpf.inletC,"°C");
+      sensor(t("outlet"),dpf.outletC,"°C");
+      for (const [label, value] of [[t("requested"),dpf.requested],
+          [t("allowed"),dpf.allowed],
+          [t("running"),dpf.running]]) {
+        if (value != null) $("sensors").append(element("dt",label),element("dd",value ? t("yes") : t("no")));
       }
     }
-    if (drive.codes) $("sensors").append(element("dt","DTC"), element("dd", drive.codes.join(" · ") || t("None","Nessuno")));
+    if (drive.codes) $("sensors").append(element("dt","DTC"), element("dd", drive.codes.join(" · ") || t("none")));
   }
   // Match by station ID even when two sites use the same name or a brand changes.
   // Never send this filter or a station lookup to another service.
   const stations = $("stations");
   const selected = stationVehicle === car.id ? stations.value : "";
   stationVehicle = car.id;
-  const siteLabel = id => /^[0-9]+$/.test(id) ? "MIMIT · " + id : t("Saved station","Impianto salvato");
+  const siteLabel = id => /^[0-9]+$/.test(id) ? "MIMIT · " + id : t("savedStation");
   const sites = new Map();
   for (const i of items) {
     if (i.stationId && !sites.has(i.stationId))
       sites.set(i.stationId,[siteLabel(i.stationId),i.station].filter(Boolean).join(" · "));
   }
   $("station-filter").hidden = !sites.size;
-  const opts = [new Option(t("All entries","Tutte le voci"),"")];
+  const opts = [new Option(t("all"),"")];
   const byName = new Intl.Collator(locale(), {numeric:true});
   for (const [id,label] of [...sites].sort((a,b) => byName.compare(a[1],b[1])))
     opts.push(new Option(label,id));
@@ -216,20 +225,20 @@ function render() {
     const stops = new Set(rows.map(i => i.stop ? "s-" + i.stop : "f-" + i.id));
     const known = rows.filter(i => i.cents != null);
     const expense = !known.length ? "—" : sum(known);
-    const partial = known.length < rows.length ? t(" (incomplete)"," (parziale)") : "";
+    const partial = known.length < rows.length ? " " + t("incomplete") : "";
     summary.textContent = [
-      number(stops.size) + " " + (stops.size === 1 ? t("stop","sosta") : t("stops","soste")),
-      number(rows.length) + " " + (rows.length === 1 ? t("purchase","acquisto") : t("purchases","acquisti")),
+      number(stops.size) + " " + (stops.size === 1 ? t("stop") : t("stops")),
+      number(rows.length) + " " + (rows.length === 1 ? t("purchase") : t("purchases")),
       expense + partial
     ].join(" · ");
   }
   page = 0;
   events = rows.map(i => () => {
     const row = element("tr");
-    const what = element("td",i.title || i.fuel || t("Fill-up","Rifornimento"));
+    const what = element("td",i.title || i.fuel || t("fill"));
     what.append(element("small",i.station || i.category || ""));
     if (i.tankAfterL != null) {
-      what.append(element("small",t("After filling","Dopo il rabbocco") + " · " + volume({liters:i.tankAfterL})));
+      what.append(element("small",t("after") + " · " + volume({liters:i.tankAfterL})));
     }
     if (i.stationId) {
       const label = element("small",siteLabel(i.stationId));
@@ -250,7 +259,10 @@ function more() {
 }
 
 $("login").onsubmit = event => { event.preventDefault(); refresh(); };
-$("lang").onclick = () => { it = !it; language(); };
+$("lang").onchange = () => {
+  lang = $("lang").value;
+  language();
+};
 $("leave").onclick = lock;
 $("reload").onclick = refresh;
 $("vehicles").onchange = render;

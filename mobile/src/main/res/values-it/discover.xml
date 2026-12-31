@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="answer_no">No</string>
+    <string name="filter_in">DPF entr.</string>
+    <string name="filter_out">DPF usc.</string>
+    <string name="demo_oil">Olio e filtri</string>
+    <string name="service_self">Self</string>
+    <string name="lng_label">GNL</string>
+    <string name="station_it">MIMIT · Italia</string>
+    <string name="station_fuels">MIMIT · Gasolio, HVO, GPL…</string>
+    <string name="un_log_restore">Gli avvistamenti esistenti vengono conservati.</string>
+    <string name="un_book">Collezione</string>
+    <string name="un_progress">Progressi della collezione</string>
+    <string name="un_road">Esploratore</string>
+    <string name="un_voyager">Viaggiatore</string>
+    <string name="un_tracker">Cercatore</string>
+    <string name="un_scout">Ricognitore</string>
+    <string name="un_enthusiast">Collezionista</string>
+    <string name="un_master">Esperto</string>
+    <string name="un_archivist">Archivista</string>
+    <string name="un_title">Livello %1$d</string>
+    <string name="un_max">Livello massimo raggiunto</string>
+    <string name="un_new">Nuova carta</string>
+    <string name="un_badges">Medaglie</string>
+    <string name="un_badge_variety">Cinque classi ADR</string>
+    <string name="un_badge_rainbow">Tutte le rarità</string>
+    <string name="un_badge_fuel">Benzina e gasolio</string>
+    <string name="un_badge_first">Prima carta</string>
+    <string name="un_badge_family">Tre gas refrigerati</string>
+    <string name="un_badge_series">Dieci numeri diversi</string>
+    <string name="un_badge_done">Ottenuta</string>
+    <string name="un_rarities">Carte per rarità</string>
+    <string name="un_stats_hint">Il livello conta i numeri diversi. Le medaglie usano la rarità iniziale. Storico e collezione restano sul telefono.</string>
+    <string name="un_family">Argomento correlato</string>
+    <string name="un_link">Apri su Wikipedia</string>
+    <string name="un_open_browser">Impossibile aprire il browser.</string>
+    <string name="un_wiki">Wikipedia</string>
+    <string name="un_illustrative">Immagine di esempio</string>
+    <string name="un_credit">Crediti immagine</string>
+    <string name="un_licence">Licenza</string>
+    <string name="un_source">Immagine originale</string>
+    <string name="un_format">Ridimensionata per l’uso offline e convertita in WebP. Inquadratura e licenza originali.</string>
+    <string name="un_example_note">L’immagine illustra l’argomento. Non permette di riconoscere il carico del veicolo.</string>
+    <string name="un_lead">Leggi l’introduzione offline</string>
+    <string name="un_local">Sul dispositivo</string>
+    <string name="un_article">Voce originale</string>
+    <string name="un_by">Contributori di Wikipedia</string>
+    <string name="un_credit_text">Solo l’introduzione. Testo semplice con impaginazione adattata a PitStop.</string>
+    <string name="un_no_lead">Introduzione offline non disponibile.</string>
+    <string name="un_what">Cos’è e a cosa serve</string>
+    <string name="un_data">Fonti della scheda</string>
+    <string name="un_table">Nome, classe e numero superiore</string>
+    <string name="un_info_short">Sintesi di PitStop</string>
+    <string name="un_pit_text">La voce legge il testo breve della scheda. L’articolo è un approfondimento facoltativo.</string>
+    <string name="un_source_note">I nomi sono abbreviati. Dal cartello non si possono confermare il prodotto esatto, la quantità e la destinazione.</string>
+    <string name="un_risk_ref">Pericoli e rischio di esplosione</string>
+    <string name="un_rating_ref">Rarità iniziale</string>
+    <string name="un_rating_hint">È una stima per il gioco. Non misura il pericolo o la probabilità di incrociare il mezzo in Europa.</string>
+    <string name="un_table_a">Tabella A</string>
+    <string name="un_more_licence">Licenza del testo</string>
+    <string name="un_updated">Emendamenti</string>
+    <string name="un_group_grade">Stima per famiglia e tipo di segnalazione</string>
+    <string name="un_technical">Spiegazione breve della voce ADR</string>
+    <string name="un_adr_hazards">ADR · Pericoli generali</string>
+    <string name="un_figures">Passaggi registrati</string>
+    <string name="un_guide">Guida</string>
+    <string name="un_diesel_note">Dal 2027 questa voce cita espressamente i gasoli paraffinici conformi alla EN 15940. Anche l’HVO può rientrare in questa categoria.</string>
+    <string name="ps_update_action">Aggiorna</string>
+    <string name="ps_ready_to_install">Pronto da installare</string>
+    <string name="ps_remind_tomorrow">Promemoria rimandato di 24 ore.</string>
+    <string name="md1_power">DV5RC · 130 CV · Bosch MD1CS003</string>
+    <string name="md1_flow_auto">Controllo del flusso automatico dell’adattatore</string>
+    <string name="md1_compare">PSA-RE indica la fuliggine per D526. Car Scanner 2.2.67 chiama «additivo» sia D526 sia D527. Verifica l’interpretazione per la tua centralina.</string>
+    <plurals name="entries">
+        <item quantity="one">%1$d voce</item>
+        <item quantity="many">%1$d voci</item>
+        <item quantity="other">%1$d voci</item>
+    </plurals>
+    <plurals name="readings">
+        <item quantity="one">%1$d lettura</item>
+        <item quantity="many">%1$d letture</item>
+        <item quantity="other">%1$d letture</item>
+    </plurals>
+    <plurals name="unique_plates">
+        <item quantity="one">%1$d codice</item>
+        <item quantity="many">%1$d codici</item>
+        <item quantity="other">%1$d codici</item>
+    </plurals>
+    <plurals name="plate_visits">
+        <item quantity="one">%1$d avvistamento</item>
+        <item quantity="many">%1$d avvistamenti</item>
+        <item quantity="other">%1$d avvistamenti</item>
+    </plurals>
+    <plurals name="photos">
+        <item quantity="one">%1$d foto</item>
+        <item quantity="many">%1$d foto</item>
+        <item quantity="other">%1$d foto</item>
+    </plurals>
+    <plurals name="fills">
+        <item quantity="one">%1$d rifornimento</item>
+        <item quantity="many">%1$d rifornimenti</item>
+        <item quantity="other">%1$d rifornimenti</item>
+    </plurals>
+    <plurals name="expenses">
+        <item quantity="one">%1$d spesa</item>
+        <item quantity="many">%1$d spese</item>
+        <item quantity="other">%1$d spese</item>
+    </plurals>
+    <plurals name="sessions">
+        <item quantity="one">%1$d sessione</item>
+        <item quantity="many">%1$d sessioni</item>
+        <item quantity="other">%1$d sessioni</item>
+    </plurals>
+    <plurals name="purchases">
+        <item quantity="one">%1$d acquisto</item>
+        <item quantity="many">%1$d acquisti</item>
+        <item quantity="other">%1$d acquisti</item>
+    </plurals>
+    <plurals name="un_next">
+        <item quantity="one">Prossimo livello a %1$d codice distinto</item>
+        <item quantity="many">Prossimo livello a %1$d codici diversi</item>
+        <item quantity="other">Prossimo livello a %1$d codici diversi</item>
+    </plurals>
+</resources>

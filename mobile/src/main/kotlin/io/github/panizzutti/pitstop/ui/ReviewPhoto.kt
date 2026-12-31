@@ -16,6 +16,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.stops.PhotoHit
 import kotlinx.coroutines.CancellationException
@@ -93,23 +94,15 @@ internal fun ReviewPhoto(stop: String, hit: PhotoHit, label: String) {
                         },
                     contentScale = ContentScale.Fit,
                 )
-                Hint(
-                    t(
-                        "Pinch or double tap to zoom.",
-                        "Allarga con due dita o tocca due volte per ingrandire.",
-                    )
-                )
+                Hint(t(R.string.ps_pinch_or_double_tap_to_zoom))
             } else if (loading) CircularProgressIndicator(color = Mint)
             else
                 Hint(
-                    t(
-                        "The original photo is unavailable. Check your gallery and permissions.",
-                        "Foto originale non disponibile. Controlla la galleria e i permessi.",
-                    ),
+                    t(R.string.ps_the_original_photo_is_unavailable_check_your),
                     Coral,
                 )
             Tile(padding = 14, gap = 6) {
-                Caption(t("From this picture", "Lettura della foto"), Blue)
+                Caption(t(R.string.ps_from_this_picture), Blue)
                 if (r.odometer != null)
                     Txt(
                         t.num(r.odometer, 1) + " " + r.distanceUnit.orEmpty(),

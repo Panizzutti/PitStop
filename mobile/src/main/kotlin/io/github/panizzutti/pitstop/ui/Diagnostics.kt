@@ -34,8 +34,7 @@ import kotlin.math.*
 import kotlinx.coroutines.*
 
 private enum class Sensor(
-    val en: String,
-    val it: String,
+    @androidx.annotation.StringRes val titleId: Int,
     val label: String,
     val tone: Color,
     val icon: ImageVector,
@@ -45,8 +44,7 @@ private enum class Sensor(
     val read: (Reading) -> Double?,
 ) {
     ENGINE(
-        "Engine speed",
-        "Regime motore",
+        R.string.ps_engine_speed,
         "rpm",
         Coral,
         Icons.Rounded.Speed,
@@ -56,8 +54,7 @@ private enum class Sensor(
         { it.rpm },
     ),
     TEMP(
-        "Coolant",
-        "Refrigerante",
+        R.string.ps_coolant_1,
         "°C",
         Mint,
         Icons.Rounded.Thermostat,
@@ -67,8 +64,7 @@ private enum class Sensor(
         { it.coolant },
     ),
     VOLT(
-        "ECU voltage",
-        "Tensione centralina",
+        R.string.ps_ecu_voltage,
         "V",
         Blue,
         Icons.Rounded.Bolt,
@@ -78,8 +74,7 @@ private enum class Sensor(
         { it.volts },
     ),
     FUEL(
-        "Fuel level",
-        "Livello serbatoio",
+        R.string.ps_fuel_level,
         "%",
         Color(0xFFFFCC70),
         Icons.Rounded.LocalGasStation,
@@ -89,8 +84,7 @@ private enum class Sensor(
         { it.tank },
     ),
     SPEED(
-        "Speed",
-        "Velocità",
+        R.string.ps_speed,
         "km/h",
         White,
         Icons.Rounded.TireRepair,
@@ -100,8 +94,7 @@ private enum class Sensor(
         { it.speed },
     ),
     INTAKE(
-        "Intake air",
-        "Aria aspirata",
+        R.string.ps_intake_air,
         "°C",
         Color(0xFF81E4FF),
         Icons.Rounded.Air,
@@ -111,8 +104,7 @@ private enum class Sensor(
         { it.intake },
     ),
     ODOMETER(
-        "Odometer",
-        "Contachilometri",
+        R.string.ps_odometer,
         "km",
         Mint,
         Icons.Rounded.Route,
@@ -121,10 +113,9 @@ private enum class Sensor(
         .335f,
         { it.odometer },
     ),
-    LOAD("Engine load", "Carico motore", "%", Coral, Icons.Rounded.Tune, 1, read = { it.load }),
+    LOAD(R.string.ps_engine_load, "%", Coral, Icons.Rounded.Tune, 1, read = { it.load }),
     THROTTLE(
-        "Throttle",
-        "Farfalla",
+        R.string.ps_throttle,
         "%",
         Blue,
         Icons.Rounded.LinearScale,
@@ -132,16 +123,14 @@ private enum class Sensor(
         read = { it.throttle },
     ),
     OIL(
-        "Oil temperature",
-        "Temperatura olio",
+        R.string.ps_oil_temperature,
         "°C",
         Color(0xFFFFCC70),
         Icons.Rounded.OilBarrel,
         read = { it.oil },
     ),
     RATE(
-        "Fuel rate",
-        "Portata carburante",
+        R.string.ps_fuel_rate,
         "L/h",
         Mint,
         Icons.Rounded.WaterDrop,
@@ -149,7 +138,7 @@ private enum class Sensor(
         read = { it.rate },
     );
 
-    fun name(t: Lang) = t(en, it)
+    fun name(t: Lang) = t(titleId)
 
     fun unit(u: Units) =
         when (this) {
@@ -174,36 +163,16 @@ private enum class Sensor(
 
 internal fun phaseText(phase: LinkPhase, t: Lang) =
     when (phase) {
-        LinkPhase.IDLE -> t("Disconnected", "Disconnesso")
-        LinkPhase.CONNECTING -> t("Connecting to the adapter…", "Connessione all’adattatore…")
-        LinkPhase.READING -> t("Recording", "Registrazione")
-        LinkPhase.STOPPING -> t("Disconnecting…", "Disconnessione…")
-        LinkPhase.DONE -> t("Session ended", "Sessione terminata")
-        LinkPhase.NO_CAR ->
-            t(
-                "No ECU data. Check ignition and vehicle support.",
-                "Nessun dato dalla centralina. Controlla quadro e compatibilità.",
-            )
-        LinkPhase.UNSUPPORTED ->
-            t(
-                "Unsupported serial service or adapter.",
-                "Servizio seriale o adattatore non supportato.",
-            )
-        LinkPhase.TIMEOUT ->
-            t(
-                "No response. Check the adapter and ignition.",
-                "Nessuna risposta. Controlla adattatore e quadro.",
-            )
-        LinkPhase.STORAGE ->
-            t(
-                "Recording stopped. Check storage space.",
-                "Registrazione interrotta. Verifica lo spazio disponibile.",
-            )
-        LinkPhase.FAILED ->
-            t(
-                "Connection lost or unavailable. Check the adapter settings.",
-                "Connessione interrotta o non disponibile. Controlla l’adattatore.",
-            )
+        LinkPhase.IDLE -> t(R.string.ps_disconnected)
+        LinkPhase.CONNECTING -> t(R.string.ps_connecting_to_the_adapter)
+        LinkPhase.READING -> t(R.string.ps_recording_1)
+        LinkPhase.STOPPING -> t(R.string.ps_disconnecting)
+        LinkPhase.DONE -> t(R.string.ps_session_ended)
+        LinkPhase.NO_CAR -> t(R.string.ps_no_ecu_data_check_ignition_and_vehicle)
+        LinkPhase.UNSUPPORTED -> t(R.string.ps_unsupported_serial_service_or_adapter)
+        LinkPhase.TIMEOUT -> t(R.string.ps_no_response_check_the_adapter_and_ignition)
+        LinkPhase.STORAGE -> t(R.string.ps_recording_stopped_check_storage_space)
+        LinkPhase.FAILED -> t(R.string.ps_connection_lost_or_unavailable_check_the_adapter)
     }
 
 @Composable
@@ -215,7 +184,7 @@ private fun CarMap(point: Reading?, sensor: Sensor, pick: (Sensor) -> Unit) {
         BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1.5f)) {
             Image(
                 painterResource(if (shell) R.drawable.exterior else R.drawable.cutaway),
-                t("Illustrative component map", "Schema indicativo dei componenti"),
+                t(R.string.ps_illustrative_component_map),
                 Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit,
             )
@@ -262,7 +231,7 @@ private fun CarMap(point: Reading?, sensor: Sensor, pick: (Sensor) -> Unit) {
                     if (shell) Icons.Rounded.Layers else Icons.Rounded.LayersClear,
                     Mint,
                     40,
-                    t("Show or hide parts", "Mostra o nascondi componenti"),
+                    t(R.string.ps_show_or_hide_parts),
                 ) {
                     shell = !shell
                 }
@@ -277,8 +246,8 @@ private fun CarMap(point: Reading?, sensor: Sensor, pick: (Sensor) -> Unit) {
             Column(Modifier.weight(1f)) {
                 Txt(sensor.name(t), 15, White, FontWeight.Bold)
                 Hint(
-                    if (point == null) t("No readings", "Nessun dato")
-                    else if (sensor.read(point) == null) t("Unavailable", "Non disponibile")
+                    if (point == null) t(R.string.ps_no_readings)
+                    else if (sensor.read(point) == null) t(R.string.ps_unavailable)
                     else t.time(point.at, false)
                 )
             }
@@ -336,14 +305,12 @@ private fun Faults(drive: Drive) {
         ) {
             Disc(Icons.Rounded.CarRepair, if (codes.isNullOrEmpty()) Blue else Coral)
             Column(Modifier.weight(1f)) {
-                Txt(t("Stored fault codes", "Codici di guasto"), 16, White, FontWeight.Bold)
+                Txt(t(R.string.ps_stored_fault_codes), 16, White, FontWeight.Bold)
                 Hint(
                     when {
-                        codes == null ->
-                            t("Service 03 did not return data", "Nessuna risposta al servizio 03")
-                        codes.isEmpty() ->
-                            t("No codes reported at start", "Nessun codice a inizio sessione")
-                        else -> t("Read at session start", "Letti a inizio sessione")
+                        codes == null -> t(R.string.ps_service_03_did_not_return_data)
+                        codes.isEmpty() -> t(R.string.ps_no_codes_reported_at_start)
+                        else -> t(R.string.ps_read_at_session_start)
                     }
                 )
             }
@@ -352,9 +319,9 @@ private fun Faults(drive: Drive) {
         val mil = drive.samples.last().mil
         if (mil != null)
             Hint(
-                t("Engine warning light", "Spia motore") +
+                t(R.string.ps_engine_warning_light) +
                     " · " +
-                    if (mil) t("On", "Accesa") else t("Off", "Spenta"),
+                    if (mil) t(R.string.ps_on) else t(R.string.ps_off),
                 if (mil) Coral else Muted,
             )
     }
@@ -386,9 +353,9 @@ fun Diagnostics() {
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                VehicleHeader(t("Diagnostics  /  OBD-II", "Diagnostica  /  OBD-II"))
+                VehicleHeader(t(R.string.ps_diagnostics_obd_ii))
                 Choose(
-                    listOf(t("Dashboard", "Cruscotto"), t("Car diagram", "Schema auto")),
+                    listOf(t(R.string.ps_dashboard), t(R.string.ps_car_diagram)),
                     if (diagram) 1 else 0,
                 ) {
                     diagram = it == 1
@@ -406,31 +373,23 @@ fun Diagnostics() {
                     ) {
                         if (current != null) Tag("LIVE", Mint, Icons.Rounded.Sensors)
                         else if (drive != null && point != null)
-                            Tag(t("Last session", "Ultima sessione"), Blue, Icons.Rounded.History)
-                        else Tag(t("Offline", "Disconnesso"), Muted, Icons.Rounded.SensorsOff)
+                            Tag(t(R.string.ps_last_session), Blue, Icons.Rounded.History)
+                        else Tag(t(R.string.ps_offline), Muted, Icons.Rounded.SensorsOff)
                         if (point != null) Txt(t.time(point.at).substringBefore('·'), 12, Muted)
                     }
                     CarMap(point, sensor) { sensor = it }
-                    Hint(
-                        t(
-                            "Tap a point or select a sensor below. This diagram is illustrative.",
-                            "Tocca un punto o scegli un sensore qui sotto. Lo schema è indicativo.",
-                        )
-                    )
+                    Hint(t(R.string.ps_tap_a_point_or_select_a_sensor))
                     if (ours && link.phase !in listOf(LinkPhase.IDLE, LinkPhase.READING))
                         Hint(phaseText(link.phase, t), Coral)
                     if (link.active && !ours)
                         Hint(
-                            t(
-                                "Recording another vehicle.",
-                                "Registrazione attiva su un altro veicolo.",
-                            ),
+                            t(R.string.ps_recording_another_vehicle_1),
                             Coral,
                         )
                     if (!u.demo) {
                         if (link.active)
                             Secondary(
-                                t("End recording", "Termina registrazione"),
+                                t(R.string.ps_end_recording),
                                 Icons.Rounded.StopCircle,
                                 Modifier.fillMaxWidth(),
                                 Coral,
@@ -440,7 +399,7 @@ fun Diagnostics() {
                             }
                         else
                             Primary(
-                                t("Connect adapter", "Collega adattatore"),
+                                t(R.string.ps_connect_adapter),
                                 Icons.Rounded.BluetoothConnected,
                             ) {
                                 u.go(Page.CONNECT)
@@ -453,7 +412,7 @@ fun Diagnostics() {
                 if (!diagram && point != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Caption(
-                            t("Last session", "Ultima sessione") + " · " + t.time(point.at),
+                            t(R.string.ps_last_session) + " · " + t.time(point.at),
                             Blue,
                         )
                         EngineReadings(point, false)
@@ -475,7 +434,7 @@ fun Diagnostics() {
                     Caption(sensor.name(t), sensor.tone)
                     if (last.size >= 2) {
                         Txt(
-                            t("Session averages", "Medie per sessione"),
+                            t(R.string.ps_session_averages),
                             16,
                             White,
                             FontWeight.ExtraBold,
@@ -485,22 +444,16 @@ fun Diagnostics() {
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Hint(t("Min", "Min") + " " + t.num(last.min(), sensor.digits))
+                            Hint(t(R.string.ps_min) + " " + t.num(last.min(), sensor.digits))
                             Hint(
-                                t("Max", "Max") +
+                                t(R.string.ps_max) +
                                     " " +
                                     t.num(last.max(), sensor.digits) +
                                     " " +
                                     sensor.unit(c.units)
                             )
                         }
-                    } else
-                        Hint(
-                            t(
-                                "Compare this sensor across two or more sessions.",
-                                "Confronta il sensore dopo almeno due sessioni.",
-                            )
-                        )
+                    } else Hint(t(R.string.ps_compare_this_sensor_across_two_or_more))
                 }
             }
             item { Faults(drive) }
@@ -508,8 +461,8 @@ fun Diagnostics() {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TitleAction(
-                    t("All sensors", "Sensori"),
-                    if (showSensors) t("Hide", "Nascondi") else t("Show", "Mostra"),
+                    t(R.string.ps_all_sensors),
+                    if (showSensors) t(R.string.ps_hide) else t(R.string.ps_show),
                 ) {
                     showSensors = !showSensors
                 }
@@ -521,15 +474,10 @@ fun Diagnostics() {
                     }
             }
         }
-        item { Head(t("Session history", "Storico sessioni")) }
+        item { Head(t(R.string.ps_session_history)) }
         if (data.drives.isEmpty())
             item {
-                Hint(
-                    t(
-                        "Readings are saved every 15 seconds while connected. The adapter can only read supported sensors.",
-                        "I dati vengono salvati ogni 15 secondi durante il collegamento. I sensori disponibili dipendono dal veicolo.",
-                    )
-                )
+                Hint(t(R.string.ps_readings_are_saved_every_15_seconds_while))
             }
         items(data.drives, key = { it.id }) { d ->
             val n = d.codes?.size
@@ -546,9 +494,7 @@ fun Diagnostics() {
                                 " · " +
                                 duration(d) +
                                 " · " +
-                                d.samples.size +
-                                " " +
-                                t("samples", "letture")
+                                t.count(R.plurals.readings, d.samples.size)
                         )
                         if (n != null && n > 0) Hint(d.codes.joinToString("  "), Coral)
                     }
@@ -598,7 +544,7 @@ fun DriveDetail(id: String) {
                     tone = sensor.tone,
                     selected = pairs.indexOfLast { it.first <= i }.coerceAtLeast(0),
                 )
-            else Hint(t("No data for this sensor.", "Nessun dato per questo sensore."))
+            else Hint(t(R.string.ps_no_data_for_this_sensor))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Txt(t.time(point.at, false), 15, Mint, FontWeight.Bold)
                 Hint((i + 1).toString() + " / " + drive.samples.size)
@@ -613,7 +559,7 @@ fun DriveDetail(id: String) {
         }
         if (!u.link.active)
             Secondary(
-                t("Delete session", "Elimina sessione"),
+                t(R.string.ps_delete_session),
                 Icons.Rounded.Delete,
                 Modifier.fillMaxWidth(),
                 Danger,
@@ -623,13 +569,13 @@ fun DriveDetail(id: String) {
     }
     if (confirm)
         Confirm(
-            t("Delete session?", "Eliminare la sessione?"),
+            t(R.string.ps_delete_session_1),
             t.time(drive.start),
-            t("Delete", "Elimina"),
+            t(R.string.ps_delete),
             { confirm = false },
             true,
         ) {
-            u.edit(t("Session deleted", "Sessione eliminata")) { b ->
+            u.edit(t(R.string.ps_session_deleted)) { b ->
                 b.copy(drives = b.drives.filterNot { it.id == id })
             }
         }

@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.core.net.toUri
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
@@ -81,10 +82,11 @@ private fun Lang.offer(o: Offer): String {
 private fun Lang.fuelName(kind: String, ratio: Int) =
     when (kind) {
         BOTH -> "Mix " + ratio + "/" + (100 - ratio)
-        ALL -> this("All", "Tutti")
-        "Diesel" -> this("Diesel", "Gasolio")
-        "Benzina" -> this("Petrol", "Benzina")
-        "Metano" -> this("CNG", "Metano")
+        ALL -> this(R.string.ps_all)
+        "Diesel" -> this(R.string.ps_diesel)
+        "Benzina" -> this(R.string.ps_petrol)
+        "Metano" -> this(R.string.ps_cng)
+        "GPL" -> this(R.string.ps_lpg)
         else -> kind
     }
 
@@ -193,11 +195,7 @@ fun StationMap(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                issue =
-                    t(
-                        "MIMIT data unavailable. Retry online.",
-                        "Dati MIMIT non disponibili. Riprova con la rete attiva.",
-                    )
+                issue = t(R.string.ps_mimit_data_unavailable_retry_online)
             } finally {
                 busy = false
             }
@@ -209,19 +207,14 @@ fun StationMap(
         scope.launch {
             locating = true
             val l = runCatching { position(u.app, allowApproximate = true) }.getOrNull()
-            if (l == null)
-                issue = t("GPS unavailable. Enter a town.", "GPS non disponibile. Cerca un comune.")
+            if (l == null) issue = t(R.string.ps_gps_unavailable_enter_a_town)
             else {
                 val p = Pin(l.latitude, l.longitude)
                 here = p
                 selected = ""
                 query = ""
                 issue =
-                    if (l.accuracy > 125f)
-                        t(
-                            "Approximate location. Check the station.",
-                            "Posizione approssimativa. Verifica l’impianto.",
-                        )
+                    if (l.accuracy > 125f) t(R.string.ps_approximate_location_check_the_station)
                     else ""
                 area = null
                 showList = failedMap
@@ -233,7 +226,7 @@ fun StationMap(
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             if (it.values.any { ok -> ok }) locate()
-            else issue = t("Location denied. Search by town.", "Posizione negata. Cerca il comune.")
+            else issue = t(R.string.ps_location_denied_search_by_town)
         }
     fun near() {
         if (u.demo) {
@@ -262,11 +255,7 @@ fun StationMap(
             )
         }
             .onFailure {
-                issue =
-                    t(
-                        "No application can open this link.",
-                        "Nessuna app disponibile per aprire il link.",
-                    )
+                issue = t(R.string.ps_no_application_can_open_this_link)
             }
     }
     fun directions(station: Station) {
@@ -297,7 +286,7 @@ fun StationMap(
         }
     }
     LaunchedEffect(Unit) { reload(false) }
-    LaunchedEffect(board, query, filter, self, ratio, live, t.italian) {
+    LaunchedEffect(board, query, filter, self, ratio, live, t.decimalComma) {
         val b = board ?: return@LaunchedEffect
         updating = true
         val term = query.trim()
@@ -396,7 +385,7 @@ fun StationMap(
                 shape = SmallRadius,
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = White),
                 placeholder = {
-                    Txt(t("Town, address or ID", "Comune, indirizzo o ID"), 14, Muted, lines = 1)
+                    Txt(t(R.string.ps_town_address_or_id), 14, Muted, lines = 1)
                 },
                 leadingIcon = { Icon(Icons.Rounded.Search, null, tint = Muted) },
                 trailingIcon =
@@ -407,7 +396,7 @@ fun StationMap(
                                 query = ""
                                 focus.clearFocus()
                             }) {
-                                Icon(Icons.Rounded.Close, t("Clear", "Cancella"), tint = Muted)
+                                Icon(Icons.Rounded.Close, t(R.string.ps_clear), tint = Muted)
                             }
                         }),
                 keyboardOptions =
@@ -419,12 +408,12 @@ fun StationMap(
                         onSearch = { focus.clearFocus() }
                     ),
             )
-            Disc(Icons.Rounded.MyLocation, Mint, 48, t("Near me", "Vicino a me")) { near() }
+            Disc(Icons.Rounded.MyLocation, Mint, 48, t(R.string.ps_near_me)) { near() }
             Disc(
                 if (showList) Icons.Rounded.Map else Icons.AutoMirrored.Rounded.ViewList,
                 Blue,
                 48,
-                if (showList) t("Map", "Mappa") else t("List", "Elenco"),
+                if (showList) t(R.string.ps_map) else t(R.string.ps_list),
             ) {
                 focus.clearFocus()
                 if (showList) {
@@ -448,12 +437,13 @@ fun StationMap(
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             for ((name, active) in
-                listOf("Self" to self) + ordered.map { t.fuelName(it, ratio) to (it == filter) }) {
+                listOf(t(R.string.service_self) to self) +
+                    ordered.map { t.fuelName(it, ratio) to (it == filter) }) {
                 Row(
                     Modifier.clip(Capsule)
                         .background(if (active) Mint else Raised)
                         .clickable {
-                            if (name == "Self") self = !self
+                            if (name == t(R.string.service_self)) self = !self
                             else filter = ordered.first { t.fuelName(it, ratio) == name }
                             selected = ""
                             focus.clearFocus()
@@ -461,7 +451,7 @@ fun StationMap(
                         .padding(horizontal = 13.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (name == "Self") {
+                    if (name == t(R.string.service_self)) {
                         Icon(
                             if (active) Icons.Rounded.CheckCircle
                             else Icons.Rounded.RadioButtonUnchecked,
@@ -501,16 +491,16 @@ fun StationMap(
                 val canRank = here != null || (area != null && query.isBlank())
                 if (canRank)
                     Tag(
-                        if (cheap) t("Price", "Prezzo") else t("Distance", "Distanza"),
+                        if (cheap) t(R.string.ps_price) else t(R.string.ps_distance),
                         Blue,
                         Icons.Rounded.SwapVert,
                     ) {
                         cheap = !cheap
                     }
-                else Tag(t("Lowest price", "Prezzo minore"), Mint)
+                else Tag(t(R.string.ps_lowest_price), Mint)
             }
             if (!u.demo)
-                Disc(Icons.Rounded.Refresh, Muted, 34, t("Refresh", "Aggiorna")) {
+                Disc(Icons.Rounded.Refresh, Muted, 34, t(R.string.ps_refresh)) {
                     if (!busy) reload(true)
                 }
         }
@@ -518,29 +508,18 @@ fun StationMap(
         if (issue.isNotBlank()) Hint(issue, Coral, Modifier.clickable { issue = "" })
         if (failedMap)
             Hint(
-                t(
-                    "Map unavailable. Tap the map button to retry.",
-                    "Mappa non disponibile. Tocca l’icona della mappa per riprovare.",
-                ),
+                t(R.string.ps_map_unavailable_tap_the_map_button_to),
                 Coral,
             )
         if (result.rows.isEmpty() && board != null && !updating)
-            Hint(t("No stations with these filters.", "Nessun impianto con questi filtri."), Coral)
+            Hint(t(R.string.ps_no_stations_with_these_filters), Coral)
         if (showList) {
             if (query.isBlank() && area != null)
                 Hint(
-                    if (best.isEmpty())
-                        t(
-                            "No stations here. Zoom out or search for a town.",
-                            "Nessun impianto in zona. Riduci lo zoom o cerca un comune.",
-                        )
+                    if (best.isEmpty()) t(R.string.ps_no_stations_here_zoom_out_or_search)
                     else if (here == null && !cheap && filter != ALL)
-                        t("Distance from map centre", "Distanza dal centro della mappa")
-                    else
-                        t(
-                            "In view · search by town for other areas.",
-                            "Zona in mappa · cerca un comune per cambiare zona.",
-                        )
+                        t(R.string.ps_distance_from_map_centre)
+                    else t(R.string.ps_in_view_search_by_town_for_other)
                 )
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(best, key = { it.station.id }) { o ->
@@ -599,19 +578,19 @@ fun StationMap(
                     clear = if (choice == null) null else ({ selected = "" }),
                 )
             } else if (board != null && result.rows.isNotEmpty()) {
-                Hint(t("Move the map or search by town.", "Sposta la mappa o cerca un comune."))
+                Hint(t(R.string.ps_move_the_map_or_search_by_town))
             }
         }
     }
     if (details && choice != null) {
         val st = choice.station
-        FullDialog(t("Station", "Distributore"), { details = false }) {
+        FullDialog(t(R.string.ps_station), { details = false }) {
             Screen {
                 Head(st.name)
                 Hint(st.address)
                 if (!u.demo)
                     Primary(
-                        t("Directions · Google Maps", "Indicazioni · Google Maps"),
+                        t(R.string.ps_directions_google_maps),
                         Icons.Rounded.Directions,
                     ) {
                         directions(st)
@@ -622,24 +601,19 @@ fun StationMap(
                             "HVO " +
                                 ratio +
                                 "%  ·  " +
-                                t("Diesel", "Gasolio") +
+                                t(R.string.ps_diesel) +
                                 " " +
                                 (100 - ratio) +
                                 "%",
                             Mint,
                         )
                         Txt(t.offer(choice), 25, Mint, FontWeight.ExtraBold)
-                        Hint(
-                            t(
-                                "Weighted average of the lowest listed prices at this station.",
-                                "Media ponderata dei prezzi più bassi indicati per questo impianto.",
-                            )
-                        )
+                        Hint(t(R.string.ps_weighted_average_of_the_lowest_listed_prices))
                         Hint(
                             "HVO  " +
                                 t.num(choice.main?.amount, 3, true) +
                                 "   ·   " +
-                                t("Diesel", "Gasolio") +
+                                t(R.string.ps_diesel) +
                                 "  " +
                                 t.num(choice.diesel.amount, 3, true) +
                                 "  €/L",
@@ -648,14 +622,14 @@ fun StationMap(
                         if (c.currency == "EUR") {
                             if (onBlend != null)
                                 Primary(
-                                    t("Use both prices", "Usa entrambi i prezzi"),
+                                    t(R.string.ps_use_both_prices),
                                     Icons.Rounded.Check,
                                 ) {
                                     onBlend(choice)
                                 }
                             else if (onPick == null)
                                 Primary(
-                                    t("Calculate blend", "Calcola miscela"),
+                                    t(R.string.ps_calculate_blend),
                                     Icons.Rounded.WaterDrop,
                                 ) {
                                     u.go(Page.BLEND, s.preferredTank().toString())
@@ -676,38 +650,20 @@ fun StationMap(
                         (if (st.live) "Osservaprezzi" else "MIMIT") + "  ·  " + t.date(st.asOf),
                         Blue,
                     )
-                    if (onBlend == null)
-                        Hint(
-                            t(
-                                "Confirm prices at the pump. Tap a fuel to use it in the log.",
-                                "Verifica i prezzi alla pompa. Tocca un carburante per inserirlo nel registro.",
-                            )
-                        )
-                    else
-                        Hint(
-                            t(
-                                "Select the blend filter to use both prices. Verify them at the pump.",
-                                "Seleziona il filtro Mix per usare entrambi i prezzi. Verificali alla pompa.",
-                            )
-                        )
+                    if (onBlend == null) Hint(t(R.string.ps_confirm_prices_at_the_pump_tap_a))
+                    else Hint(t(R.string.ps_select_the_blend_filter_to_use_both))
                     if (c.currency != "EUR")
                         Hint(
-                            t(
-                                "Price omitted because your currency is not EUR.",
-                                "Prezzo omesso perché il veicolo usa una valuta diversa dall’euro.",
-                            ),
+                            t(R.string.ps_price_omitted_because_your_currency_is_not),
                             Coral,
                         )
                     if (matching != null)
                         Hint(
-                            t(
-                                "Matching a price alone cannot confirm the fuel.",
-                                "Il prezzo da solo non identifica con certezza il carburante.",
-                            ),
+                            t(R.string.ps_matching_a_price_alone_cannot_confirm_the),
                             Coral,
                         )
                 }
-                if (listed.isEmpty()) Hint(t("No listed offers", "Prezzi non disponibili"))
+                if (listed.isEmpty()) Hint(t(R.string.ps_no_listed_offers))
                 for (offer in listed) {
                     val matched = matching != null && abs(offer.amount - matching) < .000501
                     Tile(
@@ -716,8 +672,16 @@ fun StationMap(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Txt(offer.label, 15, if (matched) Mint else White, FontWeight.Bold)
-                                Hint(if (offer.self) "Self" else t("Attended", "Servito"))
+                                Txt(
+                                    t.fuel(offer.label),
+                                    15,
+                                    if (matched) Mint else White,
+                                    FontWeight.Bold,
+                                )
+                                Hint(
+                                    if (offer.self) t(R.string.service_self)
+                                    else t(R.string.ps_attended)
+                                )
                             }
                             Txt(
                                 t.num(offer.amount, 3, true) + " €/" + offer.unit,
@@ -732,7 +696,7 @@ fun StationMap(
                 }
                 if (!u.demo)
                     Secondary(
-                        t("Check live prices", "Verifica prezzi in tempo reale"),
+                        t(R.string.ps_check_live_prices),
                         Icons.Rounded.CloudSync,
                         Modifier.fillMaxWidth(),
                         Blue,
@@ -743,7 +707,7 @@ fun StationMap(
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (issue.isNotBlank()) Hint(issue, Coral)
                 Secondary(
-                    t("Use station name only", "Usa solo il nome"),
+                    t(R.string.ps_use_station_name_only),
                     Icons.Rounded.LocalGasStation,
                     Modifier.fillMaxWidth(),
                 ) {
@@ -754,12 +718,9 @@ fun StationMap(
     }
     confirm?.let { st ->
         Confirm(
-            t("Query Osservaprezzi?", "Consulta Osservaprezzi?"),
-            t(
-                "Send this station’s public ID to MIMIT for current prices.",
-                "Invia a MIMIT l’ID pubblico del distributore per i prezzi comunicati più di recente.",
-            ),
-            t("Check", "Verifica"),
+            t(R.string.ps_query_osservaprezzi),
+            t(R.string.ps_send_this_stations_public_id_to_mimit),
+            t(R.string.ps_check),
             { confirm = null },
         ) {
             scope.launch {
@@ -774,8 +735,7 @@ fun StationMap(
                         }
                     }
                     .onFailure {
-                        issue =
-                            t("Live prices unavailable.", "Prezzi in tempo reale non disponibili.")
+                        issue = t(R.string.ps_live_prices_unavailable)
                     }
                 busy = false
             }
@@ -814,22 +774,22 @@ private fun PricePreview(
                     Txt(t.offer(o), 16, Mint, FontWeight.ExtraBold)
                     Txt(
                         if (o.diesel != null) "Mix " + ratio + "/" + (100 - ratio)
-                        else if (o.main.self) "Self" else t("Attended", "Servito"),
+                        else if (o.main.self) t(R.string.service_self) else t(R.string.ps_attended),
                         12,
                         Muted,
                     )
                 }
             }
             if (clear == null)
-                Disc(Icons.Rounded.LocationOn, Blue, 34, t("Show on map", "Mostra in mappa"), map)
-            else Disc(Icons.Rounded.Close, Muted, 34, t("Deselect", "Deseleziona"), clear)
+                Disc(Icons.Rounded.LocationOn, Blue, 34, t(R.string.ps_show_on_map), map)
+            else Disc(Icons.Rounded.Close, Muted, 34, t(R.string.ps_deselect), clear)
         }
         if (o.diesel != null)
             Hint(
                 "HVO  " +
                     t.num(o.main?.amount, 3, true) +
                     "   ·   " +
-                    t("Diesel", "Gasolio") +
+                    t(R.string.ps_diesel) +
                     "  " +
                     t.num(o.diesel.amount, 3, true) +
                     "  €/L",
@@ -837,7 +797,7 @@ private fun PricePreview(
             )
         if (match)
             Hint(
-                t("Price match · verify fuel", "Prezzo corrispondente · verifica il carburante"),
+                t(R.string.ps_price_match_verify_fuel),
                 Coral,
             )
     }

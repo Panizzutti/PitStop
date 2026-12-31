@@ -1,20 +1,20 @@
 # PitStop
 
-Fuel log, mileage tracker, station map and OBD-II history for Android. Use it entirely on your phone, in English or Italian. No sign-in required.
+An Android fuel log with a live OBD-II dashboard, mileage estimates, station prices and an offline guide to the orange UN plates on trucks. Available in English, Italian, French and German. No sign-in required.
 
 <a href="https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk"><img align="right" src="docs/install.png" width="145" alt="Scan to download the signed Android APK"></a>
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.5.1** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.6.1** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
-In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, then download and install. Android asks you to confirm. If you have an earlier version, back up your garage, open the signed APK above and choose **Update**. Keep the existing app installed. PitStop checks the [GitHub manifest](downloads/update.json), size, SHA-256, signing certificate and version before handing an update to Android. An optional daily check runs when you open the app.
+In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, then download and install. Android asks you to confirm. If you have an earlier version, back up your garage, open the signed APK above and choose **Update**. Keep the existing app installed. PitStop checks the [GitHub manifest](downloads/update.json), size, SHA-256, signing certificate and version before handing an update to Android. The signed 1.6.1 APK and the 1.6.0 preview check for newer releases when you open the app, normally once a day. Choose **Update** on the home screen to see the release notes and download size, or **Later** to hide that version for 24 hours. An explicit opt-out in **More → App updates → Check on launch** is preserved.
 
 The garage and sync formats are unchanged from 1.4.1. If your server predates the 1.4 series, [upgrade it](server/README.md#upgrading-an-existing-server) and all your phones before syncing.
 
-**[Guida in italiano](docs/Guida.md)** · [Optional server with Nginx](server/README.md) · [Build and test](docs/Build.md)
+**[Italiano](docs/Guida.md)** · **[Français](docs/Demarrage.md)** · **[Deutsch](docs/Schnellstart.md)** · [Server with Nginx](server/README.md) · [Build and test](docs/Build.md)
 
 <br clear="right">
 
@@ -26,6 +26,8 @@ The garage and sync formats are unchanged from 1.4.1. If your server predates th
 
 ## Try it in a minute
 
+PitStop uses the Android region at first launch, defaults to English elsewhere and remembers your choice. Change it in **More → Language** or open settings from the welcome screen. Upgrades keep your previous setting. The GitHub APK has no download-country information.
+
 Choose **Explore demo** on the welcome screen. The dashboard shows simulated speed, RPM, fuel flow, distance since a full tank and filter data. Tap the expand icon for driving view. In **OBD-II → Car diagram**, tap a component or open a saved session. Use **+ → Pump / receipt** to try a photo. Demo changes are discarded on exit.
 
 No photos handy? Save a [test receipt](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) and a [test odometer](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Scan them into one draft and check for **20 L, €41.98 and 85,394 km**. [More samples](docs/Build.md#scanner-samples)
@@ -33,6 +35,24 @@ No photos handy? Save a [test receipt](https://raw.githubusercontent.com/Panizzu
 Start your own garage with **Add a vehicle** or **Import from Fuelio**. Use **More → Import & export** for subsequent imports. Bring one vehicle CSV at a time and review the units, currency, dates and skipped rows. Keep your original [Fuelio CSV](https://www.fuel.io/en-US/faq/import-from-other-apps/) until you've checked the result. Attachments, recurring templates and some proprietary fields do not transfer. The preview shows purchases, visits, level readings and editable suggestions for numeric fuel codes. A mixed visit can contain separate purchases at the same mileage, each with its own price and time.
 
 Try the [sample CSV](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/fuelio.csv) as a new vehicle. It has four purchases in three visits, 76 L, €142.60 and one partial reading. Importing it into the same vehicle a second time should show zero new entries.
+
+## Read an orange plate
+
+From the welcome screen or Home, open **UN numbers**. In the demo, try the lower row **1203**. The first screen shows your own collection. Open **Catalogue** to search all 2,351 numbers without logging a sighting. The catalogue covers the ADR numbering system used across Europe.
+
+<p align="center">
+  <img src="docs/screens/un-shelf-en.webp" width="31%" alt="Personal collection of UN numbers">
+  <img src="docs/screens/un-detail-en.webp" width="31%" alt="Brief explanation and hazards for one plate">
+  <img src="docs/screens/un-progress-en.webp" width="31%" alt="Collection levels, medals and rarity colours">
+</p>
+
+- While parked or with help from a passenger, enter four digits or tap the mic and say **one two zero three**. The optional upper row, such as **33**, narrows the possible hazards. A clear entry logs a sighting. Review ambiguous suggestions, correct a number or undo a save in the log.
+- **Listen** reads a short explanation of what the code can mean, common uses and general hazards. Choose a language, a local voice and its pace under **Voice & log**. Android speech input can require a network connection. Each tap starts one listening session.
+- A plate can describe a whole group of products. For example, **1202** alone cannot identify HVO. **Sources for this card** links to the ADR entry and the references behind the summary. Optional Wikipedia introductions are stored on the phone.
+- Colours indicate estimated rarity for collecting. Your history can change the rating. Rarity says nothing about danger. Use the guide for general interest only. In an emergency, stay clear and contact local emergency services.
+- Each sighting stores the code, optional upper row, time and a random identifier on this phone. No location or microphone recording is saved. Sightings have their own **Export** and **Import** in **Voice & log**, separate from the garage backup and server.
+
+[How to read the cards, sources, limitations and media credits](docs/ADR.md)
 
 ## Partial fill-ups
 
@@ -126,14 +146,14 @@ With the vehicle parked, connect an ELM327-compatible adapter and follow the veh
 | Bluetooth LE | Scan nearby. The adapter needs a supported serial GATT service. |
 | Wi-Fi | Join the adapter network. Enter its private IPv4 address and TCP port. Android 17 may ask for local network access. |
 
-The app reads supported Mode 01 sensors, stored Mode 03 trouble codes and Mode 09 fuel counters when advertised. **OBD-II → DPF & soot** shows available filter data. The optional [Grandland X 1.5 diesel profile](docs/Grandland.md) for Bosch MD1CS003 offers fixed sensor requests and a separate switch to request a temporary extended diagnostic session when stationary. If a reading fails, inspect **ECU response → Details**. PitStop cannot clear codes, force a regeneration or change calibration. The profile remains experimental. Developers can [simulate a Wi-Fi adapter](docs/Build.md#simulate-a-wi-fi-adapter) with no car attached.
+The app reads supported Mode 01 sensors, stored Mode 03 trouble codes and Mode 09 fuel counters when advertised. **OBD-II → DPF & soot** shows available filter data. The optional [Grandland X 1.5 diesel profile](docs/Grandland.md) for Bosch MD1CS003 offers fixed sensor requests and a separate switch to request a temporary extended diagnostic session when stationary. If a reading fails, inspect **ECU response → Details**. PitStop cannot clear codes, force a regeneration or change calibration. Version 1.6.1 corrects byte order for five measurements after a comparison with Car Scanner 2.2.67 and a simulated ELM327. The profile remains experimental and requires confirmation on the actual ECU. Developers can [simulate a Wi-Fi adapter](docs/Build.md#simulate-a-wi-fi-adapter) with no car attached.
 
 PitStop integrates live samples before saving history roughly every 15 seconds and at the end of the session. RPM is live-only by default. Enable **Save RPM to history** in the connection screen to include it in those samples. You can stop from the notification or dashboard. Operate the controls while parked.
 
 <p align="center">
   <img src="docs/screens/log.webp" alt="Searchable timeline of purchases and maintenance" width="31%">
   <img src="docs/screens/statistics.webp" alt="Spending by month and full-tank consumption" width="31%">
-  <img src="docs/screens/welcome.webp" alt="First run with language, demo, import and restore controls" width="31%">
+  <img src="docs/screens/welcome.webp" alt="First run with settings, demo, import and restore controls" width="31%">
 </p>
 
 **Log and costs.** Keep separate vehicles, currencies and unit preferences. Record fuel, service expenses and reminders by mileage or date. Consumption uses the distance between full tanks, includes partial fills and resets across missed stops. Liquid consumption excludes kg and kWh entries. Use **Log → Charts** for spending, consumption and price trends.
@@ -149,7 +169,7 @@ PitStop integrates live samples before saving history roughly every 15 seconds a
 
 [Run the Go server behind Nginx](server/README.md) under a path such as `/pitstop/`. Sync is manual. Review changes and resolve conflicts before applying. The server stores a readable copy and five previous snapshots, with an authenticated web viewer for the latest sync. The app works without it.
 
-The web [logbook filter](docs/Guida.md#registro-sul-server-facoltativo) shows all purchases at a linked station. It counts a shared diesel and HVO stop once and shows the amount spent there. Filtering never changes the full backup.
+The web viewer supports the same four languages as the Android app. The web [logbook filter](docs/Guida.md#registro-sul-server-facoltativo) shows all purchases at a linked station. It counts a shared diesel and HVO stop once and shows the amount spent there. Filtering never changes the full backup.
 
 Download a prebuilt Linux server for [x86-64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-amd64.tar.gz) or [ARM64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop-server-linux-arm64.tar.gz). Both include source code, the web dashboard and deployment files. [Checksums](downloads/servers.sha256)
 
@@ -158,7 +178,8 @@ Download a prebuilt Linux server for [x86-64](https://raw.githubusercontent.com/
 ## Project
 
 - [Build instructions and test coverage](docs/Build.md)
-- [Car illustrations and generation prompts](docs/Artwork.md)
+- [Car illustrations and collection artwork](docs/Artwork.md)
+- [ADR data, Wikipedia text and Wikimedia Commons credits](docs/ADR.md)
 - Maps by [OpenFreeMap](https://openfreemap.org/) · © [OpenMapTiles](https://openmaptiles.org/) · © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 - [MapLibre Native licence](mobile/src/main/assets/licences/MapLibre-Native-BSD.txt) · [SDK source](https://github.com/maplibre/maplibre-native/tree/android-v13.8.1)
 - [Manrope font licence](mobile/src/main/assets/licences/Manrope-OFL.txt)

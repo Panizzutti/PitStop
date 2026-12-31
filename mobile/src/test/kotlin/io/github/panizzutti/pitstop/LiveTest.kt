@@ -53,15 +53,15 @@ class LiveTest {
                 "03" -> "43 00"
                 "0900" -> if (full) "49 00 00 00 02 00" else "49 00 00 00 00 00"
                 "0917" -> "013\r0: 49 17 01 00 00 00\r1: 00 00 0D 07 B4 00 00\r2: 00 00 00 07 D1 F4"
-                "22D519" -> "688 05 62 D5 19 0D 08"
+                "22D519" -> "688 05 62 D5 19 08 0D"
                 "22D49C" -> "688 07 62 D4 9C 00 01 4D 92"
                 "22D521" -> "688 04 62 D5 21 01"
                 "22D528" -> "688 04 62 D5 28 01"
-                "22D54A" -> "688 05 62 D5 4A 0D 00"
+                "22D54A" -> "688 05 62 D5 4A 00 0D"
                 "22D54B" -> "688 05 62 D5 4B 09 00"
-                "22D52F" -> "688 05 62 D5 2F 00 40"
-                "22D525" -> "688 05 62 D5 25 19 00"
-                "22D526" -> "688 05 62 D5 26 06 40"
+                "22D52F" -> "688 05 62 D5 2F 40 00"
+                "22D525" -> "688 05 62 D5 25 00 19"
+                "22D526" -> "688 05 62 D5 26 40 06"
                 "22D520" -> "688 05 62 D5 20 00 20"
                 else -> if (command.startsWith("AT")) "OK" else "NO DATA"
             }
@@ -225,17 +225,17 @@ class LiveTest {
         var latest: Reading? = null
         fake.run(50_000, poller) { latest = it }
         assertNull(latest!!.filter?.sootG)
-        assertEquals(32.0, latest!!.filter?.pressureMbar)
-        assertEquals(3.6, latest!!.rate)
+        assertEquals(32.0, latest.filter?.pressureMbar)
+        assertEquals(3.6, latest.rate)
         assertEquals(3, fake.trace.count { it.second == "22D526" })
         fake.miss = emptySet()
         fake.run(50_000, poller) { latest = it }
         val soot = fake.trace.filter { it.second == "22D526" }.map { it.first }
         assertTrue(soot.size >= 4)
         assertTrue(soot[3] - soot[2] >= 60_000)
-        assertEquals(12.5, latest!!.filter?.sootG)
-        assertEquals(32.0, latest!!.filter?.pressureMbar)
-        assertEquals(1771.0, latest!!.rpm)
+        assertEquals(12.5, latest.filter?.sootG)
+        assertEquals(32.0, latest.filter?.pressureMbar)
+        assertEquals(1771.0, latest.rpm)
     }
 
     @Test

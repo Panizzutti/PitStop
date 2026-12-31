@@ -1,5 +1,7 @@
 package io.github.panizzutti.pitstop.stops
 
+import io.github.panizzutti.pitstop.i18n.appText
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.*
@@ -67,7 +69,7 @@ class TripService : Service(), LocationListener {
         n.createNotificationChannel(
             NotificationChannel(
                 "trips",
-                getString(R.string.gps_label),
+                appText(R.string.gps_label),
                 NotificationManager.IMPORTANCE_LOW,
             )
         )
@@ -88,12 +90,12 @@ class TripService : Service(), LocationListener {
             )
         return Notification.Builder(this, "trips")
             .setSmallIcon(R.drawable.ic_obd)
-            .setContentTitle(getString(R.string.gps_label))
-            .setContentText(getString(R.string.gps_info))
+            .setContentTitle(appText(R.string.gps_label))
+            .setContentText(appText(R.string.gps_info))
             .setContentIntent(show)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, getString(R.string.stop), stop).build())
+            .addAction(Notification.Action.Builder(null, appText(R.string.stop), stop).build())
             .build()
     }
 

@@ -1,5 +1,7 @@
 package io.github.panizzutti.pitstop.obd
 
+import io.github.panizzutti.pitstop.i18n.appText
+
 import android.app.*
 import android.content.*
 import android.os.IBinder
@@ -225,7 +227,7 @@ class ObdService : Service() {
         manager.createNotificationChannel(
             NotificationChannel(
                 "obd",
-                getString(R.string.obd_channel),
+                appText(R.string.obd_channel),
                 NotificationManager.IMPORTANCE_LOW,
             )
         )
@@ -246,12 +248,12 @@ class ObdService : Service() {
             )
         return Notification.Builder(this, "obd")
             .setSmallIcon(R.drawable.ic_obd)
-            .setContentTitle(getString(R.string.obd_notification))
-            .setContentText(getString(R.string.obd_description))
+            .setContentTitle(appText(R.string.obd_notification))
+            .setContentText(appText(R.string.obd_description))
             .setContentIntent(show)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, getString(R.string.stop), stop).build())
+            .addAction(Notification.Action.Builder(null, appText(R.string.stop), stop).build())
             .build()
     }
 

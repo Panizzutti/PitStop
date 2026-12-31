@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
@@ -45,7 +46,7 @@ fun FullDialog(title: String, onExit: () -> Unit, content: @Composable ColumnSco
                         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(onExit) { Icon(Icons.Rounded.Close, t("Close", "Chiudi")) }
+                        IconButton(onExit) { Icon(Icons.Rounded.Close, t(R.string.ps_close)) }
                         Txt(title, 21, White, FontWeight.ExtraBold, Modifier.weight(1f), lines = 2)
                     }
                     content()
@@ -77,13 +78,13 @@ fun Garage() {
                     Column(Modifier.weight(1f)) {
                         Txt(v.name, 18, White, FontWeight.ExtraBold)
                         Hint(
-                            listOf(v.plate, v.fuel, v.currency)
+                            listOf(v.plate, t.fuel(v.fuel), v.currency)
                                 .filter { it.isNotBlank() }
                                 .joinToString(" · ")
                         )
                     }
                     IconButton({ u.go(Page.CAR, v.id) }) {
-                        Icon(Icons.Rounded.Edit, t("Edit", "Modifica"), tint = Muted)
+                        Icon(Icons.Rounded.Edit, t(R.string.ps_edit), tint = Muted)
                     }
                 }
                 HorizontalDivider(color = Line)
@@ -95,14 +96,14 @@ fun Garage() {
                         FontWeight.Bold,
                         Modifier.weight(1f),
                     )
-                    if (selected) Tag(t("Selected", "In uso"), Mint, Icons.Rounded.Check)
+                    if (selected) Tag(t(R.string.ps_selected), Mint, Icons.Rounded.Check)
                 }
             }
         }
-        Primary(t("Add vehicle", "Aggiungi veicolo"), Icons.Rounded.Add) { u.go(Page.CAR) }
+        Primary(t(R.string.ps_add_vehicle), Icons.Rounded.Add) { u.go(Page.CAR) }
         if (!u.demo)
             Secondary(
-                t("Import from Fuelio", "Importa da Fuelio"),
+                t(R.string.ps_import_from_fuelio),
                 Icons.Rounded.FileUpload,
                 Modifier.fillMaxWidth(),
             ) {
@@ -118,7 +119,9 @@ fun CarEditor(id: String) {
     val current = remember(id) { u.book.vehicles.find { it.id == id } ?: Vehicle(name = "") }
     var name by rememberSaveable { mutableStateOf(current.name) }
     var plate by rememberSaveable { mutableStateOf(current.plate) }
-    var fuel by rememberSaveable { mutableStateOf(current.fuel) }
+    val fuels = listOf("Diesel", "HVO", "Benzina", "GPL", "Metano")
+    val fuelLabels = fuels.map(t::fuel)
+    var fuel by rememberSaveable { mutableStateOf(t.fuel(current.fuel)) }
     var note by rememberSaveable { mutableStateOf(current.note) }
     var units by rememberSaveable { mutableStateOf(current.units) }
     var capacity by rememberSaveable { mutableStateOf(t.plain(current.capacityL)) }
@@ -137,20 +140,18 @@ fun CarEditor(id: String) {
         Input(
             name,
             { name = it.take(100) },
-            t("Vehicle name", "Nome veicolo"),
-            hint = t("My car", "La mia auto"),
+            t(R.string.ps_vehicle_name),
+            hint = t(R.string.ps_my_car),
         )
-        Caption(t("Default fuel", "Carburante abituale"))
-        val fuels =
-            listOf("Diesel", "HVO", t("Petrol", "Benzina"), t("LPG", "GPL"), t("CNG", "Metano"))
-        Choose(fuels, fuels.indexOf(fuel)) { fuel = fuels[it] }
-        Input(fuel, { fuel = it.take(80) }, t("Fuel type", "Tipo di carburante"))
+        Caption(t(R.string.ps_default_fuel))
+        Choose(fuelLabels, fuelLabels.indexOf(fuel)) { fuel = fuelLabels[it] }
+        Input(fuel, { fuel = it.take(80) }, t(R.string.ps_fuel_type))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Input(plate, { plate = it.take(40) }, t("Plate", "Targa"), Modifier.weight(1f))
+            Input(plate, { plate = it.take(40) }, t(R.string.ps_plate), Modifier.weight(1f))
             Input(
                 capacity,
                 { capacity = it },
-                t("Tank", "Serbatoio"),
+                t(R.string.ps_tank_1),
                 Modifier.weight(1f),
                 true,
                 "L",
@@ -159,37 +160,26 @@ fun CarEditor(id: String) {
         Input(
             seed,
             { seed = it },
-            t("Initial consumption · optional", "Consumo iniziale · facoltativo"),
+            t(R.string.ps_initial_consumption_optional),
             numeric = true,
             suffix = "L/100 km",
         )
-        Hint(
-            t(
-                "Used until you log two consecutive full tanks.",
-                "Serve per le prime stime finché registri due pieni consecutivi.",
-            )
-        )
-        Caption(t("Units", "Unità di misura"))
+        Hint(t(R.string.ps_used_until_you_log_two_consecutive_full))
+        Caption(t(R.string.ps_units))
         Choose(Units.entries.map { it.distance + " · " + it.volume }, units.ordinal) {
             units = Units.entries[it]
         }
         Input(
             currency,
             { currency = it.uppercase().filter { ch -> ch in 'A'..'Z' }.take(3) },
-            t("Currency", "Valuta"),
+            t(R.string.ps_currency),
             hint = "EUR",
             enabled = !hasMoney,
         )
-        if (hasMoney)
-            Hint(
-                t(
-                    "Currency stays fixed after the first entry.",
-                    "La valuta resta fissa dopo la prima registrazione.",
-                )
-            )
-        Input(note, { note = it.take(4000) }, t("Notes", "Note"), lines = 2)
+        if (hasMoney) Hint(t(R.string.ps_currency_stays_fixed_after_the_first_entry))
+        Input(note, { note = it.take(4000) }, t(R.string.ps_notes), lines = 2)
         if (error.isNotBlank()) Hint(error, Danger)
-        Primary(t("Save vehicle", "Salva veicolo"), Icons.Rounded.Check, enabled = !u.busy) {
+        Primary(t(R.string.ps_save_vehicle), Icons.Rounded.Check, enabled = !u.busy) {
             val cap = capacity.decimal()
             if (
                 name.isBlank() ||
@@ -197,16 +187,16 @@ fun CarEditor(id: String) {
                     (seed.isNotBlank() && seed.decimal()?.let { it in 0.01..1000.0 } != true) ||
                     (capacity.isNotBlank() && (cap == null || cap <= 0 || cap > 1e6))
             ) {
-                error =
-                    t(
-                        "Check name, currency, consumption and tank capacity.",
-                        "Controlla nome, valuta, consumo e capacità del serbatoio.",
-                    )
+                error = t(R.string.ps_check_name_currency_consumption_and_tank_capacity)
             } else {
                 val v =
                     current.copy(
                         name = name.trim(),
-                        fuel = fuel.trim(),
+                        // Keep the stored product (including custom labels) when editing other
+                        // fields.
+                        fuel =
+                            if (fuel == t.fuel(current.fuel)) current.fuel
+                            else fuels.getOrNull(fuelLabels.indexOf(fuel.trim())) ?: fuel.trim(),
                         plate = plate.trim(),
                         capacityL = cap,
                         seedL100 = seed.decimal(),
@@ -215,7 +205,7 @@ fun CarEditor(id: String) {
                         note = note,
                     )
                 u.edit(
-                    t("Vehicle saved", "Veicolo salvato"),
+                    t(R.string.ps_vehicle_saved),
                     {
                         u.select(v.id)
                         u.switch(Page.HOME)
@@ -227,7 +217,7 @@ fun CarEditor(id: String) {
         }
         if (id.isNotBlank()) {
             Secondary(
-                t("Delete vehicle", "Elimina veicolo"),
+                t(R.string.ps_delete_vehicle),
                 Icons.Rounded.DeleteOutline,
                 Modifier.fillMaxWidth(),
                 Danger,
@@ -235,27 +225,18 @@ fun CarEditor(id: String) {
             ) {
                 confirm = true
             }
-            if (protected)
-                Hint(
-                    t(
-                        "End recording and review pending photos first.",
-                        "Concludi la registrazione e verifica prima le foto in attesa.",
-                    )
-                )
+            if (protected) Hint(t(R.string.ps_end_recording_and_review_pending_photos_first))
         }
     }
     if (confirm)
         Confirm(
-            t("Delete vehicle?", "Eliminare il veicolo?"),
-            t(
-                "All fill-ups, expenses and OBD sessions for this vehicle will also be deleted.",
-                "Verranno eliminati anche i rifornimenti, le spese e le sessioni OBD del veicolo.",
-            ),
-            t("Delete", "Elimina"),
+            t(R.string.ps_delete_vehicle_1),
+            t(R.string.ps_all_fill_ups_expenses_and_obd_sessions),
+            t(R.string.ps_delete),
             { confirm = false },
             true,
         ) {
-            u.edit(t("Vehicle deleted", "Veicolo eliminato"), { u.switch(Page.HOME) }) {
+            u.edit(t(R.string.ps_vehicle_deleted), { u.switch(Page.HOME) }) {
                 it.withoutCar(id)
             }
         }
@@ -268,12 +249,12 @@ fun CostEditor(id: String) {
     val c = LocalCar.current
     val categories =
         listOf(
-            t("Service", "Manutenzione"),
-            t("Insurance", "Assicurazione"),
-            t("Tax", "Bollo"),
-            t("Tolls", "Pedaggi"),
-            t("Parking", "Parcheggi"),
-            t("Other", "Altro"),
+            t(R.string.ps_service),
+            t(R.string.ps_insurance),
+            t(R.string.ps_tax),
+            t(R.string.ps_tolls),
+            t(R.string.ps_parking),
+            t(R.string.ps_other),
         )
     val old = u.book.costs.find { it.id == id }
     var day by rememberSaveable { mutableStateOf(old?.date ?: LocalDate.now().toString()) }
@@ -289,14 +270,14 @@ fun CostEditor(id: String) {
     var confirm by remember { mutableStateOf(false) }
     Screen {
         Caption(c.name, Mint)
-        DayField(day, t("Date", "Data")) { day = it }
+        DayField(day, t(R.string.ps_date)) { day = it }
         Choose(categories, categories.indexOf(cat)) { cat = categories[it] }
-        Input(title, { title = it.take(256) }, t("Description", "Descrizione"), hint = cat)
+        Input(title, { title = it.take(256) }, t(R.string.ps_description), hint = cat)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Input(
                 amount,
                 { amount = it },
-                t("Cost", "Spesa"),
+                t(R.string.ps_cost),
                 Modifier.weight(1f),
                 true,
                 t.currency(c.currency),
@@ -304,36 +285,36 @@ fun CostEditor(id: String) {
             Input(
                 km,
                 { km = it },
-                t("Odometer", "Contachilometri"),
+                t(R.string.ps_odometer),
                 Modifier.weight(1f),
                 true,
                 c.units.distance,
             )
         }
-        Input(note, { note = it.take(4000) }, t("Notes", "Note"), lines = 2)
+        Input(note, { note = it.take(4000) }, t(R.string.ps_notes), lines = 2)
         Tile {
-            Caption(t("Next due · optional", "Scadenza · facoltativa"))
-            DayField(due, t("Due date", "Scadenza"), true) { due = it }
+            Caption(t(R.string.ps_next_due_optional))
+            DayField(due, t(R.string.ps_due_date), true) { due = it }
             Input(
                 dueKm,
                 { dueKm = it },
-                t("Due at", "Scadenza a"),
+                t(R.string.ps_due_at),
                 numeric = true,
                 suffix = c.units.distance,
             )
-            Hint(t("Due dates appear on the dashboard.", "Le scadenze compaiono nella panoramica."))
+            Hint(t(R.string.ps_due_dates_appear_on_the_dashboard))
             if (due.isNotEmpty() || dueKm.isNotBlank())
-                Setting(t("Completed", "Completata"), checked = done) { done = it }
+                Setting(t(R.string.ps_completed), checked = done) { done = it }
         }
         if (error.isNotEmpty()) Hint(error, Danger)
-        Primary(t("Save cost", "Salva spesa"), Icons.Rounded.Check, enabled = !u.busy) {
+        Primary(t(R.string.ps_save_cost), Icons.Rounded.Check, enabled = !u.busy) {
             val price = amount.toCents()
             if (
                 price == null ||
                     price < 0 ||
                     listOf(km, dueKm).any { it.isNotBlank() && (it.decimal() ?: -1.0) < 0 }
             )
-                error = t("Check the amount and distances.", "Verifica importo e distanze.")
+                error = t(R.string.ps_check_the_amount_and_distances)
             else {
                 val cost =
                     Cost(
@@ -349,12 +330,12 @@ fun CostEditor(id: String) {
                         dueKm.decimal()?.times(c.units.km),
                         done,
                     )
-                u.edit(t("Cost saved", "Spesa salvata")) { it.copy(costs = it.costs.upsert(cost)) }
+                u.edit(t(R.string.ps_cost_saved)) { it.copy(costs = it.costs.upsert(cost)) }
             }
         }
         if (old != null)
             Secondary(
-                t("Delete cost", "Elimina spesa"),
+                t(R.string.ps_delete_cost),
                 Icons.Rounded.Delete,
                 Modifier.fillMaxWidth(),
                 Danger,
@@ -364,13 +345,13 @@ fun CostEditor(id: String) {
     }
     if (confirm)
         Confirm(
-            t("Delete cost?", "Eliminare la spesa?"),
+            t(R.string.ps_delete_cost_1),
             title,
-            t("Delete", "Elimina"),
+            t(R.string.ps_delete),
             { confirm = false },
             true,
         ) {
-            u.edit(t("Cost deleted", "Spesa eliminata")) { b ->
+            u.edit(t(R.string.ps_cost_deleted)) { b ->
                 b.copy(costs = b.costs.filterNot { it.id == id })
             }
         }

@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.core.net.toUri
 import io.github.panizzutti.pitstop.BuildConfig
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.updates.*
 import kotlinx.coroutines.launch
 
@@ -27,7 +28,7 @@ fun UpdateScreen() {
     val u = LocalUi.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val updates = u.app.updates
+    val updates = u.updates
     val info = updates.release
     val phase = updates.phase
     val recording = u.link.active || u.gps.car.isNotEmpty() || u.inbox.active != null
@@ -37,21 +38,13 @@ fun UpdateScreen() {
         try {
             context.startActivity(intent)
         } catch (_: Exception) {
-            warning =
-                t(
-                    "Could not open the installer. Use the GitHub link below.",
-                    "Impossibile aprire il programma di installazione. Usa il link GitHub qui sotto.",
-                )
+            warning = t(R.string.ps_could_not_open_the_installer_use_the)
         }
     }
     fun install() {
         if (recording || launching || u.busy) return
         if (!context.packageManager.canRequestPackageInstalls()) {
-            warning =
-                t(
-                    "Allow installation from PitStop to update here.",
-                    "Consenti a PitStop di installare app per aggiornare da qui.",
-                )
+            warning = t(R.string.ps_allow_installation_from_pitstop_to_update_here)
             return
         }
         launching = true
@@ -70,36 +63,29 @@ fun UpdateScreen() {
 
     Screen {
         Tile {
-            Caption(t("Installed", "Versione installata"), Mint)
+            Caption(t(R.string.ps_installed), Mint)
             Txt("PitStop " + BuildConfig.VERSION_NAME, 24, White, FontWeight.ExtraBold)
             if (updates.checkedAt > 0)
-                Hint(t("Last check", "Ultimo controllo") + " · " + t.time(updates.checkedAt))
+                Hint(t(R.string.ps_last_check) + " · " + t.time(updates.checkedAt))
             when (phase) {
-                UpdatePhase.CURRENT ->
-                    Hint(t("You’re up to date.", "Hai già l’ultima versione."), Mint)
+                UpdatePhase.CURRENT -> Hint(t(R.string.ps_youre_up_to_date), Mint)
                 UpdatePhase.CHECKING ->
                     LinearProgressIndicator(Modifier.fillMaxWidth(), color = Mint)
                 UpdatePhase.OFFLINE ->
                     Hint(
-                        t(
-                            "GitHub download failed. Check your connection and free space, then retry.",
-                            "Download da GitHub non riuscito. Controlla rete e spazio libero, poi riprova.",
-                        ),
+                        t(R.string.ps_github_download_failed_check_your_connection_and),
                         Coral,
                     )
                 UpdatePhase.INVALID ->
                     Hint(
-                        t(
-                            "Verification failed. Installation stopped. Check for updates again.",
-                            "Verifica fallita. Installazione bloccata. Controlla di nuovo gli aggiornamenti.",
-                        ),
+                        t(R.string.ps_verification_failed_installation_stopped_check_for_updates),
                         Danger,
                     )
                 else -> Unit
             }
             if (info == null)
                 Primary(
-                    t("Check for updates", "Controlla aggiornamenti"),
+                    t(R.string.ps_check_for_updates),
                     Icons.Rounded.Refresh,
                     enabled = !updates.working,
                 ) {
@@ -108,23 +94,20 @@ fun UpdateScreen() {
         }
         if (info != null) {
             Tile(tone = Deep) {
-                Caption(t("Update available", "Aggiornamento disponibile"), Mint)
+                Caption(t(R.string.ps_update_available), Mint)
                 Txt("PitStop " + info.versionName, 22, White, FontWeight.ExtraBold)
-                val notes = t(info.en, info.it)
+                val notes = info.summary(t.language, updates.translations)
                 if (notes.isNotBlank()) Hint(notes, White)
                 Hint("GitHub  ·  " + t.num(info.bytes / 1e6, 1) + " MB")
                 when {
                     Build.VERSION.SDK_INT < info.minSdk ->
                         Hint(
-                            t("Requires Android API ", "Richiede Android API ") + info.minSdk,
+                            t(R.string.ps_requires_android_api) + info.minSdk,
                             Coral,
                         )
-                    BuildConfig.APPLICATION_ID != info.applicationId ->
+                    updates.installedPackage != info.applicationId ->
                         Hint(
-                            t(
-                                "This build uses a different application ID.",
-                                "Questa build usa un identificativo diverso.",
-                            ),
+                            t(R.string.ps_this_build_uses_a_different_application_id),
                             Coral,
                         )
                     phase == UpdatePhase.DOWNLOADING -> {
@@ -134,31 +117,23 @@ fun UpdateScreen() {
                             color = Mint,
                         )
                         Hint(
-                            if (updates.percent == 100) t("Verifying…", "Verifica in corso…")
-                            else t("Downloading", "Download") + " · " + updates.percent + "%"
+                            if (updates.percent == 100) t(R.string.ps_verifying)
+                            else t(R.string.ps_downloading) + " · " + updates.percent + "%"
                         )
                     }
                     phase == UpdatePhase.READY -> {
                         Hint(
-                            t("Download and signature verified.", "Download e firma verificati."),
+                            t(R.string.ps_download_and_signature_verified),
                             Mint,
                         )
-                        Hint(
-                            t(
-                                "Android will ask you to confirm. The first time, allow installation from PitStop and return here.",
-                                "Android ti chiederà conferma. La prima volta consenti l’installazione da PitStop e torna qui.",
-                            )
-                        )
+                        Hint(t(R.string.ps_android_will_ask_you_to_confirm_the))
                         if (recording)
                             Hint(
-                                t(
-                                    "Finish the current recording before installing.",
-                                    "Termina la registrazione in corso prima di installare.",
-                                ),
+                                t(R.string.ps_finish_the_current_recording_before_installing),
                                 Coral,
                             )
                         Primary(
-                            t("Install update", "Installa aggiornamento"),
+                            t(R.string.ps_install_update),
                             Icons.Rounded.SystemUpdate,
                             enabled = !launching && !u.busy && !recording,
                         ) {
@@ -175,15 +150,15 @@ fun UpdateScreen() {
                                 } catch (_: Exception) {
                                     warning =
                                         t(
-                                            "Open Android settings and allow installation from PitStop.",
-                                            "Apri le impostazioni Android e consenti l’installazione da PitStop.",
+                                            R.string
+                                                .ps_open_android_settings_and_allow_installation_from
                                         )
                                 }
                         }
                     }
                     phase != UpdatePhase.INVALID ->
                         Primary(
-                            t("Download update", "Scarica aggiornamento"),
+                            t(R.string.ps_download_update),
                             Icons.Rounded.Download,
                             enabled = !updates.working,
                         ) {
@@ -192,7 +167,7 @@ fun UpdateScreen() {
                         }
                 }
                 Secondary(
-                    t("Check again", "Ricontrolla"),
+                    t(R.string.ps_check_again),
                     Icons.Rounded.Refresh,
                     Modifier.fillMaxWidth(),
                     enabled = !updates.working && !launching,
@@ -204,26 +179,18 @@ fun UpdateScreen() {
         }
         Tile {
             Setting(
-                t("Check on launch", "Controlla all’apertura"),
-                t(
-                    "At most once a day. Downloads start only when you choose.",
-                    "Al massimo una volta al giorno. Decidi tu quando scaricare.",
-                ),
+                t(R.string.ps_check_on_launch),
+                t(R.string.ps_at_most_once_a_day_downloads_start),
                 updates.automatic,
             ) {
                 updates.enable(it)
             }
-            Hint(
-                t(
-                    "PitStop checks a public file on GitHub. Your logbook, location and photos stay on this phone.",
-                    "PitStop controlla un file pubblico su GitHub. Registro, posizione e foto restano sul telefono.",
-                )
-            )
+            Hint(t(R.string.ps_pitstop_checks_a_public_file_on_github))
         }
         if (warning.isNotBlank()) Hint(warning, Coral)
         if (phase != UpdatePhase.INVALID && !recording && !updates.working) {
             TextButton({ open(Intent(Intent.ACTION_VIEW, MANUAL_APK.toUri())) }) {
-                Text(t("Download APK in browser", "Scarica APK nel browser"))
+                Text(t(R.string.ps_download_apk_in_browser))
             }
         }
     }

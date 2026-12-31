@@ -52,7 +52,7 @@ func (s *service) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.Set("Content-Type", "text/plain; charset=utf-8")
 			io.WriteString(w, "ok\n")
 			return
-		case "/", "/app.js", "/style.css", "/icon.svg":
+		case "/", "/app.js", "/messages.js", "/style.css", "/icon.svg":
 			name := strings.TrimPrefix(r.URL.Path, "/")
 			if name == "" {
 				name = "index.html"

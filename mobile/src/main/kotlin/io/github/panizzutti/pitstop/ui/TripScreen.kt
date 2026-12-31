@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.core.content.edit
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
@@ -67,26 +68,22 @@ fun FuelProgress.estimated() =
 fun FuelProgress.explain(t: Lang): String =
     when {
         lastLevel != null && remainingL != null && (gap || full == null) ->
-            t("Level from a top-up", "Livello dal rabbocco")
-        gap -> t("A missed stop interrupted this tank", "Manca un rifornimento")
-        full == null -> t("Start with a full tank", "Registra un pieno per iniziare")
+            t(R.string.ps_level_from_a_top_up)
+        gap -> t(R.string.ps_a_missed_stop_interrupted_this_tank)
+        full == null -> t(R.string.ps_start_with_a_full_tank)
         else ->
             when (source) {
-                FuelSource.METER -> t("Trip computer", "Computer di bordo")
-                FuelSource.COUNTER -> t("ECU fuel counter", "Contatore litri della centralina")
-                FuelSource.TOP_UP -> t("Entered tank level", "Livello indicato al rabbocco")
-                FuelSource.LEVEL -> t("Tank level estimate", "Stima dal livello del serbatoio")
-                FuelSource.FLOW -> t("Integrated OBD flow", "Stima dalla portata OBD")
+                FuelSource.METER -> t(R.string.ps_trip_computer)
+                FuelSource.COUNTER -> t(R.string.ps_ecu_fuel_counter)
+                FuelSource.TOP_UP -> t(R.string.ps_entered_tank_level)
+                FuelSource.LEVEL -> t(R.string.ps_tank_level_estimate)
+                FuelSource.FLOW -> t(R.string.ps_integrated_obd_flow)
                 FuelSource.MODEL ->
-                    if (history.isEmpty()) t("Initial consumption", "Consumo iniziale")
-                    else t("Learned from full tanks", "Stima dai pieni precedenti")
-                FuelSource.HYBRID -> t("Observed and estimated", "Dati rilevati e stima")
-                FuelSource.EMPTY -> t("Waiting for mileage", "In attesa di nuovi km")
-                FuelSource.UNKNOWN ->
-                    t(
-                        "Add a consumption rate or litres used",
-                        "Inserisci consumo medio o litri usati",
-                    )
+                    if (history.isEmpty()) t(R.string.ps_initial_consumption)
+                    else t(R.string.ps_learned_from_full_tanks)
+                FuelSource.HYBRID -> t(R.string.ps_observed_and_estimated)
+                FuelSource.EMPTY -> t(R.string.ps_waiting_for_mileage)
+                FuelSource.UNKNOWN -> t(R.string.ps_add_a_consumption_rate_or_litres_used)
             }
     }
 
@@ -95,7 +92,7 @@ fun Tanks(tank: Int, select: (Int) -> Unit) {
     val t = LocalLang.current
     val tanks = LocalSummary.current.tanks()
     if (tanks.size > 1)
-        Choose(tanks.map { t("Tank ", "Serbatoio ") + it }, tanks.indexOf(tank)) {
+        Choose(tanks.map { t(R.string.ps_tank_2) + it }, tanks.indexOf(tank)) {
             select(tanks[it])
         }
 }
@@ -119,11 +116,8 @@ fun AutoGpsSetting() {
             set(!denied)
         }
     Setting(
-        t("Start GPS with OBD", "Avvia GPS con OBD"),
-        t(
-            "For this car, start GPS when you connect and stop it at disconnect. Only distance and time are saved. A manual trip stays independent.",
-            "Su questa auto il GPS parte e si ferma con l’OBD. Salva solo distanze e orari. I viaggi avviati a mano restano indipendenti.",
-        ),
+        t(R.string.ps_start_gps_with_obd),
+        t(R.string.ps_for_this_car_start_gps_when_you),
         enabled,
     ) { value ->
         denied = false
@@ -132,15 +126,12 @@ fun AutoGpsSetting() {
     }
     if (denied || (enabled && !TripService.allowed(u.app))) {
         Hint(
-            t(
-                "GPS needs precise location and notifications. You can still use OBD.",
-                "Per il GPS servono posizione precisa e notifiche. Puoi comunque usare l’OBD.",
-            ),
+            t(R.string.ps_gps_needs_precise_location_and_notifications_you),
             Coral,
         )
         if (enabled)
             TextButton({ grant.launch(TripService.permissions()) }) {
-                Text(t("Grant access", "Consenti accesso"))
+                Text(t(R.string.ps_grant_access))
             }
     }
 }
@@ -169,7 +160,7 @@ private fun GpsControl() {
         ) {
             Disc(Icons.Rounded.GpsFixed, if (ours) Mint else Blue)
             Column(Modifier.weight(1f)) {
-                Txt(t("GPS trip", "Viaggio GPS"), 17, White, FontWeight.Bold)
+                Txt(t(R.string.ps_gps_trip), 17, White, FontWeight.Bold)
                 Hint(
                     when {
                         ours && gps.fresh(now) ->
@@ -177,32 +168,24 @@ private fun GpsControl() {
                                 " " +
                                 c.units.distance +
                                 " · " +
-                                if (gps.linked) t("Linked to OBD", "Con OBD")
-                                else t("Recording", "In corso")
-                        ours -> t("Waiting for GPS", "In attesa del segnale")
-                        active -> t("Recording another car", "Registrazione su un’altra auto")
-                        else -> t("Not recording", "Registrazione spenta")
+                                if (gps.linked) t(R.string.ps_linked_to_obd)
+                                else t(R.string.ps_recording_2)
+                        ours -> t(R.string.ps_waiting_for_gps_1)
+                        active -> t(R.string.ps_recording_another_car)
+                        else -> t(R.string.ps_not_recording)
                     }
                 )
             }
         }
-        Hint(
-            t(
-                "Start before leaving and stop when parked. Only distances and times are saved. GPS may miss tunnels and uses battery.",
-                "Avvia prima di partire e interrompi al parcheggio. Si salvano solo distanze e orari. Il GPS consuma batteria e può perdere tratti in galleria.",
-            )
-        )
+        Hint(t(R.string.ps_start_before_leaving_and_stop_when_parked))
         if (denied || gps.error)
             Hint(
-                t(
-                    "Check GPS, precise location and notification permissions.",
-                    "Controlla GPS e permessi per posizione precisa e notifiche.",
-                ),
+                t(R.string.ps_check_gps_precise_location_and_notification_permissions),
                 Coral,
             )
         if (active)
             Secondary(
-                t("Stop GPS", "Interrompi GPS"),
+                t(R.string.ps_stop_gps),
                 Icons.Rounded.StopCircle,
                 Modifier.fillMaxWidth(),
                 Coral,
@@ -211,7 +194,7 @@ private fun GpsControl() {
             }
         else
             Secondary(
-                t("Start GPS", "Avvia GPS"),
+                t(R.string.ps_start_gps),
                 Icons.Rounded.PlayArrow,
                 Modifier.fillMaxWidth(),
                 Mint,
@@ -248,7 +231,7 @@ fun TripScreen() {
             Caption(p.full?.let { t.date(it.date) + "  ·  " + km(it.km) } ?: c.name, Mint)
             Row {
                 Metric(
-                    t("Travelled", "Percorsi"),
+                    t(R.string.ps_travelled),
                     t.num(p.distance?.div(unit.km), 1),
                     dist,
                     Modifier.weight(1f),
@@ -256,8 +239,7 @@ fun TripScreen() {
                     27,
                 )
                 Metric(
-                    if (p.estimated()) t("Estimated use", "Consumo stimato")
-                    else t("Fuel used", "Consumato"),
+                    if (p.estimated()) t(R.string.ps_estimated_use) else t(R.string.ps_fuel_used),
                     t.num(p.usedL?.div(unit.liters), 2),
                     vol,
                     Modifier.weight(1f),
@@ -269,22 +251,14 @@ fun TripScreen() {
             if (p.lastLevel != null) TankBalance(p)
             if (p.extraKm > 0)
                 Hint(
-                    t("Includes ", "Include ") +
+                    t(R.string.ps_includes) +
                         km(p.extraKm) +
-                        t(
-                            " from recorded motion. Confirm on the dash.",
-                            " stimati in viaggio. Verifica sul quadro.",
-                        )
+                        t(R.string.ps_from_recorded_motion_confirm_on_the_dash)
                 )
             if (p.full == null || p.gap) {
-                Hint(
-                    t(
-                        "The next full tank starts a fresh count. Top-ups keep it running.",
-                        "Il prossimo pieno avvia il conteggio. I rabbocchi lo mantengono attivo.",
-                    )
-                )
+                Hint(t(R.string.ps_the_next_full_tank_starts_a_fresh))
                 Primary(
-                    t("Add a fill-up", "Aggiungi rifornimento"),
+                    t(R.string.ps_add_a_fill_up),
                     Icons.Rounded.LocalGasStation,
                 ) {
                     u.go(Page.FILL)
@@ -292,11 +266,10 @@ fun TripScreen() {
             }
             if (p.full != null && !p.gap || p.neededL != null) {
                 HorizontalDivider(color = Line)
-                if (p.topUps > 0 && !p.gap)
-                    Hint(t("Top-ups", "Rabbocchi") + "   " + volume(p.topUps))
+                if (p.topUps > 0 && !p.gap) Hint(t(R.string.ps_top_ups) + "   " + volume(p.topUps))
                 ActionRow(
-                    t("HVO & diesel", "HVO e gasolio"),
-                    t("To refill", "Da reintegrare") + "  ·  " + volume(p.neededL),
+                    t(R.string.ps_hvo_diesel),
+                    t(R.string.ps_to_refill) + "  ·  " + volume(p.neededL),
                     Icons.Rounded.WaterDrop,
                     Coral,
                 ) {
@@ -305,21 +278,21 @@ fun TripScreen() {
             }
         }
         Tile {
-            Txt(t("Update mileage", "Aggiorna km"), 17, White, FontWeight.Bold)
-            if (p.odoKm != null) Hint(t("Current reading", "Lettura attuale") + " · " + km(p.odoKm))
+            Txt(t(R.string.ps_update_mileage), 17, White, FontWeight.Bold)
+            if (p.odoKm != null) Hint(t(R.string.ps_current_reading) + " · " + km(p.odoKm))
             Input(
                 odo,
                 {
                     odo = it
                     error = ""
                 },
-                t("Odometer now", "Contachilometri attuale"),
+                t(R.string.ps_odometer_now),
                 numeric = true,
                 suffix = dist,
             )
             if (!u.demo)
                 Secondary(
-                    t("Scan odometer", "Leggi dal quadro"),
+                    t(R.string.ps_scan_odometer),
                     Icons.Rounded.PhotoCamera,
                     Modifier.fillMaxWidth(),
                 ) {
@@ -332,26 +305,21 @@ fun TripScreen() {
                         amount = it
                         error = ""
                     },
-                    t("Fuel used · optional", "Carburante usato · facoltativo"),
+                    t(R.string.ps_fuel_used_optional),
                     numeric = true,
                     suffix = vol,
                 )
-                Hint(
-                    t(
-                        "Enter the trip computer’s total since the last full tank. Otherwise PitStop estimates it.",
-                        "Se lo conosci, inserisci il totale consumato dall’ultimo pieno. Altrimenti PitStop lo stima.",
-                    )
-                )
+                Hint(t(R.string.ps_enter_the_trip_computers_total_since_the))
             }
             if (error.isNotBlank()) Hint(error, Danger)
-            Primary(t("Save reading", "Salva lettura"), Icons.Rounded.Check, enabled = !u.busy) {
+            Primary(t(R.string.ps_save_reading), Icons.Rounded.Check, enabled = !u.busy) {
                 val km = odo.decimal()?.times(unit.km)
                 val used = amount.decimal()?.times(unit.liters)
                 val floor =
                     maxOf(p.full?.km ?: 0.0, s.fills.lastOrNull()?.km ?: 0.0, p.lastKm ?: 0.0)
                 if (km == null || km !in floor..429496729.5) {
                     error =
-                        t("Check the odometer. Minimum ", "Verifica il quadro. Minimo ") +
+                        t(R.string.ps_check_the_odometer_minimum) +
                             t.num(floor / unit.km, 2) +
                             " " +
                             dist
@@ -359,7 +327,7 @@ fun TripScreen() {
                     amount.isNotBlank() &&
                         (used == null || used !in 0.0..1e6 || p.full == null || p.gap)
                 ) {
-                    error = t("Check the fuel total.", "Controlla il consumo totale.")
+                    error = t(R.string.ps_check_the_fuel_total)
                 } else {
                     val meter =
                         if (used != null && p.full != null) FuelMeter(p.full.id, tank, used)
@@ -378,7 +346,7 @@ fun TripScreen() {
                                 ),
                         )
                     u.edit(
-                        t("Mileage updated", "Percorrenza aggiornata"),
+                        t(R.string.ps_mileage_updated),
                         after = {
                             odo = ""
                             amount = ""
@@ -401,7 +369,7 @@ fun TripScreen() {
         }
         GpsControl()
         Tile {
-            Caption(t("Learning from fills", "Stima dai pieni"), Mint)
+            Caption(t(R.string.ps_learning_from_fills), Mint)
             val h = p.history
             if (p.rate != null) {
                 Txt(
@@ -412,29 +380,19 @@ fun TripScreen() {
                 )
             }
             if (h.isEmpty()) {
-                Hint(
-                    t(
-                        "After two consecutive full tanks the measured average replaces the starting value.",
-                        "Dopo due pieni consecutivi il consumo misurato sostituisce il dato iniziale.",
-                    )
-                )
+                Hint(t(R.string.ps_after_two_consecutive_full_tanks_the_measured))
                 Secondary(
-                    t("Set starting consumption", "Imposta consumo iniziale"),
+                    t(R.string.ps_set_starting_consumption),
                     Icons.Rounded.Tune,
                     Modifier.fillMaxWidth(),
                 ) {
                     u.go(Page.CAR, c.id)
                 }
             } else {
-                Hint(
-                    t(
-                        "Each full tank updates the estimate. Longer and more recent intervals count more.",
-                        "Ogni pieno aggiorna la stima. Pesano di più i tragitti lunghi e recenti.",
-                    )
-                )
+                Hint(t(R.string.ps_each_full_tank_updates_the_estimate_longer))
                 if (h.size >= 2)
                     LineChart(h.takeLast(16).map { unit.efficiency(100.0, it.updatedL100) })
-                Caption(t("Forecast vs actual", "Previsto e reale"), Blue)
+                Caption(t(R.string.ps_forecast_vs_actual), Blue)
                 h.takeLast(6).asReversed().forEach { x ->
                     HorizontalDivider(color = Line)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -455,24 +413,14 @@ fun TripScreen() {
                         }
                     }
                 }
-                Hint(
-                    t(
-                        "Difference = actual amount including top-ups minus the forecast from earlier full tanks.",
-                        "Scarto = litri effettivi inclusi i rabbocchi meno la previsione basata sui pieni precedenti.",
-                    )
-                )
+                Hint(t(R.string.ps_difference_actual_amount_including_top_ups_minus))
             }
         }
         val estimates = remember(s, c, tank) { s.levelIntervals(c, tank) }
         if (estimates.isNotEmpty())
             Tile {
-                Caption(t("From tank readings", "Stime dai livelli del serbatoio"), Mint)
-                Hint(
-                    t(
-                        "Based on the fuel added and the change in tank level. Full tanks still set the long-term average.",
-                        "Il calcolo usa i litri aggiunti e la variazione del livello. La media storica continua a basarsi sui pieni completi.",
-                    )
-                )
+                Caption(t(R.string.ps_from_tank_readings), Mint)
+                Hint(t(R.string.ps_based_on_the_fuel_added_and_the))
                 estimates.takeLast(6).asReversed().forEach { cycle ->
                     HorizontalDivider(color = Line)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -490,7 +438,7 @@ fun TripScreen() {
                 }
             }
         if (s.checkpoints.isNotEmpty()) {
-            Caption(t("Mileage history", "Storico percorrenza"))
+            Caption(t(R.string.ps_mileage_history))
             Tile(gap = 4) {
                 s.checkpoints.take(40).forEachIndexed { i, d ->
                     if (i > 0) HorizontalDivider(color = Line)
@@ -514,7 +462,7 @@ fun TripScreen() {
                             IconButton({ remove = d }) {
                                 Icon(
                                     Icons.Rounded.DeleteOutline,
-                                    t("Remove reading", "Elimina lettura"),
+                                    t(R.string.ps_remove_reading),
                                     tint = Muted,
                                 )
                             }
@@ -530,13 +478,13 @@ fun TripScreen() {
         }
     remove?.let { d ->
         Confirm(
-            t("Remove reading?", "Eliminare la lettura?"),
+            t(R.string.ps_remove_reading_1),
             t.time(d.end),
-            t("Remove", "Elimina"),
+            t(R.string.ps_remove_1),
             { remove = null },
             true,
         ) {
-            u.edit(t("Reading removed", "Lettura eliminata"), after = {}) { b ->
+            u.edit(t(R.string.ps_reading_removed), after = {}) { b ->
                 b.copy(drives = b.drives.filterNot { it.id == d.id })
             }
         }

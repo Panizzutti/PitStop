@@ -1,6 +1,7 @@
 package io.github.panizzutti.pitstop
 
 import android.content.pm.PackageManager
+import io.github.panizzutti.pitstop.i18n.Language
 import io.github.panizzutti.pitstop.updates.*
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
@@ -58,6 +59,20 @@ class UpdateTest {
     }
 
     @Test
+    fun translationsAreOptionalAndBoundToTheApk() {
+        val info = latest.copy(it = "Italiano", en = "English")
+        val notes = ReleaseNotes(digest, "Français", "Deutsch")
+        assertEquals(notes, ReleaseNotes.read(Json.encodeToString(notes)))
+        for (lang in Language.entries) assertEquals(lang.nativeName, info.summary(lang, notes))
+        assertEquals("English", info.summary(Language.FR, null))
+        assertEquals("English", info.summary(Language.DE, notes.copy(sha256 = "0".repeat(64))))
+        assertNull(ReleaseNotes.read(Json.encodeToString(notes.copy(de = ""))))
+        assertNull(ReleaseNotes.read(Json.encodeToString(notes.copy(fr = "x".repeat(481)))))
+        assertNull(ReleaseNotes.read(Json.encodeToString(info)))
+        assertNull(ReleaseNotes.read("<!doctype html>"))
+    }
+
+    @Test
     fun downloadsRequireExactLengthAndDigest() {
         val saved = ByteArrayOutputStream()
         val progress = mutableListOf<Int>()
@@ -71,12 +86,27 @@ class UpdateTest {
     }
 
     @Test
-    fun dailyCheckIsOptInAndSurvivesClockChanges() {
+    fun laterIsPerReleaseAndRespectsClockChanges() {
+        val day = 86400_000L
+        assertTrue(latest.deferred(12, day, 2 * day - 1))
+        assertFalse(latest.deferred(12, day, 2 * day))
+        assertFalse(latest.deferred(12, day, day - 1))
+        assertFalse(latest.deferred(11, day, day))
+        assertFalse(latest.deferred(12, 0, 0))
+    }
+
+    @Test
+    fun dailyCheckRespectsOptOutAndRetriesAfterAnOfflineStart() {
         val day = 86400_000L
         assertFalse(checkDue(false, 0, day))
         assertTrue(checkDue(true, 0, day))
         assertFalse(checkDue(true, 1, day))
         assertTrue(checkDue(true, 1, day + 1))
         assertTrue(checkDue(true, day, day - 1))
+        val hour = day / 24
+        assertFalse(checkDue(true, day, day + hour - 1, 0L))
+        assertTrue(checkDue(true, day, day + hour, 0L))
+        assertFalse(checkDue(false, day, day + hour, 0L))
+        assertFalse(checkDue(true, day, day + hour, day + 500))
     }
 }

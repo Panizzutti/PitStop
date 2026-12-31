@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.core.content.edit
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
@@ -62,7 +63,7 @@ private fun SplitArc(plan: Blend?, pct: Int, unit: String) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Caption(t("Refill", "Da versare"))
+            Caption(t(R.string.ps_refill))
             Txt(t.num(plan?.amount, 2), 26, White, FontWeight.ExtraBold)
             Hint(unit)
         }
@@ -74,7 +75,7 @@ private fun SplitArc(plan: Blend?, pct: Int, unit: String) {
         )
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        listOf(Triple("HVO", Mint, plan?.hvo), Triple(t("Diesel", "Gasolio"), Coral, plan?.diesel))
+        listOf(Triple("HVO", Mint, plan?.hvo), Triple(t(R.string.ps_diesel), Coral, plan?.diesel))
             .forEach { (label, tone, value) ->
                 Column(
                     Modifier.weight(1f)
@@ -155,7 +156,7 @@ fun BlendScreen(id: String) {
     }
     androidx.activity.compose.BackHandler(editing && !picker) { editing = false }
     if (picker)
-        FullDialog(t("Station map", "Mappa distributori"), { picker = false }) {
+        FullDialog(t(R.string.ps_station_map), { picker = false }) {
             fun select(st: Station, offer: Offer?) {
                 if (offer == null && stationId.isNotBlank() && stationId != st.id) {
                     priceH = ""
@@ -185,28 +186,21 @@ fun BlendScreen(id: String) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Caption(t("Blend", "Miscela"), Mint)
+                    Caption(t(R.string.ps_blend), Mint)
                     Tag(
-                        if (manual) t("Manual", "Manuale")
-                        else t("Since last fill", "Dall’ultimo pieno"),
+                        if (manual) t(R.string.ps_manual) else t(R.string.ps_since_last_fill),
                         Blue,
                     )
                 }
                 SplitArc(plan, pct, unit)
                 if (plan != null && compensate) {
                     Hint(
-                        t("After refuelling", "Dopo il pieno") +
-                            " · " +
-                            t.num(plan.achieved, 1) +
-                            "% HVO",
+                        t(R.string.ps_after_refuelling) + " · " + t.num(plan.achieved, 1) + "% HVO",
                         if (plan.limited) Coral else Mint,
                     )
                     if (plan.limited)
                         Hint(
-                            t(
-                                "This volume cannot reach the target. The figures give the closest possible blend.",
-                                "Con questi litri la percentuale richiesta è irraggiungibile. Vedi la miscela più vicina possibile.",
-                            ),
+                            t(R.string.ps_this_volume_cannot_reach_the_target_the),
                             Coral,
                         )
                 }
@@ -215,7 +209,7 @@ fun BlendScreen(id: String) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Txt("HVO  " + pct + "%", 16, Mint, FontWeight.ExtraBold)
                     Txt(
-                        t("Diesel", "Gasolio") + "  " + (100 - pct) + "%",
+                        t(R.string.ps_diesel) + "  " + (100 - pct) + "%",
                         16,
                         Coral,
                         FontWeight.ExtraBold,
@@ -246,10 +240,10 @@ fun BlendScreen(id: String) {
                         pct = max(0, pct - 1)
                         saveRatio()
                     }) {
-                        Icon(Icons.Rounded.Remove, t("Less HVO", "Meno HVO"), tint = White)
+                        Icon(Icons.Rounded.Remove, t(R.string.ps_less_hvo), tint = White)
                     }
                     Tag(
-                        t("Reset to 30 / 70", "Ripristina 30 / 70"),
+                        t(R.string.ps_reset_to_30_70),
                         Blue,
                         Icons.Rounded.RestartAlt,
                     ) {
@@ -260,7 +254,7 @@ fun BlendScreen(id: String) {
                         pct = min(100, pct + 1)
                         saveRatio()
                     }) {
-                        Icon(Icons.Rounded.Add, t("More HVO", "Più HVO"), tint = White)
+                        Icon(Icons.Rounded.Add, t(R.string.ps_more_hvo), tint = White)
                     }
                 }
             }
@@ -270,7 +264,7 @@ fun BlendScreen(id: String) {
                     Hint(p.explain(t))
                     if (p.usedL != null)
                         Hint(
-                            t("Used", "Consumato") +
+                            t(R.string.ps_used) +
                                 " " +
                                 t.num(p.usedL.div(units.liters), 2) +
                                 " " +
@@ -280,16 +274,11 @@ fun BlendScreen(id: String) {
                                 " " +
                                 unit +
                                 " " +
-                                t("added", "di rabbocchi")
+                                t(R.string.ps_added)
                         )
                 } else if (!manual) {
                     Hint(p.explain(t), Blue)
-                    Hint(
-                        t(
-                            "Enter how much you need or update your mileage.",
-                            "Indica quanto manca al pieno oppure aggiorna i km.",
-                        )
-                    )
+                    Hint(t(R.string.ps_enter_how_much_you_need_or_update))
                 }
                 Input(
                     if (manual) amount else t.plain(calculated, 2),
@@ -297,13 +286,13 @@ fun BlendScreen(id: String) {
                         amount = it
                         manual = true
                     },
-                    t("Volume to refill", "Da reintegrare"),
+                    t(R.string.ps_volume_to_refill),
                     numeric = true,
                     suffix = unit,
                 )
                 if (manual && calculated != null)
                     TextButton({ manual = false }) {
-                        Text(t("Use calculated volume", "Usa il calcolo automatico"))
+                        Text(t(R.string.ps_use_calculated_volume))
                     }
                 if (p.levelEstimateL != null && p.levelEstimateL > p.topUps) {
                     val v = (p.levelEstimateL - p.topUps) / units.liters
@@ -311,25 +300,20 @@ fun BlendScreen(id: String) {
                         amount = t.plain(v, 2)
                         manual = true
                     }) {
-                        Text(
-                            t("From OBD level", "Da livello OBD") + " · " + t.num(v, 2) + " " + unit
-                        )
+                        Text(t(R.string.ps_from_obd_level) + " · " + t.num(v, 2) + " " + unit)
                     }
                 }
                 if (u.current.id.isBlank())
                     Secondary(
-                        t("Update mileage", "Aggiorna km"),
+                        t(R.string.ps_update_mileage),
                         Icons.Rounded.Speed,
                         Modifier.fillMaxWidth(),
                     ) {
                         u.go(Page.TRIP)
                     }
                 Setting(
-                    t("Account for fuel left", "Correggi per il residuo"),
-                    t(
-                        "Target the whole tank after topping up.",
-                        "Applica l’obiettivo a tutto il serbatoio dopo il rifornimento.",
-                    ),
+                    t(R.string.ps_account_for_fuel_left),
+                    t(R.string.ps_target_the_whole_tank_after_topping_up),
                     compensate,
                 ) { v ->
                     compensate = v
@@ -346,37 +330,31 @@ fun BlendScreen(id: String) {
                     Input(
                         left,
                         { left = it },
-                        t("Remaining fuel", "Carburante rimasto"),
+                        t(R.string.ps_remaining_fuel),
                         numeric = true,
                         suffix = unit,
                     )
                     Input(
                         concentration,
                         { concentration = it },
-                        t("HVO in remaining fuel", "HVO nel residuo"),
+                        t(R.string.ps_hvo_in_remaining_fuel),
                         numeric = true,
                         suffix = "%",
                     )
                 }
                 if (tooMuch)
                     Hint(
-                        t(
-                            "The amount exceeds the tank capacity. Check the values.",
-                            "Quantità oltre la capacità del serbatoio. Controlla i valori.",
-                        ),
+                        t(R.string.ps_the_amount_exceeds_the_tank_capacity_check),
                         Coral,
                     )
                 else if (plan == null && (manual || compensate))
                     Hint(
-                        t(
-                            "Enter a positive volume and percentages from 0 to 100.",
-                            "Inserisci un volume positivo e percentuali tra 0 e 100.",
-                        ),
+                        t(R.string.ps_enter_a_positive_volume_and_percentages_from),
                         Coral,
                     )
             }
             Primary(
-                t("Review fill-up", "Verifica rifornimento"),
+                t(R.string.ps_review_fill_up),
                 Icons.Rounded.LocalGasStation,
                 enabled = plan != null && !tooMuch,
             ) {
@@ -389,7 +367,7 @@ fun BlendScreen(id: String) {
                 }
             }
             Secondary(
-                t("Find a station", "Cerca un distributore"),
+                t(R.string.ps_find_a_station),
                 Icons.Rounded.Map,
                 Modifier.fillMaxWidth(),
             ) {
@@ -405,7 +383,7 @@ fun BlendScreen(id: String) {
                             "HVO  " +
                                 t.num(ph, 3, true) +
                                 "   ·   " +
-                                t("Diesel", "Gasolio") +
+                                t(R.string.ps_diesel) +
                                 "  " +
                                 t.num(pd, 3, true) +
                                 " " +
@@ -418,42 +396,32 @@ fun BlendScreen(id: String) {
                                 totalCents(plan.diesel, pd)?.plus(hvo)
                             }
                         Txt(
-                            t("Estimated cost", "Costo stimato") + "  " + t.money(cost, c.currency),
+                            t(R.string.ps_estimated_cost) + "  " + t.money(cost, c.currency),
                             18,
                             White,
                             FontWeight.ExtraBold,
                         )
                     }
                 }
-            Hint(
-                t(
-                    "30/70 is a preference. Confirm XTL compatibility with the fuel flap or the vehicle manufacturer before using HVO.",
-                    "30/70 è una preferenza. Prima di usare HVO verifica la sigla XTL sullo sportellino o l’idoneità con il costruttore.",
-                )
-            )
+            Hint(t(R.string.ps_30_70_is_a_preference_confirm_xtl))
         }
         return
     }
     Screen {
-        TextButton({ editing = false }) { Text(t("Back to calculator", "Torna al calcolatore")) }
-        Caption(t("What did you actually pump?", "Quanto hai erogato?"), Mint)
-        Hint(
-            t(
-                "Check both quantities against the pump before saving.",
-                "Confronta le quantità con quelle della pompa prima di salvare.",
-            )
-        )
-        DayField(day, t("Date", "Data")) { day = it }
+        TextButton({ editing = false }) { Text(t(R.string.ps_back_to_calculator)) }
+        Caption(t(R.string.ps_what_did_you_actually_pump), Mint)
+        Hint(t(R.string.ps_check_both_quantities_against_the_pump_before))
+        DayField(day, t(R.string.ps_date)) { day = it }
         Input(
             odo,
             { odo = it },
-            t("Odometer", "Contachilometri"),
+            t(R.string.ps_odometer),
             numeric = true,
             suffix = units.distance,
         )
         if (!u.demo)
             Secondary(
-                t("Scan odometer", "Leggi dal quadro"),
+                t(R.string.ps_scan_odometer),
                 Icons.Rounded.PhotoCamera,
                 Modifier.fillMaxWidth(),
             ) {
@@ -462,18 +430,18 @@ fun BlendScreen(id: String) {
         val curr = t.currency(c.currency)
         listOf(true, false).forEach { hv ->
             Tile {
-                Caption(if (hv) "HVO" else t("Diesel", "Gasolio"), if (hv) Mint else Coral)
+                Caption(if (hv) "HVO" else t(R.string.ps_diesel), if (hv) Mint else Coral)
                 Input(
                     if (hv) h else d,
                     { if (hv) h = it else d = it },
-                    t("Quantity", "Quantità"),
+                    t(R.string.ps_quantity),
                     numeric = true,
                     suffix = unit,
                 )
                 Input(
                     if (hv) priceH else priceD,
                     { if (hv) priceH = it else priceD = it },
-                    t("Unit price · optional", "Prezzo · facoltativo"),
+                    t(R.string.ps_unit_price_optional),
                     numeric = true,
                     suffix = curr + "/" + unit,
                 )
@@ -485,25 +453,22 @@ fun BlendScreen(id: String) {
                 if (!it.trim().equals(station.trim(), true)) stationId = ""
                 station = it.take(512)
             },
-            t("Station", "Distributore"),
+            t(R.string.ps_station),
         )
         LinkedStation(stationId) {
             station = it.name
             stationId = it.id
         }
         Secondary(
-            t("Find prices on map", "Cerca prezzi in mappa"),
+            t(R.string.ps_find_prices_on_map),
             Icons.Rounded.Map,
             Modifier.fillMaxWidth(),
         ) {
             picker = true
         }
         Setting(
-            t("Full tank", "Pieno completo"),
-            t(
-                "Close the interval after both products.",
-                "Chiudi il conteggio dopo entrambi i carburanti.",
-            ),
+            t(R.string.ps_full_tank),
+            t(R.string.ps_close_the_interval_after_both_products),
             full,
         ) {
             full = it
@@ -511,7 +476,7 @@ fun BlendScreen(id: String) {
         if (error.isNotBlank()) Hint(error, Danger)
         TankField(level)
         Primary(
-            t("Check entries", "Controlla le voci"),
+            t(R.string.ps_check_entries),
             Icons.Rounded.Check,
             enabled = !u.busy && !level.invalid,
         ) {
@@ -546,12 +511,7 @@ fun BlendScreen(id: String) {
                 )
             }
                 .getOrNull()
-            if (values == null)
-                error =
-                    t(
-                        "Check date, mileage, quantities and prices.",
-                        "Controlla data, km, quantità e prezzi.",
-                    )
+            if (values == null) error = t(R.string.ps_check_date_mileage_quantities_and_prices)
             else if (
                 s.fills.any { f ->
                     f.date == day &&
@@ -560,11 +520,7 @@ fun BlendScreen(id: String) {
                         f.measure == "L"
                 }
             )
-                error =
-                    t(
-                        "This stop is already in your log. Edit it in Log.",
-                        "Questa sosta è già nel registro. Modificala dal Registro.",
-                    )
+                error = t(R.string.ps_this_stop_is_already_in_your_log)
             else confirm = values
         }
     }
@@ -576,7 +532,7 @@ fun BlendScreen(id: String) {
     confirm?.let { entries ->
         val details =
             entries.joinToString("\n") {
-                it.fuel +
+                t.fuel(it.fuel) +
                     "  ·  " +
                     t.num(it.liters / units.liters, 3) +
                     " " +
@@ -584,13 +540,12 @@ fun BlendScreen(id: String) {
                     (it.cents?.let { cents -> "  ·  " + t.money(cents, c.currency) } ?: "")
             }
         Confirm(
-            t("Save this stop?", "Salvare questa sosta?"),
+            t(R.string.ps_save_this_stop),
             details + "\n" + t.date(day) + "  ·  " + odo + " " + units.distance,
-            t("Save", "Salva"),
+            t(R.string.ps_save),
             { confirm = null },
         ) {
-            u.edit(t("Fill-up saved", "Rifornimento salvato"), after = { u.switch(Page.HOME) }) { b
-                ->
+            u.edit(t(R.string.ps_fill_up_saved), after = { u.switch(Page.HOME) }) { b ->
                 check(
                     b.fills.none {
                         it.car == c.id &&

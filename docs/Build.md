@@ -26,13 +26,17 @@ The module uses Android Gradle Plugin 9.5.3 with built-in Kotlin, Kotlin 2.5.0 c
 
 ```sh
 ./gradlew :mobile:assembleRelease
+zipalign -f -z -P 16 4 mobile/build/outputs/apk/release/mobile-release-unsigned.apk \
+  /private/path/PitStop-aligned.apk
 apksigner sign --ks /private/path/your-release-store.p12 \
   --out /private/path/PitStop.apk \
-  mobile/build/outputs/apk/release/mobile-release-unsigned.apk
+  /private/path/PitStop-aligned.apk
 apksigner verify --verbose --print-certs /private/path/PitStop.apk
 zipalign -c -P 16 4 /private/path/PitStop.apk
 sh tools/check_ocr.sh /private/path/PitStop.apk
 ```
+
+The official package uses the Android SDK’s `zipalign -z` before signing. It recompresses ZIP entries with Zopfli. This can take several minutes on a universal build. For a faster local test, omit `-z`. Keep the alignment step before signing.
 
 The [release check](../tools/check_ocr.sh) uses `apkanalyzer` from the Android SDK command-line tools. It checks the packaged manifest and DEX files for the ML Kit classes and constructors loaded through reflection. Run the scanner samples on a device as well.
 
@@ -43,15 +47,23 @@ Use your own signing key and let the signing tool prompt for credentials. Keep t
 For the official GitHub build, increment `versionCode` and `versionName`, sign and test the release, then place the APK at `downloads/PitStop.apk`. Use Android SDK `apksigner` and `aapt2` on your PATH.
 
 ```sh
-python3 tools/update_manifest.py --it "Novità in questa versione" --en "Changes in this release"
+python3 tools/update_manifest.py \
+  --it "Novità in questa versione" --en "Changes in this release" \
+  --fr "Nouveautés de cette version" --de "Neues in dieser Version"
 python3 tools/update_manifest.py --check
 ```
 
 On Android 9, the [archive parser](https://android.googlesource.com/platform/frameworks/base/+/android-9.0.0_r1/core/java/android/content/pm/PackageManager.java#4414) needs `GET_SIGNATURES` to collect certificates. For APKs on API 28 and above, request both flags and compare the current signers from `SigningInfo`. Reject a missing or mismatched signer. To test a release, install a lower version signed with the same certificate on an emulator. Exercise the GitHub download, the first-use installer permission and package replacement. Verify that the new build opens the same garage.
 
-The [generator](../tools/update_manifest.py) verifies the public release certificate fingerprint and reads metadata from the APK. It regenerates `downloads/update.json` and `downloads/PitStop.apk.sha256`. Publish all three files in the same commit on `main`. Run `--check` on the public downloads as well. A fork needs its own distribution URL, application ID and release fingerprint. Keep the signing key private.
+The [generator](../tools/update_manifest.py) verifies the public release certificate fingerprint and reads metadata from the APK. It regenerates `downloads/update.json`, `downloads/notes.json` and `downloads/PitStop.apk.sha256`. Publish the APK and these three files in one commit on `main`. The strict 1.4 and 1.5 clients still receive the same Italian and English manifest format. Newer clients can also load the French and German notes when their SHA-256 matches the advertised package. Missing or stale translations fall back to the main manifest. Run `--check` on the public downloads as well. A fork needs its own distribution URL, application ID and release fingerprint. Keep the signing key private.
 
-`More → App updates` reads the manifest from a fixed HTTPS endpoint. An opt-in foreground check runs at most once per 24 hours. An explicit download is bounded to the advertised size and an absolute 128 MiB limit. The client rejects redirects, mismatching digests, unsupported SDKs, unexpected package names, signing certificates and versions. It offers only a higher version code. The app grants read access to a private APK through [FileProvider](https://developer.android.com/reference/androidx/core/content/FileProvider) and requests confirmation through Android. [Installation permission](https://developer.android.com/reference/android/content/pm/PackageManager#canRequestPackageInstalls()) is needed only for installing from PitStop. The GitHub updater is for the sideloaded APK. The optional Go server has a separate [upgrade procedure](../server/README.md#upgrading-an-existing-server).
+`More → App updates` reads the manifest from a fixed HTTPS endpoint. Starting with 1.6.1, foreground checks default to on for the official package and off for debug builds. An explicit user choice always wins. A successful check is valid for 24 hours. After a failed attempt the app retries on a subsequent open at least an hour later. A clock rollback allows a fresh check. **Later** defers that build for 24 hours across restarts. A more recent version code has its own reminder. The notice stays off the driving screen and out of active recording sessions. No background job polls GitHub. An explicit download is bounded to the advertised size and an absolute 128 MiB limit. The client rejects redirects, mismatching digests, unsupported SDKs, unexpected package names, signing certificates and versions. It offers only a higher version code. The app grants read access to a private APK through [FileProvider](https://developer.android.com/reference/androidx/core/content/FileProvider) and requests confirmation through Android. [Installation permission](https://developer.android.com/reference/android/content/pm/PackageManager#canRequestPackageInstalls()) is needed only for installing from PitStop. The GitHub updater is for the sideloaded APK. The optional Go server has a separate [upgrade procedure](../server/README.md#upgrading-an-existing-server).
+
+### Checking the update prompt
+
+The [update tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/UpdateTest.kt) cover the manifest, bounded downloads, digest verification and reminder clock. [UpdateUiTest](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/UpdateUiTest.kt) supplies a synthetic newer build in memory so the test cannot install an APK. The [example screenshot](screens/update-offer-it.webp) uses that simulated release.
+
+To try the whole path on a test phone, keep an older signed build installed and add a test vehicle. On 1.4.1 through 1.5.1, open **More → App updates → Check for updates**. On a build with the launch prompt, check that **Later** survives process restart, **Update** opens the notes, and no APK is downloaded before you ask. Finish any recordings before installing. After Android replaces the app, check the test vehicle, fuel entries and any saved UN sightings. A new manual check should show the current version.
 
 ## Source layout
 
@@ -62,8 +74,17 @@ The [generator](../tools/update_manifest.py) verifies the public release certifi
 | Station directory, price matches, timed photo windows and review queue | [stops](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/stops) |
 | ELM327 transport, supported sensor decoding and recordings | [obd](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/obd) |
 | GitHub version checks, APK verification and Android installer | [updates](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/updates) |
-| Italian and English screens | [ui](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/ui) |
+| UN numbers, hazard summaries, speech parsing and local sightings | [adr](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/adr) and [data guide](ADR.md) |
+| English, Italian, French and German UI | [ui](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/ui), [i18n](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/i18n) and [resources](../mobile/src/main/res) |
 | Go service, web viewer and reverse proxy example | [server](../server/README.md) |
+
+## Localisation workflow
+
+1. Add complete phrases with stable resource names under `mobile/src/main/res/values` (English), `values-it`, `values-fr` and `values-de`. Use numbered format arguments and Android plurals. Keep protocol values, product identifiers, export keys and numbers separate from the translated labels. The interface uses `LocalLang.current` for the chosen resource configuration. Background services use `appText`.
+2. First launch selects the region once through `Language.current`. The app retains the old explicit IT/EN choice on upgrade. The interface language and optional voice override are separate. All locales ship together. To change the first-launch rules, run [LanguageTest](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/LanguageTest.kt).
+3. For UN content, preserve the four-digit key, including leading zeroes, across tables. Keep the four summaries aligned to the same references. [ADR.md](ADR.md) lists the exact column order and credit requirements. The catalogue tests read every entry in every language. Never infer a precise chemical, present use or cargo from a broader group.
+4. Run the tests and lint below. [LanguageUiTest](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/LanguageUiTest.kt) checks text layout in native Compose on small and standard phone profiles. [AdrUiTest](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/AdrUiTest.kt) covers dictation ambiguity, history, sources, collection badges and landscape view. Review the rendered pages with long strings and a keyboard open. Test Android speech separately on a device with the desired voices installed.
+5. The personal server embeds [messages.js](../server/web/messages.js). For each key provide English, Italian, French and German. Use `data-label` for static HTML and `t()` for rendered text. The Go test `TestViewerLanguages` checks both code paths and all four options. In a browser, change the language while a station is selected and verify that the filter remains in place. The selector makes no network request.
 
 ## Checking changes
 
@@ -141,12 +162,18 @@ For a reproducible blend test, open the demo and select **HVO & diesel**. Replac
 ### Dashboard and trip checks
 
 - [LiveTest.kt](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/LiveTest.kt) gives the simulated ELM a deterministic clock. With 38 ms per reply the 32-second test requires more than 90 RPM and 75 speed reads, three stored points and a final snapshot on stop. At 175 ms per reply it also checks that the fuel rate and slower sensors get a turn. Two three-minute runs with the full set of simulated sensors check that the filter readings remain available and no batch holds the CAN header for more than four measurements. PitStop pairs soot and pressure with up to two other DIDs. These are simulation results. Physical adapters can respond at very different rates.
-- [FilterTest.kt](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/FilterTest.kt) checks CAN addressing, fallback filtering, valid and refused replies, the standstill condition, independent standard and manufacturer replies and an advertised but unavailable odometer. [TripServiceTest.kt](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/TripServiceTest.kt) covers opt-in, permission denial, stale GPS fixes, a failed connection, ownership of manual trips and the transition to the driving screen. The UI waits for both requested services to enter the foreground before drawing the dashboard. Android imposes a [short startup deadline](https://developer.android.com/develop/background-work/services/fgs/troubleshooting).
+- [FilterTest.kt](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/FilterTest.kt) checks CAN addressing, flow control setup and restoration, fallback filtering, asymmetric frames observed on a simulated adapter, valid and refused replies, the standstill condition, independent standard and manufacturer replies and an advertised but unavailable odometer. [TripServiceTest.kt](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/TripServiceTest.kt) covers opt-in, permission denial, stale GPS fixes, a failed connection, ownership of manual trips and the transition to the driving screen. The UI waits for both requested services to enter the foreground before drawing the dashboard. Android imposes a [short startup deadline](https://developer.android.com/develop/background-work/services/fgs/troubleshooting).
 - [UiTest.kt](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/UiTest.kt) exercises portrait, compact and landscape screens, GPS fallback, diagnostics, consent and the switch from live to saved data.
 
 In 1.5.1, a catch-up read immediately after fuel flow keeps the scheduled turn for DPF. In 1.5.0, four requests taking at least 900 ms together could put flow back at the front of the queue indefinitely. The regression test exercises 225, 250, 300 and 375 ms per sensor reply, with 35 ms per adapter command. It repeats each run with variable delays and checks the first and last gaps as well as the intervals between replies. A separate test with missing soot readings verifies continued pressure readings and recovery after the retry interval.
 
 The 1.5.0 release candidates were installed over 1.4.1 on Android 9 and Android 17 emulators. Both connected to a local simulated ELM over TCP, showed the live view and started and stopped the linked GPS service. Both databases contained timestamped GPS distances without coordinates, DPF readings and no RPM by default. Android 9 also retained all eight purchases and six earlier drives, kept an independent manual trip alive on OBD stop, and shut down the linked GPS on connection failure. With no flow PID and a rejected MD1 soot request, the dashboard displayed an estimate and the standard pressure, and left both missing fields empty in storage. The checks used synthetic data. They do not validate a physical adapter or the vehicle-specific commands on an Opel.
+
+### Server viewer in 1.6.1
+
+Both x86-64 and ARM64 Linux packages were run behind a local HTTPS Nginx proxy at `/pitstop/`. The ARM64 executable ran under QEMU. Checks included a synthetic Android logbook with a measured partial-tank level, concurrent update handling, station IDs, persistence across restarts and the offline translations embedded in the binary.
+
+Chromium checks covered eight viewport and locale combinations from 320 to 1,280 pixels. The two purchases at the selected station still counted as a single stop after a language change. The backup retained all entries. Locking cleared the visible data, and the session left browser storage empty.
 
 ### Earlier emulator checks
 
@@ -211,7 +238,7 @@ The optional number after `--refuel` is the waiting time in seconds. Use `--refu
 - Turn **Full tank** off and enter 8 L before adding 20 L or 28 L after. The two entries have the same meaning. The level is carried in the JSON backup and the CSV export. Use a separate test garage to check a mixture, a photo review or a later correction.
 - For an update test, keep a populated garage in an older build signed with the same key. Verify the available version and release notes before downloading. Check that Android offers an update, then reopen the log and pending reviews. To verify the distribution files, run `python3 tools/update_manifest.py --check` from a checkout containing the signed APK.
 
-The [import tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/FuelioTest.kt) cover timestamps, partial levels, distinct products at equal prices, imperial units, duplicate imports and export round trips. The [update tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/UpdateTest.kt) include time limits, incompatible versions, malformed metadata, truncated files and invalid digests.
+The [import tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/FuelioTest.kt) cover timestamps, partial levels, distinct products at equal prices, imperial units, duplicate imports and export round trips. The [update tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/UpdateTest.kt) include time limits, incompatible versions, malformed metadata, truncated files and invalid digests. [UpdateUiTest.kt](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/UpdateUiTest.kt) exercises the signed build’s package name with a local fixture, opt-out, reminder scope, all four interface languages and suppression during recording.
 
 ### Confirmations in 1.3.0
 

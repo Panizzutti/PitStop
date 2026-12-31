@@ -18,7 +18,10 @@ import okhttp3.Request
 private const val AUTO = "updates.auto"
 private const val CHECKED = "updates.checked"
 private const val MANIFEST = "updates.release"
+private const val NOTES = "updates.notes"
 private const val ATTEMPT = "updates.lastAttempt"
+private const val LATER_CODE = "updates.laterCode"
+private const val LATER_AT = "updates.laterAt"
 
 internal enum class UpdatePhase {
     IDLE,
@@ -33,9 +36,9 @@ internal enum class UpdatePhase {
 
 /** Downloads never start from an automatic check. No garage, server URL or token is used here. */
 @Stable
-internal class Updates(private val app: GarageApp) {
+internal class Updates(private val app: GarageApp, val installedPackage: String = app.packageName) {
     private val saved = app.settings
-    var automatic by mutableStateOf(saved.getBoolean(AUTO, false))
+    var automatic by mutableStateOf(saved.getBoolean(AUTO, installedPackage == OFFICIAL_PACKAGE))
         private set
 
     var checkedAt by mutableLongStateOf(saved.getLong(CHECKED, 0))
@@ -50,6 +53,9 @@ internal class Updates(private val app: GarageApp) {
         )
         private set
 
+    var translations by mutableStateOf(saved.getString(NOTES, null)?.let(ReleaseNotes::read))
+        private set
+
     var phase by mutableStateOf(if (release != null) UpdatePhase.AVAILABLE else UpdatePhase.IDLE)
         private set
 
@@ -58,6 +64,34 @@ internal class Updates(private val app: GarageApp) {
 
     val working
         get() = phase == UpdatePhase.DOWNLOADING || phase == UpdatePhase.CHECKING
+
+    private var laterCode by mutableIntStateOf(saved.getInt(LATER_CODE, 0))
+    private var laterAt by mutableLongStateOf(saved.getLong(LATER_AT, 0))
+    private var foregroundAt by mutableLongStateOf(System.currentTimeMillis())
+
+    val offer: Release?
+        get() = release?.takeIf {
+            automatic &&
+                phase != UpdatePhase.CHECKING &&
+                phase != UpdatePhase.INVALID &&
+                it.canInstall(
+                    installedPackage,
+                    BuildConfig.VERSION_CODE.toLong(),
+                    Build.VERSION.SDK_INT,
+                ) &&
+                !it.deferred(laterCode, laterAt, foregroundAt)
+        }
+
+    fun later(info: Release) {
+        if (info != release) return
+        foregroundAt = System.currentTimeMillis()
+        laterCode = info.versionCode
+        laterAt = foregroundAt
+        saved.edit {
+            putInt(LATER_CODE, laterCode)
+            putLong(LATER_AT, laterAt)
+        }
+    }
 
     private val folder
         get() = File(app.cacheDir, "updates")
@@ -90,12 +124,19 @@ internal class Updates(private val app: GarageApp) {
     }
 
     fun onOpen() {
-        if (checkDue(automatic, saved.getLong(ATTEMPT, 0), System.currentTimeMillis())) check()
+        foregroundAt = System.currentTimeMillis()
+        if (
+            phase != UpdatePhase.READY &&
+                checkDue(automatic, saved.getLong(ATTEMPT, 0), foregroundAt, checkedAt)
+        )
+            check()
     }
 
     private fun <T> read(url: String, consume: (InputStream) -> T): T {
         val request = Request.Builder().url(url).header("Cache-Control", "no-cache").build()
-        return http.newCall(request).execute().use { response ->
+        val call = http.newCall(request)
+        if (!url.startsWith(MANUAL_APK)) call.timeout().timeout(15, TimeUnit.SECONDS)
+        return call.execute().use { response ->
             if (response.code != 200) throw IOException("Update not available")
             response.body.byteStream().use(consume)
         }
@@ -122,6 +163,7 @@ internal class Updates(private val app: GarageApp) {
                 }
                 release = info.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
                 phase = if (release == null) UpdatePhase.CURRENT else UpdatePhase.AVAILABLE
+                if (release != null && translations?.sha256 != info.sha256) readNotes(info)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: IOException) {
@@ -129,6 +171,30 @@ internal class Updates(private val app: GarageApp) {
             } catch (_: Exception) {
                 phase = UpdatePhase.INVALID
             }
+        }
+    }
+
+    // Extra copy is optional. Its absence cannot delay or disable an update.
+    private fun readNotes(info: Release) {
+        app.scope.launch {
+            val text =
+                try {
+                    withContext(Dispatchers.IO) {
+                        read(DOWNLOADS + "notes.json?v=" + info.versionCode) {
+                            it.bounded(8192).decodeToString(throwOnInvalidSequence = true)
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: IOException) {
+                    return@launch
+                } catch (_: IllegalArgumentException) {
+                    return@launch
+                }
+            val next = ReleaseNotes.read(text) ?: return@launch
+            if (next.sha256 != info.sha256 || release?.sha256 != next.sha256) return@launch
+            saved.edit { putString(NOTES, text) }
+            translations = next
         }
     }
 

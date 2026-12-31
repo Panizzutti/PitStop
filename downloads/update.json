@@ -1,10 +1,10 @@
 {
   "applicationId": "io.github.panizzutti.pitstop",
-  "versionCode": 10,
-  "versionName": "1.5.1",
+  "versionCode": 12,
+  "versionName": "1.6.1",
   "minSdk": 26,
-  "bytes": 37860454,
-  "sha256": "44963bf18532cbc080453712a04a4d1bf15a5adb57e3b0a5fc6d25a810137e2e",
-  "it": "Cruscotto in tempo reale con portata OBD o stima del gasolio e litri del viaggio. In Collega adattatore puoi attivare Avvia GPS con OBD e scegliere se salvare i giri. La 1.5.1 corregge un ritardo delle richieste DPF con adattatori lenti. Il profilo Grandland X resta sperimentale. In Risposta ECU puoi copiare gli esiti delle letture.",
-  "en": "Live dashboard with measured or estimated fuel flow and trip fuel. Choose whether to start GPS with OBD and keep RPM in the history. Version 1.5.1 prevents fuel polling from blocking DPF reads on slow adapters. The Grandland X profile remains experimental. ECU response shows the outcome of each request."
+  "bytes": 39180581,
+  "sha256": "4e712a81451f354109a42c2a5bc1f20f74fd8a42cb0769af484cd07758dfc315",
+  "it": "Digita o detta le quattro cifre del pannello arancione. Trovi 2.351 schede ONU offline con descrizioni brevi, pericoli, immagini, fonti e lettura ad alta voce. Salva gli avvistamenti e scopri la rarità stimata. L’app è disponibile in italiano, inglese, francese e tedesco. Nuovo avviso di aggiornamento nella home e cinque letture DPF corrette per la Grandland X 1.5.",
+  "en": "Type or say the four digits on an orange plate. Explore 2,351 offline UN cards with short explanations, hazards, images, sources and read-aloud support. Save sightings and see the estimated rarity of each number. PitStop now speaks English, Italian, French and German. The home screen offers available updates. Five DPF readings have been corrected for the Grandland X 1.5."
 }

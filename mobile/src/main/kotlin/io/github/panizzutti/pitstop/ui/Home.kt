@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
@@ -51,12 +52,12 @@ fun VehicleHeader(sub: String) {
                     Modifier.weight(1f, fill = false),
                     lines = 1,
                 )
-                Icon(Icons.Rounded.ExpandMore, t("Switch car", "Cambia auto"), tint = Muted)
+                Icon(Icons.Rounded.ExpandMore, t(R.string.ps_switch_car), tint = Muted)
             }
         }
-        Disc(Icons.Rounded.Map, Mint, 46, t("Station map", "Mappa distributori")) { u.go(Page.MAP) }
+        Disc(Icons.Rounded.Map, Mint, 46, t(R.string.ps_station_map)) { u.go(Page.MAP) }
         Spacer(Modifier.width(8.dp))
-        Disc(Icons.Rounded.Garage, Muted, 46, t("Garage", "Garage")) { u.go(Page.GARAGE) }
+        Disc(Icons.Rounded.Garage, Muted, 46, t(R.string.ps_garage)) { u.go(Page.GARAGE) }
     }
 }
 
@@ -69,23 +70,11 @@ fun Home() {
     val current = s.months(1).first()
     val tank = s.preferredTank()
     val trip = rememberProgress(tank)
-    val entries = remember(s) { timeline(s) }
+    val entries = remember(s, t) { timeline(s, t) }
     Screen {
-        VehicleHeader(t("Dashboard", "Cruscotto"))
+        VehicleHeader(t(R.string.ps_dashboard))
+        UpdateNotice()
         Dashboard(trip)
-        if (!u.demo)
-            u.app.updates.release?.let { info ->
-                Tile(padding = 12, gap = 0, click = { u.go(Page.UPDATES) }) {
-                    ActionRow(
-                        "PitStop " + info.versionName,
-                        t("Update available", "Aggiornamento disponibile"),
-                        Icons.Rounded.SystemUpdate,
-                        Mint,
-                    ) {
-                        u.go(Page.UPDATES)
-                    }
-                }
-            }
         if (!u.demo && (u.inbox.pending.isNotEmpty() || u.inbox.active != null)) {
             val pending = u.inbox.pending
             fun manage() {
@@ -94,11 +83,10 @@ fun Home() {
             }
             Tile(padding = 12, gap = 0, click = { manage() }) {
                 ActionRow(
-                    if (u.inbox.active != null) t("Fuel stop detected", "Sosta rilevata")
-                    else t("Check scanned photos", "Verifica le scansioni"),
-                    if (pending.isNotEmpty())
-                        t("Stops to review · ", "Soste da verificare · ") + pending.size
-                    else t("Manage automatic entries", "Gestisci le registrazioni automatiche"),
+                    if (u.inbox.active != null) t(R.string.ps_fuel_stop_detected)
+                    else t(R.string.ps_check_scanned_photos),
+                    if (pending.isNotEmpty()) t(R.string.ps_stops_to_review) + pending.size
+                    else t(R.string.ps_manage_automatic_entries),
                     Icons.Rounded.PhotoCamera,
                     Coral,
                 ) {
@@ -108,27 +96,28 @@ fun Home() {
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Primary(
-                t("Fill-up", "Rifornisci"),
+                t(R.string.ps_fill_up),
                 Icons.Rounded.LocalGasStation,
                 Modifier.weight(1.15f),
             ) {
                 u.go(Page.FILL)
             }
             Secondary(
-                t("Cost", "Spesa"),
+                t(R.string.ps_cost),
                 Icons.Rounded.AddCard,
                 Modifier.weight(.85f).heightIn(min = 54.dp),
             ) {
                 u.go(Page.COST)
             }
         }
+        PlateShortcut()
         Tile(padding = 12, gap = 2) {
             ActionRow(
-                t("Update mileage", "Aggiorna km"),
+                t(R.string.ps_update_mileage),
                 when {
                     !u.demo && u.gps.car == c.id ->
                         "GPS · " + t.num(u.gps.km / c.units.km, 1) + " " + c.units.distance
-                    trip.full == null -> t("Odometer, photo or GPS", "Contachilometri, foto o GPS")
+                    trip.full == null -> t(R.string.ps_odometer_photo_or_gps)
                     else -> trip.explain(t)
                 },
                 Icons.Rounded.Route,
@@ -138,16 +127,16 @@ fun Home() {
             }
             HorizontalDivider(color = Line)
             ActionRow(
-                t("HVO & diesel", "HVO e gasolio"),
+                t(R.string.ps_hvo_diesel),
                 trip.neededL
                     ?.takeIf { it > 0 }
                     ?.let {
-                        t("Refill", "Da reintegrare") +
+                        t(R.string.ps_refill_1) +
                             " · " +
                             t.num(it / c.units.liters, 2) +
                             " " +
                             c.units.volume
-                    } ?: t("Blend calculator", "Calcolatore miscela"),
+                    } ?: t(R.string.ps_blend_calculator),
                 Icons.Rounded.WaterDrop,
                 Coral,
             ) {
@@ -157,7 +146,7 @@ fun Home() {
         Tile(padding = 15, click = { u.go(Page.STATS) }) {
             Row {
                 Metric(
-                    t("Average", "Consumo medio"),
+                    t(R.string.ps_average),
                     t.num(s.average(c.units), 2, true),
                     c.units.efficiency,
                     Modifier.weight(1f),
@@ -165,7 +154,7 @@ fun Home() {
                     20,
                 )
                 Metric(
-                    t("This month", "Questo mese"),
+                    t(R.string.ps_this_month),
                     t.num((current.fuel + current.other) / 100.0, 2, true),
                     c.currency,
                     Modifier.weight(1f),
@@ -197,32 +186,27 @@ fun Home() {
         if (entries.isEmpty()) {
             Tile {
                 Txt(
-                    t("Ready for your first fill-up", "Pronto per il primo pieno"),
+                    t(R.string.ps_ready_for_your_first_fill_up),
                     17,
                     White,
                     FontWeight.Bold,
                 )
-                Hint(
-                    t(
-                        "Add two full tanks to start measuring fuel consumption. You can also import your old log.",
-                        "Dopo due pieni potrai vedere il consumo medio. Puoi anche importare il registro precedente.",
-                    )
-                )
-                Secondary(t("Import log", "Importa registro"), Icons.Rounded.FileUpload) {
+                Hint(t(R.string.ps_add_two_full_tanks_to_start_measuring))
+                Secondary(t(R.string.ps_import_log), Icons.Rounded.FileUpload) {
                     u.go(Page.TRANSFER)
                 }
             }
             if (!u.demo)
                 ActionRow(
-                    t("Detect fuel stops", "Rileva le soste"),
-                    t("Photo logging in the background", "Registra dalle foto in background"),
+                    t(R.string.ps_detect_fuel_stops),
+                    t(R.string.ps_photo_logging_in_the_background),
                     Icons.Rounded.AutoAwesome,
                     Coral,
                 ) {
                     u.go(Page.WATCH)
                 }
         } else {
-            TitleAction(t("Recent activity", "Ultime attività"), t("See all", "Tutte")) {
+            TitleAction(t(R.string.ps_recent_activity), t(R.string.ps_see_all)) {
                 u.switch(Page.LOG)
             }
             Tile(padding = 14, gap = 3) {
@@ -232,8 +216,8 @@ fun Home() {
                 }
             }
             ActionRow(
-                t("Statistics", "Statistiche"),
-                t("Consumption and monthly spending", "Consumi e spese mensili"),
+                t(R.string.ps_statistics),
+                t(R.string.ps_consumption_and_monthly_spending),
                 Icons.Rounded.Insights,
                 Mint,
             ) {
@@ -267,14 +251,22 @@ private data class Event(
     val query: String,
 )
 
-private fun timeline(s: Summary): List<Event> =
+private fun timeline(s: Summary, t: Lang): List<Event> =
     (s.fills.map {
             Event(
                 it,
                 it.date,
                 it.km,
                 it.cents,
-                listOf(it.station, it.stationId, it.fuel, it.note, it.date, it.km.toString())
+                listOf(
+                        it.station,
+                        it.stationId,
+                        it.fuel,
+                        t.fuel(it.fuel),
+                        it.note,
+                        it.date,
+                        it.km.toString(),
+                    )
                     .joinToString(" "),
             )
         } +
@@ -297,7 +289,7 @@ private fun LogRow(item: Event) {
     val fill = item.row as? Fill
     val expense = item.row as? Cost
     val label =
-        fill?.fuel?.ifBlank { c.fuel.ifBlank { t("Fuel", "Carburante") } }
+        fill?.fuel?.ifBlank { c.fuel.ifBlank { t(R.string.ps_fuel) } }?.let(t::fuel)
             ?: expense?.title.orEmpty()
     val secondary =
         if (fill != null) {
@@ -305,8 +297,8 @@ private fun LogRow(item: Event) {
                 " " +
                 fill.volumeLabel(c.units) +
                 " · " +
-                if (fill.missed) t("Gap", "Incompleto")
-                else if (fill.full) t("Full", "Pieno") else t("Partial", "Parziale")
+                if (fill.missed) t(R.string.ps_gap)
+                else if (fill.full) t(R.string.ps_full) else t(R.string.ps_partial)
         } else expense?.category.orEmpty()
     Row(
         Modifier.fillMaxWidth()
@@ -326,7 +318,7 @@ private fun LogRow(item: Event) {
             Txt(secondary, 12, Muted, lines = 1)
             if (fill?.tankAfterL != null)
                 Txt(
-                    t("After", "Dopo") +
+                    t(R.string.ps_after) +
                         " · " +
                         t.num(fill.tankAfterL / c.units.liters, 2) +
                         " " +
@@ -339,7 +331,7 @@ private fun LogRow(item: Event) {
                 Txt(fill.station, 12, Muted, lines = 1)
                 if (fill.stationId.isNotBlank())
                     Txt(
-                        if (fill.stationId.startsWith("local-")) t("My station", "Il mio impianto")
+                        if (fill.stationId.startsWith("local-")) t(R.string.ps_my_station)
                         else "MIMIT · " + fill.stationId,
                         11,
                         Blue,
@@ -370,8 +362,8 @@ fun Logbook() {
     var mode by rememberSaveable { mutableIntStateOf(0) }
     var searching by rememberSaveable { mutableStateOf(false) }
     val rows =
-        remember(s, query, mode) {
-            timeline(s).filter { event ->
+        remember(s, query, mode, t) {
+            timeline(s, t).filter { event ->
                 (mode == 0 ||
                     mode == 1 && event.row is Fill ||
                     mode == 2 && event.row is Cost ||
@@ -388,26 +380,26 @@ fun Logbook() {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Caption(c.name, Mint)
-                    Head(t("Logbook", "Registro"))
+                    Head(t(R.string.ps_logbook))
                 }
                 IconButton({
                     searching = !searching
                     if (!searching) query = ""
                 }) {
-                    Icon(Icons.Rounded.Search, t("Search", "Cerca"))
+                    Icon(Icons.Rounded.Search, t(R.string.ps_search))
                 }
-                Disc(Icons.Rounded.Insights, Mint, 46, t("Statistics", "Statistiche")) {
+                Disc(Icons.Rounded.Insights, Mint, 46, t(R.string.ps_statistics)) {
                     u.go(Page.STATS)
                 }
             }
-            if (searching) Input(query, { query = it }, t("Search logbook", "Cerca nel registro"))
+            if (searching) Input(query, { query = it }, t(R.string.ps_search_logbook))
             Spacer(Modifier.height(16.dp))
             Choose(
                 listOf(
-                    t("All", "Tutto"),
-                    t("Fuel", "Pieni"),
-                    t("Costs", "Spese"),
-                    t("Due", "Scadenze"),
+                    t(R.string.ps_all),
+                    t(R.string.ps_fuel_1),
+                    t(R.string.ps_costs),
+                    t(R.string.ps_due),
                 ),
                 mode,
             ) {
@@ -415,10 +407,10 @@ fun Logbook() {
             }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Secondary(t("Add cost", "Nuova spesa"), Icons.Rounded.Add, Modifier.weight(1f)) {
+                Secondary(t(R.string.ps_add_cost), Icons.Rounded.Add, Modifier.weight(1f)) {
                     u.go(Page.COST)
                 }
-                Secondary(t("Charts", "Grafici"), Icons.Rounded.BarChart, Modifier.weight(1f)) {
+                Secondary(t(R.string.ps_charts), Icons.Rounded.BarChart, Modifier.weight(1f)) {
                     u.go(Page.STATS)
                 }
             }
@@ -426,7 +418,7 @@ fun Logbook() {
         if (rows.isEmpty())
             item {
                 Hint(
-                    t("No matching records", "Nessuna registrazione trovata"),
+                    t(R.string.ps_no_matching_records),
                     modifier = Modifier.padding(top = 28.dp),
                 )
             }
@@ -489,18 +481,18 @@ fun Statistics() {
     Screen {
         Caption(c.name, Mint)
         Tile {
-            Caption(t("Total spending", "Spesa totale"))
+            Caption(t(R.string.ps_total_spending))
             Txt(t.money(s.fuelSpent + s.otherSpent, c.currency), 30, White, FontWeight.ExtraBold)
             Row(Modifier.fillMaxWidth()) {
                 Metric(
-                    t("Fuel", "Carburante"),
+                    t(R.string.ps_fuel),
                     t.money(s.fuelSpent, c.currency),
                     modifier = Modifier.weight(1f),
                     size = 17,
                     tint = Mint,
                 )
                 Metric(
-                    t("Other costs", "Altre spese"),
+                    t(R.string.ps_other_costs),
                     t.money(s.otherSpent, c.currency),
                     modifier = Modifier.weight(1f),
                     size = 17,
@@ -508,7 +500,7 @@ fun Statistics() {
                 )
             }
             if (s.fills.any { it.cents == null })
-                Hint(t("Excludes missing prices.", "Sono esclusi gli importi mancanti."), Coral)
+                Hint(t(R.string.ps_excludes_missing_prices), Coral)
             Row(
                 Modifier.fillMaxWidth().height(162.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -543,15 +535,15 @@ fun Statistics() {
             }
         }
         Tile {
-            Choose(listOf(t("Consumption", "Consumo"), t("Fuel price", "Prezzo")), filter) {
+            Choose(listOf(t(R.string.ps_consumption), t(R.string.ps_fuel_price)), filter) {
                 filter = it
             }
             if (filter == 1 && series.size > 1)
                 Choose(
                     series.map { key ->
-                        if (key == null) t("All liquids", "Tutti i liquidi")
+                        if (key == null) t(R.string.ps_all_liquids)
                         else
-                            key.first.ifBlank { t("Other", "Altro") } +
+                            key.first.ifBlank { t(R.string.ps_other) } +
                                 if (key.second == "L") "" else " · " + key.second
                     },
                     product,
@@ -570,37 +562,26 @@ fun Statistics() {
             val unit = if (filter == 0) c.units.efficiency else "$symbol/" + priceUnit
             if (points.isEmpty())
                 Hint(
-                    if (filter == 1)
-                        t(
-                            "Enter a price to see a trend.",
-                            "Inserisci un prezzo per vedere il grafico.",
-                        )
+                    if (filter == 1) t(R.string.ps_enter_a_price_to_see_a_trend)
                     else if (s.multiTank)
-                        t(
-                            "Consumption is kept separate for multiple tanks.",
-                            "Il consumo è separato per serbatoio.",
-                        )
-                    else
-                        t(
-                            "Complete a full-to-full interval to see a trend.",
-                            "Servono due pieni completi per calcolare il consumo.",
-                        )
+                        t(R.string.ps_consumption_is_kept_separate_for_multiple_tanks)
+                    else t(R.string.ps_complete_a_full_to_full_interval_to)
                 )
             else {
                 Metric(
-                    t("Weighted average", "Media ponderata"),
+                    t(R.string.ps_weighted_average),
                     t.num(avg, if (filter == 0) 2 else 3, true) + " " + unit,
                     tint = Mint,
                 )
                 LineChart(points.takeLast(30))
-                Hint(t("Last", "Ultimi") + " " + min(30, points.size) + " " + t("values", "valori"))
+                Hint(t(R.string.ps_last) + " " + min(30, points.size) + " " + t(R.string.ps_values))
             }
             if (s.multiTank && filter == 0)
                 s.cycles
                     .groupBy { it.end.tank }
                     .forEach { (tank, v) ->
                         Txt(
-                            t("Tank", "Serbatoio") +
+                            t(R.string.ps_tank_1) +
                                 " $tank · " +
                                 t.num(
                                     c.units.efficiency(
@@ -616,14 +597,14 @@ fun Statistics() {
             HorizontalDivider(color = Line)
             Row(Modifier.fillMaxWidth()) {
                 Metric(
-                    t("Distance logged", "Percorrenza"),
+                    t(R.string.ps_distance_logged),
                     t.num(s.distance / c.units.km, 0),
                     c.units.distance,
                     Modifier.weight(1f),
                     size = 20,
                 )
                 Metric(
-                    t("Fuel cost", "Costo carburante"),
+                    t(R.string.ps_fuel_cost),
                     t.num(s.fuelPerKm()?.times(c.units.km), 3, true),
                     "$symbol/" + c.units.distance,
                     Modifier.weight(1f),
@@ -633,7 +614,7 @@ fun Statistics() {
         }
         if (byFuel.isNotEmpty())
             Tile {
-                Caption(t("By fuel type", "Per carburante"))
+                Caption(t(R.string.ps_by_fuel_type))
                 byFuel.entries
                     .sortedByDescending { it.value.size }
                     .forEach { entry ->
@@ -651,7 +632,7 @@ fun Statistics() {
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Txt(
-                                    entry.key.first.ifBlank { t("Other", "Altro") },
+                                    t.fuel(entry.key.first.ifBlank { t(R.string.ps_other) }),
                                     16,
                                     White,
                                     FontWeight.Bold,
@@ -661,9 +642,7 @@ fun Statistics() {
                                         " " +
                                         f.volumeLabel(c.units) +
                                         " · " +
-                                        row.size +
-                                        " " +
-                                        t("entries", "voci")
+                                        t.count(R.plurals.entries, row.size)
                                 )
                                 if (unitPrice != null)
                                     Hint(
@@ -683,11 +662,6 @@ fun Statistics() {
                         }
                     }
             }
-        Hint(
-            t(
-                "Consumption uses the distance between full tanks, including partial fills. Missing stops break the calculation. Fuel cost per distance uses intervals with known prices.",
-                "Il consumo considera la distanza tra due pieni e include i rabbocchi. Le soste mancanti interrompono il calcolo. Il costo per distanza usa gli intervalli con tutti i prezzi.",
-            )
-        )
+        Hint(t(R.string.ps_consumption_uses_the_distance_between_full_tanks))
     }
 }

@@ -1,5 +1,6 @@
 package io.github.panizzutti.pitstop.updates
 
+import io.github.panizzutti.pitstop.i18n.Language
 import java.io.InputStream
 import java.io.OutputStream
 import java.security.MessageDigest
@@ -66,5 +67,37 @@ internal data class Release(
     }
 }
 
-internal fun checkDue(enabled: Boolean, last: Long, now: Long) =
-    enabled && (last <= 0 || last > now || now - last >= DAY)
+/**
+ * Optional translations stay outside update.json so installed 1.4 and 1.5 clients can still parse
+ * it.
+ */
+@Serializable
+internal data class ReleaseNotes(val sha256: String, val fr: String, val de: String) {
+    companion object {
+        fun read(raw: String): ReleaseNotes? =
+            try {
+                Json.decodeFromString<ReleaseNotes>(raw).takeIf {
+                    it.sha256.matches(Regex("[0-9a-f]{64}")) &&
+                        listOf(it.fr, it.de).all { s -> s.isNotBlank() && s.length <= 480 }
+                }
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+    }
+}
+
+internal fun Release.summary(language: Language, translation: ReleaseNotes?): String {
+    val notes = translation?.takeIf { it.sha256 == sha256 }
+    return language(en, it, notes?.fr ?: en, notes?.de ?: en)
+}
+
+// A failed check (e.g. the adapter's Wi-Fi has no internet) should not cost a whole day.
+internal fun checkDue(enabled: Boolean, last: Long, now: Long, checkedAt: Long = last): Boolean {
+    if (!enabled) return false
+    val wait = if (checkedAt >= last) DAY else DAY / 24
+    return last <= 0 || last > now || now - last >= wait
+}
+
+/** Later applies only to the release on the card. A newer build can be offered immediately. */
+internal fun Release.deferred(code: Int, since: Long, now: Long) =
+    versionCode == code && since > 0 && now >= since && now - since < DAY

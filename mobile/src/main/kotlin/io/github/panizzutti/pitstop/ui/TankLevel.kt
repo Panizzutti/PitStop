@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 
 internal class TankEntry(
@@ -61,9 +62,9 @@ internal fun TankField(entry: TankEntry) {
         Modifier.fillMaxWidth().padding(vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        Caption(t("Fuel left · optional", "Carburante rimasto · facoltativo"), Mint)
+        Caption(t(R.string.ps_fuel_left_optional), Mint)
         Choose(
-            listOf(t("After filling", "Dopo il rabbocco"), t("Before", "Prima")),
+            listOf(t(R.string.ps_after_filling), t(R.string.ps_before)),
             if (entry.before) 1 else 0,
         ) {
             entry.before = it == 1
@@ -71,8 +72,8 @@ internal fun TankField(entry: TankEntry) {
         Input(
             entry.text,
             { entry.text = it },
-            if (entry.before) t("In tank before filling", "Residuo prima del rabbocco")
-            else t("Total in tank after filling", "Totale dopo il rabbocco"),
+            if (entry.before) t(R.string.ps_in_tank_before_filling)
+            else t(R.string.ps_total_in_tank_after_filling),
             numeric = true,
             suffix = u.volume,
         )
@@ -84,45 +85,27 @@ internal fun TankField(entry: TankEntry) {
                             (entry.text.decimal() ?: -1.0) * u.liters +
                                 (if (entry.before) entry.addedL else 0.0) > cap
                     )
-                        t("Tank capacity exceeded", "Superi la capacità del serbatoio") +
-                            " · " +
-                            t.amountL(cap, u)
-                    else if (entry.before) t("Enter zero or more.", "Inserisci zero o più.")
-                    else
-                        t(
-                            "Include at least the fuel just added.",
-                            "Includi almeno il carburante appena aggiunto.",
-                        ),
+                        t(R.string.ps_tank_capacity_exceeded) + " · " + t.amountL(cap, u)
+                    else if (entry.before) t(R.string.ps_enter_zero_or_more)
+                    else t(R.string.ps_include_at_least_the_fuel_just_added),
                     Danger,
                 )
             after != null -> {
                 TankBar(after, cap)
                 Hint(
-                    t("After filling", "Dopo il rabbocco") +
+                    t(R.string.ps_after_filling) +
                         " · " +
                         t.amountL(after, u) +
                         (cap?.let {
                             "   ·   " +
                                 t.amountL((it - after).coerceAtLeast(0.0), u) +
-                                t(" to full", " al pieno")
+                                t(R.string.ps_to_full)
                         } ?: ""),
                     Mint,
                 )
-                if (cap == null)
-                    Hint(
-                        t(
-                            "To calculate a refill, set the tank size in Garage.",
-                            "Per calcolare quanto manca al pieno, imposta la capacità in Garage.",
-                        )
-                    )
+                if (cap == null) Hint(t(R.string.ps_to_calculate_a_refill_set_the_tank))
             }
-            else ->
-                Hint(
-                    t(
-                        "Enter the total fuel in the tank, including both fuels if mixed. Leave blank if unknown.",
-                        "Indica tutto il carburante nel serbatoio, inclusi gasolio e HVO. Se non lo sai, lascia vuoto.",
-                    )
-                )
+            else -> Hint(t(R.string.ps_enter_the_total_fuel_in_the_tank))
         }
     }
 }
@@ -152,8 +135,7 @@ internal fun TankBalance(p: FuelProgress) {
                     p.source != FuelSource.COUNTER &&
                     p.source != FuelSource.FLOW
             Hint(
-                (if (atPump) t("In tank", "Nel serbatoio")
-                else t("Estimated left", "Residuo stimato")) +
+                (if (atPump) t(R.string.ps_in_tank) else t(R.string.ps_estimated_left)) +
                     " · " +
                     t.amountL(left, u) +
                     (p.tankCapacityL?.let { " / " + t.amountL(it, u) } ?: ""),
@@ -161,11 +143,7 @@ internal fun TankBalance(p: FuelProgress) {
             )
             TankBar(left, p.tankCapacityL)
         } else {
-            Hint(
-                t("After the last top-up", "Dopo l’ultimo rabbocco") +
-                    " · " +
-                    t.amountL(mark.tankAfterL!!, u)
-            )
+            Hint(t(R.string.ps_after_the_last_top_up) + " · " + t.amountL(mark.tankAfterL!!, u))
         }
     }
 }

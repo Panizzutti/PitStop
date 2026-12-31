@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.stops.*
 import kotlin.math.*
 
@@ -26,13 +27,13 @@ internal fun WindowStatus(batch: StopBatch, now: Long) {
     val color = if (policy?.departure != null) Blue else Mint
     val status =
         when {
-            policy == null -> t("Photo window", "Finestra foto")
-            policy.extraUntil > now -> t("Extended manually", "Prolungata a mano")
-            policy.departure != null -> t("Leaving the station", "Ripartenza rilevata")
-            policy.outsideAt != null -> t("Checking departure", "Verifico la ripartenza")
-            now - policy.nearAt > policy.signalWait -> t("Waiting for GPS", "In attesa del GPS")
-            policy.extended || elapsed >= policy.estimate -> t("Long stop", "Sosta lunga")
-            else -> t("At the pump", "Alla pompa")
+            policy == null -> t(R.string.ps_photo_window)
+            policy.extraUntil > now -> t(R.string.ps_extended_manually)
+            policy.departure != null -> t(R.string.ps_leaving_the_station)
+            policy.outsideAt != null -> t(R.string.ps_checking_departure)
+            now - policy.nearAt > policy.signalWait -> t(R.string.ps_waiting_for_gps)
+            policy.extended || elapsed >= policy.estimate -> t(R.string.ps_long_stop)
+            else -> t(R.string.ps_at_the_pump)
         }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -47,7 +48,7 @@ internal fun WindowStatus(batch: StopBatch, now: Long) {
             Caption(status, color)
             Txt("%02d:%02d".format(left / 60, left % 60), 28, color, FontWeight.ExtraBold)
         }
-        Tag(t("Until ", "Fino alle ") + t.time(batch.end, false).take(5), color)
+        Tag(t(R.string.ps_until) + t.time(batch.end, false).take(5), color)
     }
     val total = (batch.end - batch.started).coerceAtLeast(1)
     LinearProgressIndicator(
@@ -59,56 +60,21 @@ internal fun WindowStatus(batch: StopBatch, now: Long) {
     if (policy != null) {
         val explanation =
             when {
-                policy.extraUntil > now ->
-                    t(
-                        "New photos are included until the time above.",
-                        "Nuovi scatti inclusi fino all’orario indicato.",
-                    )
+                policy.extraUntil > now -> t(R.string.ps_new_photos_are_included_until_the_time)
                 policy.departure != null ->
-                    t(
-                        "Finishing the photos taken before departure.",
-                        "Completo la lettura delle foto scattate prima di ripartire.",
-                    )
+                    t(R.string.ps_finishing_the_photos_taken_before_departure)
                 policy.outsideAt != null ->
-                    t(
-                        "Another position will confirm whether you left.",
-                        "Attendo un’altra posizione prima di chiudere.",
-                    )
+                    t(R.string.ps_another_position_will_confirm_whether_you_left)
                 now - policy.nearAt > policy.signalWait ->
-                    t(
-                        "Without a new position, the timer will end this stop.",
-                        "Senza nuove posizioni la sosta si chiuderà allo scadere del tempo.",
-                    )
+                    t(R.string.ps_without_a_new_position_the_timer_will)
                 batch.seen.size >= batch.limit ->
-                    t(
-                        "Photo limit reached. Review this stop or add a purchase by hand.",
-                        "Limite foto raggiunto. Controlla la sosta o aggiungi l’acquisto a mano.",
-                    )
+                    t(R.string.ps_photo_limit_reached_review_this_stop_or)
                 batch.missingProduct && batch.purchases.isNotEmpty() ->
-                    t(
-                        "You usually buy more than one product. Waiting for the next picture.",
-                        "Di solito fai più carburanti. Aspetto la prossima foto.",
-                    )
-                policy.extended ->
-                    t(
-                        "Still nearby. There is time for more photos.",
-                        "Sei ancora in zona. C’è tempo per altre foto.",
-                    )
-                policy.localCount >= 2 ->
-                    t(
-                        "Based on past fills here. The time can change.",
-                        "Durata basata sui pieni fatti qui. L’orario può cambiare.",
-                    )
-                policy.learned > 0 ->
-                    t(
-                        "Based on your previous stops. The time can change.",
-                        "Stima dalle tue soste precedenti. L’orario può cambiare.",
-                    )
-                else ->
-                    t(
-                        "The timer adjusts as you stop or drive away.",
-                        "L’orario si adatta alla durata della sosta e alla ripartenza.",
-                    )
+                    t(R.string.ps_you_usually_buy_more_than_one_product)
+                policy.extended -> t(R.string.ps_still_nearby_there_is_time_for_more)
+                policy.localCount >= 2 -> t(R.string.ps_based_on_past_fills_here_the_time)
+                policy.learned > 0 -> t(R.string.ps_based_on_your_previous_stops_the_time)
+                else -> t(R.string.ps_the_timer_adjusts_as_you_stop_or)
             }
         Hint(explanation)
     }
@@ -128,50 +94,39 @@ internal fun AdaptiveSettings(enabled: Boolean, active: Boolean, change: (Boolea
     val learned = Habits.from(visits, "")
     Tile {
         Setting(
-            t("Adaptive window", "Finestra intelligente"),
-            if (enabled)
-                t(
-                    "Extends a long stop and closes after you drive away.",
-                    "Si allunga se resti alla pompa e si chiude dopo la ripartenza.",
-                )
-            else
-                t(
-                    "Fixed 20 minutes. No new visits are learned.",
-                    "Durata fissa di 20 minuti. Nessun nuovo apprendimento.",
-                ),
+            t(R.string.ps_adaptive_window),
+            if (enabled) t(R.string.ps_extends_a_long_stop_and_closes_after)
+            else t(R.string.ps_fixed_20_minutes_no_new_visits_are),
             enabled,
         ) {
             change(it)
         }
         if (active)
             Hint(
-                t(
-                    "Changes apply from your next stop.",
-                    "Le modifiche valgono dalla prossima sosta.",
-                ),
+                t(R.string.ps_changes_apply_from_your_next_stop),
                 Blue,
             )
         if (enabled || visits.isNotEmpty()) {
             androidx.compose.material3.HorizontalDivider(color = Line)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Caption(t("Stop history", "Storico soste"), Blue)
+                    Caption(t(R.string.ps_stop_history), Blue)
                     Txt(car.name, 16, White, FontWeight.Bold)
                 }
-                Tag(t("On device", "Sul telefono"), Mint, Icons.Rounded.Lock)
+                Tag(t(R.string.ps_on_device), Mint, Icons.Rounded.Lock)
             }
             if (visits.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Caption(t("Refuels", "Rifornimenti"), Muted)
+                        Caption(t(R.string.ps_refuels), Muted)
                         Txt(fills.size.toString(), 20, Mint, FontWeight.ExtraBold)
                     }
                     Column(Modifier.weight(1f)) {
-                        Caption(t("Other stops", "Altre soste"), Muted)
+                        Caption(t(R.string.ps_other_stops), Muted)
                         Txt((visits.size - fills.size).toString(), 20, White, FontWeight.ExtraBold)
                     }
                     Column(Modifier.weight(1f)) {
-                        Caption(t("Estimate", "Stima"), Muted)
+                        Caption(t(R.string.ps_estimate), Muted)
                         Txt(minutes(learned.expected), 18, White, FontWeight.ExtraBold)
                     }
                 }
@@ -192,33 +147,14 @@ internal fun AdaptiveSettings(enabled: Boolean, active: Boolean, change: (Boolea
                         Box(Modifier.weight(1f).height(2.dp).background(Line))
                     }
                 }
-                Hint(
-                    t(
-                        "Recent durations · green for refuels",
-                        "Durata delle ultime soste · in verde i rifornimenti",
-                    )
-                )
+                Hint(t(R.string.ps_recent_durations_green_for_refuels))
                 if (enabled && fills.isEmpty())
-                    Hint(
-                        t("The first estimate is 20 minutes.", "La stima iniziale è di 20 minuti.")
-                    )
-            } else
-                Hint(
-                    t(
-                        "Starts at 20 minutes. After a few stops it learns your routine at each station.",
-                        "Parte da 20 minuti. Con le soste impara i tuoi tempi per ogni distributore.",
-                    )
-                )
-            if (enabled)
-                Hint(
-                    t(
-                        "Uses recent GPS fixes in memory. Up to 48 visits per vehicle for 90 days stay here, with station ID, day, approximate distance, elapsed times and result. No route or sync. Automatic windows last up to 90 minutes.",
-                        "Usa in memoria le posizioni GPS recenti. Qui restano fino a 48 soste per veicolo per 90 giorni con ID impianto, giorno, distanza indicativa, tempi ed esito. Nessun percorso né sincronizzazione. Durata automatica massima 90 minuti.",
-                    )
-                )
+                    Hint(t(R.string.ps_the_first_estimate_is_20_minutes))
+            } else Hint(t(R.string.ps_starts_at_20_minutes_after_a_few))
+            if (enabled) Hint(t(R.string.ps_uses_recent_gps_fixes_in_memory_up))
             if (visits.isNotEmpty())
                 Secondary(
-                    t("Forget stop history", "Cancella storico soste"),
+                    t(R.string.ps_forget_stop_history),
                     Icons.Rounded.History,
                     Modifier.fillMaxWidth(),
                     Muted,
@@ -229,12 +165,9 @@ internal fun AdaptiveSettings(enabled: Boolean, active: Boolean, change: (Boolea
     }
     if (reset)
         Confirm(
-            t("Forget stop history?", "Cancellare lo storico soste?"),
-            t(
-                "PitStop will learn your stops again. Fill-ups, trips and photos are unaffected.",
-                "PitStop imparerà di nuovo i tempi delle soste. Rifornimenti, viaggi e foto restano invariati.",
-            ),
-            t("Forget", "Cancella"),
+            t(R.string.ps_forget_stop_history_1),
+            t(R.string.ps_pitstop_will_learn_your_stops_again_fill),
+            t(R.string.ps_forget),
             { reset = false },
             true,
         ) {

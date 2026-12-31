@@ -7,11 +7,11 @@
 ## Prima prova
 
 1. Apri il link sul telefono. Se Android lo chiede, autorizza il browser o l’app File a installare l’APK. Dopo l’installazione puoi togliere di nuovo il permesso.
-2. Avvia **PitStop**. Tocca **EN** per passare all’italiano, se necessario.
+2. Avvia **PitStop**. L’APK di GitHub non comunica il paese del download. Al primo avvio PitStop usa la regione di Android, senza chiederti posizione o configurazione. Propone italiano, francese o tedesco nelle regioni corrispondenti e usa l’inglese come lingua predefinita altrove. Puoi cambiare lingua dall’ingranaggio iniziale o in **Altro → Lingua**. Gli aggiornamenti conservano la tua scelta.
 3. Con **Prova la demo** puoi esplorare il cruscotto e provare la scansione senza toccare il tuo registro. Apri **OBD-II → Schema auto**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Se hai **PitStop 1.4.1 o successivo**, per installare la **1.5.1** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
+Se hai **PitStop 1.4.1 o successivo**, per installare la **1.6.1** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
@@ -21,11 +21,45 @@ Se la 1.4.0 mostra **Verifica fallita**, apri il [download ufficiale](https://ra
 
 Puoi aprire **Altro → Aggiornamenti → Controlla aggiornamenti** anche senza server personale. Se il garage è vuoto trovi **Aggiornamenti** in fondo alla schermata iniziale.
 
-1. Per ricevere un avviso nella home, abilita **Controlla all’apertura**. È facoltativo e inizialmente disattivato. PitStop legge un [file pubblico di GitHub](../downloads/update.json) al massimo una volta al giorno. Puoi controllare manualmente quando vuoi.
-2. Quando è disponibile una nuova versione, controlla novità e dimensione. Tocca **Scarica aggiornamento**. PitStop verifica dimensione, SHA-256, identificativo dell’app, versione e firma rispetto all’app installata.
-3. Termina eventuali registrazioni GPS, OBD o di una sosta in corso. Tocca **Installa aggiornamento**. La prima volta Android può chiedere di consentire a PitStop l’installazione di app da questa fonte. Torna indietro e conferma **Aggiorna**. Puoi togliere il permesso dopo l’installazione.
+1. Nella 1.6.1 **Controlla all’apertura** è attivo per impostazione predefinita. Anche la 1.6.0 di prova può proporti la 1.6.1. Dalla 1.5.1 puoi avviare subito il controllo manuale. Se l’avevi disattivato, PitStop rispetta la tua scelta. L’app controlla il [file di versione su GitHub](../downloads/update.json) alla prima apertura e poi dopo almeno 24 ore. Se il collegamento fallisce, riprova alla prima apertura dopo un’ora. Il controllo manuale rimane sempre disponibile.
+2. Se c’è una versione compatibile, in alto nella home trovi numero e dimensione anche a garage vuoto. **Aggiorna** apre le novità. **Più tardi** rimanda l’avviso di quella versione di 24 ore. PitStop evita di mostrartelo durante una registrazione GPS, OBD o di una sosta. Da **Altro → Aggiornamenti** puoi disattivare il controllo.
+3. Tocca **Scarica aggiornamento**. PitStop verifica dimensione, SHA-256, identificativo, versione e certificato di firma dell’APK. Se uno dei controlli fallisce l’installazione si ferma.
+4. Termina eventuali registrazioni GPS, OBD o di una sosta in corso. Tocca **Installa aggiornamento**. La prima volta Android può chiedere di consentire a PitStop l’installazione di app da questa fonte. Conferma l’aggiornamento nel pannello di Android senza disinstallare la versione precedente.
 
 Il controllo e il download contattano GitHub. I dati del veicolo, le foto e il token del server restano sul telefono. Se manca la connessione puoi riprovare più tardi. Se Android segnala una firma incompatibile, conserva il registro e verifica di usare la stessa distribuzione dell’app.
+
+<p align="center">
+  <img src="screens/update-offer-it.webp" width="31%" alt="Esempio di aggiornamento nella home con versione fittizia, dimensione e pulsanti Aggiorna e Più tardi">
+  <img src="screens/language-it.webp" width="31%" alt="Scelta della lingua nelle impostazioni di PitStop">
+</p>
+
+## Codici ONU sui mezzi di trasporto
+
+Apri **Codici ONU** dalla schermata iniziale o da **Altro**. Funziona anche senza aggiungere l’auto. Per provare senza salvare dati, entra prima nella demo. Fai inserire i codici a un passeggero o aspetta di essere in sosta.
+
+<p align="center">
+  <img src="screens/un-shelf-it.webp" width="31%" alt="La raccolta personale con i colori delle rarità">
+  <img src="screens/un-pad-it.webp" width="31%" alt="Il tastierino con le due righe del cartello">
+  <img src="screens/un-petrol-it.webp" width="31%" alt="Scheda del numero ONU 1203, benzina">
+</p>
+
+1. Leggi le **quattro cifre in basso**, compresi gli eventuali zeri iniziali. Tocca **Inserisci** e digita **1203**. Se conosci il codice di pericolo in alto, tocca prima **Riga sopra** e inserisci anche quello. Per la benzina puoi provare **33** sopra e **1203** sotto. La X, quando presente, fa parte della riga superiore.
+2. Con il microfono puoi dire **«uno due zero tre»** oppure **«trentatré barra uno due zero tre»**. Una corrispondenza chiara registra l’avvistamento e apre la scheda. Se il riconoscimento è incerto puoi scegliere fra i risultati o riprovare. Una combinazione incompatibile richiede una correzione.
+3. **Ascolta** legge il numero e una breve spiegazione del prodotto, degli impieghi e dei pericoli. In **Voce e registro** scegli lingua, velocità e voce Android. Puoi ascoltare un esempio e installare voci locali. Per la dettatura PitStop privilegia il riconoscimento sul dispositivo quando disponibile. Il servizio vocale di Android può richiedere Internet e trasmettere la voce al suo fornitore.
+4. **Catalogo** permette di scorrere e cercare tutte le 2.351 schede offline, senza aggiungere avvistamenti. Da una scheda puoi usare **Avvistato**. Dalla raccolta apri **Storico** per correggere o eliminare singoli avvistamenti. Puoi anche annullare una registrazione appena fatta.
+5. Tocca il trofeo per vedere livello e medaglie. Conta quanti numeri diversi hai visto. I colori della rarità si basano su conteggi stradali storici per una parte dei codici e su stime per gli altri. Lo stesso numero avvistato in giornate diverse può diventare più comune nella tua raccolta. La rarità non indica il pericolo.
+
+<p align="center">
+  <img src="screens/un-progress-it.webp" width="31%" alt="Livello, colori e medaglie della raccolta">
+  <img src="screens/un-sources-it.webp" width="31%" alt="Fonti specifiche della scheda e dei pericoli">
+  <img src="screens/un-intro-it.webp" width="31%" alt="Introduzione di Wikipedia disponibile offline">
+</p>
+
+**Quanto puoi dedurre dal cartello?** Il **1202** comprende diversi tipi di gasolio, anche per riscaldamento. Non basta per distinguere il gasolio fossile dall’HVO. Altri codici indicano intere famiglie di prodotti. La scheda non può stabilire composizione esatta, quantità, stato del mezzo o probabilità di esplosione. In caso di incidente resta a distanza e chiama i soccorsi. Non avvicinarti per leggere il cartello.
+
+**Da dove vengono i testi?** In **Fonti della scheda** trovi la voce ADR, i riferimenti della spiegazione breve, quelli sui pericoli e i dati utilizzati per la rarità. La voce legge la sintesi di PitStop. Per approfondire, **Leggi l’introduzione offline** apre il solo inizio di una voce di Wikipedia sul prodotto o su un argomento correlato. I collegamenti alle fonti originali richiedono Internet. [Metodo, copertura e crediti](ADR.md)
+
+**Come trasferisco la raccolta?** Il registro ONU contiene numero, eventuale riga superiore, data e ora e un identificativo casuale per avvistamento. Rimane sul telefono, separato dal server e dal backup del garage. PitStop non memorizza registrazioni audio o coordinate con gli avvistamenti. Da **Voce e registro** puoi esportarli in JSON e importarli su un altro telefono. Prima di disinstallare l’app, salva entrambe le copie se vuoi conservare anche il garage.
 
 ## Portare il registro da Fuelio
 
@@ -220,7 +254,7 @@ PitStop dà priorità a velocità e giri motore. La frequenza dipende dai tempi 
 
 ### Grandland X 1.5 diesel
 
-Per la versione 130 CV con centralina Bosch MD1CS003 confermata, apri **OBD-II → DPF e fuliggine** e abilita **Grandland X · 1.5 BlueHDi** a registrazione ferma. Se la fuliggine manca, puoi provare **Sessione DPF estesa** e ricollegarti a 0 km/h. In **Risposta ECU → Dettagli** controlla le richieste. **Copia esito** esclude VIN, targa e posizione. Il profilo è sperimentale. Consulta [comandi e limiti del profilo](Grandland.md).
+Per la versione 130 CV con centralina Bosch MD1CS003 confermata, apri **OBD-II → DPF e fuliggine** e abilita **Grandland X · 1.5 BlueHDi** a registrazione ferma. Se la fuliggine manca, puoi provare **Sessione DPF estesa** e ricollegarti a 0 km/h. In **Risposta ECU → Dettagli** controlla le richieste. **Copia esito** esclude VIN, targa e posizione. Il profilo è sperimentale. La 1.6.1 corregge l’ordine dei byte per cinque misure dopo una prova con Car Scanner e un simulatore ELM327. Le registrazioni precedenti restano invariate. Quando manca la massa, l’app mostra la stima disponibile in g/L. Consulta [comandi, confronto e limiti del profilo](Grandland.md).
 
 <p align="center">
   <img src="screens/filter-it.webp" width="33%" alt="DPF, pressione differenziale e rigenerazione">
@@ -230,6 +264,8 @@ Per la versione 130 CV con centralina Bosch MD1CS003 confermata, apri **OBD-II �
 ## Registro sul server facoltativo
 
 Se usi il [server dietro Nginx](../server/README.md), dopo la sincronizzazione puoi scegliere **Registro → Distributore** anche da browser. Il filtro segue l’ID dell’impianto. Un rifornimento con gasolio e HVO compare come una sosta e due acquisti. Per le vecchie voci senza identificativo della sosta, ogni riga vale una visita. Se manca un importo, la spesa è indicata come parziale.
+
+Puoi scegliere la lingua in alto a destra. Il sito parte dalle preferenze del browser e mantiene il filtro sul distributore anche se cambi lingua.
 
 Il filtro agisce solo sul registro della pagina. Il riepilogo del veicolo, il grafico e l’esportazione del backup restano completi. Per vedere il filtro su un server già installato, aggiorna il programma mantenendo la directory dei dati. Il collegamento è disponibile anche usando il solo telefono.
 

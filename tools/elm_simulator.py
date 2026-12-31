@@ -45,7 +45,8 @@ def grandland_frame(did, seconds):
     if did not in values:
         return "NO DATA"
     value, size = values[did]
-    data = bytes.fromhex("62" + did) + value.to_bytes(size, "big")
+    order = "little" if did in {"D526", "D54A", "D519", "D525", "D52F"} else "big"
+    data = bytes.fromhex("62" + did) + value.to_bytes(size, order)
     return f"688 {len(data):02X} " + data.hex(" ").upper()
 
 
@@ -74,7 +75,8 @@ def answer(command, elapsed, grandland=False, addressed=False, refuel=None, *,
         return "OK"
     if command == "ATDPN":
         return "A6"
-    if command in {"ATH1", "ATSH6A8", "ATCRA688", "ATAR", "ATSH7DF"}:
+    if command in {"ATH1", "ATSH6A8", "ATCRA688", "ATAR", "ATSH7DF",
+                   "ATFCSH6A8", "ATFCSD300000", "ATFCSM1", "ATFCSM0", "ATD0", "ATAT1", "ATAL", "ATST64"}:
         return "OK"
     if addressed:
         if grandland and command == "1003":

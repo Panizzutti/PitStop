@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.*
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.stops.*
 import kotlin.math.*
 import kotlinx.coroutines.*
@@ -214,8 +215,8 @@ internal fun StationTiles(
     var points by remember { mutableStateOf<LayoutPoints?>(null) }
     val badges by
         rememberUpdatedState(
-            remember(points, offers, density, t.italian, selected) {
-                points?.labels(offers, density, t.italian, selected).orEmpty()
+            remember(points, offers, density, t.decimalComma, selected) {
+                points?.labels(offers, density, t.decimalComma, selected).orEmpty()
             }
         )
     val view =
@@ -416,8 +417,7 @@ internal fun StationTiles(
             val isGroup = m.sid == null
             val tone = if (isGroup) Ink else Mint
             val bg = if (isGroup) Mint else Ink
-            val label =
-                if (isGroup) b.label + " " + t("stations", "distributori") else b.label + " €"
+            val label = if (isGroup) b.label + " " + t(R.string.ps_stations) else b.label + " €"
             Box(
                 Modifier.offset { IntOffset(b.rect.left.roundToInt(), b.rect.top.roundToInt()) }
                     .size(if (isGroup) 38.dp else 64.dp, if (isGroup) 38.dp else 29.dp)
@@ -465,7 +465,7 @@ internal fun StationTiles(
                         if (plus) Icons.Rounded.Add else Icons.Rounded.Remove,
                         White,
                         42,
-                        if (plus) t("Zoom in", "Ingrandisci") else t("Zoom out", "Riduci"),
+                        if (plus) t(R.string.ps_zoom_in) else t(R.string.ps_zoom_out),
                     ) {
                         map?.animateCamera(
                             if (plus) CameraUpdateFactory.zoomIn()

@@ -21,7 +21,7 @@ class RefuelTrip(unittest.TestCase):
             return elm.answer(command, 0, addressed=True, refuel=30, needs_session=True, **kwargs)
         self.assertEqual("688 03 7F 22 31", probe("22D526"))
         self.assertEqual("688 06 50 03 00 32 01 F4", probe("1003"))
-        self.assertEqual("688 05 62 D5 26 06 40", probe("22D526", opened=True))
+        self.assertEqual("688 05 62 D5 26 40 06", probe("22D526", opened=True))
         self.assertEqual("NO DATA", elm.answer("015E", 39, refuel=30, no_rate=True))
         self.assertEqual("41 40 40 00 00 11", elm.answer("0140", 39, refuel=30, no_rate=True))
 
@@ -43,7 +43,13 @@ class RefuelTrip(unittest.TestCase):
     def test_profile_and_address_selection(self):
         self.assertEqual("NO DATA", elm.answer("22D526", 0, addressed=True))
         self.assertEqual("?", elm.answer("22D526", 0, refuel=240))
-        self.assertEqual("688 05 62 D5 26 06 40", self.frame("22D526", 0))
+        self.assertEqual("688 05 62 D5 26 40 06", self.frame("22D526", 0))
+        self.assertEqual("688 05 62 D5 4A 00 0D", self.frame("22D54A", 0))
+        self.assertEqual("688 05 62 D5 4B 09 00", self.frame("22D54B", 0))
+        self.assertEqual("688 05 62 D5 19 08 0D", self.frame("22D519", 0))
+        self.assertEqual("688 05 62 D5 25 00 19", self.frame("22D525", 0))
+        self.assertEqual("688 05 62 D5 20 00 2D", self.frame("22D520", 0))
+        self.assertEqual("688 05 62 D5 2F 40 00", self.frame("22D52F", 0))
         self.assertEqual("NO DATA", self.frame("01A6", 0))
         self.assertEqual("49 00 00 00 02 00", self.frame("0900", 0))
         self.assertEqual("NO DATA", elm.answer("0900", 0))

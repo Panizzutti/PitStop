@@ -10,6 +10,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.stops.*
 import java.time.*
@@ -42,14 +43,11 @@ fun Review(id: String) {
     if (c == null) {
         Screen {
             Hint(
-                t(
-                    "The vehicle for this stop was deleted. Restore the vehicle from backup or discard the stop.",
-                    "Il veicolo della sosta è stato eliminato. Ripristina il veicolo dal backup o scarta la sosta.",
-                ),
+                t(R.string.ps_the_vehicle_for_this_stop_was_deleted),
                 Coral,
             )
             Secondary(
-                t("Discard stop", "Scarta sosta"),
+                t(R.string.ps_discard_stop),
                 Icons.Rounded.Delete,
                 Modifier.fillMaxWidth(),
                 Danger,
@@ -160,11 +158,7 @@ fun Review(id: String) {
                 }
             }
             if (duplicate) {
-                error =
-                    t(
-                        "A purchase is already in your log. Deselect it or discard this proposal.",
-                        "Un acquisto è già nel registro. Deselezionalo o scarta la proposta.",
-                    )
+                error = t(R.string.ps_a_purchase_is_already_in_your_log)
                 return@task
             }
             u.app.watch.dismiss(
@@ -173,11 +167,11 @@ fun Review(id: String) {
             )
             u.select(c.id)
             u.switch(Page.LOG)
-            u.message(t("Stop saved", "Sosta salvata"))
+            u.message(t(R.string.ps_stop_saved))
         }
     }
     if (picker)
-        FullDialog(t("Station for this stop", "Distributore della sosta"), { picker = false }) {
+        FullDialog(t(R.string.ps_station_for_this_stop), { picker = false }) {
             StationMap(
                 initial = selectedId.takeIf { it.all(Char::isDigit) }.orEmpty(),
                 matching = lines.filter { it.include }.singleOrNull()?.price?.decimal(),
@@ -190,12 +184,9 @@ fun Review(id: String) {
         }
     override?.let { list ->
         Confirm(
-            t("Save these amounts?", "Salvare questi importi?"),
-            t(
-                "Some totals differ from quantity × price. Check for discounts or OCR errors before confirming.",
-                "Alcuni totali differiscono da quantità × prezzo. Verifica gli sconti o eventuali errori di lettura prima di confermare.",
-            ),
-            t("I checked the totals", "Ho controllato gli importi"),
+            t(R.string.ps_save_these_amounts),
+            t(R.string.ps_some_totals_differ_from_quantity_price_check),
+            t(R.string.ps_i_checked_the_totals),
             { override = null },
         ) {
             save(list)
@@ -204,20 +195,15 @@ fun Review(id: String) {
     Screen {
         Caption(c.name + " · " + t.time(batch.started), Mint)
         Tile(padding = 14) { CheckReasons(check) }
-        if (ReviewReason.DATE in check.reasons) DayField(day, t("Date", "Data")) { day = it }
-        Hint(
-            t(
-                "Review each purchase in the photographed units. Only checked lines will be saved.",
-                "Controlla ogni acquisto nelle unità fotografate. Verranno salvate solo le righe selezionate.",
-            )
-        )
+        if (ReviewReason.DATE in check.reasons) DayField(day, t(R.string.ps_date)) { day = it }
+        Hint(t(R.string.ps_review_each_purchase_in_the_photographed_units))
         Input(
             odo,
             {
                 error = ""
                 odo = it
             },
-            t("Odometer", "Contachilometri"),
+            t(R.string.ps_odometer),
             numeric = true,
             suffix = c.units.distance,
         )
@@ -229,22 +215,19 @@ fun Review(id: String) {
             ReviewPhoto(
                 id,
                 hit,
-                t("Odometer photo", "Foto contachilometri") +
+                t(R.string.ps_odometer_photo) +
                     (if (batch.odometers.size > 1) " " + (index + 1) else ""),
             )
         }
-        Caption(t("Station for this stop", "Distributore della sosta"), Mint)
+        Caption(t(R.string.ps_station_for_this_stop), Mint)
         if (candidates.size > 1 && selectedStation == null && !unlinked)
             Hint(
-                t(
-                    "Select a station by its address. No station is selected.",
-                    "Scegli dall’indirizzo. Nessun impianto è preselezionato.",
-                ),
+                t(R.string.ps_select_a_station_by_its_address_no),
                 Coral,
             )
         for (s in candidates) StationChoice(s, selectedId == s.id, batch) { link(s) }
         Secondary(
-            t("Find on the map", "Cerca sulla mappa"),
+            t(R.string.ps_find_on_the_map),
             Icons.Rounded.Map,
             Modifier.fillMaxWidth(),
             Blue,
@@ -260,29 +243,21 @@ fun Review(id: String) {
                     selectedId = ""
                     unlinked = true
                 },
-                t("Station name", "Nome distributore"),
+                t(R.string.ps_station_name),
             )
-            Hint(
-                t(
-                    "A typed name is saved without a station ID.",
-                    "Se scrivi solo il nome, la voce non avrà un ID impianto.",
-                )
-            )
+            Hint(t(R.string.ps_a_typed_name_is_saved_without_a))
         }
         if (!unlinked)
             TextButton({ link(null) }) {
                 Txt(
-                    t("Enter manually or skip station", "Inserisci a mano o salta impianto"),
+                    t(R.string.ps_enter_manually_or_skip_station),
                     14,
                     Muted,
                 )
             }
         if (unlinked && station.isBlank())
             Hint(
-                t(
-                    "You chose to save without a station.",
-                    "Hai scelto di salvare senza distributore.",
-                ),
+                t(R.string.ps_you_chose_to_save_without_a_station),
                 Coral,
             )
         val samePrice =
@@ -299,24 +274,19 @@ fun Review(id: String) {
         ) {
             Tile(padding = 14, gap = 10) {
                 Caption(
-                    t("Same price", "Stesso prezzo") +
+                    t(R.string.ps_same_price) +
                         " · " +
                         t.num(samePrice.hvo.amount, 3, true) +
                         " €/L",
                     Blue,
                 )
                 Txt(
-                    t("Which photo shows HVO?", "Quale foto è dell’HVO?"),
+                    t(R.string.ps_which_photo_shows_hvo),
                     18,
                     White,
                     FontWeight.Bold,
                 )
-                Hint(
-                    t(
-                        "If you bought both, pick one photo for HVO and the other will be marked as diesel. You can also edit them separately below.",
-                        "Se hai acquistato entrambi i carburanti, scegli la foto dell’HVO. L’altra verrà associata al gasolio. Puoi anche correggere le voci qui sotto.",
-                    )
-                )
+                Hint(t(R.string.ps_if_you_bought_both_pick_one_photo))
                 for (i in lines.indices) {
                     val line = lines[i]
                     val chosen =
@@ -345,7 +315,7 @@ fun Review(id: String) {
                                 tint = if (chosen) Mint else Muted,
                             )
                             Txt(
-                                t("Photo ", "Foto ") +
+                                t(R.string.ps_photo) +
                                     (i + 1) +
                                     " · " +
                                     t.num(line.volume.decimal(), 3) +
@@ -368,7 +338,7 @@ fun Review(id: String) {
         }
         lines.forEachIndexed { index, line ->
             Tile {
-                Setting(t("Purchase", "Acquisto") + " " + (index + 1), checked = line.include) {
+                Setting(t(R.string.ps_purchase) + " " + (index + 1), checked = line.include) {
                     lines[index] = line.copy(include = it)
                 }
                 if (line.include) {
@@ -379,7 +349,7 @@ fun Review(id: String) {
                             ReviewPhoto(
                                 id,
                                 image,
-                                t("Purchase photo", "Foto acquisto") + " " + (index + 1),
+                                t(R.string.ps_purchase_photo) + " " + (index + 1),
                             )
                         }
                     val offers = selectedStation?.prices.orEmpty()
@@ -392,10 +362,10 @@ fun Review(id: String) {
                         (exact + listOf("Diesel", "HVO") + offers.map { it.label }).distinct()
                     if (exact.isNotEmpty())
                         Hint(
-                            "MIMIT · " + exact.joinToString(" / "),
+                            "MIMIT · " + exact.joinToString(" / ") { t.fuel(it) },
                             if (exact.size == 1) Mint else Coral,
                         )
-                    Choose(fuels, fuels.indexOf(line.fuel)) { i ->
+                    Choose(fuels.map(t::fuel), fuels.indexOf(line.fuel)) { i ->
                         lines[index] =
                             line.copy(
                                 fuel = fuels[i],
@@ -406,7 +376,7 @@ fun Review(id: String) {
                     Input(
                         line.fuel,
                         { lines[index] = line.copy(fuel = it.take(80), manualFuel = true) },
-                        t("Fuel", "Carburante"),
+                        t(R.string.ps_fuel),
                     )
                     Choose(listOf("L", "kg", "kWh"), listOf("L", "kg", "kWh").indexOf(line.unit)) {
                         i ->
@@ -416,7 +386,7 @@ fun Review(id: String) {
                         Input(
                             line.volume,
                             { lines[index] = line.copy(volume = it) },
-                            t("Quantity", "Quantità"),
+                            t(R.string.ps_quantity),
                             Modifier.weight(1f),
                             true,
                             line.unit,
@@ -444,7 +414,7 @@ fun Review(id: String) {
                                             unit = next?.unit ?: line.unit,
                                         )
                             },
-                            t("Unit price", "Prezzo"),
+                            t(R.string.ps_unit_price_1),
                             Modifier.weight(1f),
                             true,
                         )
@@ -452,7 +422,7 @@ fun Review(id: String) {
                     Input(
                         line.amount,
                         { lines[index] = line.copy(amount = it) },
-                        t("Total", "Totale"),
+                        t(R.string.ps_total),
                         numeric = true,
                         suffix = c.currency,
                     )
@@ -462,15 +432,13 @@ fun Review(id: String) {
                         val computed = totalCents(q, p)
                         if (computed != null && line.amount.toCents() != computed) {
                             Hint(
-                                t("Check total", "Verifica totale") +
-                                    " · " +
-                                    t.money(computed, c.currency),
+                                t(R.string.ps_check_total) + " · " + t.money(computed, c.currency),
                                 Coral,
                             )
                             TextButton({
                                 lines[index] = line.copy(amount = t.plain(computed / 100.0, 2))
                             }) {
-                                Text(t("Use calculated total", "Usa il totale calcolato"))
+                                Text(t(R.string.ps_use_calculated_total))
                             }
                         }
                     }
@@ -479,13 +447,13 @@ fun Review(id: String) {
         }
         if (lines.size < 50)
             Secondary(
-                t("Add another purchase", "Aggiungi un acquisto"),
+                t(R.string.ps_add_another_purchase),
                 Icons.Rounded.Add,
                 Modifier.fillMaxWidth(),
             ) {
                 lines.add(PurchaseEdit("", "", "", "", "L"))
             }
-        Setting(t("Full tank", "Pieno completo"), checked = full) { full = it }
+        Setting(t(R.string.ps_full_tank), checked = full) { full = it }
         val included = lines.filter { it.include }
         val volumes = included.filter { it.unit == "L" }
         val level =
@@ -496,9 +464,9 @@ fun Review(id: String) {
             )
         TankField(level)
         Tile(padding = 14, gap = 5) {
-            Caption(t("To be saved", "Riepilogo"), Blue)
+            Caption(t(R.string.ps_to_be_saved), Blue)
             Txt(
-                station.ifBlank { t("No station", "Nessun distributore") },
+                station.ifBlank { t(R.string.ps_no_station) },
                 16,
                 White,
                 FontWeight.Bold,
@@ -507,7 +475,7 @@ fun Review(id: String) {
             included.forEach { line ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Txt(
-                        line.fuel.ifBlank { t("Check fuel", "Verifica carburante") } +
+                        line.fuel.ifBlank { t(R.string.ps_check_fuel) } +
                             " · " +
                             t.num(line.volume.decimal(), 3) +
                             " " +
@@ -521,7 +489,7 @@ fun Review(id: String) {
             }
             if (included.size > 1 && included.all { it.amount.toCents() != null })
                 Txt(
-                    t("Total · ", "Totale · ") +
+                    t(R.string.ps_total_1) +
                         t.money(included.sumOf { it.amount.toCents() ?: 0L }, c.currency),
                     16,
                     White,
@@ -530,18 +498,14 @@ fun Review(id: String) {
         }
         if (error.isNotBlank()) Hint(error, Danger)
         Primary(
-            t("Confirm and save", "Conferma e salva"),
+            t(R.string.ps_confirm_and_save),
             Icons.Rounded.Check,
             enabled = !u.busy && !level.invalid,
         ) {
             val km = odo.decimal()?.times(c.units.km)
             val chosen = lines.filter { it.include }
             if (selectedStation == null && !unlinked)
-                error =
-                    t(
-                        "Select the station or choose manual entry.",
-                        "Seleziona l’impianto o scegli l’inserimento manuale.",
-                    )
+                error = t(R.string.ps_select_the_station_or_choose_manual_entry)
             else if (
                 km == null ||
                     km !in 0.0..1e9 ||
@@ -553,11 +517,7 @@ fun Review(id: String) {
                             (it.price.isNotBlank() && (it.price.decimal() ?: -1.0) !in 0.0..1e8)
                     }
             )
-                error =
-                    t(
-                        "Check odometer, fuel, quantity and total.",
-                        "Controlla chilometraggio, carburante, quantità e totale.",
-                    )
+                error = t(R.string.ps_check_odometer_fuel_quantity_and_total)
             else {
                 val entries = chosen.mapIndexed { i, l ->
                     Fill(
@@ -586,7 +546,7 @@ fun Review(id: String) {
                         .distinct()
                         .size != entries.size
                 )
-                    error = t("Deselect the repeated purchase.", "Deseleziona la voce ripetuta.")
+                    error = t(R.string.ps_deselect_the_repeated_purchase)
                 else if (
                     entries.any {
                         it.pricePerLiter != null &&
@@ -598,7 +558,7 @@ fun Review(id: String) {
             }
         }
         Secondary(
-            t("Discard stop", "Scarta sosta"),
+            t(R.string.ps_discard_stop),
             Icons.Rounded.Delete,
             Modifier.fillMaxWidth(),
             Danger,
@@ -608,12 +568,9 @@ fun Review(id: String) {
     }
     if (confirm)
         Confirm(
-            t("Discard?", "Scartare?"),
-            t(
-                "Original photos will stay in your gallery.",
-                "Le foto originali resteranno nella galleria.",
-            ),
-            t("Discard", "Scarta"),
+            t(R.string.ps_discard),
+            t(R.string.ps_original_photos_will_stay_in_your_gallery),
+            t(R.string.ps_discard_1),
             { confirm = false },
             true,
         ) {

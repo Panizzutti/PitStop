@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.text.font.FontWeight
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.obd.*
 
 @Composable
@@ -30,71 +31,41 @@ internal fun ProfileDiagnostics(link: Link) {
     val soot = r.results["D526"]
     val note =
         when (r.phase) {
-            ProfilePhase.STANDARD ->
-                t(
-                    "Standard OBD-II does not measure soot mass. Check the engine profile below.",
-                    "L’OBD-II standard non fornisce la massa di fuliggine. Verifica il profilo motore qui sotto.",
-                )
-            ProfilePhase.WAITING ->
-                t("Waiting for the first filter request.", "In attesa della prima richiesta DPF.")
-            ProfilePhase.PROTOCOL ->
-                t(
-                    "The adapter did not confirm 11-bit CAN at 500 kbit/s. MD1 requests disabled.",
-                    "L’adattatore non ha confermato il CAN a 11 bit e 500 kbit/s. Letture MD1 disattivate.",
-                )
-            ProfilePhase.HEADERS -> t("Adapter rejected ATH1.", "L’adattatore ha rifiutato ATH1.")
-            ProfilePhase.ADDRESS ->
-                t("Adapter rejected ATSH6A8.", "L’adattatore ha rifiutato ATSH6A8.")
-            ProfilePhase.FILTER ->
-                t(
-                    "Adapter cannot select the 688 response. Check its CAN filter support.",
-                    "L’adattatore non seleziona la risposta 688. Verifica il supporto dei filtri CAN.",
-                )
+            ProfilePhase.STANDARD -> t(R.string.ps_standard_obd_ii_does_not_measure_soot)
+            ProfilePhase.WAITING -> t(R.string.ps_waiting_for_the_first_filter_request)
+            ProfilePhase.PROTOCOL -> t(R.string.ps_the_adapter_did_not_confirm_11_bit)
+            ProfilePhase.HEADERS -> t(R.string.ps_adapter_rejected_ath1)
+            ProfilePhase.ADDRESS -> t(R.string.ps_adapter_rejected_atsh6a8)
+            ProfilePhase.FILTER -> t(R.string.ps_adapter_cannot_select_the_688_response_check)
             ProfilePhase.POLLING ->
                 when (soot) {
-                    "OK" ->
-                        t(
-                            "Soot mass received from the ECU.",
-                            "Massa di fuliggine ricevuta dalla centralina.",
-                        )
-                    null -> t("Waiting for soot mass.", "In attesa della massa di fuliggine.")
-                    "NRC 31" ->
-                        t(
-                            "22 D5 26 · NRC 31. Soot is unavailable in this session. Check the ECU and profile.",
-                            "22 D5 26 · NRC 31. Fuliggine non disponibile in questa sessione. Verifica centralina e profilo.",
-                        )
-                    "NO DATA" ->
-                        t(
-                            "No reply to the soot request. Check the ECU and session below.",
-                            "Nessuna risposta alla richiesta di fuliggine. Verifica centralina e sessione qui sotto.",
-                        )
-                    else ->
-                        t("No valid soot value", "Nessun dato valido sulla fuliggine") +
-                            " · 22 D5 26 · " +
-                            soot
+                    "OK" -> t(R.string.ps_soot_mass_received_from_the_ecu)
+                    null -> t(R.string.ps_waiting_for_soot_mass)
+                    "NRC 31" -> t(R.string.ps_22_d5_26_nrc_31_soot_is)
+                    "NO DATA" -> t(R.string.ps_no_reply_to_the_soot_request_check)
+                    else -> t(R.string.ps_no_valid_soot_value) + " · 22 D5 26 · " + soot
                 }
+        }
+    val flow =
+        when (r.flowControl) {
+            true -> "ATFCSM1 → ATFCSM0"
+            false -> t(R.string.md1_flow_auto)
+            null -> null
         }
     val session =
         when (r.diagnostic) {
-            DiagnosticSession.DIRECT -> t("Direct reads", "Lettura diretta")
-            DiagnosticSession.OPENED -> t("10 03 · ECU accepted", "10 03 · sessione accettata")
+            DiagnosticSession.DIRECT -> t(R.string.ps_direct_reads)
+            DiagnosticSession.OPENED -> t(R.string.ps_10_03_ecu_accepted)
             DiagnosticSession.REFUSED ->
-                t(
-                    "10 03 · not confirmed, direct reads only",
-                    "10 03 · sessione non confermata, lettura diretta",
-                ) + r.sessionError?.let { " · " + it }.orEmpty()
-            DiagnosticSession.STOPPED_REQUIRED ->
-                t(
-                    "10 03 skipped. Reconnect at 0 km/h with speed available.",
-                    "10 03 non inviata. Ricollega da fermo con velocità disponibile.",
-                )
+                t(R.string.ps_10_03_not_confirmed_direct_reads_only) +
+                    r.sessionError?.let { " · " + it }.orEmpty()
+            DiagnosticSession.STOPPED_REQUIRED -> t(R.string.ps_10_03_skipped_reconnect_at_0_km)
         }
     var details by rememberSaveable { mutableStateOf(false) }
     Tile(padding = 14, gap = 7) {
         TitleAction(
-            if (link.active) t("ECU response", "Risposta ECU")
-            else t("Last ECU check", "Ultimo esito ECU"),
-            if (details) t("Hide", "Nascondi") else t("Details", "Dettagli"),
+            if (link.active) t(R.string.ps_ecu_response) else t(R.string.ps_last_ecu_check),
+            if (details) t(R.string.ps_hide) else t(R.string.ps_details),
         ) {
             details = !details
         }
@@ -104,6 +75,7 @@ internal fun ProfileDiagnostics(link: Link) {
             if (r.phase == ProfilePhase.POLLING) {
                 val filter = if (r.manualFilter) "ATCF688 + ATCM7FF" else "ATCRA688"
                 Hint("6A8 → 688 · " + filter)
+                if (flow != null) Hint(flow)
             }
             val md1 =
                 r.results.toSortedMap().map { (id, result) ->
@@ -115,12 +87,13 @@ internal fun ProfileDiagnostics(link: Link) {
                     Txt(value, 14, if (value == "OK") Mint else Coral, FontWeight.Bold)
                 }
             }
-            Secondary(t("Copy result", "Copia esito"), Icons.Rounded.ContentCopy) {
+            Secondary(t(R.string.ps_copy_result), Icons.Rounded.ContentCopy) {
                 val summary = buildString {
                     appendLine("PitStop · " + r.phase)
                     if (r.phase == ProfilePhase.POLLING) {
                         appendLine("CAN 6A8 → 688 · " + session)
                         appendLine(if (r.manualFilter) "ATCF688 + ATCM7FF" else "ATCRA688")
+                        if (flow != null) appendLine(flow)
                     }
                     appendLine(note)
                     for ((command, value) in standard + md1) appendLine(
@@ -130,12 +103,7 @@ internal fun ProfileDiagnostics(link: Link) {
                 u.app
                     .getSystemService(ClipboardManager::class.java)
                     .setPrimaryClip(ClipData.newPlainText("PitStop DPF", summary))
-                u.message(
-                    t(
-                        "Copied without vehicle identifiers.",
-                        "Copiato senza identificativi del veicolo.",
-                    )
-                )
+                u.message(t(R.string.ps_copied_without_vehicle_identifiers))
             }
         }
     }

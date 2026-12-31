@@ -2,6 +2,10 @@
 
 The two original car illustrations were produced with the built-in ImageGen tool. The APK includes WebP versions in `mobile/src/main/res/drawable-nodpi/`. These images depict a generic vehicle. They do not describe the layout of any specific model.
 
+## UN number collection
+
+The two original transparent 4 × 4 sheets [un_collectibles.webp](../mobile/src/main/res/drawable-nodpi/un_collectibles.webp) and [un_collectibles_b.webp](../mobile/src/main/res/drawable-nodpi/un_collectibles_b.webp) were generated with ImageGen. [PlateArt.kt](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/ui/PlateArt.kt) selects one of 32 small illustrations by product family and draws the coloured background, gem and halo in Compose. These are representative examples. The Android UI draws the two-row number plate separately to preserve leading zeroes and hazard letters. See [the data guide](ADR.md) for the separate Wikimedia Commons photographs and licences.
+
 ## cutaway.webp
 
 Use case: scientific-educational, stylized concept art.

@@ -5,13 +5,15 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.panizzutti.pitstop.GarageApp
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
+import io.github.panizzutti.pitstop.i18n.Language
 import io.github.panizzutti.pitstop.obd.Endpoint
 import io.github.panizzutti.pitstop.obd.Link
 import io.github.panizzutti.pitstop.obd.ObdService
 import io.github.panizzutti.pitstop.stops.*
+import io.github.panizzutti.pitstop.updates.Updates
 import java.time.*
-import java.util.Locale
 import kotlin.math.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -39,6 +41,7 @@ enum class Page {
     BLEND,
     FILTER,
     MAP,
+    PLATES,
 }
 
 data class Route(val page: Page, val id: String = "")
@@ -50,9 +53,11 @@ enum class Export {
 }
 
 @Stable
-class GarageUi(val app: GarageApp) : ViewModel() {
+class GarageUi
+internal constructor(val app: GarageApp, internal val updates: Updates = app.updates) :
+    ViewModel() {
     private val saved = app.settings
-    var t by mutableStateOf(Lang(saved.getBoolean("italian", Locale.getDefault().language == "it")))
+    var t by mutableStateOf(Lang(app, Language.current(app)))
     private val stack = mutableStateListOf<Route>()
     var tab by mutableStateOf(Page.HOME)
         private set
@@ -63,6 +68,7 @@ class GarageUi(val app: GarageApp) : ViewModel() {
     val root
         get() = stack.isEmpty()
 
+    internal val spotter by lazy { Spotter(this, viewModelScope) }
     val messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     var local by mutableStateOf(Local())
     var link by mutableStateOf(Link())
@@ -115,18 +121,13 @@ class GarageUi(val app: GarageApp) : ViewModel() {
             }
             if (!accepted) {
                 reviewStop(batch)
-                message(
-                    t(
-                        "Data changed. Check the stop again.",
-                        "Dati aggiornati. Ricontrolla la sosta.",
-                    )
-                )
+                message(t(R.string.ps_data_changed_check_the_stop_again))
             } else {
                 app.watch.dismiss(batch.id, batch.matchingStation()?.id)
                 proposedStop = ""
                 select(batch.car)
                 switch(Page.LOG)
-                message(t("Stop saved", "Sosta salvata"))
+                message(t(R.string.ps_stop_saved))
             }
         }
     }
@@ -190,9 +191,32 @@ class GarageUi(val app: GarageApp) : ViewModel() {
         }
     }
 
-    fun language(it: Boolean) {
-        saved.edit().putBoolean("italian", it).apply()
-        t = Lang(it)
+    fun language(it: Boolean) = language(Language.legacy(it))
+
+    fun language(next: Language) {
+        if (t.language == next) return
+        val previous = t
+        next.save(app)
+        t = Lang(app, next)
+        if (demo)
+            sample =
+                sample.copy(
+                    costs =
+                        sample.costs.map { cost ->
+                            if (cost.id == "cost")
+                                cost.copy(
+                                    title =
+                                        if (cost.title == previous(R.string.demo_oil))
+                                            t(R.string.demo_oil)
+                                        else cost.title,
+                                    category =
+                                        if (cost.category == previous(R.string.ps_service))
+                                            t(R.string.ps_service)
+                                        else cost.category,
+                                )
+                            else cost
+                        }
+                )
     }
 
     fun message(s: String) {
@@ -200,15 +224,12 @@ class GarageUi(val app: GarageApp) : ViewModel() {
     }
 
     fun go(page: Page, id: String = "") {
+        if (current.page == Page.COCKPIT && spotter.quick) spotter.closeQuick()
         if (demo && page in setOf(Page.SYNC, Page.WATCH, Page.CONNECT, Page.TRANSFER)) {
-            message(
-                t(
-                    "Exit the demo to use this feature.",
-                    "Esci dalla demo per usare questa funzione.",
-                )
-            )
+            message(t(R.string.ps_exit_the_demo_to_use_this_feature))
             return
         }
+        if (page == Page.PLATES) spotter.enter(requestVoice = id == "voice")
         if (page == Page.BLEND) pickedBlend = null
         if (page == Page.FILL) {
             pickedStation = null
@@ -218,18 +239,24 @@ class GarageUi(val app: GarageApp) : ViewModel() {
     }
 
     fun switch(page: Page) {
+        if (current.page == Page.COCKPIT && spotter.quick) spotter.closeQuick()
         stack.clear()
         tab = page
     }
 
     fun back() {
+        if (current.page == Page.COCKPIT && spotter.quick) {
+            spotter.closeQuick()
+            return
+        }
+        if (current.page == Page.PLATES && spotter.back()) return
         if (!root) stack.removeAt(stack.lastIndex)
         else if (tab != Page.HOME) tab = Page.HOME else if (demo) demo(false)
     }
 
     fun demo(enable: Boolean) {
         demo = enable
-        sample = if (enable) sampleBook() else Book()
+        sample = if (enable) sampleBook(t) else Book()
         demoId = ""
         switch(Page.HOME)
     }
@@ -240,25 +267,15 @@ class GarageUi(val app: GarageApp) : ViewModel() {
 
     fun problem(e: Exception): String =
         when {
-            e is ApiError && e.status in listOf(401, 403) ->
-                t("Check the server token.", "Verifica il token del server.")
+            e is ApiError && e.status in listOf(401, 403) -> t(R.string.ps_check_the_server_token)
             e is ApiError && e.status == 412 || e.message == "stale" ->
-                t("Data changed. Refresh the preview.", "Dati modificati. Aggiorna l’anteprima.")
+                t(R.string.ps_data_changed_refresh_the_preview)
             e is ApiError && e.status == 413 || e.message == "limit" ->
-                t("The file is too large.", "Il file è troppo grande.")
-            e is ApiError -> t("Server error", "Errore del server") + " · " + e.status
-            e is javax.net.ssl.SSLException ->
-                t("Could not verify the HTTPS certificate.", "Certificato HTTPS non verificato.")
-            e is java.io.IOException ->
-                t(
-                    "Check the connection and the server URL.",
-                    "Controlla la rete e l’indirizzo del server.",
-                )
-            else ->
-                t(
-                    "Could not complete the operation. Check your data.",
-                    "Operazione non riuscita. Controlla i dati.",
-                )
+                t(R.string.ps_the_file_is_too_large)
+            e is ApiError -> t(R.string.ps_server_error) + " · " + e.status
+            e is javax.net.ssl.SSLException -> t(R.string.ps_could_not_verify_the_https_certificate)
+            e is java.io.IOException -> t(R.string.ps_check_the_connection_and_the_server_url)
+            else -> t(R.string.ps_could_not_complete_the_operation_check_your)
         }
 
     fun task(block: suspend () -> Unit) {
@@ -315,12 +332,7 @@ class GarageUi(val app: GarageApp) : ViewModel() {
                 csv = migration
                 restore = backup
             } catch (_: Exception) {
-                message(
-                    t(
-                        "Unrecognized or invalid file. Use a single-vehicle Fuelio CSV or a PitStop JSON backup.",
-                        "File non valido. Usa un CSV Fuelio per un singolo veicolo o un backup JSON di PitStop.",
-                    )
-                )
+                message(t(R.string.ps_unrecognized_or_invalid_file_use_a_single))
             }
         }
     }
@@ -342,12 +354,12 @@ class GarageUi(val app: GarageApp) : ViewModel() {
                     it.write(bytes)
                 }
             }
-            message(t("File exported", "File esportato"))
+            message(t(R.string.ps_file_exported))
         }
     }
 }
 
-fun sampleBook(): Book {
+fun sampleBook(t: Lang? = null): Book {
     val car = Vehicle("demo", "Aurora GT", "Diesel", "EUR", capacityL = 55.0)
     val now = LocalDate.now()
     val fills =
@@ -372,8 +384,8 @@ fun sampleBook(): Book {
                 "cost",
                 car.id,
                 now.minusDays(24).toString(),
-                "Oil & filters",
-                "Service",
+                t?.invoke(R.string.demo_oil) ?: "Oil & filters",
+                t?.invoke(R.string.ps_service) ?: "Service",
                 16500,
                 57800.0,
                 dueOn = now.plusMonths(11).toString(),

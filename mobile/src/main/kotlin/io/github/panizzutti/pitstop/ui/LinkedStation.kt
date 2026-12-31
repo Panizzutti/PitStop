@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.stops.*
 
 /** Station IDs identify an installation, even when two locations use the same brand. */
@@ -39,21 +40,20 @@ internal fun LinkedStation(id: String, onSelect: (Station) -> Unit) {
             ) {
                 Icon(Icons.Rounded.Link, null, modifier = Modifier.size(20.dp), tint = Mint)
                 Txt(
-                    if (listed) "MIMIT · " + id else t("Saved station", "Impianto salvato"),
+                    if (listed) "MIMIT · " + id else t(R.string.ps_saved_station),
                     14,
                     Mint,
                     FontWeight.Bold,
                     Modifier.weight(1f),
                 )
-                if (listed)
-                    Icon(Icons.Rounded.Map, t("View station", "Vedi distributore"), tint = Blue)
+                if (listed) Icon(Icons.Rounded.Map, t(R.string.ps_view_station), tint = Blue)
             }
             s?.address?.takeIf { it.isNotBlank() }?.let { Hint(it) }
         }
     }
     if (local.isNotEmpty()) {
         TextButton({ places = !places }) {
-            Txt(t("My stations", "I miei impianti"), 14, Blue, FontWeight.Bold)
+            Txt(t(R.string.ps_my_stations), 14, Blue, FontWeight.Bold)
         }
         if (places)
             local.forEach { place ->
@@ -69,7 +69,7 @@ internal fun LinkedStation(id: String, onSelect: (Station) -> Unit) {
             }
     }
     if (picker)
-        FullDialog(t("Linked station", "Distributore collegato"), { picker = false }) {
+        FullDialog(t(R.string.ps_linked_station), { picker = false }) {
             StationMap(
                 initial = id,
                 onPick = { station, _ ->
@@ -86,7 +86,7 @@ internal fun Station.serviceFor(prices: List<Price>, t: Lang): String =
         .filter { p ->
             prices.any { it.mills == p.mills && it.label.equals(p.label, true) }
         }
-        .map { if (it.self) "Self" else t("Attended", "Servito") }
+        .map { if (it.self) t(R.string.service_self) else t(R.string.ps_attended) }
         .distinct()
         .joinToString(" / ")
 
@@ -116,8 +116,7 @@ internal fun StationChoice(
             }
             Icon(
                 if (chosen) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                if (chosen) t("Selected", "Selezionato")
-                else t("Choose station", "Scegli distributore"),
+                if (chosen) t(R.string.ps_selected_1) else t(R.string.ps_choose_station),
                 tint = if (chosen) Mint else Muted,
                 modifier = Modifier.size(23.dp),
             )
@@ -125,7 +124,7 @@ internal fun StationChoice(
         if (station.address.isNotBlank()) Hint(station.address)
         if (!station.personal && offers.isNotEmpty()) {
             Hint(
-                t("Matching prices", "Prezzi corrispondenti") +
+                t(R.string.ps_matching_prices) +
                     " · " +
                     count +
                     "/" +
@@ -135,7 +134,7 @@ internal fun StationChoice(
             )
             for (prices in offers.filter { it.isNotEmpty() }.take(3)) {
                 Hint(
-                    prices.joinToString(" / ") { it.label } +
+                    prices.joinToString(" / ") { t.fuel(it.label) } +
                         " · " +
                         t.num(prices.first().amount, 3, true) +
                         " €/" +

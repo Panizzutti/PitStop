@@ -108,7 +108,7 @@ class UiTest {
                 model.link.copy(
                     live = model.link.live!!.copy(filter = FilterReading(pressureMbar = 45.0)),
                     profile =
-                        ProfileReport(ProfilePhase.POLLING)
+                        ProfileReport(ProfilePhase.POLLING, flowControl = true)
                             .withStandard(0x7A, "009\r0: 41 7A 01 01 C2 00\r1: 00 00 00")
                             .withReply("D526", false, "688 03 7F 22 31\rprivate-string")
                             .withReply("D520", false, "NO DATA"),
@@ -130,12 +130,39 @@ class UiTest {
                     .getItemAt(0)
                     .text
                     .toString()
+            Assert.assertTrue(text.contains("ATFCSM1 → ATFCSM0"))
             Assert.assertTrue(text.contains("22D526 NRC 31"))
             Assert.assertTrue(text.contains("22D520 NO DATA"))
             Assert.assertTrue(text.contains("017A OK"))
             for (value in listOf("private-string", "7F 22", "Aurora", model.link.car)) Assert
                 .assertFalse(text.contains(value))
         }
+    }
+
+    @Test
+    fun densityDoesNotBecomeMassWhenTheEcuOnlySendsSootPerLitre() {
+        val model = dashboardFixture()
+        ui.runOnIdle {
+            model.link =
+                model.link.copy(
+                    live =
+                        model.link.live!!.copy(
+                            filter = FilterReading(openGL = 1.36, closedGL = 2.25)
+                        )
+                )
+            model.go(Page.FILTER)
+        }
+        ui.onNodeWithText("2,25").assertIsDisplayed()
+        ui.onNodeWithText("g/L").assertIsDisplayed()
+        ui.onNodeWithText("g").assertDoesNotExist()
+        ui.runOnIdle {
+            model.link =
+                model.link.copy(
+                    live = model.link.live!!.copy(filter = FilterReading(openGL = 1.36))
+                )
+        }
+        ui.onNodeWithText("1,36").assertIsDisplayed()
+        ui.onNodeWithText("g/L").assertIsDisplayed()
     }
 
     @Test
@@ -229,10 +256,12 @@ class UiTest {
     fun demoUsesSeparateDataAndSupportsComponentSelection() {
         waitForApp()
         capture("welcome-en")
-        ui.onNodeWithText("EN").performClick()
+        val languageModel = ui.runOnIdle { ViewModelProvider(ui.activity)[GarageUi::class.java] }
+        ui.onNodeWithText("EN").assertDoesNotExist()
+        ui.runOnIdle { languageModel.language(true) }
         ui.onNodeWithText("Importa da Fuelio").assertExists()
         capture("welcome-it")
-        ui.onNodeWithText("IT").performClick()
+        ui.runOnIdle { languageModel.language(false) }
         ui.onNodeWithText("Explore demo")
             .performScrollTo()
             .assertIsEnabled()
@@ -369,7 +398,11 @@ class UiTest {
             .performScrollTo()
             .performSemanticsAction(SemanticsActions.OnClick)
         val model = ui.runOnIdle { ViewModelProvider(ui.activity)[GarageUi::class.java] }
-        ui.waitUntil(20000) { model.car != null }
+        ui.waitUntil(20000) {
+            // Let the main thread deliver the StateFlow event from the database writer.
+            ui.waitForIdle()
+            model.car != null
+        }
         val time = System.currentTimeMillis()
         val vehicle = requireNotNull(model.car).id
         val history =
@@ -509,7 +542,7 @@ class UiTest {
     }
 
     @Test
-    fun updateEntryPointsAreAvailableOfflineAndAutoCheckIsOffByDefault() {
+    fun debugBuildKeepsOfflineManualUpdateEntryPoints() {
         waitForApp()
         val model = ui.runOnIdle { ViewModelProvider(ui.activity)[GarageUi::class.java] }
         Assert.assertFalse(model.app.updates.automatic)

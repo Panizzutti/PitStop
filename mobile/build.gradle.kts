@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.panizzutti.pitstop"
         minSdk = 26
         targetSdk = 37
-        versionCode = 10
-        versionName = "1.5.1"
+        versionCode = 12
+        versionName = "1.6.1"
     }
     buildTypes {
         debug {
@@ -38,6 +38,8 @@ android {
         buildConfig = true
     }
     testOptions.unitTests.isIncludeAndroidResources = true
+    // Users can switch the interface offline, including on an install from an app bundle.
+    bundle { language { enableSplit = false } }
     // Keep a single installable APK small with the offline OCR libraries for all four ABIs.
     packaging.jniLibs.useLegacyPackaging = true
     packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"

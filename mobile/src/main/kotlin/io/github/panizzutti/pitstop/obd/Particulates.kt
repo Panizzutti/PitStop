@@ -97,6 +97,9 @@ object Particulates {
 object Grandland {
     val sensors = listOf("D54A", "D54B", "D526", "D520", "D519", "D525", "D521", "D528", "D52F")
     const val ODOMETER = "D49C"
+    // The byte order is signal-specific. Verified against asymmetric test frames sent
+    // to the MD1CS003 profile. D520 and D54B keep the most significant byte first.
+    private val littleEndian = setOf("D526", "D54A", "D519", "D525", "D52F")
     private val spaces = Regex("\\s+")
     private val valid = Regex("[0-9A-F]+")
 
@@ -148,7 +151,8 @@ object Grandland {
                 .filter { it.startsWith(header) && it.length >= header.length + len * 2 }
                 .map { it.drop(header.length).take(len * 2).toLong(16) }
                 .distinct()
-        val rawValue = values.singleOrNull() ?: return null
+        val wire = values.singleOrNull() ?: return null
+        val rawValue = if (did in littleEndian) ((wire and 0xffL) shl 8) or (wire shr 8) else wire
         if (len == 2 && rawValue == 65535L && did != "D520") return null
         return when (did) {
             "D526" -> rawValue / 128.0

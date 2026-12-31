@@ -27,7 +27,9 @@ import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.genai.common.FeatureStatus
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
+import io.github.panizzutti.pitstop.i18n.Language
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
 import java.time.*
@@ -45,79 +47,77 @@ fun More() {
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { nano = Scanner.status() }
     Screen {
-        VehicleHeader(t("Settings", "Impostazioni"))
+        VehicleHeader(t(R.string.ps_settings))
         Tile(padding = 13, gap = 2) {
             ActionRow(
-                t("App updates", "Aggiornamenti"),
-                u.app.updates.release?.let {
-                    t("New version", "Nuova versione") + " · " + it.versionName
+                t(R.string.ps_app_updates),
+                u.updates.release?.let {
+                    t(R.string.ps_new_version) + " · " + it.versionName
                 } ?: "PitStop " + io.github.panizzutti.pitstop.BuildConfig.VERSION_NAME,
                 Icons.Rounded.SystemUpdate,
-                if (u.app.updates.release == null) Blue else Mint,
+                if (u.updates.release == null) Blue else Mint,
             ) {
                 u.go(Page.UPDATES)
             }
             ActionRow(
-                t("Garage", "Garage"),
-                t("Manage vehicles and units", "Veicoli e unità di misura"),
+                t(R.string.ps_un_numbers_1),
+                t(R.string.ps_sightings_catalogue_and_voice),
+                Icons.Rounded.LocalShipping,
+                Coral,
+            ) {
+                u.go(Page.PLATES)
+            }
+            ActionRow(
+                t(R.string.ps_garage),
+                t(R.string.ps_manage_vehicles_and_units),
                 Icons.Rounded.DirectionsCar,
             ) {
                 u.go(Page.GARAGE)
             }
             ActionRow(
-                t("Fuel stop detection", "Rileva rifornimenti"),
+                t(R.string.ps_fuel_stop_detection),
                 if (enabled)
-                    t("Active", "Attivo") +
+                    t(R.string.ps_active_1) +
                         " · " +
                         u.inbox.pending.size +
                         " " +
-                        t("pending", "da verificare")
-                else
-                    t(
-                        if (u.app.watch.adaptive) "Photos · Adaptive window"
-                        else "Photos · 20 minutes",
-                        if (u.app.watch.adaptive) "Foto · Finestra intelligente"
-                        else "Foto · 20 minuti",
-                    ),
+                        t(R.string.ps_pending)
+                else if (u.app.watch.adaptive) t(R.string.ps_photos_adaptive_window)
+                else t(R.string.ps_photos_20_minutes),
                 Icons.Rounded.AddAPhoto,
                 Coral,
             ) {
                 u.go(Page.WATCH)
             }
             ActionRow(
-                t("Station prices", "Prezzi alla pompa"),
-                "MIMIT · Diesel, HVO, GPL…",
+                t(R.string.ps_station_prices),
+                t(R.string.station_fuels),
                 Icons.Rounded.LocalGasStation,
                 Blue,
             ) {
                 u.go(Page.MAP)
             }
             ActionRow(
-                t("Statistics", "Statistiche"),
-                t("Consumption and costs", "Consumi e costi"),
+                t(R.string.ps_statistics),
+                t(R.string.ps_consumption_and_costs),
                 Icons.Rounded.BarChart,
             ) {
                 u.go(Page.STATS)
             }
         }
-        Caption(t("Your data", "I tuoi dati"))
+        Caption(t(R.string.ps_your_data))
         Tile(padding = 13, gap = 3) {
             ActionRow(
-                t("Import & export", "Importa ed esporta"),
-                t("Fuelio, CSV and full backup", "Fuelio, CSV e backup completo"),
+                t(R.string.ps_import_export),
+                t(R.string.ps_fuelio_csv_and_full_backup),
                 Icons.Rounded.ImportExport,
             ) {
                 u.go(Page.TRANSFER)
             }
             ActionRow(
-                t("Personal server", "Server personale"),
-                if (u.app.connection.configured)
-                    t("Manual sync · OpenAI", "Sincronizzazione manuale · OpenAI")
-                else
-                    t(
-                        "Local only · setup optional",
-                        "Solo sul telefono · configurazione facoltativa",
-                    ),
+                t(R.string.ps_personal_server),
+                if (u.app.connection.configured) t(R.string.ps_manual_sync_openai)
+                else t(R.string.ps_local_only_setup_optional),
                 Icons.Rounded.CloudSync,
                 Blue,
             ) {
@@ -125,39 +125,34 @@ fun More() {
             }
         }
         Tile {
-            Caption(t("Photo recognition", "Lettura foto"))
+            Caption(t(R.string.ps_photo_recognition))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Txt(
-                    "OCR + " + t("display", "display"),
+                    "OCR + " + t(R.string.ps_display_1),
                     15,
                     White,
                     FontWeight.Bold,
                     Modifier.weight(1f),
                 )
-                Tag(t("Included", "Incluso"), Mint)
+                Tag(t(R.string.ps_included), Mint)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Txt("Gemini Nano", 15, White, FontWeight.Bold, Modifier.weight(1f))
                 Tag(
                     when (nano) {
                         -1 -> "…"
-                        FeatureStatus.AVAILABLE -> t("Available", "Disponibile")
-                        FeatureStatus.DOWNLOADABLE -> t("Optional", "Facoltativo")
-                        FeatureStatus.DOWNLOADING -> t("Downloading", "Download")
-                        else -> t("Unavailable", "Non disponibile")
+                        FeatureStatus.AVAILABLE -> t(R.string.ps_available)
+                        FeatureStatus.DOWNLOADABLE -> t(R.string.ps_optional)
+                        FeatureStatus.DOWNLOADING -> t(R.string.ps_downloading)
+                        else -> t(R.string.ps_unavailable)
                     },
                     if (nano == FeatureStatus.AVAILABLE) Mint else Muted,
                 )
             }
             if (nano == FeatureStatus.DOWNLOADABLE) {
-                Hint(
-                    t(
-                        "The optional model can require a large download. Use Wi-Fi.",
-                        "Il modello facoltativo può richiedere un download consistente. Usa il Wi-Fi.",
-                    )
-                )
+                Hint(t(R.string.ps_the_optional_model_can_require_a_large))
                 Secondary(
-                    t("Download model", "Scarica modello"),
+                    t(R.string.ps_download_model),
                     Icons.Rounded.Download,
                     Modifier.fillMaxWidth(),
                     enabled = !download,
@@ -166,7 +161,7 @@ fun More() {
                     scope.launch {
                         runCatching { Scanner.download() }
                             .onFailure {
-                                u.message(t("Model unavailable", "Modello non disponibile"))
+                                u.message(t(R.string.ps_model_unavailable))
                             }
                         nano = Scanner.status()
                         download = false
@@ -174,20 +169,17 @@ fun More() {
                 }
             }
             if (download) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Hint(
-                t(
-                    "Photo scans run on this phone. To use OpenAI, configure your server and choose it for each photo.",
-                    "Le scansioni avvengono sul dispositivo. Per usare OpenAI configura il server e selezionalo per la singola foto.",
-                )
-            )
+            Hint(t(R.string.ps_photo_scans_run_on_this_phone_to))
         }
         Tile {
-            Caption(t("Language", "Lingua"))
-            Choose(listOf("English", "Italiano"), if (t.italian) 1 else 0) { u.language(it == 1) }
+            Caption(t(R.string.ps_language))
+            LanguageChoices(Language.entries.map { it.nativeName }, t.language.ordinal) {
+                u.language(Language.entries[it])
+            }
         }
         if (!u.demo)
             Secondary(
-                t("Explore demo garage", "Prova il garage demo"),
+                t(R.string.ps_explore_demo_garage),
                 Icons.Rounded.PlayCircle,
                 Modifier.fillMaxWidth(),
             ) {
@@ -197,7 +189,7 @@ fun More() {
             "PitStop " +
                 io.github.panizzutti.pitstop.BuildConfig.VERSION_NAME +
                 "  ·  Android 8+\n" +
-                t("Station data", "Dati impianti") +
+                t(R.string.ps_station_data) +
                 " © MIMIT · IODL 2.0\nMapLibre · OpenFreeMap · © OpenMapTiles\n© OpenStreetMap contributors\nManrope · SIL OFL 1.1"
         )
     }
@@ -209,16 +201,11 @@ fun Transfer(open: (String) -> Unit, save: (Export) -> Unit) {
     val u = LocalUi.current
     Screen {
         Tile {
-            Caption(t("Migrate from Fuelio", "Passa da Fuelio"), Mint)
-            Txt(t("Bring your logbook", "Importa il tuo storico"), 19, White, FontWeight.Bold)
-            Hint(
-                t(
-                    "In Fuelio choose Settings → Backup → Export CSV. Choose one vehicle file at a time. Review quantities, currency and dates before importing.",
-                    "In Fuelio scegli Impostazioni → Backup → Esporta CSV. Seleziona un veicolo alla volta e verifica quantità, valuta e date prima dell’importazione.",
-                )
-            )
+            Caption(t(R.string.ps_migrate_from_fuelio), Mint)
+            Txt(t(R.string.ps_bring_your_logbook), 19, White, FontWeight.Bold)
+            Hint(t(R.string.ps_in_fuelio_choose_settings_backup_export_csv))
             Primary(
-                t("Open Fuelio CSV", "Apri CSV Fuelio"),
+                t(R.string.ps_open_fuelio_csv),
                 Icons.Rounded.FileUpload,
                 enabled = !u.busy,
             ) {
@@ -226,57 +213,46 @@ fun Transfer(open: (String) -> Unit, save: (Export) -> Unit) {
             }
         }
         Tile(padding = 14, gap = 4) {
-            Caption(t("Full backup", "Backup completo"))
+            Caption(t(R.string.ps_full_backup))
             if (u.book.vehicles.isNotEmpty())
                 ActionRow(
-                    t("Save a backup", "Crea backup"),
-                    t(
-                        "All vehicles, entries and OBD data · JSON",
-                        "Veicoli, registrazioni e dati OBD · JSON",
-                    ),
+                    t(R.string.ps_save_a_backup),
+                    t(R.string.ps_all_vehicles_entries_and_obd_data_json),
                     Icons.Rounded.SaveAlt,
                 ) {
                     save(Export.JSON)
                 }
             ActionRow(
-                t("Restore from JSON", "Ripristina da JSON"),
-                t(
-                    "Review before replacing local data",
-                    "Verifica prima di sostituire i dati locali",
-                ),
+                t(R.string.ps_restore_from_json),
+                t(R.string.ps_review_before_replacing_local_data),
                 Icons.Rounded.Restore,
                 Coral,
             ) {
                 open("json")
             }
             ActionRow(
-                t("Sync with server", "Sincronizza con il server"),
-                t("Optional · HTTPS", "Facoltativo · HTTPS"),
+                t(R.string.ps_sync_with_server),
+                t(R.string.ps_optional_https),
                 Icons.Rounded.CloudSync,
                 Blue,
             ) {
                 u.go(Page.SYNC)
             }
-            Hint(
-                t(
-                    "Files are readable by anyone with access. Store them privately. Tokens, photos and pending stops are excluded.",
-                    "I file sono leggibili da chi può accedervi. Conservali in privato. Token, foto e soste in attesa sono esclusi.",
-                )
-            )
+            Hint(t(R.string.ps_files_are_readable_by_anyone_with_access))
         }
         u.car?.let { c ->
             Tile(padding = 14, gap = 4) {
                 Caption(c.name)
                 ActionRow(
-                    t("Fuel and costs CSV", "CSV carburante e spese"),
-                    t("One vehicle · Fuelio layout", "Un veicolo · tracciato Fuelio"),
+                    t(R.string.ps_fuel_and_costs_csv),
+                    t(R.string.ps_one_vehicle_fuelio_layout),
                     Icons.Rounded.TableChart,
                 ) {
                     save(Export.LOG)
                 }
                 ActionRow(
-                    t("Sensor readings CSV", "CSV letture OBD"),
-                    t("All sessions · SI units", "Tutte le sessioni · unità SI"),
+                    t(R.string.ps_sensor_readings_csv),
+                    t(R.string.ps_all_sessions_si_units),
                     Icons.Rounded.MonitorHeart,
                     Blue,
                 ) {
@@ -310,8 +286,7 @@ fun ImportPreview() {
         u.restore = null
     }
     FullDialog(
-        if (migration != null) t("Review import", "Controlla importazione")
-        else t("Restore backup", "Ripristina backup"),
+        if (migration != null) t(R.string.ps_review_import) else t(R.string.ps_restore_backup),
         close,
     ) {
         Screen {
@@ -327,13 +302,13 @@ fun ImportPreview() {
                     Txt(migration.vehicle.name, 20, White, FontWeight.ExtraBold)
                     Row {
                         Metric(
-                            t("New purchases", "Nuove erogazioni"),
+                            t(R.string.ps_new_purchases),
                             fills.toString(),
                             modifier = Modifier.weight(1f),
                             tint = Mint,
                         )
                         Metric(
-                            t("New costs", "Nuove spese"),
+                            t(R.string.ps_new_costs),
                             costs.toString(),
                             modifier = Modifier.weight(1f),
                         )
@@ -347,15 +322,11 @@ fun ImportPreview() {
                     if (migration.fills.isNotEmpty()) {
                         val levels = migration.fills.count { it.tankAfterL != null }
                         Hint(
-                            t("Visits in file", "Soste nel file") +
+                            t(R.string.ps_visits_in_file) +
                                 " · " +
                                 migration.visits +
                                 if (levels == 0) ""
-                                else
-                                    "    " +
-                                        t("Tank readings", "Livelli serbatoio") +
-                                        " · " +
-                                        levels,
+                                else "    " + t(R.string.ps_tank_readings) + " · " + levels,
                             Mint,
                         )
                         val liters =
@@ -378,7 +349,7 @@ fun ImportPreview() {
                             )
                         if (migration.vehicle.capacityL != null)
                             Hint(
-                                t("Tank capacity", "Capacità serbatoio") +
+                                t(R.string.ps_tank_capacity) +
                                     " · " +
                                     t.num(migration.vehicle.capacityL / units.liters, 2) +
                                     " " +
@@ -390,10 +361,7 @@ fun ImportPreview() {
                                 abs(target.capacityL - migration.vehicle.capacityL) > .001
                         )
                             Hint(
-                                t(
-                                    "Keeping existing tank capacity",
-                                    "Mantengo la capacità già impostata",
-                                ) +
+                                t(R.string.ps_keeping_existing_tank_capacity) +
                                     " · " +
                                     t.num(target.capacityL / units.liters, 2) +
                                     " " +
@@ -403,24 +371,20 @@ fun ImportPreview() {
                     }
                     if (migration.ignoredLevels.isNotEmpty())
                         Hint(
-                            t(
-                                "Invalid tank reading, purchase kept. Rows ",
-                                "Livello non valido, acquisto conservato. Righe ",
-                            ) + migration.ignoredLevels.take(20).joinToString(", "),
+                            t(R.string.ps_invalid_tank_reading_purchase_kept_rows) +
+                                migration.ignoredLevels.take(20).joinToString(", "),
                             Coral,
                         )
                     if (ignored > 0)
-                        Hint(t("Duplicates ignored", "Duplicati ignorati") + " · " + ignored, Coral)
+                        Hint(t(R.string.ps_duplicates_ignored) + " · " + ignored, Coral)
                     if (migration.skippedTemplates > 0)
                         Hint(
-                            t("Templates skipped", "Modelli ignorati") +
-                                " · " +
-                                migration.skippedTemplates,
+                            t(R.string.ps_templates_skipped) + " · " + migration.skippedTemplates,
                             Coral,
                         )
                     if (migration.rejected.isNotEmpty())
                         Hint(
-                            t("Unreadable lines", "Righe non leggibili") +
+                            t(R.string.ps_unreadable_lines) +
                                 " (" +
                                 migration.rejected.size +
                                 "): " +
@@ -430,13 +394,8 @@ fun ImportPreview() {
                 }
                 if (names.isNotEmpty())
                     Tile {
-                        Caption(t("Check fuel types", "Verifica i carburanti"), Blue)
-                        Hint(
-                            t(
-                                "Fuelio uses numeric codes. Edit the suggested names for all matching purchases.",
-                                "Fuelio usa codici numerici. Puoi cambiare il nome proposto per tutte le erogazioni con lo stesso codice.",
-                            )
-                        )
+                        Caption(t(R.string.ps_check_fuel_types), Blue)
+                        Hint(t(R.string.ps_fuelio_uses_numeric_codes_edit_the_suggested))
                         val counts =
                             remember(source) {
                                 source?.fills?.groupingBy { it.fuelioType }?.eachCount().orEmpty()
@@ -448,34 +407,27 @@ fun ImportPreview() {
                                 "Fuelio " +
                                     code +
                                     "  ·  " +
-                                    counts[code] +
-                                    if (counts[code] == 1) t(" purchase", " erogazione")
-                                    else t(" purchases", " erogazioni"),
+                                    t.count(R.plurals.purchases, counts[code] ?: 0),
                             )
                         }
                     }
                 Choose(
-                    listOf(t("New vehicle", "Nuovo veicolo")) + vehicles.map { it.name },
+                    listOf(t(R.string.ps_new_vehicle)) + vehicles.map { it.name },
                     which,
                 ) {
                     which = it
                 }
                 if (target == null) {
-                    Input(name, { name = it.take(100) }, t("Name", "Nome"))
+                    Input(name, { name = it.take(100) }, t(R.string.ps_name))
                     Input(
                         currency,
                         { currency = it.uppercase().filter { ch -> ch in 'A'..'Z' }.take(3) },
-                        t("Currency", "Valuta"),
+                        t(R.string.ps_currency),
                     )
-                } else Hint(t("Add to", "Aggiungi a") + " " + target.name + " · " + target.currency)
-                Hint(
-                    t(
-                        "No currency conversion. Check the currency matches the original file.",
-                        "Nessuna conversione di valuta. Controlla che la valuta coincida con quella del file.",
-                    )
-                )
+                } else Hint(t(R.string.ps_add_to) + " " + target.name + " · " + target.currency)
+                Hint(t(R.string.ps_no_currency_conversion_check_the_currency_matches))
                 Primary(
-                    t("Import", "Importa") + " " + (fills + costs),
+                    t(R.string.ps_import) + " " + (fills + costs),
                     Icons.Rounded.Check,
                     enabled =
                         !u.busy &&
@@ -486,7 +438,7 @@ fun ImportPreview() {
                     val car =
                         target ?: migration.vehicle.copy(name = name.trim(), currency = currency)
                     u.edit(
-                        t("Import completed", "Importazione completata"),
+                        t(R.string.ps_import_completed),
                         {
                             close()
                             u.select(car.id)
@@ -499,7 +451,7 @@ fun ImportPreview() {
             }
             if (backup != null) {
                 Tile {
-                    Caption(t("Backup contents", "Contenuto backup"))
+                    Caption(t(R.string.ps_backup_contents))
                     Txt(
                         backup.vehicles.joinToString(" · ") { it.name }.ifBlank { "—" },
                         18,
@@ -507,31 +459,26 @@ fun ImportPreview() {
                         FontWeight.ExtraBold,
                     )
                     Hint(
-                        "${backup.fills.size} " +
-                            t("fill-ups", "rifornimenti") +
-                            " · ${backup.costs.size} " +
-                            t("costs", "spese") +
-                            " · ${backup.drives.size} ${t("sessions","sessioni")}"
+                        listOf(
+                                t.count(R.plurals.fills, backup.fills.size),
+                                t.count(R.plurals.expenses, backup.costs.size),
+                                t.count(R.plurals.sessions, backup.drives.size),
+                            )
+                            .joinToString(" · ")
                     )
                 }
                 val allowed = !u.link.active && u.inbox.active == null && u.inbox.pending.isEmpty()
                 if (!allowed)
                     Hint(
-                        t(
-                            "Finish active recordings and review pending stops first.",
-                            "Termina le registrazioni e verifica le soste in attesa.",
-                        ),
+                        t(R.string.ps_finish_active_recordings_and_review_pending_stops),
                         Coral,
                     )
                 Hint(
-                    t(
-                        "This replaces the entire phone log. Export the current version before restoring.",
-                        "L’intero registro locale verrà sostituito. Esporta la versione attuale prima del ripristino.",
-                    ),
+                    t(R.string.ps_this_replaces_the_entire_phone_log_export),
                     Coral,
                 )
                 Primary(
-                    t("Restore", "Ripristina"),
+                    t(R.string.ps_restore),
                     Icons.Rounded.Restore,
                     enabled = !u.busy && allowed,
                 ) {
@@ -539,12 +486,9 @@ fun ImportPreview() {
                 }
                 if (confirm)
                     Confirm(
-                        t("Replace local data?", "Sostituire i dati locali?"),
-                        t(
-                            "The change cannot be undone without another backup.",
-                            "La modifica è irreversibile senza un altro backup.",
-                        ),
-                        t("Replace", "Sostituisci"),
+                        t(R.string.ps_replace_local_data),
+                        t(R.string.ps_the_change_cannot_be_undone_without_another),
+                        t(R.string.ps_replace),
                         { confirm = false },
                         true,
                     ) {
@@ -552,7 +496,7 @@ fun ImportPreview() {
                             u.app.store.restore(backup)
                             close()
                             u.switch(Page.HOME)
-                            u.message(t("Backup restored", "Backup ripristinato"))
+                            u.message(t(R.string.ps_backup_restored))
                         }
                     }
             }
@@ -581,18 +525,12 @@ fun Synchronization() {
     }
     val grant =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) preview()
-            else u.message(t("Local access denied", "Accesso alla rete locale negato"))
+            if (granted) preview() else u.message(t(R.string.ps_local_access_denied))
         }
 
     Screen {
-        Caption(if (saved) t("Configured", "Configurato") else t("Optional", "Facoltativo"), Mint)
-        Hint(
-            t(
-                "A PitStop server can sync all vehicles and analyze photos with OpenAI. Sync runs only when you request it. Your personal server stores a readable copy of your log.",
-                "Un server PitStop può sincronizzare i veicoli e leggere le foto con OpenAI. La sincronizzazione parte solo su richiesta. Il server conserva una copia leggibile del registro.",
-            )
-        )
+        Caption(if (saved) t(R.string.ps_configured) else t(R.string.ps_optional), Mint)
+        Hint(t(R.string.ps_a_pitstop_server_can_sync_all_vehicles))
         Input(
             address,
             {
@@ -607,12 +545,12 @@ fun Synchronization() {
             tokenField,
             Modifier.fillMaxWidth(),
             enabled = !u.busy,
-            label = { Text(t("Server token", "Token del server")) },
+            label = { Text(t(R.string.ps_server_token)) },
             placeholder =
                 if (saved)
                     ({
                         Text(
-                            t("Saved on this device", "Salvato su questo dispositivo"),
+                            t(R.string.ps_saved_on_this_device),
                             color = Muted,
                         )
                     })
@@ -628,15 +566,10 @@ fun Synchronization() {
                 ),
         )
         LaunchedEffect(token) { if (token.isNotEmpty()) plan = null }
-        Hint(
-            t(
-                "Use the PitStop access token. Keep the OpenAI API key on the server.",
-                "Usa il token di accesso PitStop. Conserva la chiave API OpenAI sul server.",
-            )
-        )
+        Hint(t(R.string.ps_use_the_pitstop_access_token_keep_the))
         if (!saved || token.isNotBlank() || address != connection.address) {
             Primary(
-                t("Save connection", "Salva connessione"),
+                t(R.string.ps_save_connection),
                 Icons.Rounded.Lock,
                 enabled =
                     !u.busy &&
@@ -649,22 +582,19 @@ fun Synchronization() {
                     tokenField.clearText()
                     address = connection.address
                     plan = null
-                    u.message(t("Connection saved", "Connessione salvata"))
+                    u.message(t(R.string.ps_connection_saved))
                 }
             }
         } else {
             if (u.local.lastSync > 0)
-                Hint(t("Last sync", "Ultima sincronizzazione") + " · " + t.time(u.local.lastSync))
+                Hint(t(R.string.ps_last_sync) + " · " + t.time(u.local.lastSync))
             if (blocked)
                 Hint(
-                    t(
-                        "End active recordings and stops before syncing.",
-                        "Concludi registrazioni e soste prima di sincronizzare.",
-                    ),
+                    t(R.string.ps_end_active_recordings_and_stops_before_syncing),
                     Coral,
                 )
             Primary(
-                t("Preview sync", "Anteprima sincronizzazione"),
+                t(R.string.ps_preview_sync),
                 Icons.Rounded.Sync,
                 enabled = !u.busy && !blocked,
             ) {
@@ -676,40 +606,37 @@ fun Synchronization() {
                         PackageManager.PERMISSION_GRANTED
             )
                 TextButton({ grant.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) }) {
-                    Text(t("Allow a LAN server", "Autorizza server sulla rete locale"))
+                    Text(t(R.string.ps_allow_a_lan_server))
                 }
         }
         val p = plan
         if (p != null) {
             val result = if (phone) p.phone else p.server
             Tile {
-                Caption(t("Changes", "Modifiche"), Mint)
-                Txt(t("To phone", "Sul telefono") + " · " + result.received)
-                Txt(t("To server", "Sul server") + " · " + result.sent)
+                Caption(t(R.string.ps_changes), Mint)
+                Txt(t(R.string.ps_to_phone) + " · " + result.received)
+                Txt(t(R.string.ps_to_server) + " · " + result.sent)
                 if (result.deletions > 0)
                     Hint(
-                        t("Records to delete", "Registrazioni da eliminare") +
-                            " · " +
-                            result.deletions,
+                        t(R.string.ps_records_to_delete) + " · " + result.deletions,
                         Coral,
                     )
                 if (result.conflicts > 0) {
                     Hint(
-                        t(
-                            "Same records changed on both sides. Choose which version wins.",
-                            "Le stesse voci sono cambiate su entrambi i dispositivi. Scegli quale versione tenere.",
-                        ) + " · " + result.conflicts,
+                        t(R.string.ps_same_records_changed_on_both_sides_choose) +
+                            " · " +
+                            result.conflicts,
                         Coral,
                     )
                     Choose(
-                        listOf(t("Phone", "Telefono"), t("Server", "Server")),
+                        listOf(t(R.string.ps_phone), t(R.string.ps_server)),
                         if (phone) 0 else 1,
                     ) {
                         phone = it == 0
                     }
                 }
                 Hint(
-                    t("Vehicles after sync", "Veicoli dopo la sincronizzazione") +
+                    t(R.string.ps_vehicles_after_sync) +
                         " · " +
                         result.combined.vehicles.joinToString(", ") { it.name }
                 )
@@ -719,11 +646,11 @@ fun Synchronization() {
                     }
                 if (orphans)
                     Hint(
-                        t("Review pending stops first.", "Verifica prima le soste in attesa."),
+                        t(R.string.ps_review_pending_stops_first),
                         Coral,
                     )
                 Primary(
-                    t("Apply sync", "Sincronizza"),
+                    t(R.string.ps_apply_sync),
                     Icons.Rounded.DoneAll,
                     enabled = !blocked && !u.busy && !orphans,
                 ) {
@@ -732,12 +659,9 @@ fun Synchronization() {
             }
             if (confirm)
                 Confirm(
-                    t("Apply changes?", "Applicare le modifiche?"),
-                    t(
-                        "Both devices will use this combined log.",
-                        "Il telefono e il server useranno il registro unificato.",
-                    ),
-                    t("Apply", "Applica"),
+                    t(R.string.ps_apply_changes),
+                    t(R.string.ps_both_devices_will_use_this_combined_log),
+                    t(R.string.ps_apply),
                     { confirm = false },
                 ) {
                     u.task {
@@ -746,13 +670,13 @@ fun Synchronization() {
                         }
                         plan = null
                         u.switch(Page.HOME)
-                        u.message(t("Synchronized", "Sincronizzazione completata"))
+                        u.message(t(R.string.ps_synchronized))
                     }
                 }
         }
         if (saved)
             Secondary(
-                t("Forget server", "Dimentica server"),
+                t(R.string.ps_forget_server),
                 Icons.Rounded.LinkOff,
                 Modifier.fillMaxWidth(),
                 Danger,
@@ -763,12 +687,9 @@ fun Synchronization() {
     }
     if (clear)
         Confirm(
-            t("Forget server?", "Dimenticare il server?"),
-            t(
-                "Remove the saved token from this phone. No logs will be deleted.",
-                "Rimuovi il token salvato dal telefono. I registri resteranno intatti.",
-            ),
-            t("Remove", "Rimuovi"),
+            t(R.string.ps_forget_server_1),
+            t(R.string.ps_remove_the_saved_token_from_this_phone),
+            t(R.string.ps_remove),
             { clear = false },
         ) {
             u.task {

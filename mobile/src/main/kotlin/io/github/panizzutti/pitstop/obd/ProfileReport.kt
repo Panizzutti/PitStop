@@ -23,6 +23,7 @@ data class ProfileReport(
     val results: Map<String, String> = emptyMap(),
     val diagnostic: DiagnosticSession = DiagnosticSession.DIRECT,
     val manualFilter: Boolean = false,
+    val flowControl: Boolean? = null,
     val standardResults: Map<Int, String> = emptyMap(),
     val sessionError: String? = null,
 ) {

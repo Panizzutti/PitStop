@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
@@ -78,9 +79,9 @@ fun FillEditor(id: String) {
     val next = remember(s, day, id) { s.fills.firstOrNull { it.date > day && it.id != id } }
     val fuels =
         remember(car.fuel, fuel, t) {
-            listOf("Diesel", "HVO", car.fuel, t("Petrol", "Benzina"), "GPL", "Metano", "GNL", "E10")
+            listOf("Diesel", "HVO", car.fuel, "Benzina", "GPL", "Metano", "GNL", "E10")
                 .filter { it.isNotBlank() }
-                .distinct()
+                .distinctBy { t.fuel(it) }
         }
     fun recalc(last: String) {
         if (autoField == last) autoField = ""
@@ -119,11 +120,7 @@ fun FillEditor(id: String) {
         converted.station?.let {
             if (stationId.isBlank()) station = it
             else if (!it.equals(station, true))
-                error =
-                    t(
-                        "Compare the station on the receipt with the linked station.",
-                        "Confronta l’impianto dello scontrino con quello collegato.",
-                    )
+                error = t(R.string.ps_compare_the_station_on_the_receipt_with)
         }
         converted.fuel?.let { fuel = it }
         if (converted.quantity != null || converted.price != null || converted.total != null) {
@@ -145,11 +142,7 @@ fun FillEditor(id: String) {
         }
         if (verifyFuel && old == null) fuel = ""
         if (result.currency != null && result.currency != car.currency)
-            error =
-                t(
-                    "Photo currency differs from the vehicle. Check before saving.",
-                    "Valuta diversa da quella del veicolo. Verifica prima di salvare.",
-                )
+            error = t(R.string.ps_photo_currency_differs_from_the_vehicle_check)
     }
 
     val quantity = qty.decimal()
@@ -194,11 +187,7 @@ fun FillEditor(id: String) {
                 (price.isNotBlank() && (unitPrice == null || unitPrice < 0)) ||
                 (total.isNotBlank() && (amount == null || amount < 0))
         ) {
-            error =
-                t(
-                    "Enter a valid odometer and quantity. Check any prices.",
-                    "Inserisci chilometraggio e quantità validi. Controlla i prezzi.",
-                )
+            error = t(R.string.ps_enter_a_valid_odometer_and_quantity_check)
             return
         }
         val entry =
@@ -225,7 +214,7 @@ fun FillEditor(id: String) {
                 tankAfterL = level.afterL,
                 fuelioType = old?.fuelioType.takeIf { fuel.trim() == old?.fuel },
             )
-        u.edit(t("Fill-up saved", "Rifornimento salvato")) {
+        u.edit(t(R.string.ps_fill_up_saved)) {
             it.saveFillAtStation(entry)
         }
     }
@@ -233,7 +222,7 @@ fun FillEditor(id: String) {
         Caption(car.name, Mint)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Secondary(
-                t("Pump / receipt", "Pompa / scontrino"),
+                t(R.string.ps_pump_receipt),
                 Icons.Rounded.PhotoCamera,
                 Modifier.weight(1.15f),
                 Mint,
@@ -241,7 +230,7 @@ fun FillEditor(id: String) {
                 scan = false
             }
             Secondary(
-                t("Odometer", "Contachilometri"),
+                t(R.string.ps_odometer),
                 Icons.Rounded.Speed,
                 Modifier.weight(1f),
                 Mint,
@@ -251,24 +240,21 @@ fun FillEditor(id: String) {
         }
         if (scanned)
             Hint(
-                t(
-                    "Photo values applied. Verify fuel type and full tank before saving.",
-                    "Dati letti dalla foto. Verifica carburante e pieno prima di salvare.",
-                ),
+                t(R.string.ps_photo_values_applied_verify_fuel_type_and),
                 Mint,
             )
-        DayField(day, t("Date", "Data")) { day = it }
+        DayField(day, t(R.string.ps_date)) { day = it }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Input(
                 odo,
                 { odo = it },
-                t("Odometer", "Contachilometri"),
+                t(R.string.ps_odometer),
                 numeric = true,
                 suffix = units.distance,
             )
             if (prev != null)
                 Hint(
-                    t("Last entry", "Ultima voce") +
+                    t(R.string.ps_last_entry) +
                         " · " +
                         t.num(prev.km / units.km, 1) +
                         " " +
@@ -276,7 +262,7 @@ fun FillEditor(id: String) {
                 )
             if (fromObd != null)
                 Tag(
-                    t("Use OBD reading", "Usa lettura OBD") +
+                    t(R.string.ps_use_obd_reading) +
                         " · " +
                         t.num(fromObd / units.km, 1) +
                         " " +
@@ -296,8 +282,8 @@ fun FillEditor(id: String) {
             ) {
                 val estimate = progress.extraKm > 0
                 Tag(
-                    (if (estimate) t("Estimated mileage", "Percorrenza stimata")
-                    else t("Last reading", "Ultima lettura")) +
+                    (if (estimate) t(R.string.ps_estimated_mileage)
+                    else t(R.string.ps_last_reading)) +
                         "  ·  " +
                         t.num(tracked / units.km, 1) +
                         " " +
@@ -307,31 +293,25 @@ fun FillEditor(id: String) {
                 ) {
                     odo = t.plain(tracked / units.km, 1)
                 }
-                if (estimate)
-                    Hint(
-                        t(
-                            "Confirm estimated mileage on the dashboard.",
-                            "Conferma i km stimati sul quadro.",
-                        )
-                    )
+                if (estimate) Hint(t(R.string.ps_confirm_estimated_mileage_on_the_dashboard))
             }
         }
         if (verifyFuel)
             Hint(
-                t(
-                    "Select the fuel, or match the unit price to a station below.",
-                    "Scegli il carburante o confronta il prezzo con quello del distributore qui sotto.",
-                ),
+                t(R.string.ps_select_the_fuel_or_match_the_unit),
                 Coral,
             )
-        Choose(fuels, fuels.indexOf(fuel)) {
+        Choose(fuels.map(t::fuel), fuels.indexOfFirst { t.fuel(it) == t.fuel(fuel) }) {
             verifyFuel = false
             error = ""
             fuel = fuels[it]
             measure =
                 when (fuel) {
                     "Metano",
-                    "GNL" -> "kg"
+                    "CNG",
+                    "GNC",
+                    "GNL",
+                    "LNG" -> "kg"
                     else -> "L"
                 }
         }
@@ -346,7 +326,7 @@ fun FillEditor(id: String) {
                     error = ""
                     fuel = it.take(80)
                 },
-                t("Fuel", "Carburante"),
+                t(R.string.ps_fuel),
                 Modifier.weight(1f),
             )
             var expanded by remember { mutableStateOf(false) }
@@ -373,7 +353,7 @@ fun FillEditor(id: String) {
                         qty = it
                         recalc("qty")
                     },
-                    t("Quantity", "Quantità"),
+                    t(R.string.ps_quantity),
                     Modifier.weight(1f),
                     true,
                     volumeUnit,
@@ -384,7 +364,7 @@ fun FillEditor(id: String) {
                         price = it
                         recalc("price")
                     },
-                    t("Price", "Prezzo"),
+                    t(R.string.ps_price),
                     Modifier.weight(1f),
                     true,
                     "$symbol/$volumeUnit",
@@ -396,21 +376,13 @@ fun FillEditor(id: String) {
                     total = it
                     recalc("total")
                 },
-                t("Total paid", "Totale pagato"),
+                t(R.string.ps_total_paid),
                 numeric = true,
                 suffix = symbol,
             )
             Hint(
-                if (conflict)
-                    t(
-                        "Total and unit price differ. Check the receipt.",
-                        "Importo e prezzo non coincidono. Verifica lo scontrino.",
-                    )
-                else
-                    t(
-                        "Enter any two values. The third is calculated.",
-                        "Inserisci due valori. Il terzo viene calcolato.",
-                    ),
+                if (conflict) t(R.string.ps_total_and_unit_price_differ_check_the)
+                else t(R.string.ps_enter_any_two_values_the_third_is),
                 if (conflict) Coral else Muted,
             )
             if (conflict)
@@ -418,7 +390,7 @@ fun FillEditor(id: String) {
                     autoField = "total"
                     recalc("price")
                 }) {
-                    Text(t("Recalculate total", "Ricalcola totale"))
+                    Text(t(R.string.ps_recalculate_total))
                 }
         }
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -428,7 +400,7 @@ fun FillEditor(id: String) {
                     if (!it.trim().equals(station.trim(), true)) stationId = ""
                     station = it.take(512)
                 },
-                t("Station", "Distributore"),
+                t(R.string.ps_station),
             )
             LinkedStation(stationId) {
                 station = it.name
@@ -440,30 +412,27 @@ fun FillEditor(id: String) {
                     s.fills.any { it.id != old.id && it.stop == old.stop }
             )
                 Hint(
-                    t(
-                        "Changing the station updates both products of this visit.",
-                        "La modifica dell’impianto vale per tutti i prodotti di questa sosta.",
-                    ),
+                    t(R.string.ps_changing_the_station_updates_both_products_of),
                     Blue,
                 )
             if (!u.demo)
                 TextButton({ stationPicker = true }) {
                     Icon(Icons.Rounded.LocationOn, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(t("Match station & fuel · MIMIT", "Cerca impianto e carburante · MIMIT"))
+                    Text(t(R.string.ps_match_station_fuel_mimit))
                 }
         }
         Tile(gap = 4) {
             Setting(
-                t("Full tank", "Pieno completo"),
-                t("Turn off for a partial fill.", "Disattiva per un rabbocco."),
+                t(R.string.ps_full_tank),
+                t(R.string.ps_turn_off_for_a_partial_fill),
                 full,
             ) {
                 full = it
             }
             if (level.visible && earlierL > 0)
                 Hint(
-                    t("Also included from this stop", "Già erogati in questa sosta") +
+                    t(R.string.ps_also_included_from_this_stop) +
                         " · " +
                         t.num(earlierL / factor, 3) +
                         " " +
@@ -473,26 +442,26 @@ fun FillEditor(id: String) {
             TankField(level)
             HorizontalDivider(color = Line)
             Setting(
-                t("Missed a fill-up", "Rifornimento saltato"),
-                t("Reset the consumption calculation.", "Azzera l’intervallo di consumo."),
+                t(R.string.ps_missed_a_fill_up),
+                t(R.string.ps_reset_the_consumption_calculation),
                 missed,
             ) {
                 missed = it
             }
             if (tank > 1 || s.multiTank)
-                Choose((1..max(2, tank)).map { t("Tank", "Serbatoio") + " " + it }, tank - 1) {
+                Choose((1..max(2, tank)).map { t(R.string.ps_tank_1) + " " + it }, tank - 1) {
                     tank = it + 1
                 }
         }
-        Input(note, { note = it.take(4000) }, t("Notes", "Note"), lines = 2)
+        Input(note, { note = it.take(4000) }, t(R.string.ps_notes), lines = 2)
         if (error.isNotBlank()) Hint(error, Danger)
         Primary(
-            t("Save fill-up", "Salva rifornimento"),
+            t(R.string.ps_save_fill_up),
             Icons.Rounded.Check,
             enabled = !u.busy && !level.invalid,
         ) {
             if (verifyFuel || fuel.isBlank()) {
-                error = t("Choose a fuel type first.", "Scegli prima il carburante.")
+                error = t(R.string.ps_choose_a_fuel_type_first)
                 return@Primary
             }
             warn =
@@ -500,29 +469,22 @@ fun FillEditor(id: String) {
                     distance != null &&
                         (prev != null && distance < prev.km ||
                             next != null && distance > next.km) ->
-                        t(
-                            "The odometer is outside the previous or next recorded value.",
-                            "Il chilometraggio non è coerente con le altre registrazioni.",
-                        )
+                        t(R.string.ps_the_odometer_is_outside_the_previous_or)
                     s.fills.any {
                         it.id != id &&
                             it.date == day &&
                             it.km == distance &&
                             it.cents == amount &&
                             it.fuel == fuel
-                    } ->
-                        t(
-                            "This looks like an existing entry.",
-                            "Sembra una registrazione già presente.",
-                        )
-                    conflict -> t("Total and price don’t match.", "Totale e prezzo non coincidono.")
+                    } -> t(R.string.ps_this_looks_like_an_existing_entry)
+                    conflict -> t(R.string.ps_total_and_price_dont_match)
                     else -> ""
                 }
             if (warn.isEmpty()) save()
         }
         if (old != null)
             Secondary(
-                t("Delete fill-up", "Elimina rifornimento"),
+                t(R.string.ps_delete_fill_up),
                 Icons.Rounded.Delete,
                 Modifier.fillMaxWidth(),
                 Danger,
@@ -531,18 +493,18 @@ fun FillEditor(id: String) {
             }
     }
     if (warn.isNotBlank())
-        Confirm(t("Save anyway?", "Salvare comunque?"), warn, t("Save", "Salva"), { warn = "" }) {
+        Confirm(t(R.string.ps_save_anyway), warn, t(R.string.ps_save), { warn = "" }) {
             save()
         }
     if (confirm)
         Confirm(
-            t("Delete fill-up?", "Eliminare il rifornimento?"),
+            t(R.string.ps_delete_fill_up_1),
             t.date(day) + " · " + t.money(amount, car.currency),
-            t("Delete", "Elimina"),
+            t(R.string.ps_delete),
             { confirm = false },
             true,
         ) {
-            u.edit(t("Fill-up deleted", "Rifornimento eliminato")) { b ->
+            u.edit(t(R.string.ps_fill_up_deleted)) { b ->
                 b.copy(fills = b.fills.filterNot { it.id == id })
             }
         }
@@ -553,7 +515,7 @@ fun FillEditor(id: String) {
         }
     }
     if (stationPicker)
-        FullDialog(t("Match fuel", "Identifica carburante"), { stationPicker = false }) {
+        FullDialog(t(R.string.ps_match_fuel), { stationPicker = false }) {
             StationMap(
                 matching = unitPrice?.div(factor)?.takeIf { car.currency == "EUR" },
                 onPick = { st, offer ->

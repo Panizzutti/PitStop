@@ -18,7 +18,7 @@ for arch in amd64 arm64; do
     mkdir -p "$dir/deploy" "$dir/web"
     cp README.md go.mod main.go main_test.go storage.go measurements.go measurements_test.go vision.go Dockerfile .dockerignore compose.yaml "$dir/"
     cp deploy/nginx.conf deploy/pitstop.service "$dir/deploy/"
-    cp web/app.js web/index.html web/style.css web/icon.svg "$dir/web/"
+    cp web/app.js web/messages.js web/index.html web/style.css web/icon.svg "$dir/web/"
     (cd "$dir" && GOOS=linux GOARCH="$arch" go build -buildvcs=false -trimpath -ldflags='-s -w' -o pitstop-server .)
     tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 \
         --mode='u+rwX,go+rX' -czf "$dest/$name.tar.gz" -C "$temp" "$name"

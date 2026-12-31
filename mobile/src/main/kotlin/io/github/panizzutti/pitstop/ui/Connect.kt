@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import androidx.core.content.edit
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
@@ -63,17 +64,13 @@ fun Connect() {
                     found[d.address] = d.name ?: result.scanRecord?.deviceName ?: "BLE"
                 } catch (_: SecurityException) {
                     scanning = false
-                    error = t("Bluetooth permission needed.", "Serve il permesso Bluetooth.")
+                    error = t(R.string.ps_bluetooth_permission_needed)
                 }
             }
 
             override fun onScanFailed(errorCode: Int) {
                 scanning = false
-                error =
-                    t(
-                        "BLE scan failed. Check Bluetooth.",
-                        "Ricerca BLE non riuscita. Controlla il Bluetooth.",
-                    ) + " ($errorCode)"
+                error = t(R.string.ps_ble_scan_failed_check_bluetooth) + " ($errorCode)"
             }
         }
     }
@@ -108,11 +105,7 @@ fun Connect() {
         error = ""
         stopScan()
         if (mode != 2 && bluetooth?.isEnabled != true) {
-            error =
-                t(
-                    "Turn on Bluetooth in Android settings.",
-                    "Attiva il Bluetooth nelle impostazioni di Android.",
-                )
+            error = t(R.string.ps_turn_on_bluetooth_in_android_settings)
             return
         }
         try {
@@ -130,18 +123,12 @@ fun Connect() {
                     }
                 if (mode == 1) {
                     val scanner = bluetooth?.bluetoothLeScanner
-                    if (scanner == null)
-                        error = t("BLE scanner unavailable", "Scanner BLE non disponibile")
+                    if (scanner == null) error = t(R.string.ps_ble_scanner_unavailable)
                     else {
                         scanner.startScan(callback)
                         scanning = true
                     }
-                } else if (found.isEmpty())
-                    error =
-                        t(
-                            "Pair the adapter in Android first.",
-                            "Associa prima l’adattatore nelle impostazioni Android.",
-                        )
+                } else if (found.isEmpty()) error = t(R.string.ps_pair_the_adapter_in_android_first)
             } else {
                 val endpoint =
                     if (mode == 2) {
@@ -164,12 +151,8 @@ fun Connect() {
             }
         } catch (_: Exception) {
             error =
-                if (mode == 2)
-                    t(
-                        "Use the adapter’s private IPv4 address and TCP port.",
-                        "Usa l’indirizzo IPv4 privato e la porta TCP dell’adattatore.",
-                    )
-                else t("Check device address and permissions.", "Controlla indirizzo e permessi.")
+                if (mode == 2) t(R.string.ps_use_the_adapters_private_ipv4_address_and)
+                else t(R.string.ps_check_device_address_and_permissions)
         }
     }
     val grant =
@@ -180,12 +163,7 @@ fun Connect() {
                 }
             )
                 perform(connectAfter)
-            else
-                error =
-                    t(
-                        "Grant nearby device and notification access to continue.",
-                        "Consenti i permessi richiesti per dispositivi e notifiche.",
-                    )
+            else error = t(R.string.ps_grant_nearby_device_and_notification_access_to)
         }
     fun request(connect: Boolean) {
         val missing =
@@ -209,33 +187,19 @@ fun Connect() {
             error = ""
         }
         if (mode == 2) {
-            Hint(
-                t(
-                    "Join the adapter’s Wi-Fi in Android, then use its local address.",
-                    "Collegati al Wi-Fi dell’adattatore in Android e inserisci il suo indirizzo locale.",
-                )
-            )
+            Hint(t(R.string.ps_join_the_adapters_wi_fi_in_android))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Input(host, { host = it }, t("Address", "Indirizzo"), Modifier.weight(1.7f))
-                Input(port, { port = it }, t("Port", "Porta"), Modifier.weight(.85f), true)
+                Input(host, { host = it }, t(R.string.ps_address), Modifier.weight(1.7f))
+                Input(port, { port = it }, t(R.string.ps_port), Modifier.weight(.85f), true)
             }
         } else {
             Hint(
-                if (mode == 0)
-                    t(
-                        "Pair a classic ELM327 in Android’s Bluetooth settings first. Choose it from paired devices.",
-                        "Associa prima l’ELM327 classico nelle impostazioni Bluetooth di Android, poi selezionalo.",
-                    )
-                else
-                    t(
-                        "Scan for BLE adapters with a serial GATT service. Older versions of Android require location for discovery.",
-                        "Cerca adattatori BLE con servizio seriale GATT. Su Android meno recente la ricerca richiede la posizione.",
-                    )
+                if (mode == 0) t(R.string.ps_pair_a_classic_elm327_in_androids_bluetooth)
+                else t(R.string.ps_scan_for_ble_adapters_with_a_serial)
             )
             Secondary(
-                if (scanning) t("Stop scan", "Ferma ricerca")
-                else if (mode == 0) t("Paired devices", "Dispositivi associati")
-                else t("Scan nearby", "Cerca nelle vicinanze"),
+                if (scanning) t(R.string.ps_stop_scan)
+                else if (mode == 0) t(R.string.ps_paired_devices) else t(R.string.ps_scan_nearby),
                 Icons.AutoMirrored.Rounded.BluetoothSearching,
                 Modifier.fillMaxWidth(),
                 Mint,
@@ -261,7 +225,7 @@ fun Connect() {
             Input(
                 address,
                 { address = it.uppercase().take(17) },
-                t("Adapter address", "Indirizzo adattatore"),
+                t(R.string.ps_adapter_address),
                 hint = "AA:BB:CC:DD:EE:FF",
             )
         }
@@ -271,10 +235,10 @@ fun Connect() {
             try {
                 app.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } catch (_: Exception) {
-                error = t("Couldn’t open settings.", "Impossibile aprire le impostazioni.")
+                error = t(R.string.ps_couldnt_open_settings)
             }
         }) {
-            Text(t("Open Android settings", "Apri impostazioni Android"))
+            Text(t(R.string.ps_open_android_settings))
         }
         Tile(gap = 4) {
             AutoGpsSetting()
@@ -282,11 +246,8 @@ fun Connect() {
             val rpmKey = "rpmHistory." + car.id
             var saveRpm by remember(rpmKey) { mutableStateOf(prefs.getBoolean(rpmKey, false)) }
             Setting(
-                t("Save RPM to history", "Salva i giri nello storico"),
-                t(
-                    "RPM always updates live. Enable to keep a sample every 15 seconds too.",
-                    "I giri si aggiornano sempre in diretta. Attiva per salvarli anche ogni 15 secondi.",
-                ),
+                t(R.string.ps_save_rpm_to_history),
+                t(R.string.ps_rpm_always_updates_live_enable_to_keep),
                 saveRpm,
             ) {
                 saveRpm = it
@@ -297,21 +258,16 @@ fun Connect() {
         Tile {
             Disc(Icons.Rounded.Visibility, Blue)
             Txt(
-                t("Read-only connection", "Connessione in sola lettura"),
+                t(R.string.ps_read_only_connection),
                 17,
                 White,
                 FontWeight.Bold,
             )
-            Hint(
-                t(
-                    "Park the vehicle and switch the ignition on. PitStop refreshes speed and RPM as the adapter responds. History is saved every 15 seconds, even with the screen off. Stop from the notification or OBD tab.",
-                    "A veicolo fermo accendi il quadro. Velocità e giri si aggiornano alla risposta dell’adattatore. Lo storico si salva ogni 15 secondi anche a schermo spento. Per terminare usa la notifica o la scheda OBD.",
-                )
-            )
+            Hint(t(R.string.ps_park_the_vehicle_and_switch_the_ignition))
         }
         if (error.isNotBlank()) Hint(error, Coral)
         Primary(
-            t("Connect and record", "Collega e registra"),
+            t(R.string.ps_connect_and_record),
             Icons.Rounded.Sensors,
             enabled = !u.link.active,
         ) {

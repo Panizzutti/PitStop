@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.*
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
@@ -71,52 +72,29 @@ fun WatchSettings() {
         }
     Screen {
         Tile {
-            Setting(t("Detect fuel stops", "Rileva le soste"), car.name, running) {
+            Setting(t(R.string.ps_detect_fuel_stops), car.name, running) {
                 if (it) confirm = true else StopService.action(u.app, "STOP")
             }
             Hint(
                 when (status) {
-                    "location" ->
-                        t(
-                            "Waiting for a precise location. Check that GPS is on.",
-                            "In attesa di una posizione precisa. Controlla il GPS.",
-                        )
-                    "loading" -> t("Updating the station list…", "Aggiornamento impianti…")
-                    "offline" ->
-                        t(
-                            "MIMIT unavailable. Saved places and manual stops still work.",
-                            "MIMIT non disponibile. Puoi usare gli impianti salvati e le soste manuali.",
-                        )
-                    "local" ->
-                        t(
-                            "Outside Italy · saved stations only",
-                            "Fuori Italia · solo impianti salvati",
-                        )
-                    "error" ->
-                        t(
-                            "Monitoring stopped. Check permissions and storage.",
-                            "Rilevamento interrotto. Verifica permessi e memoria.",
-                        )
-                    "window" -> t("Checking new camera photos", "Lettura delle nuove foto")
-                    "ready" -> t("Active · waiting for a stop", "Attivo · in attesa di una sosta")
-                    else ->
-                        t(
-                            "Off · no location or gallery monitoring",
-                            "Disattivato · nessun controllo di posizione o foto",
-                        )
+                    "location" -> t(R.string.ps_waiting_for_a_precise_location_check_that)
+                    "loading" -> t(R.string.ps_updating_the_station_list)
+                    "offline" -> t(R.string.ps_mimit_unavailable_saved_places_and_manual_stops)
+                    "local" -> t(R.string.ps_outside_italy_saved_stations_only)
+                    "error" -> t(R.string.ps_monitoring_stopped_check_permissions_and_storage)
+                    "window" -> t(R.string.ps_checking_new_camera_photos)
+                    "ready" -> t(R.string.ps_active_waiting_for_a_stop)
+                    else -> t(R.string.ps_off_no_location_or_gallery_monitoring)
                 },
                 if (running) Mint else Muted,
             )
             if (denied) {
                 Hint(
-                    t(
-                        "Grant precise location, notifications and full photo access. Selected photos won’t include new shots.",
-                        "Servono posizione precisa, notifiche e accesso a tutte le foto. La selezione limitata esclude gli scatti futuri.",
-                    ),
+                    t(R.string.ps_grant_precise_location_notifications_and_full_photo),
                     Coral,
                 )
                 Secondary(
-                    t("Open Android settings", "Apri impostazioni Android"),
+                    t(R.string.ps_open_android_settings),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     u.app.startActivity(
@@ -133,24 +111,24 @@ fun WatchSettings() {
             Tile {
                 WindowStatus(active, now)
                 Txt(
-                    active.stations.firstOrNull()?.name ?: t("Manual stop", "Sosta manuale"),
+                    active.stations.firstOrNull()?.name ?: t(R.string.ps_manual_stop),
                     16,
                     White,
                     FontWeight.Bold,
                 )
                 Hint(
-                    t("Photos checked", "Foto controllate") +
+                    t(R.string.ps_photos_checked) +
                         " " +
                         active.seen.size +
                         "/" +
                         active.limit +
                         "  ·  " +
-                        t("Relevant", "Utili") +
+                        t(R.string.ps_relevant) +
                         " " +
                         active.hits.size
                 )
                 if (running) {
-                    Primary(t("Finish now", "Concludi adesso"), Icons.Rounded.DoneAll) {
+                    Primary(t(R.string.ps_finish_now), Icons.Rounded.DoneAll) {
                         StopService.action(u.app, "FINISH")
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -164,7 +142,7 @@ fun WatchSettings() {
                                 StopService.action(u.app, "EXTEND")
                             }
                         Secondary(
-                            t("Skip stop", "Salta sosta"),
+                            t(R.string.ps_skip_stop),
                             modifier = Modifier.weight(1f),
                             tint = Muted,
                         ) {
@@ -173,7 +151,7 @@ fun WatchSettings() {
                     }
                 } else
                     Secondary(
-                        t("Move to review", "Sposta in verifica"),
+                        t(R.string.ps_move_to_review),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         u.task { watch.finish(true) }
@@ -181,7 +159,7 @@ fun WatchSettings() {
             }
         } else if (running)
             Secondary(
-                t("Manual stop · 20 minutes", "Sosta manuale · 20 minuti"),
+                t(R.string.ps_manual_stop_20_minutes),
                 Icons.Rounded.Timer,
                 Modifier.fillMaxWidth(),
             ) {
@@ -192,14 +170,14 @@ fun WatchSettings() {
             prefs.edit { putBoolean("adaptiveStops", it) }
         }
         if (u.inbox.pending.isNotEmpty()) {
-            Caption(t("To review", "Da verificare"), Coral)
+            Caption(t(R.string.ps_to_review), Coral)
             u.inbox.pending.forEach { batch ->
                 Tile(padding = 12) {
                     ActionRow(
                         batch.matchingStation()?.name
-                            ?: if (batch.stations.size > 1) t("Check station", "Verifica impianto")
-                            else t("Fuel stop", "Sosta"),
-                        t.time(batch.started) + " · " + batch.hits.size + " " + t("photos", "foto"),
+                            ?: if (batch.stations.size > 1) t(R.string.ps_check_station)
+                            else t(R.string.ps_fuel_stop),
+                        t.time(batch.started) + " · " + t.count(R.plurals.photos, batch.hits.size),
                         Icons.Rounded.PhotoLibrary,
                         Coral,
                     ) {
@@ -211,7 +189,7 @@ fun WatchSettings() {
         Tile {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Txt(
-                    t("Latest camera photos", "Ultime foto"),
+                    t(R.string.ps_latest_camera_photos),
                     16,
                     White,
                     FontWeight.Bold,
@@ -226,52 +204,35 @@ fun WatchSettings() {
                     prefs.edit { putInt("limit", photoLimit.value.roundToInt()) }
                 },
             )
-            Hint(
-                t(
-                    "Only new camera shots from the stop. Changes apply to the next stop.",
-                    "Solo i nuovi scatti della fotocamera durante la sosta. Le modifiche valgono dalla prossima sosta.",
-                )
-            )
+            Hint(t(R.string.ps_only_new_camera_shots_from_the_stop))
             HorizontalDivider(color = Line)
             Setting(
-                t("Save verified stops", "Salva soste verificate"),
-                t(
-                    "A single odometer, matching amounts and a unique fuel match are required.",
-                    "Servono un chilometraggio, importi coerenti e una corrispondenza univoca per ogni carburante.",
-                ),
+                t(R.string.ps_save_verified_stops),
+                t(R.string.ps_a_single_odometer_matching_amounts_and_a),
                 auto,
             ) {
                 auto = it
                 prefs.edit { putBoolean("autoSave", it) }
             }
             Setting(
-                t("Review when opening", "Conferma all’apertura"),
-                t(
-                    "See proposals with the station, products and reason for review.",
-                    "Vedi le proposte con distributore, prodotti e motivo del dubbio.",
-                ),
+                t(R.string.ps_review_when_opening),
+                t(R.string.ps_see_proposals_with_the_station_products_and),
                 onOpen,
             ) {
                 onOpen = it
                 prefs.edit { putBoolean("reviewOnOpen", it) }
             }
             Setting(
-                t("Assume full tank", "Considera pieno completo"),
-                t(
-                    "Mark only the last photo as full when mixing diesel and HVO.",
-                    "Con diesel e HVO nello stesso serbatoio solo l’ultima voce chiude il pieno.",
-                ),
+                t(R.string.ps_assume_full_tank),
+                t(R.string.ps_mark_only_the_last_photo_as_full),
                 full,
             ) {
                 full = it
                 prefs.edit { putBoolean("autoFull", it) }
             }
             Setting(
-                t("Check live prices", "Verifica prezzi in tempo reale"),
-                t(
-                    "Send nearby station IDs to Osservaprezzi when stopped. This may reveal the area. No photos are sent.",
-                    "Invia gli ID degli impianti vicini a Osservaprezzi durante la sosta. Può rivelare la zona. Nessuna foto viene inviata.",
-                ),
+                t(R.string.ps_check_live_prices),
+                t(R.string.ps_send_nearby_station_ids_to_osservaprezzi_when),
                 live,
             ) {
                 live = it
@@ -280,21 +241,11 @@ fun WatchSettings() {
         }
         SavedStations()
         Tile {
-            Caption("MIMIT · Italia", Mint)
-            Hint(
-                t(
-                    "At the pump, take one photo per fuel and one of the total odometer. PitStop checks the photos on this device and groups them when the stop ends.",
-                    "Alla pompa scatta una foto per carburante e una del contachilometri totale. PitStop le legge sul telefono e le raggruppa alla chiusura della sosta.",
-                )
-            )
-            Hint(
-                t(
-                    "Location monitoring uses battery. Keep the notification active. Restart detection after a reboot or if Android stops the service.",
-                    "Il rilevamento consuma batteria. Lascia attiva la notifica. Riattiva il servizio dopo un riavvio o se Android lo interrompe.",
-                )
-            )
+            Caption(t(R.string.station_it), Mint)
+            Hint(t(R.string.ps_at_the_pump_take_one_photo_per))
+            Hint(t(R.string.ps_location_monitoring_uses_battery_keep_the_notification))
             ActionRow(
-                t("Explore station prices", "Consulta i prezzi"),
+                t(R.string.ps_explore_station_prices),
                 "Osservaprezzi · MIMIT",
                 Icons.Rounded.LocalGasStation,
             ) {
@@ -304,12 +255,9 @@ fun WatchSettings() {
     }
     if (skip && active != null)
         Confirm(
-            t("Skip this stop?", "Saltare questa sosta?"),
-            t(
-                "PitStop discards this draft and keeps monitoring. Original photos stay in your gallery.",
-                "PitStop scarterà questa bozza e continuerà il rilevamento. Le foto restano in galleria.",
-            ),
-            t("Skip stop", "Salta sosta"),
+            t(R.string.ps_skip_this_stop),
+            t(R.string.ps_pitstop_discards_this_draft_and_keeps_monitoring),
+            t(R.string.ps_skip_stop),
             { skip = false },
             true,
         ) {
@@ -317,18 +265,10 @@ fun WatchSettings() {
         }
     if (confirm)
         Confirm(
-            t("Enable detection?", "Attivare il rilevamento?"),
-            t(
-                "PitStop uses precise background location with a notification and reads new camera photos only during stops. It stores no route or photo copies. You can stop at any time." +
-                    if (adaptive)
-                        " Adaptive mode remembers up to 48 station visits per vehicle for 90 days on this phone."
-                    else "",
-                "PitStop usa la posizione precisa in background con una notifica e legge i nuovi scatti solo durante la sosta. Non archivia percorsi né copie delle foto. Puoi interrompere quando vuoi." +
-                    if (adaptive)
-                        " La modalità intelligente conserva su questo telefono fino a 48 soste per veicolo per 90 giorni."
-                    else "",
-            ),
-            t("Continue", "Continua"),
+            t(R.string.ps_enable_detection),
+            t(R.string.ps_pitstop_uses_precise_background_location_with_a) +
+                if (adaptive) " " + t(R.string.ps_adaptive_mode_remembers_up_to_48_station) else "",
+            t(R.string.ps_continue),
             { confirm = false },
         ) {
             if (watch.allowed()) start() else grant.launch(watch.permissions().toTypedArray())
@@ -353,13 +293,9 @@ private fun SavedStations() {
             if (
                 here == null || here.accuracy !in 0.1f..65f || here.phoneTimeIfFresh(20_000) == null
             )
-                problem =
-                    t(
-                        "Couldn’t get a precise fix. Check GPS and try again.",
-                        "Posizione non precisa. Verifica il GPS e riprova.",
-                    )
+                problem = t(R.string.ps_couldnt_get_a_precise_fix_check_gps)
             else if (u.inbox.places.any { it.distance(here.latitude, here.longitude) < 35 })
-                problem = t("You already saved a station here.", "Hai già salvato un impianto qui.")
+                problem = t(R.string.ps_you_already_saved_a_station_here)
             else found = here
             locating = false
         }
@@ -367,29 +303,19 @@ private fun SavedStations() {
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             if (it[Manifest.permission.ACCESS_FINE_LOCATION] == true) locate()
-            else
-                problem =
-                    t(
-                        "Allow precise location for this action.",
-                        "Per salvare l’impianto consenti la posizione precisa.",
-                    )
+            else problem = t(R.string.ps_allow_precise_location_for_this_action)
         }
 
     Tile {
-        Caption(t("My stations", "I miei impianti"), Mint)
-        Hint(
-            t(
-                "Missing a station or travelling abroad? Save it while parked there. Coordinates stay on your phone. You’ll confirm fuel types after each stop.",
-                "Se manca un impianto o sei all’estero, salvalo mentre sei lì. Le coordinate restano nel telefono. Confermerai i carburanti a ogni sosta.",
-            )
-        )
+        Caption(t(R.string.ps_my_stations), Mint)
+        Hint(t(R.string.ps_missing_a_station_or_travelling_abroad_save))
         u.inbox.places.forEach { station ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Txt(station.name, 15, White, FontWeight.Bold, Modifier.weight(1f))
                 IconButton({ remove = station }) {
                     Icon(
                         Icons.Rounded.Delete,
-                        t("Remove", "Rimuovi") + " " + station.name,
+                        t(R.string.ps_remove) + " " + station.name,
                         tint = Coral,
                     )
                 }
@@ -397,8 +323,7 @@ private fun SavedStations() {
         }
         if (problem.isNotEmpty()) Hint(problem, Coral)
         Secondary(
-            if (locating) t("Locating…", "Ricerca posizione…")
-            else t("Add at my location", "Aggiungi qui"),
+            if (locating) t(R.string.ps_locating) else t(R.string.ps_add_at_my_location),
             Icons.Rounded.AddLocationAlt,
             Modifier.fillMaxWidth(),
             enabled = !locating && !u.busy,
@@ -415,19 +340,14 @@ private fun SavedStations() {
         AlertDialog(
             onDismissRequest = { found = null },
             containerColor = Panel,
-            title = { Txt(t("Save this station", "Salva impianto"), 21, White, FontWeight.Bold) },
+            title = { Txt(t(R.string.ps_save_this_station), 21, White, FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Input(name, { name = it.take(80) }, t("Station name", "Nome impianto"))
-                    Hint(
-                        t("GPS accuracy", "Precisione GPS") +
-                            " ± " +
-                            here.accuracy.roundToInt() +
-                            " m"
-                    )
+                    Input(name, { name = it.take(80) }, t(R.string.ps_station_name_1))
+                    Hint(t(R.string.ps_gps_accuracy) + " ± " + here.accuracy.roundToInt() + " m")
                 }
             },
-            dismissButton = { TextButton({ found = null }) { Text(t("Cancel", "Annulla")) } },
+            dismissButton = { TextButton({ found = null }) { Text(t(R.string.ps_cancel)) } },
             confirmButton = {
                 TextButton(
                     {
@@ -436,21 +356,21 @@ private fun SavedStations() {
                         u.task {
                             u.app.watch.addPlace(label, here.latitude, here.longitude)
                             name = ""
-                            u.message(t("Station saved", "Impianto salvato"))
+                            u.message(t(R.string.ps_station_saved))
                         }
                     },
                     enabled = name.isNotBlank() && !u.busy,
                 ) {
-                    Text(t("Save", "Salva"))
+                    Text(t(R.string.ps_save))
                 }
             },
         )
     }
     remove?.let { place ->
         Confirm(
-            t("Remove saved station?", "Rimuovere l’impianto?"),
+            t(R.string.ps_remove_saved_station),
             place.name,
-            t("Remove", "Rimuovi"),
+            t(R.string.ps_remove),
             { remove = null },
             true,
         ) {

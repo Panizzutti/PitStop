@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.GpsStatus
@@ -23,10 +24,14 @@ import io.github.panizzutti.pitstop.stops.TripService
 @Composable
 fun DrivingScreen() {
     val progress = rememberProgress(LocalSummary.current.preferredTank())
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp)
-    ) {
-        Dashboard(progress, expanded = true)
+    val spotter = LocalUi.current.spotter
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 10.dp)
+        ) {
+            Dashboard(progress, expanded = true)
+        }
+        if (spotter.quick) PlateQuick(spotter, Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -69,21 +74,21 @@ private fun Indicators(
     val obd =
         when {
             u.demo -> "OBD · DEMO"
-            active && link.phase == LinkPhase.CONNECTING -> "OBD · " + t("Starting", "Avvio")
-            active && link.phase == LinkPhase.STOPPING -> "OBD · " + t("Stopping", "Arresto")
+            active && link.phase == LinkPhase.CONNECTING -> "OBD · " + t(R.string.ps_starting)
+            active && link.phase == LinkPhase.STOPPING -> "OBD · " + t(R.string.ps_stopping)
             live -> "OBD · LIVE"
-            active -> "OBD · " + t("Waiting", "In attesa")
-            link.active -> "OBD · " + t("Other car", "Altra auto")
+            active -> "OBD · " + t(R.string.ps_waiting)
+            link.active -> "OBD · " + t(R.string.ps_other_car)
             else -> "OBD · OFF"
         }
     val gpsName =
         when {
             u.demo -> "GPS · DEMO"
-            gps.error -> "GPS · " + t("Error", "Errore")
-            tracking && !fix -> "GPS · " + t("Waiting", "In attesa")
+            gps.error -> "GPS · " + t(R.string.ps_error)
+            tracking && !fix -> "GPS · " + t(R.string.ps_waiting)
             fix && gps.linked -> "GPS · REC auto"
             fix -> "GPS · REC"
-            gps.car.isNotEmpty() -> "GPS · " + t("Other car", "Altra auto")
+            gps.car.isNotEmpty() -> "GPS · " + t(R.string.ps_other_car)
             else -> "GPS · OFF"
         }
     Row(
@@ -115,8 +120,14 @@ private fun Indicators(
         ) {
             u.go(Page.TRIP)
         }
+        if (expanded) {
+            Disc(Icons.Rounded.Mic, Mint, 42, t(R.string.ps_dictate_un_number)) {
+                if (!u.spotter.quick) u.spotter.enter(quickVoice = true)
+                else u.spotter.listen = true
+            }
+        }
         if (active) {
-            Disc(Icons.Rounded.StopCircle, Coral, 40, t("End recording", "Termina registrazione")) {
+            Disc(Icons.Rounded.StopCircle, Coral, 40, t(R.string.ps_end_recording)) {
                 if (link.phase != LinkPhase.STOPPING) ObdService.stop(u.app)
             }
         }
@@ -125,8 +136,7 @@ private fun Indicators(
                 if (expanded) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
                 White,
                 40,
-                if (expanded) t("Exit driving view", "Esci dalla modalità guida")
-                else t("Driving view", "Modalità guida"),
+                if (expanded) t(R.string.ps_exit_driving_view) else t(R.string.ps_driving_view),
             ) {
                 if (expanded) u.back() else u.go(Page.COCKPIT)
             }
@@ -152,7 +162,7 @@ private fun Instruments(speed: Double?, fromGps: Boolean, rpm: Double?, compact:
         )
         Dial(
             t.plain(rpm, 0).ifBlank { "—" },
-            t("rpm", "giri/min"),
+            t(R.string.ps_rpm),
             rpm?.div(6000)?.toFloat(),
             Blue,
             true,
@@ -167,9 +177,9 @@ private fun FlowCard(fuel: LiveFuel?, trip: TripFuel?, compact: Boolean) {
     val units = LocalCar.current.units
     val source =
         when {
-            fuel == null -> t("Fuel flow", "Portata")
-            fuel.estimated -> t("Estimate", "Stima")
-            else -> t("ECU flow", "Portata OBD")
+            fuel == null -> t(R.string.ps_fuel_flow)
+            fuel.estimated -> t(R.string.ps_estimate)
+            else -> t(R.string.ps_ecu_flow)
         }
     Column(
         Modifier.fillMaxWidth()
@@ -193,7 +203,7 @@ private fun FlowCard(fuel: LiveFuel?, trip: TripFuel?, compact: Boolean) {
             )
             Readout(units.efficiency, t.num(fuel?.efficiency(units), 1, true), size = size)
             Readout(
-                if (trip?.estimated == true) t("Trip est.", "Viaggio ≈") else t("Trip", "Viaggio"),
+                if (trip?.estimated == true) t(R.string.ps_trip_est) else t(R.string.ps_trip),
                 t.num(trip?.liters?.div(units.liters), 2, true),
                 units.volume,
                 White,
@@ -237,21 +247,21 @@ private fun TankReadings(
     ) {
         Row(Modifier.fillMaxWidth()) {
             Readout(
-                t("Since full", "Dal pieno"),
+                t(R.string.ps_since_full),
                 t.num(p.distance?.div(units.km), 1),
                 units.distance,
             )
             Readout(
-                if (p.estimated()) t("Used ≈", "Usati ≈") else t("Used", "Usati"),
+                if (p.estimated()) t(R.string.ps_used_1) else t(R.string.ps_used_2),
                 t.num(p.usedL?.div(units.liters), 2),
                 units.volume,
             )
             val label =
                 when {
                     measured != null && left != null ->
-                        t("Tank", "Livello") + " " + t.num(measured, 0) + "%"
-                    measured != null -> t("Level", "Livello")
-                    else -> t("Left ≈", "Residui ≈")
+                        t(R.string.ps_tank) + " " + t.num(measured, 0) + "%"
+                    measured != null -> t(R.string.ps_level)
+                    else -> t(R.string.ps_left)
                 }
             Readout(label, value, suffix, Mint)
         }
@@ -265,10 +275,10 @@ private fun TankReadings(
 internal fun EngineReadings(r: Reading?, compact: Boolean) {
     val t = LocalLang.current
     Row(Modifier.fillMaxWidth().padding(vertical = if (compact) 3.dp else 5.dp)) {
-        Readout(t("Coolant", "Acqua"), t.num(r?.coolant, 0), "°C", Blue)
-        Readout(t("Oil", "Olio"), t.num(r?.oil, 0), "°C")
-        Readout(t("Battery", "Batteria"), t.num(r?.volts, 1, true), "V")
-        Readout(t("Load", "Carico"), t.num(r?.load, 0), "%")
+        Readout(t(R.string.ps_coolant), t.num(r?.coolant, 0), "°C", Blue)
+        Readout(t(R.string.ps_oil), t.num(r?.oil, 0), "°C")
+        Readout(t(R.string.ps_battery), t.num(r?.volts, 1, true), "V")
+        Readout(t(R.string.ps_load), t.num(r?.load, 0), "%")
     }
 }
 
@@ -280,11 +290,11 @@ private fun FilterReadings(point: Reading?, compact: Boolean) {
     val f = point?.filter
     val state =
         when {
-            f?.running == true -> t("Regenerating", "Rigenerazione")
-            f?.requested == true -> t("Requested", "Richiesta")
-            f?.running == false -> t("Regen off", "Rigenerazione off")
-            f == null -> t("No data", "Nessun dato")
-            else -> t("Details", "Dettagli")
+            f?.running == true -> t(R.string.ps_regenerating)
+            f?.requested == true -> t(R.string.ps_requested)
+            f?.running == false -> t(R.string.ps_regen_off)
+            f == null -> t(R.string.ps_no_data)
+            else -> t(R.string.ps_details)
         }
     Column(
         Modifier.fillMaxWidth()
@@ -301,7 +311,7 @@ private fun FilterReadings(point: Reading?, compact: Boolean) {
         ) {
             Icon(Icons.Rounded.Grain, null, Modifier.size(18.dp), tint = Coral)
             InstrumentText(
-                t("DPF & soot", "DPF e fuliggine"),
+                t(R.string.ps_dpf_soot),
                 14,
                 White,
                 Modifier.weight(1f),
@@ -320,15 +330,15 @@ private fun FilterReadings(point: Reading?, compact: Boolean) {
         Row(Modifier.fillMaxWidth()) {
             val density = f?.closedGL ?: f?.openGL
             Readout(
-                t("Soot", "Fuliggine"),
+                t(R.string.ps_soot),
                 t.num(f?.sootG ?: density, 1),
                 if (f?.sootG == null && density != null) "g/L" else "g",
                 Coral,
                 20,
             )
-            Readout(t("Pressure", "Pressione Δ"), t.num(f?.pressureMbar, 1), "mbar", size = 20)
+            Readout(t(R.string.ps_pressure), t.num(f?.pressureMbar, 1), "mbar", size = 20)
             Readout(
-                t("Last regen", "Ultima rig."),
+                t(R.string.ps_last_regen),
                 t.num(f?.sinceKm?.div(units.km), 0),
                 units.distance,
                 size = 20,
@@ -397,21 +407,21 @@ private fun TripStats(
             .background(Panel)
             .padding(vertical = if (compact) 5.dp else 9.dp, horizontal = 4.dp)
     ) {
-        Readout(t("Trip", "Percorsi"), t.num(km?.div(u.km), 1), u.distance)
-        Readout(t("Trip avg.", "Media viaggio"), t.num(mean, 1), u.efficiency, weight = 1.3f)
-        Readout(t("Range ≈", "Autonomia ≈"), t.num(range?.div(u.km), 0), u.distance)
+        Readout(t(R.string.ps_trip_1), t.num(km?.div(u.km), 1), u.distance)
+        Readout(t(R.string.ps_trip_avg), t.num(mean, 1), u.efficiency, weight = 1.3f)
+        Readout(t(R.string.ps_range), t.num(range?.div(u.km), 0), u.distance)
         if (compact) {
-            Readout(t("Intake", "Aria"), t.num(point?.intake, 0), "°C")
-            Readout("DPF in", t.num(point?.filter?.inletC, 0), "°C")
-            Readout("DPF out", t.num(point?.filter?.outletC, 0), "°C")
+            Readout(t(R.string.ps_intake), t.num(point?.intake, 0), "°C")
+            Readout(t(R.string.filter_in), t.num(point?.filter?.inletC, 0), "°C")
+            Readout(t(R.string.filter_out), t.num(point?.filter?.outletC, 0), "°C")
         }
     }
     if (!compact) {
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-            Readout(t("Intake", "Aria"), t.num(point?.intake, 0), "°C")
-            Readout(t("Throttle", "Farfalla"), t.num(point?.throttle, 0), "%")
-            Readout("DPF in", t.num(point?.filter?.inletC, 0), "°C")
-            Readout("DPF out", t.num(point?.filter?.outletC, 0), "°C")
+            Readout(t(R.string.ps_intake), t.num(point?.intake, 0), "°C")
+            Readout(t(R.string.ps_throttle), t.num(point?.throttle, 0), "%")
+            Readout(t(R.string.filter_in), t.num(point?.filter?.inletC, 0), "°C")
+            Readout(t(R.string.filter_out), t.num(point?.filter?.outletC, 0), "°C")
         }
     }
 }
@@ -437,7 +447,7 @@ private fun Parked(p: FuelProgress) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1.35f)) {
                 InstrumentText(
-                    t("Odometer", "Contachilometri"),
+                    t(R.string.ps_odometer),
                     13,
                     Muted,
                     weight = FontWeight.Bold,
@@ -454,7 +464,7 @@ private fun Parked(p: FuelProgress) {
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 if (range != null) {
                     InstrumentText(
-                        t("Est. range", "Autonomia stimata"),
+                        t(R.string.ps_est_range),
                         13,
                         Muted,
                         weight = FontWeight.Bold,
@@ -462,7 +472,7 @@ private fun Parked(p: FuelProgress) {
                     InstrumentText(t.num(range / v.km, 0) + " " + v.distance, 27, Mint)
                 } else {
                     InstrumentText(
-                        t("Average", "Consumo medio"),
+                        t(R.string.ps_average),
                         13,
                         Muted,
                         weight = FontWeight.Bold,
@@ -476,12 +486,7 @@ private fun Parked(p: FuelProgress) {
             }
         }
         if (p.full == null && p.lastLevel == null)
-            Hint(
-                t(
-                    "Record a full tank or the level after a top-up to track your fuel.",
-                    "Registra un pieno o il livello dopo un rabbocco per seguire i consumi.",
-                )
-            )
+            Hint(t(R.string.ps_record_a_full_tank_or_the_level))
         else if (p.gap || p.usedL == null) Hint(p.explain(t))
     }
     if (p.full != null || p.lastLevel != null) TankReadings(p, null, false, parked = true)
@@ -543,15 +548,12 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
                 Hint(phaseText(link.phase, t), if (link.active) Muted else Coral)
             if (link.active && !ours)
                 Hint(
-                    t("Recording another vehicle.", "Registrazione attiva su un’altra auto."),
+                    t(R.string.ps_recording_another_vehicle),
                     Coral,
                 )
             if (gps.error)
                 Hint(
-                    t(
-                        "GPS did not start or lost access. Check location and permissions.",
-                        "GPS non disponibile. Controlla posizione e permessi.",
-                    ),
+                    t(R.string.ps_gps_did_not_start_or_lost_access),
                     Coral,
                     Modifier.clickable { u.go(Page.TRIP) },
                 )
@@ -570,15 +572,15 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
                         Modifier.weight(1f),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        InstrumentText(t("GPS trip", "Viaggio GPS"), 14, Blue)
+                        InstrumentText(t(R.string.ps_gps_trip), 14, Blue)
                         InstrumentText(
                             t.num(gps.km / units.km, 2, true) + " " + units.distance,
                             29,
                             White,
                         )
                         InstrumentText(
-                            if (gps.fresh(now)) t("Recording", "In registrazione")
-                            else t("Waiting for GPS", "In attesa del segnale"),
+                            if (gps.fresh(now)) t(R.string.ps_recording)
+                            else t(R.string.ps_waiting_for_gps_1),
                             13,
                             Muted,
                         )
@@ -589,7 +591,7 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
                     TankReadings(progress, null, compact)
                 Mileage(progress, null, null)
                 Secondary(
-                    t("Stop GPS", "Interrompi GPS"),
+                    t(R.string.ps_stop_gps),
                     Icons.Rounded.StopCircle,
                     Modifier.fillMaxWidth(),
                     Coral,
@@ -643,16 +645,13 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
             } else Parked(progress)
             if (driving && speed != null && speed >= 5 && fuel == null)
                 Hint(
-                    t(
-                        "Set your average consumption in the garage to enable the estimate.",
-                        "Imposta il consumo medio nel garage per attivare la stima.",
-                    ),
+                    t(R.string.ps_set_your_average_consumption_in_the_garage),
                     Muted,
                     Modifier.clickable { u.go(Page.GARAGE) },
                 )
             if (!link.active && !u.demo)
                 Primary(
-                    t("Connect adapter", "Collega adattatore"),
+                    t(R.string.ps_connect_adapter),
                     Icons.Rounded.BluetoothConnected,
                 ) {
                     u.go(Page.CONNECT)

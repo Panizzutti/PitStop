@@ -82,10 +82,7 @@ fun GarageRoot(u: GarageUi) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 if (u.local.failed)
                                     Txt(
-                                        t(
-                                            "Could not read the database. Your files have been kept.",
-                                            "Impossibile leggere il database. I file sono stati conservati.",
-                                        ),
+                                        t(R.string.ps_could_not_read_the_database_your_files),
                                         modifier = Modifier.padding(28.dp),
                                     )
                                 else CircularProgressIndicator(color = Mint)
@@ -103,6 +100,7 @@ fun GarageRoot(u: GarageUi) {
                                         current.page == Page.UPDATES -> UpdateScreen()
                                         current.page == Page.SYNC -> Synchronization()
                                         current.page == Page.MORE -> More()
+                                        current.page == Page.PLATES -> PlateScreen()
                                         car == null -> Welcome { loadFile("csv") }
                                         current.page == Page.HOME -> Home()
                                         current.page == Page.LOG -> Logbook()
@@ -158,14 +156,14 @@ fun DemoBar() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Txt(
-            t("Demo · sample data", "Demo · dati di esempio"),
+            t(R.string.ps_demo_sample_data),
             12,
             Mint,
             FontWeight.Bold,
             Modifier.weight(1f),
         )
         Txt(
-            t("Exit", "Esci") + "  ×",
+            t(R.string.ps_exit) + "  ×",
             13,
             Mint,
             FontWeight.ExtraBold,
@@ -191,6 +189,30 @@ fun Welcome(onImport: () -> Unit) {
     val t = LocalLang.current
     val u = LocalUi.current
     var xray by rememberSaveable { mutableStateOf(true) }
+    var preferences by rememberSaveable { mutableStateOf(false) }
+    if (preferences) {
+        AlertDialog(
+            onDismissRequest = { preferences = false },
+            containerColor = Panel,
+            title = { Txt(t(R.string.ps_settings), 21, White, FontWeight.ExtraBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Caption(t(R.string.ps_language))
+                    LanguageChoices(
+                        io.github.panizzutti.pitstop.i18n.Language.entries.map { it.nativeName },
+                        t.language.ordinal,
+                    ) {
+                        u.language(io.github.panizzutti.pitstop.i18n.Language.entries[it])
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton({ preferences = false }) {
+                    Txt(t(R.string.ps_close), 15, Mint, FontWeight.Bold)
+                }
+            },
+        )
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 22.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 15.dp),
@@ -198,15 +220,14 @@ fun Welcome(onImport: () -> Unit) {
         ) {
             Branding()
             Spacer(Modifier.weight(1f))
-            Tag(if (t.italian) "IT" else "EN", Muted, Icons.Rounded.Language) {
-                u.language(!t.italian)
-            }
+            Disc(Icons.Rounded.Settings, Muted, 44, t(R.string.ps_settings)) { preferences = true }
         }
+        UpdateNotice(Modifier.padding(horizontal = 14.dp).padding(bottom = 14.dp))
         Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(Radius).background(Deep)) {
             Crossfade(xray, label = "Car view") { inside ->
                 Image(
                     painterResource(if (inside) R.drawable.cutaway else R.drawable.exterior),
-                    t("Vehicle illustration", "Illustrazione del veicolo"),
+                    t(R.string.ps_vehicle_illustration),
                     Modifier.fillMaxWidth().aspectRatio(1.5f).clickable { xray = !xray },
                     contentScale = ContentScale.Fit,
                 )
@@ -216,7 +237,7 @@ fun Welcome(onImport: () -> Unit) {
                     if (xray) Icons.Rounded.Layers else Icons.Rounded.LayersClear,
                     Mint,
                     42,
-                    t("Switch view", "Cambia vista"),
+                    t(R.string.ps_switch_view),
                 ) {
                     xray = !xray
                 }
@@ -226,25 +247,22 @@ fun Welcome(onImport: () -> Unit) {
             Modifier.padding(horizontal = 22.dp).padding(top = 23.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Caption(t("Fuel log  /  OBD-II", "Rifornimenti  /  OBD-II"), Mint)
+            Caption(t(R.string.ps_fuel_log_obd_ii), Mint)
             Txt(
-                t("Your car, in detail.", "La tua auto, in dettaglio."),
+                t(R.string.ps_your_car_in_detail),
                 31,
                 White,
                 FontWeight.ExtraBold,
             )
             Txt(
-                t(
-                    "Track fill-ups, compare costs and explore your engine’s history. Everything starts on this phone.",
-                    "Registra i pieni, confronta le spese e segui i dati del motore. I dati restano sul telefono finché non li sincronizzi.",
-                ),
+                t(R.string.ps_track_fill_ups_compare_costs_and_explore),
                 15,
                 Muted,
             )
             Spacer(Modifier.height(2.dp))
-            Primary(t("Add a vehicle", "Aggiungi veicolo"), Icons.Rounded.Add) { u.go(Page.CAR) }
+            Primary(t(R.string.ps_add_a_vehicle), Icons.Rounded.Add) { u.go(Page.CAR) }
             Secondary(
-                t("Import from Fuelio", "Importa da Fuelio"),
+                t(R.string.ps_import_from_fuelio),
                 Icons.Rounded.FileUpload,
                 Modifier.fillMaxWidth(),
                 onClick = onImport,
@@ -255,16 +273,17 @@ fun Welcome(onImport: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton({ u.demo(true) }) {
-                    Txt(t("Explore demo", "Prova la demo"), 14, Mint, FontWeight.Bold)
+                    Txt(t(R.string.ps_explore_demo), 14, Mint, FontWeight.Bold)
                 }
                 TextButton({ u.go(Page.TRANSFER) }) {
-                    Txt(t("Restore data", "Ripristina dati"), 14, Muted, FontWeight.Bold)
+                    Txt(t(R.string.ps_restore_data), 14, Muted, FontWeight.Bold)
                 }
             }
+            PlateShortcut()
             TextButton({ u.go(Page.UPDATES) }) {
                 Txt(
-                    t("App updates", "Aggiornamenti") +
-                        (u.app.updates.release?.let { " · " + it.versionName } ?: ""),
+                    t(R.string.ps_app_updates) +
+                        (u.updates.release?.let { " · " + it.versionName } ?: ""),
                     14,
                     Blue,
                     FontWeight.Bold,
@@ -280,28 +299,36 @@ fun TopBar(route: Route) {
     val u = LocalUi.current
     val title =
         when (route.page) {
-            Page.GARAGE -> t("Garage", "Garage")
+            Page.GARAGE -> t(R.string.ps_garage)
             Page.CAR ->
-                if (route.id.isBlank()) t("Add vehicle", "Nuovo veicolo")
-                else t("Edit vehicle", "Modifica veicolo")
+                if (route.id.isBlank()) t(R.string.ps_add_vehicle_1)
+                else t(R.string.ps_edit_vehicle)
             Page.FILL ->
-                if (route.id.isBlank()) t("New fill-up", "Nuovo pieno")
-                else t("Edit fill-up", "Modifica rifornimento")
+                if (route.id.isBlank()) t(R.string.ps_new_fill_up) else t(R.string.ps_edit_fill_up)
             Page.COST ->
-                if (route.id.isBlank()) t("New cost", "Nuova spesa")
-                else t("Edit cost", "Modifica spesa")
-            Page.STATS -> t("Statistics", "Statistiche")
-            Page.CONNECT -> t("Connect OBD-II", "Connetti OBD-II")
-            Page.DRIVE -> t("Session details", "Dettagli sessione")
-            Page.UPDATES -> t("App updates", "Aggiornamenti")
-            Page.SYNC -> t("Personal server", "Server personale")
-            Page.TRANSFER -> t("Import & export", "Importa ed esporta")
-            Page.WATCH -> t("Fuel stop detection", "Rileva rifornimenti")
-            Page.REVIEW -> t("Review stop", "Verifica sosta")
-            Page.TRIP -> t("Since last fill", "Dall’ultimo pieno")
-            Page.BLEND -> t("HVO & diesel", "HVO e gasolio")
-            Page.FILTER -> t("Particulate filter", "Filtro antiparticolato")
-            Page.MAP -> t("Station map", "Mappa distributori")
+                if (route.id.isBlank()) t(R.string.ps_new_cost) else t(R.string.ps_edit_cost)
+            Page.STATS -> t(R.string.ps_statistics)
+            Page.CONNECT -> t(R.string.ps_connect_obd_ii)
+            Page.DRIVE -> t(R.string.ps_session_details)
+            Page.UPDATES -> t(R.string.ps_app_updates)
+            Page.SYNC -> t(R.string.ps_personal_server)
+            Page.TRANSFER -> t(R.string.ps_import_export)
+            Page.WATCH -> t(R.string.ps_fuel_stop_detection)
+            Page.REVIEW -> t(R.string.ps_review_stop)
+            Page.TRIP -> t(R.string.ps_since_last_fill)
+            Page.BLEND -> t(R.string.ps_hvo_diesel)
+            Page.FILTER -> t(R.string.ps_particulate_filter)
+            Page.PLATES ->
+                when (u.spotter.page) {
+                    PlatePage.SHELVES -> t(R.string.ps_un_numbers_1)
+                    PlatePage.DETAIL -> t(R.string.ps_un_fact_sheet)
+                    PlatePage.ENTRY ->
+                        if (u.spotter.editing == null) t(R.string.ps_new_sighting)
+                        else t(R.string.ps_edit_sighting)
+                    PlatePage.SETTINGS -> t(R.string.ps_voice_log)
+                    PlatePage.HELP -> t(R.string.ps_reading_a_panel)
+                }
+            Page.MAP -> t(R.string.ps_station_map)
             else -> "PitStop"
         }
     Row(
@@ -309,9 +336,25 @@ fun TopBar(route: Route) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton({ u.back() }, enabled = !u.busy) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, t("Back", "Indietro"), tint = White)
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, t(R.string.ps_back), tint = White)
         }
         Txt(title, 21, White, FontWeight.ExtraBold, Modifier.weight(1f), lines = 2)
+        if (route.page == Page.PLATES && u.spotter.page == PlatePage.SHELVES) {
+            IconButton({ u.spotter.navigate(PlatePage.HELP) }, enabled = !u.spotter.writing) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.HelpOutline,
+                    t(R.string.ps_how_it_works),
+                    tint = Muted,
+                )
+            }
+            IconButton({ u.spotter.navigate(PlatePage.SETTINGS) }, enabled = !u.spotter.writing) {
+                Icon(
+                    Icons.Rounded.Tune,
+                    t(R.string.ps_voice_and_log_settings),
+                    tint = Mint,
+                )
+            }
+        }
     }
 }
 
@@ -346,8 +389,8 @@ fun NavBar() {
                     )
                 }
             }
-            item(Page.HOME, t("Home", "Home"), Icons.Rounded.Dashboard)
-            item(Page.LOG, t("Log", "Registro"), Icons.AutoMirrored.Rounded.ReceiptLong)
+            item(Page.HOME, t(R.string.ps_home), Icons.Rounded.Dashboard)
+            item(Page.LOG, t(R.string.ps_log_1), Icons.AutoMirrored.Rounded.ReceiptLong)
             Box(
                 Modifier.padding(horizontal = 7.dp)
                     .size(52.dp)
@@ -358,13 +401,13 @@ fun NavBar() {
             ) {
                 Icon(
                     Icons.Rounded.Add,
-                    t("New fill-up", "Nuovo rifornimento"),
+                    t(R.string.ps_new_fill_up_1),
                     Modifier.size(31.dp),
                     tint = Ink,
                 )
             }
             item(Page.OBD, "OBD-II", Icons.Rounded.MonitorHeart)
-            item(Page.MORE, t("More", "Altro"), Icons.Rounded.MoreHoriz)
+            item(Page.MORE, t(R.string.ps_more_2), Icons.Rounded.MoreHoriz)
         }
     }
 }

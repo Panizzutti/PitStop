@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -62,7 +63,7 @@ func TestAuthorizationAndWeb(t *testing.T) {
 			t.Fatal("expected 401")
 		}
 	}
-	for _, path := range []string{"/", "/icon.svg", "/app.js", "/style.css", "/healthz"} {
+	for _, path := range []string{"/", "/icon.svg", "/app.js", "/messages.js", "/style.css", "/healthz"} {
 		res := exchange(s, "GET", path, "", "", false)
 		if res.Code != 200 || res.Header().Get("Cache-Control") != "no-store" || res.Header().Get("Content-Security-Policy") == "" || strings.Contains(res.Body.String(), s.token) {
 			t.Error(path)
@@ -77,6 +78,51 @@ func TestAuthorizationAndWeb(t *testing.T) {
 	} {
 		if exchange(s, request.method, request.path, "", "", true).Code != request.code {
 			t.Fatal(request)
+		}
+	}
+}
+
+func TestViewerLanguages(t *testing.T) {
+	// All four languages ship with the executable. Verify every key used in the page
+	// and in the renderer so missing labels cannot pass silently via the English fallback.
+	text := func(name string) string {
+		b, err := assets.ReadFile("web/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	_, raw, ok := strings.Cut(text("messages.js"), "const messages = ")
+	if !ok {
+		t.Fatal("missing dictionary")
+	}
+	var dict map[string]map[string]string
+	if err := json.Unmarshal([]byte(strings.TrimSuffix(strings.TrimSpace(raw), ";")), &dict); err != nil {
+		t.Fatal(err)
+	}
+	html := text("index.html")
+	script := text("app.js")
+	used := map[string]bool{}
+	for _, match := range regexp.MustCompile(`(?:data-label=|\b(?:t|setStatus)\()"([a-zA-Z0-9]+)"`).FindAllStringSubmatch(html+"\n"+script, -1) {
+		used[match[1]] = true
+	}
+	if len(used) < 50 {
+		t.Fatalf("too few translations in use: %d", len(used))
+	}
+	for _, language := range []string{"en", "it", "fr", "de"} {
+		if !strings.Contains(html, `<option value="`+language+`"`) {
+			t.Errorf("no choice for %s", language)
+		}
+		entries := dict[language]
+		for k := range used {
+			if strings.TrimSpace(entries[k]) == "" {
+				t.Errorf("%s missing %s", language, k)
+			}
+		}
+		for k := range entries {
+			if !used[k] {
+				t.Errorf("%s extra %s", language, k)
+			}
 		}
 	}
 }

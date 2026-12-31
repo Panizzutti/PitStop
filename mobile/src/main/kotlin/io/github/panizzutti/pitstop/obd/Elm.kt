@@ -184,12 +184,33 @@ class ElmSession(
                     it.trim().uppercase() in setOf("A6", "6")
                 }
         if (grandland && !extended) profile = ProfileReport(ProfilePhase.PROTOCOL)
+        if (extended) {
+            // Adapter settings only. Keep the adapter defaults if these are unsupported.
+            ok("ATD0")
+            ok("ATAT1")
+            ok("ATAL")
+            ok("ATST64")
+            // Prepare the frame without enabling it. Setting these here keeps the first
+            // diagnostic batch inside the dashboard's latency budget on slow adapters.
+            if (!ok("ATFCSH6A8") || !ok("ATFCSD300000")) profile = profile.copy(flowControl = false)
+        }
         if (enabled.isEmpty() && filterPids.isEmpty() && !extended) throw NoVehicle()
         dtcs = Elm.trouble(channel.query("03", 7000))
         obfcm = Obfcm.supported(channel.query("0900", 4000))
     }
 
     private fun ok(s: String) = channel.query(s).lineSequence().any { it.trim().equals("OK", true) }
+
+    // On the 6A8/688 pair the flow control frames need an explicit transmit address.
+    // Configure the frame once. Switch back to automatic mode between diagnostic batches.
+    // All reads we request fit in a single frame, so adapters without this extension can
+    // still provide them. Never retry a rejected setup command on each live update.
+    private fun configureFlow(): Boolean {
+        if (profile.flowControl == false) return false
+        val enabled = ok("ATFCSM1")
+        profile = profile.copy(flowControl = enabled)
+        return enabled
+    }
 
     internal fun md1(requests: List<String>, now: Long): Map<String, Double> {
         val wanted = requests.filter {
@@ -210,6 +231,7 @@ class ElmSession(
         }
         var addressed = false
         var filterChanged = false
+        var flowChanged = false
         try {
             addressed = ok("ATSH6A8")
             if (!addressed) {
@@ -217,6 +239,7 @@ class ElmSession(
                 profile = profile.copy(phase = ProfilePhase.ADDRESS)
                 return emptyMap()
             }
+            flowChanged = configureFlow()
             // CRA is shorthand for a filter and mask. On older adapters set both explicitly.
             if (!profile.manualFilter && ok("ATCRA688")) filterChanged = true
             else {
@@ -248,9 +271,10 @@ class ElmSession(
         } finally {
             // Do not continue functional 01 requests if the adapter failed to restore its
             // automatic receive address or the broadcast CAN header.
+            val autoFlow = !flowChanged || ok("ATFCSM0")
             val clear = !filterChanged || ok("ATAR") || ok("ATCRA")
             val header = !addressed || ok("ATSH7DF")
-            if (!ok("ATH0") || !header || !clear) throw UnsupportedAdapter()
+            if (!ok("ATH0") || !header || !clear || !autoFlow) throw UnsupportedAdapter()
         }
     }
 

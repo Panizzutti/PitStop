@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
@@ -60,12 +61,7 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             camera = granted
-            if (!granted)
-                problem =
-                    t(
-                        "Camera access denied. You can still select a photo.",
-                        "Fotocamera non autorizzata. Puoi scegliere una foto.",
-                    )
+            if (!granted) problem = t(R.string.ps_camera_access_denied_you_can_still_select)
         }
     val pick =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -77,11 +73,7 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                         bitmap = Scanner.photo(context.contentResolver, uri)
                         result = null
                     } catch (_: Exception) {
-                        problem =
-                            t(
-                                "Could not open this photo. Try a JPEG or PNG.",
-                                "Foto non leggibile. Prova un JPEG o PNG.",
-                            )
+                        problem = t(R.string.ps_could_not_open_this_photo_try_a)
                     } finally {
                         working = false
                     }
@@ -89,8 +81,7 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
         }
 
     FullDialog(
-        if (odometer) t("Read odometer", "Leggi contachilometri")
-        else t("Pump or receipt", "Pompa o scontrino"),
+        if (odometer) t(R.string.ps_read_odometer) else t(R.string.ps_pump_or_receipt),
         exit,
     ) {
         if (camera)
@@ -102,11 +93,7 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                 },
                 cancel = { camera = false },
                 onFail = {
-                    problem =
-                        t(
-                            "Camera unavailable. Try selecting a photo.",
-                            "Fotocamera non disponibile. Scegli una foto.",
-                        )
+                    problem = t(R.string.ps_camera_unavailable_try_selecting_a_photo)
                     camera = false
                 },
             )
@@ -122,28 +109,19 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                             56,
                         )
                         Txt(
-                            if (odometer)
-                                t("Photograph the total mileage", "Fotografa i chilometri totali")
-                            else t("Frame the three amounts", "Inquadra i tre valori"),
+                            if (odometer) t(R.string.ps_photograph_the_total_mileage)
+                            else t(R.string.ps_frame_the_three_amounts),
                             20,
                             White,
                             FontWeight.ExtraBold,
                         )
                         Hint(
-                            if (odometer)
-                                t(
-                                    "Keep ODO and the unit visible. Avoid trip, range and speed. Only take photos while parked.",
-                                    "Includi ODO e l’unità. Evita parziale, autonomia e velocità. Scatta solo a veicolo fermo.",
-                                )
-                            else
-                                t(
-                                    "Include the total, quantity and unit price. Hold the phone parallel to the display and avoid glare.",
-                                    "Includi il totale, la quantità e il prezzo unitario. Tieni il telefono parallelo al display ed evita i riflessi.",
-                                )
+                            if (odometer) t(R.string.ps_keep_odo_and_the_unit_visible_avoid)
+                            else t(R.string.ps_include_the_total_quantity_and_unit_price)
                         )
                     }
                     Primary(
-                        t("Take photo", "Scatta foto"),
+                        t(R.string.ps_take_photo),
                         Icons.Rounded.PhotoCamera,
                         enabled = !working,
                     ) {
@@ -158,23 +136,18 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                         else permission.launch(Manifest.permission.CAMERA)
                     }
                     Secondary(
-                        t("Choose a photo", "Scegli una foto"),
+                        t(R.string.ps_choose_a_photo),
                         Icons.Rounded.PhotoLibrary,
                         Modifier.fillMaxWidth(),
                         enabled = !working,
                     ) {
                         pick.launch(arrayOf("image/*"))
                     }
-                    Hint(
-                        t(
-                            "The photo is used for this scan. It won’t be attached to the log.",
-                            "La foto serve per la lettura e non verrà allegata al registro.",
-                        )
-                    )
+                    Hint(t(R.string.ps_the_photo_is_used_for_this_scan))
                 } else {
                     Image(
                         image.asImageBitmap(),
-                        t("Selected image", "Foto selezionata"),
+                        t(R.string.ps_selected_image),
                         Modifier.fillMaxWidth()
                             .height(if (scan == null) 295.dp else 190.dp)
                             .clip(Radius)
@@ -185,27 +158,18 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                         if (u.app.connection.configured && !u.demo)
                             Tile(padding = 14) {
                                 Setting(
-                                    t("Use OpenAI for this photo", "Usa OpenAI per questa foto"),
-                                    t(
-                                        "Send this image via your server to OpenAI. API usage may be billed. Local recognition takes over if unavailable.",
-                                        "Invia l’immagine tramite il tuo server a OpenAI. L’API può comportare costi. In caso di errore subentra la lettura locale.",
-                                    ),
+                                    t(R.string.ps_use_openai_for_this_photo),
+                                    t(R.string.ps_send_this_image_via_your_server_to),
                                     online,
                                     enabled = !working,
                                 ) {
                                     online = it
                                 }
                             }
-                        else
-                            Hint(
-                                t(
-                                    "Local scan · digital display recognition, OCR and Gemini Nano where available.",
-                                    "Lettura locale · display digitale, OCR e Gemini Nano sui dispositivi compatibili.",
-                                )
-                            )
+                        else Hint(t(R.string.ps_local_scan_digital_display_recognition_ocr_and))
                         Primary(
-                            if (online) t("Send and read", "Invia e leggi")
-                            else t("Read on device", "Leggi sul dispositivo"),
+                            if (online) t(R.string.ps_send_and_read)
+                            else t(R.string.ps_read_on_device),
                             Icons.Rounded.DocumentScanner,
                             enabled = !working,
                         ) {
@@ -219,11 +183,7 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                 } catch (e: CancellationException) {
                                     throw e
                                 } catch (_: Exception) {
-                                    problem =
-                                        t(
-                                            "Could not read the image.",
-                                            "Lettura dell’immagine non riuscita.",
-                                        )
+                                    problem = t(R.string.ps_could_not_read_the_image)
                                 } finally {
                                     working = false
                                 }
@@ -237,7 +197,7 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Txt(
-                                t("Check values", "Controlla i valori"),
+                                t(R.string.ps_check_values),
                                 18,
                                 White,
                                 FontWeight.ExtraBold,
@@ -248,17 +208,14 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                     Engine.OPENAI -> "OpenAI"
                                     Engine.OCR -> "OCR"
                                     Engine.NANO -> "Gemini Nano"
-                                    Engine.DISPLAY -> t("Display", "Display")
+                                    Engine.DISPLAY -> t(R.string.ps_display)
                                 },
                                 Mint,
                             )
                         }
                         if (scan.fallback)
                             Hint(
-                                t(
-                                    "OpenAI unavailable. These are local results.",
-                                    "OpenAI non disponibile. Risultati locali.",
-                                ),
+                                t(R.string.ps_openai_unavailable_these_are_local_results),
                                 Coral,
                             )
                         if (good) {
@@ -280,10 +237,7 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                 }
                                 if (!scan.verifiedOdo)
                                     Hint(
-                                        t(
-                                            "Check this is the total, not a trip counter.",
-                                            "Verifica che sia il totale e non il parziale.",
-                                        ),
+                                        t(R.string.ps_check_this_is_the_total_not_a),
                                         Coral,
                                     )
                             } else {
@@ -299,21 +253,21 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                 val symbol = t.currency(r.currency ?: c.currency)
                                 Tile {
                                     Metric(
-                                        t("Paid", "Importo"),
+                                        t(R.string.ps_paid),
                                         t.num(r.total, 2, true) + " " + symbol,
                                         tint = Mint,
                                         size = 29,
                                     )
                                     Row {
                                         Metric(
-                                            t("Quantity", "Quantità"),
+                                            t(R.string.ps_quantity),
                                             t.num(r.quantity, 3),
                                             unit,
                                             Modifier.weight(1f),
                                             size = 22,
                                         )
                                         Metric(
-                                            t("Unit price", "Prezzo unitario"),
+                                            t(R.string.ps_unit_price),
                                             t.num(r.price, 3, true),
                                             "$symbol/$unit",
                                             Modifier.weight(1f),
@@ -326,23 +280,15 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                     if (detail.isNotBlank()) Hint(detail)
                                     if (r.mismatch())
                                         Hint(
-                                            t(
-                                                "Values disagree. Check the original.",
-                                                "Valori non coerenti. Verifica la foto.",
-                                            ),
+                                            t(R.string.ps_values_disagree_check_the_original),
                                             Coral,
                                         )
                                     if (r.fuel == null)
-                                        Hint(
-                                            t(
-                                                "Fuel not visible. Use station prices or choose the product in the form.",
-                                                "Carburante non visibile. Usa i prezzi dell’impianto o scegli il prodotto nel modulo.",
-                                            )
-                                        )
+                                        Hint(t(R.string.ps_fuel_not_visible_use_station_prices_or))
                                 }
                             }
                             Primary(
-                                t("Use these values", "Usa questi valori"),
+                                t(R.string.ps_use_these_values),
                                 Icons.Rounded.Check,
                             ) {
                                 val selected = scan.choices.getOrNull(choice)
@@ -358,28 +304,21 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                         } else {
                             Hint(
                                 if (scan.ocrUnavailable)
-                                    t(
-                                        "The text reader is unavailable. Try again or enter the values manually.",
-                                        "Lettore di testo non disponibile. Riprova o inserisci i dati a mano.",
-                                    )
-                                else
-                                    t(
-                                        "No reliable values found. Get closer, reduce glare or type the numbers in the form.",
-                                        "Nessun valore leggibile. Avvicinati, riduci i riflessi o inserisci i dati nel modulo.",
-                                    ),
+                                    t(R.string.ps_the_text_reader_is_unavailable_try_again)
+                                else t(R.string.ps_no_reliable_values_found_get_closer_reduce),
                                 Coral,
                             )
                         }
                         if (scan.raw.isNotBlank()) {
                             var show by remember { mutableStateOf(false) }
                             TextButton({ show = !show }) {
-                                Text(t("Recognized text", "Testo riconosciuto"))
+                                Text(t(R.string.ps_recognized_text))
                             }
                             if (show) Hint(scan.raw.take(1800))
                         }
                     }
                     Secondary(
-                        t("Choose another photo", "Cambia foto"),
+                        t(R.string.ps_choose_another_photo),
                         Icons.Rounded.Refresh,
                         Modifier.fillMaxWidth(),
                         enabled = !working,
@@ -459,7 +398,7 @@ private fun CameraPanel(onShot: (Bitmap) -> Unit, cancel: () -> Unit, onFail: ()
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         AndroidView({ previewView }, Modifier.weight(1f).fillMaxWidth().clip(Radius))
-        Primary(t("Capture", "Scatta"), Icons.Rounded.Camera, enabled = ready && !taking) {
+        Primary(t(R.string.ps_capture), Icons.Rounded.Camera, enabled = ready && !taking) {
             taking = true
             capture.targetRotation =
                 previewView.display?.rotation ?: android.view.Surface.ROTATION_0
@@ -497,6 +436,6 @@ private fun CameraPanel(onShot: (Bitmap) -> Unit, cancel: () -> Unit, onFail: ()
                 },
             )
         }
-        Secondary(t("Back", "Indietro"), modifier = Modifier.fillMaxWidth(), onClick = cancel)
+        Secondary(t(R.string.ps_back), modifier = Modifier.fillMaxWidth(), onClick = cancel)
     }
 }

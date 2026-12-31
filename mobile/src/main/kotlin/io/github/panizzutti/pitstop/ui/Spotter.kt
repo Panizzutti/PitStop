@@ -1,0 +1,509 @@
+package io.github.panizzutti.pitstop.ui
+
+import android.net.Uri
+import androidx.compose.runtime.*
+import io.github.panizzutti.pitstop.R
+import io.github.panizzutti.pitstop.adr.*
+import io.github.panizzutti.pitstop.i18n.Language
+import java.io.ByteArrayOutputStream
+import java.util.UUID
+import kotlinx.coroutines.*
+
+internal enum class Shelf {
+    SEEN,
+    LOG,
+    ALL,
+}
+
+internal enum class PlatePage {
+    SHELVES,
+    ENTRY,
+    DETAIL,
+    SETTINGS,
+    HELP,
+}
+
+internal data class SpokenText(
+    val text: String,
+    val language: Language,
+    val token: String = UUID.randomUUID().toString(),
+)
+
+/**
+ * Owned by the Activity's view model. Recognition and synthesis resources belong to the visible UI.
+ */
+@Stable
+internal class Spotter(private val u: GarageUi, private val scope: CoroutineScope) {
+    private val app
+        get() = u.app
+
+    private val settings
+        get() = app.settings
+
+    private val t
+        get() = u.t
+
+    private var sample = false
+    private var loadedDemo by mutableStateOf<Boolean?>(null)
+    private var loading: Job? = null
+    var catalog by mutableStateOf<Catalog?>(null)
+        private set
+
+    var reading by mutableStateOf<Map<String, Reading>>(emptyMap())
+        private set
+
+    var journal by mutableStateOf(Journal(emptyList()))
+        private set
+
+    var failed by mutableStateOf(false)
+        private set
+
+    var writing by mutableStateOf(false)
+        private set
+
+    var page by mutableStateOf(PlatePage.SHELVES)
+        private set
+
+    var shelf by mutableStateOf(Shelf.SEEN)
+    var selected by mutableStateOf<Plate?>(null)
+        private set
+
+    var editing by mutableStateOf<Sighting?>(null)
+        private set
+
+    var focused by mutableStateOf<Sighting?>(null)
+        private set
+
+    var lastAdded by mutableStateOf<Sighting?>(null)
+        private set
+
+    var justRepeated by mutableStateOf(false)
+        private set
+
+    var quick by mutableStateOf(false)
+        private set
+
+    var listen by mutableStateOf(false)
+    var toRead by mutableStateOf<SpokenText?>(null)
+    var candidates by mutableStateOf<List<Plate>>(emptyList())
+    var issue by mutableStateOf("")
+    var restore by mutableStateOf<List<Sighting>?>(null)
+        private set
+
+    var voiceLanguage by
+        mutableIntStateOf(settings.getInt("unVoiceLanguage", 0).coerceIn(0, Language.entries.size))
+        private set
+
+    val readingLanguage
+        get() = Language.entries.getOrNull(voiceLanguage - 1) ?: t.language
+
+    var systemDialog by mutableStateOf(settings.getBoolean("unSystemDialog", false))
+        private set
+
+    var readAloud by mutableStateOf(settings.getBoolean("unRead", true))
+        private set
+
+    var pace by mutableIntStateOf(settings.getInt("unPace", 1).coerceIn(0, 2))
+        private set
+
+    val speed
+        get() = listOf(.86f, .97f, 1.08f)[pace]
+
+    private fun savedVoices() =
+        Language.entries.associateWith { lang ->
+            settings.getString("unVoice." + lang.code, "").orEmpty()
+        }
+
+    private var preferred by mutableStateOf(savedVoices())
+    val preferredVoice
+        get() = preferred[readingLanguage].orEmpty()
+
+    fun language(index: Int) {
+        voiceLanguage = index
+        if (!sample) settings.edit().putInt("unVoiceLanguage", index).apply()
+    }
+
+    fun rate(index: Int) {
+        pace = index
+        if (!sample) settings.edit().putInt("unPace", index).apply()
+    }
+
+    fun voice(name: String) {
+        preferred = preferred + (readingLanguage to name)
+        if (!sample) settings.edit().putString("unVoice." + readingLanguage.code, name).apply()
+    }
+
+    fun useSystem(on: Boolean) {
+        systemDialog = on
+        if (!sample) settings.edit().putBoolean("unSystemDialog", on).apply()
+    }
+
+    fun autoRead(on: Boolean) {
+        readAloud = on
+        if (!sample) settings.edit().putBoolean("unRead", on).apply()
+    }
+
+    private fun demoLog(): Journal {
+        val now = System.currentTimeMillis()
+        return Journal(
+            listOf(
+                    "1203" to "33",
+                    "1977" to "22",
+                    "3082" to "90",
+                    "1993" to "30",
+                    "1402" to "X423",
+                    "1202" to "30",
+                    "1203" to "33",
+                    "1965" to "23",
+                    "1202" to "30",
+                )
+                .mapIndexed { i, (n, h) ->
+                    freshSighting(Plate(n, h), now - (i * 17L + 1) * 3600000)
+                }
+        )
+    }
+
+    val ready
+        get() = catalog != null && loadedDemo == sample
+
+    private fun load() {
+        if (ready || loading?.isActive == true) return
+        failed = false
+        loading = scope.launch {
+            try {
+                if (catalog == null)
+                    catalog =
+                        withContext(Dispatchers.IO) {
+                            app.assets.open("adr/uses.tsv").bufferedReader().use { uses ->
+                                app.assets.open("adr/goods.tsv").bufferedReader().use { entries ->
+                                    Catalog.read(uses, entries)
+                                }
+                            }
+                        }
+                if (reading.isEmpty())
+                    reading =
+                        withContext(Dispatchers.IO) {
+                            try {
+                                app.assets.open("adr/topics.tsv").bufferedReader().use { titles ->
+                                    app.assets.open("adr/photos.tsv").bufferedReader().use { photos
+                                        ->
+                                        app.assets.open("adr/reading.tsv").bufferedReader().use {
+                                            links ->
+                                            Reading.read(titles, photos, links)
+                                        }
+                                    }
+                                }
+                            } catch (_: java.io.IOException) {
+                                emptyMap()
+                            } catch (_: IllegalArgumentException) {
+                                emptyMap()
+                            } catch (_: NoSuchElementException) {
+                                emptyMap()
+                            } catch (_: IndexOutOfBoundsException) {
+                                emptyMap()
+                            }
+                        }
+                while (loadedDemo != sample) {
+                    val wanted = sample
+                    val next = if (wanted) demoLog() else app.roadLog.open()
+                    if (wanted == sample) {
+                        journal = next
+                        loadedDemo = wanted
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                failed = true
+                listen = false
+            }
+        }
+    }
+
+    fun enter(quickVoice: Boolean = false, requestVoice: Boolean = false) {
+        if (u.demo != sample) {
+            sample = u.demo
+            journal = Journal(emptyList())
+            loadedDemo = null
+            voiceLanguage = settings.getInt("unVoiceLanguage", 0).coerceIn(0, Language.entries.size)
+            pace = settings.getInt("unPace", 1).coerceIn(0, 2)
+            systemDialog = settings.getBoolean("unSystemDialog", false)
+            readAloud = settings.getBoolean("unRead", true)
+            preferred = savedVoices()
+        }
+        quick = quickVoice
+        selected = null
+        focused = null
+        shelf = Shelf.SEEN
+        lastAdded = null
+        justRepeated = false
+        clearMessages()
+        page = PlatePage.SHELVES
+        listen = requestVoice || quickVoice
+        load()
+    }
+
+    fun retry() = load()
+
+    var enteredHin = ""
+
+    private fun clearMessages() {
+        enteredHin = ""
+        issue = ""
+        toRead = null
+        editing = null
+        restore = null
+        candidates = emptyList()
+        listen = false
+    }
+
+    fun closeQuick() {
+        clearMessages()
+        quick = false
+    }
+
+    fun navigate(next: PlatePage) {
+        clearMessages()
+        page = next
+    }
+
+    fun entry(edit: Sighting? = null) {
+        navigate(PlatePage.ENTRY)
+        editing = edit
+    }
+
+    fun view(plate: Plate, hit: Sighting? = null) {
+        focused = hit
+        clearMessages()
+        selected = plate
+        justRepeated = false
+        lastAdded = null
+        page = PlatePage.DETAIL
+    }
+
+    fun back(): Boolean {
+        if (writing) return true
+        if (quick) {
+            closeQuick()
+            return true
+        }
+        if (candidates.isNotEmpty()) {
+            clearMessages()
+            return true
+        }
+        if (page != PlatePage.SHELVES) {
+            val detail = page == PlatePage.ENTRY && editing != null && selected != null
+            navigate(if (detail) PlatePage.DETAIL else PlatePage.SHELVES)
+            if (!detail) selected = null
+            return true
+        }
+        if (shelf != Shelf.SEEN) {
+            shelf = Shelf.SEEN
+            return true
+        }
+        clearMessages()
+        return false
+    }
+
+    private fun edit(action: suspend () -> Journal, success: () -> Unit) {
+        if (writing || !ready) return
+        writing = true
+        val demo = sample
+        scope.launch {
+            try {
+                val next = action()
+                if (demo == sample && u.demo == demo) {
+                    journal = next
+                    success()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                issue = t(R.string.ps_could_not_save_your_existing_log_is)
+            } finally {
+                writing = false
+            }
+        }
+    }
+
+    fun read(text: String) {
+        toRead = SpokenText(text, readingLanguage)
+    }
+
+    fun announce(plate: Plate) {
+        val item = catalog?.get(plate.un) ?: return
+        if (item.accepts(plate.hin)) read(item.narrate(plate.hin, readingLanguage))
+    }
+
+    fun interpret(alternatives: List<String>, confidence: FloatArray? = null) {
+        val c = catalog ?: return
+        val result = PlateReader.interpret(c, alternatives, confidence, enteredHin)
+        if (result.certain && editing == null) {
+            record(result.choices.first(), spoken = true)
+            return
+        }
+        candidates = result.choices
+        val first = alternatives.firstOrNull()?.let(PlateReader::read)
+        val inaudible =
+            when {
+                result.choices.isNotEmpty() && quick ->
+                    Terms(
+                        "Uncertain number. Please dictate again.",
+                        "Numero incerto. Ripeti la dettatura.",
+                        "Numéro incertain. Répète le numéro.",
+                        "Nummer unklar. Bitte wiederholen.",
+                    )
+                result.choices.isNotEmpty() ->
+                    Terms(
+                        "Please confirm the number or dictate it again.",
+                        "Conferma il numero o ripeti la dettatura.",
+                        "Confirme le numéro ou répète-le.",
+                        "Bitte bestätige die Nummer oder wiederhole sie.",
+                    )
+                first != null && c[first.un] != null ->
+                    Terms(
+                        "The two rows do not match. Repeat the bottom four digits.",
+                        "Le due righe non corrispondono. Ripeti le quattro cifre in basso.",
+                        "Les deux lignes ne correspondent pas. Répète les quatre chiffres du bas.",
+                        "Die zwei Zeilen passen nicht zusammen. Wiederhole die vier Ziffern unten.",
+                    )
+                first != null ->
+                    Terms(
+                        "Unknown number. Nothing saved.",
+                        "Numero sconosciuto. Nessun salvataggio.",
+                        "Numéro inconnu. Rien de sauvegardé.",
+                        "Unbekannte Nummer. Nichts gespeichert.",
+                    )
+                else ->
+                    Terms(
+                        "Please repeat the four digits one at a time.",
+                        "Ripeti le quattro cifre, una alla volta.",
+                        "Répète les quatre chiffres un par un.",
+                        "Bitte die vier Ziffern einzeln wiederholen.",
+                    )
+            }
+        issue = inaudible(t.language)
+        if (readAloud) read(inaudible(readingLanguage))
+    }
+
+    fun record(plate: Plate, spoken: Boolean = false, another: Boolean = false) {
+        val c = catalog ?: return
+        if (!ready || writing) return
+        if (!c.matches(plate)) {
+            issue =
+                if (c[plate.un] == null) t(R.string.ps_unknown_un_number)
+                else t(R.string.ps_check_the_two_rows)
+            return
+        }
+        val target = editing
+        val hit = target?.copy(plate = plate) ?: freshSighting(plate)
+        val prior = journal.seen[plate.un]?.last
+        val recent = prior != null && prior.plate == plate && hit.at - prior.at in 0L..20_000L
+        fun show(duplicate: Boolean) {
+            view(plate, if (duplicate) prior else hit)
+            lastAdded = hit.takeIf { !duplicate && target == null }
+            justRepeated = duplicate
+            if (spoken && readAloud) announce(plate)
+        }
+        if (target == null && recent && !another) {
+            show(true)
+            return
+        }
+        edit({
+            when {
+                sample -> Journal(listOf(hit) + journal.history.filterNot { it.id == hit.id })
+                target != null -> app.roadLog.replace(hit, c)
+                else -> app.roadLog.add(hit, c)
+            }
+        }) {
+            show(false)
+        }
+    }
+
+    fun remove(hit: Sighting, undo: Boolean = false) {
+        edit({
+            if (sample) Journal(journal.history.filterNot { it.id == hit.id })
+            else app.roadLog.remove(hit.id)
+        }) {
+            if (lastAdded?.id == hit.id) lastAdded = null
+            if (focused?.id == hit.id) focused = null
+            if (quick) closeQuick()
+            else if (undo || selected?.un?.let { it !in journal.seen } == true) {
+                selected = null
+                navigate(PlatePage.SHELVES)
+            }
+        }
+    }
+
+    fun save(uri: Uri) {
+        if (sample || !ready || writing) return
+        val copy = journal
+        writing = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val data = SightingsBackup.encode(copy).encodeToByteArray()
+                    check(data.size <= SightingsBackup.LIMIT)
+                    checkNotNull(app.contentResolver.openOutputStream(uri, "wt")).use {
+                        it.write(data)
+                    }
+                }
+                u.message(t(R.string.ps_sightings_exported))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                issue = t(R.string.ps_could_not_export_sightings)
+            } finally {
+                writing = false
+            }
+        }
+    }
+
+    fun inspect(uri: Uri) {
+        if (sample || !ready || writing) return
+        val c = catalog ?: return
+        writing = true
+        scope.launch {
+            try {
+                val hits =
+                    withContext(Dispatchers.IO) {
+                        checkNotNull(app.contentResolver.openInputStream(uri)).use { input ->
+                            val out = ByteArrayOutputStream()
+                            val buf = ByteArray(8192)
+                            while (true) {
+                                val n = input.read(buf)
+                                if (n < 0) break
+                                require(n > 0 && out.size() + n <= SightingsBackup.LIMIT)
+                                out.write(buf, 0, n)
+                            }
+                            SightingsBackup.decode(out.toByteArray().decodeToString(), c)
+                        }
+                    }
+                val existing = journal.history.associateBy { it.id }
+                val fresh = hits.filterNot { it.id in existing }
+                if (fresh.isEmpty()) u.message(t(R.string.ps_no_new_sightings)) else restore = fresh
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                issue = t(R.string.ps_choose_a_valid_pitstop_sightings_file)
+            } finally {
+                writing = false
+            }
+        }
+    }
+
+    fun dismissImport() {
+        restore = null
+    }
+
+    fun merge(rows: List<Sighting>) {
+        restore = null
+        if (!sample) {
+            val c = catalog ?: return
+            edit({ app.roadLog.merge(rows, c) }) {
+                issue = ""
+                u.message(t(R.string.ps_sightings_imported))
+            }
+        }
+    }
+}

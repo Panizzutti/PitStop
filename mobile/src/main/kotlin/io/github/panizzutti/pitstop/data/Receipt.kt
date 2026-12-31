@@ -100,7 +100,7 @@ object ReceiptParser {
     private val hvoLabel = Regex("""\b(?:[a-z]*hvo[a-z0-9]*|hvo\s*100)\b""")
     private val fuelNames =
         Regex(
-            """\b(hvolution|hvo100|diesel hvo|hvo eco diesel|hvo|super senza piombo|senza piombo|benzina|gasolio|diesel|gpl|lpg|petrol|gasoline|unleaded|premium|e5|e10|b7|metano|gnl|cng|lng)\b"""
+            """\b(hvolution|hvo100|diesel hvo|hvo eco diesel|hvo|super senza piombo|senza piombo|benzina|benzin|super benzin|essence|sans plomb|sp95|sp98|gazole|gasoil|gasolio|diesel|gpl|lpg|autogas|erdgas|gnv|petrol|gasoline|unleaded|premium|e5|e10|b7|metano|gnl|cng|lng)\b"""
         )
     private val brands =
         Regex(
@@ -114,18 +114,18 @@ object ReceiptParser {
             """\b(\d{1,6}(?:[.,]\d{1,3})?)\s*(litri|liters?|litres?|lt|l|kg|kwh|gal(?:lons?)?)\b"""
         )
     private val quantityLabel =
-        Regex("""\b(litri|litres?|liters?|gallons?|quantit[aà]|volume|qty|lt)\b""")
+        Regex("""\b(litri|litres?|liters?|gallons?|quantit[aàé]|menge|volume|qty|lt)\b""")
     private val unitLabel =
         Regex(
-            """(?:€|eur|usd|gbp|\$|£)\s*/\s*(?:l|lt|gal|kg|kwh)\b|(?:prezz[o0]|price|p\.u\.|unitario|costo unitario)"""
+            """(?:€|eur|usd|gbp|\$|£)\s*/\s*(?:l|lt|gal|kg|kwh)\b|(?:prezz[o0]|price|preis|einzelpreis|prix|p\.u\.|unitario|costo unitario)"""
         )
     private val amountLabel =
         Regex(
-            """\b(totale|total|importo|pagato|amount|erogato|corrispettivo|da pagare|vendita)\b"""
+            """\b(totale|total|betrag|gesamtbetrag|summe|gesamt|montant|payé|importo|pagato|amount|erogato|corrispettivo|da pagare|vendita)\b"""
         )
     private val odoLabel =
         Regex(
-            """\b(odo(?:meter)?|km|miglia|chilometri|contachilometri|mileage|miles)\b\s*[:=]?\s*(\d{1,9})\b"""
+            """\b(odo(?:meter)?|km|miglia|chilometri|contachilometri|kilometerstand|kilométrage|compteur|mileage|miles)\b\s*[:=]?\s*(\d{1,9})\b"""
         )
 
     private fun toDate(text: String): String? {

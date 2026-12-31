@@ -1,5 +1,7 @@
 package io.github.panizzutti.pitstop.stops
 
+import io.github.panizzutti.pitstop.i18n.appText
+
 import android.annotation.SuppressLint
 import android.app.*
 import android.content.*
@@ -51,14 +53,14 @@ class StopService : Service(), LocationListener {
             notifications.createNotificationChannel(
                 NotificationChannel(
                     "watch",
-                    getString(R.string.watch_channel),
+                    appText(R.string.watch_channel),
                     NotificationManager.IMPORTANCE_LOW,
                 )
             )
             notifications.createNotificationChannel(
                 NotificationChannel(
                     "review",
-                    getString(R.string.watch_review),
+                    appText(R.string.watch_review),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 )
             )
@@ -280,14 +282,14 @@ class StopService : Service(), LocationListener {
         val b =
             Notification.Builder(this, if (ongoing) "watch" else "review")
                 .setSmallIcon(R.drawable.ic_obd)
-                .setContentTitle(getString(R.string.app_name))
-                .setContentText(getString(label))
+                .setContentTitle(appText(R.string.app_name))
+                .setContentText(appText(label))
                 .setContentIntent(open)
                 .setOngoing(ongoing)
                 .setOnlyAlertOnce(ongoing)
                 .setAutoCancel(!ongoing)
         if (ongoing)
-            b.addAction(Notification.Action.Builder(null, getString(R.string.stop), stop).build())
+            b.addAction(Notification.Action.Builder(null, appText(R.string.stop), stop).build())
         return b.build()
     }
 
