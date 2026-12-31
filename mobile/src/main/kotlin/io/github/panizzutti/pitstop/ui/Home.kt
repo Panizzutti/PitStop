@@ -16,15 +16,12 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.*
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
-import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
@@ -72,10 +69,10 @@ fun Home() {
     val current = s.months(1).first()
     val tank = s.preferredTank()
     val trip = rememberProgress(tank)
-    val on = u.link.phase == LinkPhase.READING && u.link.car == c.id && !u.demo
     val entries = remember(s) { timeline(s) }
     Screen {
-        VehicleHeader(t("Overview", "Panoramica"))
+        VehicleHeader(t("Dashboard", "Cruscotto"))
+        Dashboard(trip)
         if (!u.demo)
             u.app.updates.release?.let { info ->
                 Tile(padding = 12, gap = 0, click = { u.go(Page.UPDATES) }) {
@@ -89,83 +86,6 @@ fun Home() {
                     }
                 }
             }
-        Box(
-            Modifier.fillMaxWidth()
-                .clip(Radius)
-                .background(Deep)
-                .border(1.dp, Line, Radius)
-                .clickable { u.switch(Page.OBD) }
-        ) {
-            Column {
-                Row(
-                    Modifier.fillMaxWidth().padding(start = 18.dp, end = 14.dp, top = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Caption(t("Odometer", "Contachilometri"))
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Txt(
-                                (if (trip.extraKm > 0) "≈ " else "") +
-                                    t.num((trip.odoKm ?: s.km)?.div(c.units.km), 0),
-                                26,
-                                White,
-                                FontWeight.ExtraBold,
-                                lines = 1,
-                            )
-                            Txt(
-                                " " + c.units.distance,
-                                14,
-                                Muted,
-                                modifier = Modifier.padding(bottom = 3.dp),
-                            )
-                        }
-                    }
-                    Tag(
-                        if (on) "OBD · LIVE" else "OBD-II",
-                        if (on) Mint else Blue,
-                        Icons.Rounded.Sensors,
-                    )
-                }
-                Image(
-                    painterResource(R.drawable.exterior),
-                    t("Vehicle overview", "Vista veicolo"),
-                    Modifier.fillMaxWidth()
-                        .heightIn(max = 206.dp)
-                        .padding(horizontal = 14.dp, vertical = 5.dp)
-                        .aspectRatio(1.63f),
-                    contentScale = ContentScale.Fit,
-                )
-                Row(
-                    Modifier.fillMaxWidth()
-                        .background(Panel)
-                        .clickable { u.go(Page.TRIP) }
-                        .padding(horizontal = 17.dp, vertical = 15.dp)
-                ) {
-                    Metric(
-                        t("Since last fill", "Dall’ultimo pieno"),
-                        t.num(trip.distance?.div(c.units.km), 1),
-                        c.units.distance,
-                        Modifier.weight(1f),
-                        Mint,
-                        22,
-                    )
-                    Box(Modifier.height(64.dp).width(1.dp).background(Line))
-                    Metric(
-                        if (trip.estimated()) t("Estimated use", "Consumo stimato")
-                        else t("Fuel used", "Consumato"),
-                        t.num(trip.usedL?.div(c.units.liters), 2),
-                        c.units.volume,
-                        Modifier.weight(1f).padding(start = 16.dp),
-                        White,
-                        22,
-                    )
-                }
-            }
-        }
-        if (trip.lastLevel != null) {
-            Tile(padding = 14, gap = 2, click = { u.go(Page.TRIP) }) { TankBalance(trip) }
-        }
         if (!u.demo && (u.inbox.pending.isNotEmpty() || u.inbox.active != null)) {
             val pending = u.inbox.pending
             fun manage() {

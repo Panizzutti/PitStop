@@ -100,6 +100,37 @@ object Grandland {
     private val spaces = Regex("\\s+")
     private val valid = Regex("[0-9A-F]+")
 
+    // Some adapters include a CAN DLC nibble between the address and PCI. Remove it only
+    // when it truthfully describes all transmitted bytes. The ISO-TP length is still required.
+    private fun frames(raw: String) =
+        raw.uppercase(Locale.ROOT)
+            .replace('>', '\r')
+            .lineSequence()
+            .map { it.replace(spaces, "") }
+            .filter { it.startsWith("688") && valid.matches(it) && it.length in 9..20 }
+            .mapNotNull { frame ->
+                when {
+                    frame.length % 2 == 1 -> frame
+                    frame[3].digitToInt(16) * 2 == frame.length - 4 -> "688" + frame.drop(4)
+                    else -> null
+                }
+            }
+
+    internal fun readError(raw: String) = negative(raw, "22")
+
+    internal fun sessionError(raw: String) = negative(raw, "10")
+
+    private fun negative(raw: String, service: String): String? =
+        frames(raw)
+            .filter { it.startsWith("688037F" + service) && it.length >= 11 }
+            .map { it.substring(9, 11) }
+            .lastOrNull()
+
+    fun opened(raw: String): Boolean =
+        frames(raw).any {
+            it.startsWith("688065003") && it.length >= 17 || it.startsWith("688025003")
+        }
+
     fun decode(did: String, raw: String): Double? {
         val len =
             when (did) {
@@ -113,16 +144,8 @@ object Grandland {
         // response and exact DID. Ignore other modules, error replies and incomplete frames.
         val header = "6880" + (3 + len) + "62" + did
         val values =
-            raw.uppercase(Locale.ROOT)
-                .replace('>', '\r')
-                .split('\r', '\n')
-                .map { it.replace(spaces, "") }
-                .filter {
-                    it.startsWith(header) &&
-                        valid.matches(it) &&
-                        it.length in (header.length + len * 2)..19 &&
-                        it.length % 2 == 1
-                }
+            frames(raw)
+                .filter { it.startsWith(header) && it.length >= header.length + len * 2 }
                 .map { it.drop(header.length).take(len * 2).toLong(16) }
                 .distinct()
         val rawValue = values.singleOrNull() ?: return null

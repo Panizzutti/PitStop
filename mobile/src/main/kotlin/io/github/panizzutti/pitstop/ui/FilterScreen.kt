@@ -33,8 +33,16 @@ fun EngineProfile() {
     val key = "grandland." + c.id
     var use by remember(c.id) { mutableStateOf(u.app.settings.getBoolean(key, false)) }
     var confirming by remember { mutableStateOf(false) }
+    val sessionKey = "md1Session." + c.id
+    var extended by remember(c.id) { mutableStateOf(u.app.settings.getBoolean(sessionKey, false)) }
+    var confirmExtended by remember { mutableStateOf(false) }
+    fun setSession(enabled: Boolean) {
+        extended = enabled
+        u.app.settings.edit { putBoolean(sessionKey, enabled) }
+    }
     fun save(enabled: Boolean) {
         use = enabled
+        if (!enabled) setSession(false)
         u.app.settings.edit { putBoolean(key, enabled) }
     }
     Tile(gap = 5) {
@@ -61,7 +69,33 @@ fun EngineProfile() {
                     )
             }
         )
+        if (use) {
+            HorizontalDivider(color = Line)
+            Setting(
+                t("Extended DPF session", "Sessione DPF estesa"),
+                t(
+                    "Try this if soot is missing. Connect when parked. Requires an ECU speed reading of zero.",
+                    "Provala se manca la fuliggine. Collegati da fermo. La centralina deve indicare 0 km/h.",
+                ),
+                extended,
+                !u.link.active,
+            ) {
+                if (it) confirmExtended = true else setSession(false)
+            }
+        }
     }
+    if (confirmExtended)
+        Confirm(
+            t("Request diagnostic mode?", "Richiedere la modalità diagnostica?"),
+            t(
+                "For a confirmed MD1CS003 only. Each connection can request one temporary UDS session (10 03) at standstill, then read the sensors. No coding, code clearing or forced regeneration.",
+                "Solo per MD1CS003 confermata. A ogni collegamento, da fermo, PitStop può richiedere una sessione diagnostica temporanea (10 03) e leggere i sensori. Nessuna codifica, cancellazione guasti o rigenerazione forzata.",
+            ),
+            t("Enable", "Attiva"),
+            { confirmExtended = false },
+        ) {
+            setSession(true)
+        }
     if (confirming)
         Confirm(
             t("Use this ECU profile?", "Usare questo profilo ECU?"),
@@ -235,9 +269,11 @@ fun FilterScreen(id: String) {
     val t = LocalLang.current
     val c = LocalCar.current
     val s = LocalSummary.current
-    val current = if (!u.demo && id.isEmpty() && u.link.car == c.id) u.link.live else null
+    val now = dashboardClock().now
+    val live = !u.demo && id.isEmpty() && u.link.car == c.id && u.link.active
+    val current = if (live) u.link.fresh(now) else null
     val drive = if (id.isEmpty()) s.drives.firstOrNull() else s.drives.find { it.id == id }
-    val sample = current ?: drive?.samples?.lastOrNull()
+    val sample = if (live) current else drive?.samples?.lastOrNull()
     val f = sample?.filter
     val units = c.units
     val readings = drive?.samples.orEmpty()
@@ -286,7 +322,15 @@ fun FilterScreen(id: String) {
                     24,
                 )
             }
-            if (sample != null) Hint(t.time(sample.at))
+            if (sample != null) {
+                val source =
+                    when {
+                        f?.pressureMbar == null -> ""
+                        f.psaPressure == true -> " · ΔP · MD1 22 D5 20"
+                        else -> " · ΔP · OBD-II 01 7A"
+                    }
+                Hint(t.time(sample.at) + source)
+            }
             if (f == null)
                 Hint(
                     t(
@@ -296,7 +340,8 @@ fun FilterScreen(id: String) {
                     Coral,
                 )
         }
-        if (id.isBlank() && f == null) EngineProfile()
+        if (id.isBlank() && !u.demo && u.link.car == c.id) ProfileDiagnostics(u.link)
+        if (id.isBlank() && f?.sootG == null) EngineProfile()
         if (id.isBlank() && !u.demo && !u.link.active)
             Primary(t("Connect adapter", "Collega adattatore"), Icons.Rounded.BluetoothConnected) {
                 u.go(Page.CONNECT)
@@ -407,7 +452,7 @@ fun FilterScreen(id: String) {
                 }
             }
         }
-        if (id.isBlank() && f != null) EngineProfile()
+        if (id.isBlank() && f?.sootG != null) EngineProfile()
         if (id.isBlank()) {
             val previous = s.drives.filter { d -> d.samples.any { it.filter != null } }.take(12)
             if (previous.isNotEmpty())

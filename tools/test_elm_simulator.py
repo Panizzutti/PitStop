@@ -16,6 +16,15 @@ class RefuelTrip(unittest.TestCase):
         self.assertEqual(raw[:3], b"\x49\x17\x01")
         return int.from_bytes(raw[7:11], "big"), int.from_bytes(raw[15:19], "big")
 
+    def test_diagnostic_session_and_rate_fallback(self):
+        def probe(command, **kwargs):
+            return elm.answer(command, 0, addressed=True, refuel=30, needs_session=True, **kwargs)
+        self.assertEqual("688 03 7F 22 31", probe("22D526"))
+        self.assertEqual("688 06 50 03 00 32 01 F4", probe("1003"))
+        self.assertEqual("688 05 62 D5 26 06 40", probe("22D526", opened=True))
+        self.assertEqual("NO DATA", elm.answer("015E", 39, refuel=30, no_rate=True))
+        self.assertEqual("41 40 40 00 00 11", elm.answer("0140", 39, refuel=30, no_rate=True))
+
     def test_from_station_to_home(self):
         for second in (0, 130, 239):
             self.assertEqual((853940, 512500), self.counters(second))

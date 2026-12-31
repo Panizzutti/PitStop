@@ -1,10 +1,10 @@
 {
   "applicationId": "io.github.panizzutti.pitstop",
-  "versionCode": 8,
-  "versionName": "1.4.1",
+  "versionCode": 9,
+  "versionName": "1.5.0",
   "minSdk": 26,
-  "bytes": 37815398,
-  "sha256": "c3907e412cfb788fced73a66503ffaaefd6a0594f8b6384032c54110b7cfdebc",
-  "it": "Aggiornamenti compatibili anche con Android 9. Importa i CSV Fuelio con orari, codici e livelli. Per i rabbocchi puoi indicare quanto rimane prima o dopo.",
-  "en": "Improved update compatibility including Android 9. Import Fuelio CSVs with timestamps, fuel codes and levels. Enter fuel remaining before or after a top-up."
+  "bytes": 37860454,
+  "sha256": "030e26b1ca529864845da8098cea267d64ab817a6153e908837a8fba0cd6ac8b",
+  "it": "Il nuovo cruscotto mostra giri, velocità e gasolio in tempo reale. Distingue la portata OBD dalla stima e mostra i litri del viaggio e i km dal pieno. In Collega adattatore puoi attivare Avvia GPS con OBD e scegliere se salvare i giri. Diagnostica DPF sperimentale per Grandland X 1.5 con esito delle richieste ECU.",
+  "en": "New live dashboard with RPM, speed, fuel flow, trip fuel and distance since the last full tank. Estimated flow is marked separately. In Connect adapter, choose whether to start GPS with OBD and save RPM to history. Experimental Grandland X 1.5 DPF diagnostics now show ECU responses."
 }

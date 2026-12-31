@@ -74,7 +74,8 @@ fun GarageRoot(u: GarageUi) {
                 Modifier.fillMaxSize().safeDrawingPadding().imePadding(),
                 contentAlignment = Alignment.TopCenter,
             ) {
-                Column(Modifier.widthIn(max = 680.dp).fillMaxSize()) {
+                val cockpit = current.page == Page.COCKPIT
+                Column(Modifier.widthIn(max = if (cockpit) 1040.dp else 680.dp).fillMaxSize()) {
                     if (u.demo) DemoBar()
                     when {
                         !u.local.ready && !u.demo ->
@@ -90,7 +91,7 @@ fun GarageRoot(u: GarageUi) {
                                 else CircularProgressIndicator(color = Mint)
                             }
                         else -> {
-                            if (!u.root) TopBar(current)
+                            if (!u.root && !cockpit) TopBar(current)
                             Box(Modifier.weight(1f).fillMaxWidth()) {
                                 key(current, car?.id, u.demo) {
                                     when {
@@ -107,6 +108,7 @@ fun GarageRoot(u: GarageUi) {
                                         current.page == Page.LOG -> Logbook()
                                         current.page == Page.STATS -> Statistics()
                                         current.page == Page.OBD -> Diagnostics()
+                                        cockpit -> DrivingScreen()
                                         current.page == Page.CONNECT -> Connect()
                                         current.page == Page.DRIVE -> DriveDetail(current.id)
                                         current.page == Page.FILL -> FillEditor(current.id)

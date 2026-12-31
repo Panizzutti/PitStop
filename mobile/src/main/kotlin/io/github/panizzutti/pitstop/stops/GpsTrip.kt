@@ -12,7 +12,13 @@ class GpsTrip {
     var km = 0.0
         private set
 
+    // A few GPS providers omit velocity. Only use the latest accepted short displacement,
+    // never a jump across a break, a repeated coordinate or a previous trip's speed.
+    var inferredKph: Double? = null
+        private set
+
     fun push(point: Fix): Double {
+        inferredKph = null
         if (point.accuracy !in .1f..30f || point.lat !in -90.0..90.0 || point.lon !in -180.0..180.0)
             return km
         val prev = last
@@ -35,6 +41,8 @@ class GpsTrip {
             return km
         }
         if (distance < maxOf(4.0, (prev.accuracy + point.accuracy) * .45)) return km
+        if (ms <= 12_000 && point.speed == null && distance > prev.accuracy + point.accuracy)
+            inferredKph = speed * 3.6
         km += distance / 1000
         last = point
         return km
@@ -49,6 +57,9 @@ class GpsRecorder {
     private val trip = GpsTrip()
     val km
         get() = trip.km
+
+    val inferredKph
+        get() = trip.inferredKph
 
     private var start: Reading? = null
     private var end: Reading? = null

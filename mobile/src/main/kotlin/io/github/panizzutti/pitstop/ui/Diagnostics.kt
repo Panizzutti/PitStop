@@ -172,7 +172,7 @@ private enum class Sensor(
     fun display(t: Lang, r: Reading?, u: Units) = t.num(value(r, u), digits, true)
 }
 
-private fun phaseText(phase: LinkPhase, t: Lang) =
+internal fun phaseText(phase: LinkPhase, t: Lang) =
     when (phase) {
         LinkPhase.IDLE -> t("Disconnected", "Disconnesso")
         LinkPhase.CONNECTING -> t("Connecting to the adapter…", "Connessione all’adattatore…")
@@ -368,9 +368,12 @@ fun Diagnostics() {
     val data = LocalSummary.current
     val link = if (u.demo) Link() else u.link
     val ours = link.car == c.id
-    val current = if (ours) link.live else null
+    val now = dashboardClock().now
+    val current = if (ours) link.fresh(now) else null
     val drive = data.drives.firstOrNull()
-    val point = current ?: drive?.samples?.lastOrNull()
+    val point = if (ours && link.active) current else drive?.samples?.lastOrNull()
+    val trip = rememberProgress(data.preferredTank())
+    var diagram by rememberSaveable { mutableStateOf(false) }
     var sensor by rememberSaveable { mutableStateOf(Sensor.ENGINE) }
     var showSensors by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -381,59 +384,84 @@ fun Diagnostics() {
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
-        item { VehicleHeader(t("Diagnostics  /  OBD-II", "Diagnostica  /  OBD-II")) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                VehicleHeader(t("Diagnostics  /  OBD-II", "Diagnostica  /  OBD-II"))
+                Choose(
+                    listOf(t("Dashboard", "Cruscotto"), t("Car diagram", "Schema auto")),
+                    if (diagram) 1 else 0,
                 ) {
-                    if (current != null) Tag("LIVE", Mint, Icons.Rounded.Sensors)
-                    else if (drive != null)
-                        Tag(t("Last session", "Ultima sessione"), Blue, Icons.Rounded.History)
-                    else Tag(t("Offline", "Disconnesso"), Muted, Icons.Rounded.SensorsOff)
-                    if (point != null) Txt(t.time(point.at).substringBefore('·'), 12, Muted)
-                }
-                CarMap(point, sensor) { sensor = it }
-                Hint(
-                    t(
-                        "Tap a point or select a sensor below. This diagram is illustrative.",
-                        "Tocca un punto o scegli un sensore qui sotto. Lo schema è indicativo.",
-                    )
-                )
-                if (ours && link.phase !in listOf(LinkPhase.IDLE, LinkPhase.READING))
-                    Hint(phaseText(link.phase, t), Coral)
-                if (link.active && !ours)
-                    Hint(
-                        t(
-                            "Recording another vehicle.",
-                            "Registrazione attiva su un altro veicolo.",
-                        ),
-                        Coral,
-                    )
-                if (!u.demo) {
-                    if (link.active)
-                        Secondary(
-                            t("End recording", "Termina registrazione"),
-                            Icons.Rounded.StopCircle,
-                            Modifier.fillMaxWidth(),
-                            Coral,
-                            link.phase != LinkPhase.STOPPING,
-                        ) {
-                            ObdService.stop(u.app)
-                        }
-                    else
-                        Primary(
-                            t("Connect adapter", "Collega adattatore"),
-                            Icons.Rounded.BluetoothConnected,
-                        ) {
-                            u.go(Page.CONNECT)
-                        }
+                    diagram = it == 1
                 }
             }
         }
-        item { FilterCard(point) }
+        if (!diagram) item { Dashboard(trip) }
+        else
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        if (current != null) Tag("LIVE", Mint, Icons.Rounded.Sensors)
+                        else if (drive != null && point != null)
+                            Tag(t("Last session", "Ultima sessione"), Blue, Icons.Rounded.History)
+                        else Tag(t("Offline", "Disconnesso"), Muted, Icons.Rounded.SensorsOff)
+                        if (point != null) Txt(t.time(point.at).substringBefore('·'), 12, Muted)
+                    }
+                    CarMap(point, sensor) { sensor = it }
+                    Hint(
+                        t(
+                            "Tap a point or select a sensor below. This diagram is illustrative.",
+                            "Tocca un punto o scegli un sensore qui sotto. Lo schema è indicativo.",
+                        )
+                    )
+                    if (ours && link.phase !in listOf(LinkPhase.IDLE, LinkPhase.READING))
+                        Hint(phaseText(link.phase, t), Coral)
+                    if (link.active && !ours)
+                        Hint(
+                            t(
+                                "Recording another vehicle.",
+                                "Registrazione attiva su un altro veicolo.",
+                            ),
+                            Coral,
+                        )
+                    if (!u.demo) {
+                        if (link.active)
+                            Secondary(
+                                t("End recording", "Termina registrazione"),
+                                Icons.Rounded.StopCircle,
+                                Modifier.fillMaxWidth(),
+                                Coral,
+                                link.phase != LinkPhase.STOPPING,
+                            ) {
+                                ObdService.stop(u.app)
+                            }
+                        else
+                            Primary(
+                                t("Connect adapter", "Collega adattatore"),
+                                Icons.Rounded.BluetoothConnected,
+                            ) {
+                                u.go(Page.CONNECT)
+                            }
+                    }
+                }
+            }
+        if (diagram || (!u.demo && !(link.active && ours))) {
+            item {
+                if (!diagram && point != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Caption(
+                            t("Last session", "Ultima sessione") + " · " + t.time(point.at),
+                            Blue,
+                        )
+                        EngineReadings(point, false)
+                    }
+                }
+                FilterCard(point)
+            }
+        }
         if (drive != null) {
             item {
                 val last =
@@ -488,6 +516,7 @@ fun Diagnostics() {
                 if (showSensors)
                     SensorList(point, sensor) {
                         sensor = it
+                        diagram = true
                         scope.launch { listState.animateScrollToItem(1) }
                     }
             }

@@ -160,8 +160,7 @@ fun Connect() {
                     putString("port", port)
                     putString("bt", address)
                 }
-                ObdService.start(app, car.id, endpoint)
-                u.switch(Page.OBD)
+                u.connect(car.id, endpoint)
             }
         } catch (_: Exception) {
             error =
@@ -277,6 +276,23 @@ fun Connect() {
         }) {
             Text(t("Open Android settings", "Apri impostazioni Android"))
         }
+        Tile(gap = 4) {
+            AutoGpsSetting()
+            HorizontalDivider(color = Line)
+            val rpmKey = "rpmHistory." + car.id
+            var saveRpm by remember(rpmKey) { mutableStateOf(prefs.getBoolean(rpmKey, false)) }
+            Setting(
+                t("Save RPM to history", "Salva i giri nello storico"),
+                t(
+                    "RPM always updates live. Enable to keep a sample every 15 seconds too.",
+                    "I giri si aggiornano sempre in diretta. Attiva per salvarli anche ogni 15 secondi.",
+                ),
+                saveRpm,
+            ) {
+                saveRpm = it
+                prefs.edit { putBoolean(rpmKey, it) }
+            }
+        }
         EngineProfile()
         Tile {
             Disc(Icons.Rounded.Visibility, Blue)
@@ -288,8 +304,8 @@ fun Connect() {
             )
             Hint(
                 t(
-                    "Park the vehicle and switch the ignition on. PitStop reads supported live sensors and stored codes. It saves a sample every 15 seconds, even with the screen off. Stop from the notification or OBD tab.",
-                    "A veicolo fermo accendi il quadro. PitStop legge sensori supportati e codici memorizzati. Salva un campione ogni 15 secondi anche a schermo spento. Per terminare usa la notifica o la scheda OBD.",
+                    "Park the vehicle and switch the ignition on. PitStop refreshes speed and RPM as the adapter responds. History is saved every 15 seconds, even with the screen off. Stop from the notification or OBD tab.",
+                    "A veicolo fermo accendi il quadro. Velocità e giri si aggiornano alla risposta dell’adattatore. Lo storico si salva ogni 15 secondi anche a schermo spento. Per terminare usa la notifica o la scheda OBD.",
                 )
             )
         }

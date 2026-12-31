@@ -6,7 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.panizzutti.pitstop.GarageApp
 import io.github.panizzutti.pitstop.data.*
+import io.github.panizzutti.pitstop.obd.Endpoint
 import io.github.panizzutti.pitstop.obd.Link
+import io.github.panizzutti.pitstop.obd.ObdService
 import io.github.panizzutti.pitstop.stops.*
 import java.time.*
 import java.util.Locale
@@ -19,6 +21,7 @@ enum class Page {
     HOME,
     LOG,
     OBD,
+    COCKPIT,
     MORE,
     GARAGE,
     CAR,
@@ -149,11 +152,42 @@ class GarageUi(val app: GarageApp) : ViewModel() {
     var pickedFuel by mutableStateOf<Price?>(null)
     var pickedBlend by mutableStateOf<Offer?>(null)
 
+    private val foregroundState =
+        combine(app.link, app.gps) { obd, trip -> obd to trip }
+            .filterNot { (obd, trip) -> obd.awaitingForeground || trip.awaitingForeground }
+
     init {
         viewModelScope.launch { app.store.state.collect { local = it } }
-        viewModelScope.launch { app.link.collect { link = it } }
-        viewModelScope.launch { app.gps.collect { gps = it } }
+        viewModelScope.launch {
+            foregroundState.collect { (obd, trip) ->
+                link = obd
+                gps = trip
+            }
+        }
         viewModelScope.launch { app.watch.inbox.collect { inbox = it } }
+    }
+
+    /**
+     * Both services are requested from the button press. Wait for their foreground notifications
+     * before composing the gauges. A slow first frame can otherwise occupy the main thread while
+     * Android is waiting to dispatch onStartCommand.
+     */
+    fun connect(id: String, endpoint: Endpoint) {
+        if (demo || app.link.value.active || current.page != Page.CONNECT || car?.id != id) return
+        ObdService.start(app, id, endpoint)
+        val session = app.link.value.session
+        viewModelScope.launch {
+            val (state, _) = foregroundState.first()
+            if (
+                demo ||
+                    current.page != Page.CONNECT ||
+                    car?.id != id ||
+                    (state.active && state.session != session)
+            )
+                return@launch
+            switch(Page.OBD)
+            if (state.active) go(Page.COCKPIT)
+        }
     }
 
     fun language(it: Boolean) {

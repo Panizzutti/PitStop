@@ -25,27 +25,47 @@ data class Motion(val km: Double = 0.0, val meteredKm: Double = 0.0, val liters:
 /** A trip-computer reading in litres since a specific full tank. Never applied to the next one. */
 @Serializable data class FuelMeter(val fullId: String, val tank: Int, val liters: Double)
 
-private fun delta(a: Reading, b: Reading, maxGap: Long): Motion {
+private fun flowLiters(a: Reading, b: Reading, hours: Double) =
+    if (a.rate != null && b.rate != null) (a.rate + b.rate) * .5 * hours else null
+
+// A missing distance is different from a measured standstill. Don't let a fuel-only
+// observation displace a valid GPS segment or be charged twice after an odometer update.
+private fun delta(a: Reading, b: Reading, maxGap: Long): Motion? {
     val ms = b.at - a.at
     if (ms !in 1..maxGap) return Motion()
     val hours = ms / 3600000.0
     val km =
         if (a.speed != null && b.speed != null) (a.speed + b.speed) * .5 * hours
         else if (a.odometer != null && b.odometer != null)
-            (b.odometer - a.odometer).takeIf { it in 0.0..(hours * 260 + 0.11) } ?: return Motion()
-        else return Motion()
-    if (a.rate == null || b.rate == null) return Motion(km)
-    return Motion(km, km, (a.rate + b.rate) * .5 * hours)
+            (b.odometer - a.odometer).takeIf { it in 0.0..(hours * 260 + 0.11) } ?: return null
+        else return null
+    val liters = flowLiters(a, b, hours) ?: return Motion(km)
+    return Motion(km, km, liters)
 }
 
 class TripIntegrator {
     private var last: Reading? = null
     private var total = Motion()
 
-    fun record(point: Reading): Reading {
+    var litersWithoutDistance = 0.0
+        private set
+
+    fun record(point: Reading, gpsKph: Double? = null): Reading {
         val prev = last
-        if (prev != null) total += delta(prev, point, 20_000)
-        last = point
+        // A fresh GPS fix can supply movement for a missing speed PID. Retain the source
+        // distinction. Only the integrator sees this velocity, never the ECU history field.
+        val current =
+            if (point.speed == null && gpsKph != null && gpsKph in 0.0..260.0)
+                point.copy(speed = gpsKph)
+            else point
+        if (prev != null) {
+            val part = delta(prev, current, 20_000)
+            if (part != null) total += part
+            else
+                litersWithoutDistance +=
+                    flowLiters(prev, current, (current.at - prev.at) / 3600000.0) ?: 0.0
+        }
+        last = current
         return point.copy(motion = total)
     }
 }
@@ -60,7 +80,8 @@ private fun Drive.segments(live: Reading?): Sequence<Segment> = sequence {
         val prev = a.motion
         val next = b.motion
         val ms = b.at - a.at
-        val amount = if (prev != null && next != null) next - prev else delta(a, b, 45_000)
+        val amount =
+            if (prev != null && next != null) next - prev else delta(a, b, 45_000) ?: Motion()
         if (
             ms > 0 &&
                 amount.km >= 0 &&
@@ -157,6 +178,7 @@ data class FuelProgress(
     val remainingL: Double? = null,
     val tankCapacityL: Double? = null,
     val lastLevel: Fill? = null,
+    val forecastL100: Double? = rate,
 ) {
     val odoKm
         get() = lastKm?.plus(extraKm)
@@ -450,5 +472,6 @@ fun Summary.progress(
         remaining,
         cap,
         recorded,
+        forecastRate,
     )
 }

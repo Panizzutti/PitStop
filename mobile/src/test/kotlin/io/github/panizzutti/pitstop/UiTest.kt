@@ -6,6 +6,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
+import io.github.panizzutti.pitstop.data.*
+import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
 import io.github.panizzutti.pitstop.ui.*
 import java.io.File
@@ -44,6 +46,185 @@ class UiTest {
         }
     }
 
+    private fun dashboardFixture(): GarageUi {
+        waitForApp()
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[GarageUi::class.java] }
+        ui.runOnIdle {
+            val book = sampleBook()
+            val car = book.vehicles.single()
+            val drive = book.drives.last()
+            val now = System.currentTimeMillis()
+            model.language(true)
+            model.local = Local(book = book, selected = car.id, ready = true)
+            model.link =
+                Link(
+                    LinkPhase.READING,
+                    car.id,
+                    drive,
+                    drive.samples[38].copy(
+                        at = now,
+                        speed = 83.0,
+                        rpm = 1872.0,
+                        rate = 4.65,
+                        motion = Motion(28.0, 28.0, 1.65),
+                        odometer = 59208.0,
+                        filter =
+                            FilterReading(
+                                inletC = 367.0,
+                                outletC = 342.0,
+                                sootG = 12.4,
+                                pressureMbar = 32.0,
+                                running = false,
+                                sinceKm = 218.0,
+                            ),
+                    ),
+                )
+            model.gps = GpsStatus(car.id, 28.0, true, linked = true, lastFix = now, speed = 82.0)
+        }
+        return model
+    }
+
+    @Test
+    fun manualGpsShowsRealSpeedAndDistanceWithoutDisconnectedEngineReadings() {
+        val model = dashboardFixture()
+        ui.runOnIdle {
+            model.link = Link()
+            model.gps = model.gps.copy(linked = false)
+        }
+        ui.onNodeWithText("GPS · REC").assertIsDisplayed()
+        ui.onNodeWithText("28,00 km", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("Interrompi GPS").assertIsDisplayed()
+        ui.onNodeWithText("giri/min", useUnmergedTree = true).assertDoesNotExist()
+        ui.onNodeWithText("DPF e fuliggine").assertDoesNotExist()
+        capture("gps-drive-it")
+    }
+
+    @Test
+    fun missingSootShowsTheRefusalAndCopiesOnlyTheDiagnosticSummary() {
+        val model = dashboardFixture()
+        ui.runOnIdle {
+            model.app.settings.edit().putBoolean("grandland." + model.link.car, true).apply()
+            model.link =
+                model.link.copy(
+                    live = model.link.live!!.copy(filter = FilterReading(pressureMbar = 45.0)),
+                    profile =
+                        ProfileReport(ProfilePhase.POLLING)
+                            .withStandard(0x7A, "009\r0: 41 7A 01 01 C2 00\r1: 00 00 00")
+                            .withReply("D526", false, "688 03 7F 22 31\rprivate-string")
+                            .withReply("D520", false, "NO DATA"),
+                )
+        }
+        ui.onNodeWithText("DPF e fuliggine").performClick()
+        ui.onNodeWithText("ΔP · OBD-II 01 7A", substring = true).assertIsDisplayed()
+        ui.onNodeWithText("Risposta ECU").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Dettagli").performScrollTo().performClick()
+        ui.onNodeWithText("NRC 31").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Copia esito").performScrollTo().assertIsDisplayed()
+        capture("dpf-response-it")
+        ui.onNodeWithText("Copia esito").performClick()
+        ui.runOnIdle {
+            val text =
+                ui.activity
+                    .getSystemService(android.content.ClipboardManager::class.java)
+                    .primaryClip!!
+                    .getItemAt(0)
+                    .text
+                    .toString()
+            Assert.assertTrue(text.contains("22D526 NRC 31"))
+            Assert.assertTrue(text.contains("22D520 NO DATA"))
+            Assert.assertTrue(text.contains("017A OK"))
+            for (value in listOf("private-string", "7F 22", "Aurora", model.link.car)) Assert
+                .assertFalse(text.contains(value))
+        }
+    }
+
+    @Test
+    fun extendedModeNeedsASeparateConfirmationAndResetsWithProfile() {
+        val model = dashboardFixture()
+        val id = model.link.car
+        val pref = model.app.settings
+        ui.runOnIdle {
+            model.gps = GpsStatus()
+            model.link = Link()
+            model.go(Page.CONNECT)
+        }
+        fun tap(text: String) = ui.onNodeWithText(text).performScrollTo().performClick()
+        fun enabled() = pref.getBoolean("md1Session." + id, false)
+        val profile = "Grandland X · 1.5 BlueHDi"
+        val setting = "Sessione DPF estesa"
+        tap(profile)
+        ui.onNodeWithText("Attiva").performClick()
+        tap(setting)
+        ui.onNodeWithText("Annulla").performClick()
+        ui.runOnIdle { Assert.assertFalse(enabled()) }
+        tap(setting)
+        ui.onNodeWithText("Attiva").performClick()
+        ui.runOnIdle { Assert.assertTrue(enabled()) }
+        tap(profile)
+        ui.runOnIdle {
+            Assert.assertFalse(enabled())
+            Assert.assertFalse(pref.getBoolean("grandland." + id, false))
+        }
+        ui.onNodeWithText(setting).assertDoesNotExist()
+    }
+
+    @Test
+    fun dashboardSwitchesBetweenEcuEstimateAndOfflineWithoutMixingSessions() {
+        val model = dashboardFixture()
+        ui.onNodeWithText("1872", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("Portata OBD", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("GPS · REC auto").assertIsDisplayed()
+        ui.onNodeWithText("DPF e fuliggine").assertIsDisplayed()
+        capture("live-it")
+        ui.onNodeWithContentDescription("Modalità guida").performClick()
+        ui.onNodeWithContentDescription("Esci dalla modalità guida").assertIsDisplayed()
+        ui.runOnIdle {
+            model.link =
+                model.link.copy(
+                    live = model.link.live!!.copy(rate = null, speed = null, motion = Motion(28.0))
+                )
+        }
+        ui.onNodeWithText("Stima", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("km/h · GPS", useUnmergedTree = true).assertIsDisplayed()
+        capture("driving-estimate-it")
+        ui.runOnIdle {
+            model.gps = GpsStatus()
+            model.link = model.link.copy(phase = LinkPhase.DONE, live = null)
+        }
+        ui.onNodeWithText("1872", useUnmergedTree = true).assertDoesNotExist()
+        ui.onNodeWithText("GPS · OFF").assertExists()
+        ui.onNodeWithContentDescription("Esci dalla modalità guida").performClick()
+        ui.onNodeWithText("Collega adattatore").assertIsDisplayed()
+        capture("parked-it")
+        ui.onNodeWithText("Collega adattatore").performClick()
+        ui.onNodeWithText("Avvia GPS con OBD").performScrollTo().assertExists()
+        ui.onNodeWithText("Salva i giri nello storico").performScrollTo().assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w800dp-h360dp-land-xhdpi")
+    fun dashboardLandscape() {
+        val model = dashboardFixture()
+        ui.runOnIdle { model.go(Page.COCKPIT) }
+        capture("driving-wide-it")
+        ui.onNodeWithText("1872", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("Portata OBD", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("DPF e fuliggine").assertIsDisplayed()
+        ui.onNodeWithText("218", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w320dp-h640dp-xhdpi")
+    fun dashboardCompactPhone() {
+        val model = dashboardFixture()
+        ui.runOnIdle { model.go(Page.COCKPIT) }
+        capture("driving-small-it")
+        ui.onNodeWithText("1872", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("4,65", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("DPF e fuliggine").assertIsDisplayed()
+        ui.onNodeWithText("0 DTC").assertIsDisplayed()
+    }
+
     @Test
     fun demoUsesSeparateDataAndSupportsComponentSelection() {
         waitForApp()
@@ -59,6 +240,8 @@ class UiTest {
         ui.onNodeWithText("Aurora GT").assertExists()
         capture("dashboard-en")
         ui.onNodeWithContentDescription("OBD-II").performClick()
+        ui.onNodeWithText("rpm").assertExists()
+        ui.onNodeWithText("Car diagram").performClick()
         ui.onNodeWithText("Engine speed").assertExists()
         ui.onNodeWithContentDescription("Fuel level", substring = true).performClick()
         ui.onNodeWithText("Fuel level").assertExists()

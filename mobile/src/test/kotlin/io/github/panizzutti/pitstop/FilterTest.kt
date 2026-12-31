@@ -118,6 +118,7 @@ class FilterTest {
         val protocol: String = "A6",
         val fail: String = "",
         val miss: Boolean = false,
+        val replies: Map<String, String> = emptyMap(),
     ) : ElmChannel {
         val commands = mutableListOf<String>()
 
@@ -128,6 +129,9 @@ class FilterTest {
         override fun query(command: String, timeoutMs: Long): String {
             commands += command
             if (command == fail) return "?"
+            replies[command]?.let {
+                return it
+            }
             return when (command) {
                 "ATDPN" -> protocol
                 "0100" -> "41 00 00 18 00 01"
@@ -191,7 +195,11 @@ class FilterTest {
     @Test
     fun optInAndCanRequiredWithSafeFallback() {
         for ((ch, enable) in
-            listOf(Channel() to false, Channel("A7") to true, Channel(fail = "ATCRA688") to true)) {
+            listOf(
+                Channel() to false,
+                Channel("A7") to true,
+                Channel(fail = "ATCRA688", replies = mapOf("ATCM7FF" to "?")) to true,
+            )) {
             val elm = ElmSession(ch, enable)
             elm.initialize()
             assertEquals(123.4, elm.read().filter?.pressureMbar)
@@ -205,6 +213,158 @@ class FilterTest {
         val failedRestore = ElmSession(Channel(fail = "ATSH7DF"), true)
         failedRestore.initialize()
         assertThrows(UnsupportedAdapter::class.java) { failedRestore.read() }
+    }
+
+    @Test
+    fun extendedModeNeedsOptInStationaryResponseAndExpectedEcu() {
+        for (speed in listOf("41 0D 23", "NO DATA", "41 0D 00\r41 0D 20", "41 0D 00")) {
+            for (enabled in listOf(false, true)) {
+                val ch =
+                    Channel(replies = mapOf("010D" to speed, "1003" to "688 06 50 03 00 32 01 F4"))
+                val elm = ElmSession(ch, true, enabled)
+                elm.initialize()
+                repeat(2) { assertEquals(12.5, elm.read().filter?.sootG) }
+                val open = enabled && speed == "41 0D 00"
+                assertEquals(if (open) 1 else 0, ch.commands.count { it == "1003" })
+                assertEquals(
+                    when {
+                        !enabled -> DiagnosticSession.DIRECT
+                        open -> DiagnosticSession.OPENED
+                        else -> DiagnosticSession.STOPPED_REQUIRED
+                    },
+                    elm.profile.diagnostic,
+                )
+                if (open) {
+                    val start = ch.commands.indexOf("1003")
+                    assertEquals("ATCRA688", ch.commands[start - 1])
+                    assertTrue(ch.commands[start + 1].startsWith("22"))
+                }
+            }
+        }
+        val invalid =
+            Channel(replies = mapOf("010D" to "41 0D 00", "1003" to "7E8 06 50 03 00 32 01 F4"))
+        val refused = ElmSession(invalid, true, true)
+        refused.initialize()
+        refused.read()
+        assertEquals(DiagnosticSession.REFUSED, refused.profile.diagnostic)
+        assertFalse(Grandland.opened("688 03 7F 10 22"))
+        assertFalse(Grandland.opened("688 06 50 03 01"))
+        assertTrue(Grandland.opened("688 02 50 03"))
+    }
+
+    @Test
+    fun adapterFilterFallbackAndTruthfulDlc() {
+        val ch = Channel(fail = "ATCRA688")
+        val elm = ElmSession(ch, true)
+        elm.initialize()
+        assertEquals(12.5, elm.read().filter?.sootG)
+        assertTrue(elm.profile.manualFilter)
+        assertTrue(ch.commands.containsAll(listOf("ATCF688", "ATCM7FF", "ATAR", "ATSH7DF", "ATH0")))
+        assertEquals(12.5, Grandland.decode("D526", "688 8 05 62 D5 26 06 40 AA AA"))
+        assertNull(Grandland.decode("D526", "688 8 05 62 D5 26 06 40"))
+        val broken = Channel(fail = "ATAR", replies = mapOf("ATCRA" to "?"))
+        val unsafe = ElmSession(broken, true)
+        unsafe.initialize()
+        assertThrows(UnsupportedAdapter::class.java) { unsafe.read() }
+    }
+
+    @Test
+    fun refusedSessionStillReportsStandardSensorsSeparatelyFromAddressedReads() {
+        val ch =
+            Channel(
+                replies =
+                    mapOf(
+                        "010D" to "41 0D 00",
+                        "1003" to "688 03 7F 10 22",
+                        "22D520" to "NO DATA",
+                        "22D526" to "688 03 7F 22 31",
+                        "017C" to "NO DATA",
+                        "018B" to "41 8B",
+                    )
+            )
+        val elm = ElmSession(ch, true, true)
+        elm.initialize()
+        repeat(2) {
+            val result = elm.read()
+            assertEquals(123.4, result.filter?.pressureMbar)
+            assertNotEquals(true, result.filter?.psaPressure)
+            assertNull(result.filter?.sootG)
+            assertEquals(DiagnosticSession.REFUSED, elm.profile.diagnostic)
+            assertEquals("NRC 22", elm.profile.sessionError)
+            assertEquals("NRC 31", elm.profile.results["D526"])
+            assertEquals("NO DATA", elm.profile.results["D520"])
+            assertEquals(
+                mapOf(0x7A to "OK", 0x7C to "NO DATA", 0x8B to "—"),
+                elm.profile.standardResults,
+            )
+        }
+        assertEquals(1, ch.commands.count { it == "1003" })
+        assertEquals("—", ProfileReport().withSession("688 03 7F 22 33").sessionError)
+    }
+
+    @Test
+    fun negativeSootReplyIsVisibleAndDoesNotDisablePressureOrTrip() {
+        val ch = Channel(replies = mapOf("22D526" to "688 03 7F 22 31"))
+        val elm = ElmSession(ch, true)
+        elm.initialize()
+        val point = elm.read()
+        assertNull(point.filter?.sootG)
+        assertEquals("NRC 31", elm.profile.results["D526"])
+        assertEquals("OK", elm.profile.results["D520"])
+        assertEquals(45.0, point.filter?.pressureMbar)
+        assertEquals(35.0, point.speed)
+    }
+
+    @Test
+    fun diagnosticReportParsesDlcAndOnlyReportsTheSelectedEcu() {
+        val r = ProfileReport()
+        fun result(raw: String) = r.withReply("D526", false, raw).results["D526"]
+        assertEquals("NRC 31", result("22D526\r688 8 03 7F 22 31 00 00 00 00\r>"))
+        assertEquals("NRC 22", result("688 03 7F 22 78\r688 03 7F 22 22"))
+        assertEquals("—", result("7E8 03 7F 22 31"))
+        assertEquals("—", result("688 8 03 7F 22 31"))
+        assertEquals("—", result("688 03 7F 10 31"))
+    }
+
+    @Test
+    fun liveOdometerPrefersA6ButFallsBackWhenItsDataIsUnavailable() {
+        for (reply in listOf("NO DATA", "41 A6 FF FF FF FF", "41 A6 00 0F 42 40")) {
+            val channel =
+                Channel(
+                    replies =
+                        mapOf(
+                            "0180" to "41 80 00 20 00 01",
+                            "01A0" to "41 A0 04 00 00 00",
+                            "01A6" to reply,
+                        )
+                )
+            val elm = ElmSession(channel, true)
+            elm.initialize()
+            var time = 0L
+            val poller = LivePoller(elm, { time }, { time })
+            var point: Reading? = null
+            while (time < 15000L) {
+                time += poller.waitMs()
+                point = poller.step()
+            }
+            val valid = reply.endsWith("42 40")
+            assertTrue("01A6" in channel.commands)
+            assertEquals(!valid, "22D49C" in channel.commands)
+            assertEquals(if (valid) 100000.0 else 228256.0, point?.odometer)
+        }
+    }
+
+    @Test
+    fun passiveReadFailureIsRetriedAfterOneMinuteWithBoundedAllowlist() {
+        val ch = Channel(miss = true)
+        val elm = ElmSession(ch, true)
+        elm.initialize()
+        repeat(5) { elm.md1(listOf("D526", "1234", "D520", "D52F"), 1_000L + it) }
+        assertEquals(3, ch.commands.count { it == "22D526" })
+        assertEquals("NO DATA", elm.profile.results["D526"])
+        elm.md1(listOf("D526"), 61_003L)
+        assertEquals(4, ch.commands.count { it == "22D526" })
+        assertFalse(ch.commands.any { it == "221234" })
     }
 
     @Test

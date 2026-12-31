@@ -7,10 +7,13 @@ import android.os.PowerManager
 import android.os.SystemClock
 import io.github.panizzutti.pitstop.*
 import io.github.panizzutti.pitstop.data.*
+import io.github.panizzutti.pitstop.stops.TripService
 import java.net.SocketTimeoutException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
 
 enum class LinkPhase {
     IDLE,
@@ -30,7 +33,15 @@ data class Link(
     val car: String = "",
     val drive: Drive? = null,
     val live: Reading? = null,
+    val session: String = "",
+    val profile: ProfileReport = ProfileReport(),
+    val litersWithoutDistance: Double = 0.0,
+    val awaitingForeground: Boolean = false,
 ) {
+    fun fresh(now: Long): Reading? = live?.takeIf {
+        phase == LinkPhase.READING && now - it.at in 0L..4_000L
+    }
+
     val active: Boolean
         get() = phase in listOf(LinkPhase.CONNECTING, LinkPhase.READING, LinkPhase.STOPPING)
 }
@@ -59,7 +70,18 @@ class ObdService : Service() {
         }
         if (job?.isActive == true || intent == null) return START_NOT_STICKY
         val car = intent.getStringExtra("car").orEmpty()
+        val session = intent.getStringExtra("session").orEmpty()
+        // Promote first, before validation, channel setup or any screen transition.
+        try {
+            startForeground(61, notification())
+        } catch (_: Exception) {
+            app.link.value = Link(LinkPhase.FAILED, car)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (app.store.state.value.book.vehicles.none { it.id == car }) {
+            app.link.value = Link(LinkPhase.FAILED, car)
+            stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -70,19 +92,30 @@ class ObdService : Service() {
                 intent.getStringExtra("address").orEmpty(),
                 intent.getIntExtra("port", 35000),
             )
-        try {
-            startForeground(61, notification())
-        } catch (_: Exception) {
-            app.link.value = Link(LinkPhase.FAILED, car)
-            stopSelf()
-            return START_NOT_STICKY
-        }
         stopping = false
-        app.link.value = Link(LinkPhase.CONNECTING, car)
+        app.link.value = Link(LinkPhase.CONNECTING, car, session = session)
         job =
             scope.launch(start = CoroutineStart.ATOMIC) {
-                var drive: Drive? = null
-                var latest: Reading? = null
+                val recorder =
+                    DriveRecorder(car, mode, app.settings.getBoolean("rpmHistory.$car", false))
+                val pending = Channel<Drive>(2)
+                val failed = AtomicBoolean()
+                // Keep disk commits off the serial polling loop. Always drain the tail on stop.
+                val writer =
+                    app.scope.launch {
+                        try {
+                            for (snapshot in pending) app.store.edit {
+                                it.copy(drives = it.drives.upsert(snapshot))
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            failed.set(true)
+                            pending.close()
+                            channel?.close()
+                        }
+                    }
+                var profile = ProfileReport()
                 var outcome = LinkPhase.DONE
                 val cpu =
                     getSystemService(PowerManager::class.java)
@@ -98,51 +131,60 @@ class ObdService : Service() {
                     val wire = transport(this@ObdService, target)
                     channel = wire
                     ensureActive()
-                    val elm = ElmSession(wire, app.settings.getBoolean("grandland.$car", false))
+                    val elm =
+                        ElmSession(
+                            wire,
+                            app.settings.getBoolean("grandland.$car", false),
+                            app.settings.getBoolean("md1Session.$car", false),
+                        )
                     val integration = TripIntegrator()
                     elm.initialize()
                     timeout.cancel(false)
-                    var empty = 0
+                    profile = elm.profile
+                    val polls = LivePoller(elm)
+                    var lastPublished = 0L
                     var nextWake = 0L
-                    while (isActive && !stopping) {
+                    while (isActive && !stopping && !failed.get()) {
                         // Only while connected. The timeout also bounds a stalled reader.
                         val now = SystemClock.elapsedRealtime()
                         if (now >= nextWake || !cpu.isHeld) {
                             cpu.acquire(10 * 60_000L)
                             nextWake = now + 8 * 60_000L
                         }
-                        val observation = elm.read()
+                        val observation = polls.next()
+                        ensureActive()
+                        profile = elm.profile
                         if (!observation.hasValues()) {
-                            if (++empty >= 3) throw NoVehicle()
-                            delay(1000)
+                            if (!stopping)
+                                app.link.value = app.link.value.copy(live = null, profile = profile)
                             continue
                         }
-                        empty = 0
-                        val point = integration.record(observation)
-                        latest = point
-                        val prev = drive
-                        if (prev == null || point.at - prev.end >= 15_000) {
-                            val next =
-                                if (prev == null || prev.samples.size >= 1024)
-                                    Drive(
-                                        car = car,
-                                        source = mode,
-                                        samples = listOfNotNull(prev?.samples?.lastOrNull(), point),
-                                        codes = elm.dtcs,
-                                    )
-                                else prev.copy(samples = prev.samples + point)
-                            try {
-                                app.store.edit { it.copy(drives = it.drives.upsert(next)) }
-                                drive = next
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (_: Exception) {
-                                outcome = LinkPhase.STORAGE
-                                break
-                            }
+                        val gps = app.gps.value
+                        val gpsKph =
+                            gps.speed?.takeIf { gps.car == car && gps.fresh(observation.at) }
+                        val point = integration.record(observation, gpsKph)
+                        val snapshot = recorder.push(point, elm.dtcs)
+                        // Avoid repainting for each auxiliary reply in a fast startup burst.
+                        val tick = SystemClock.elapsedRealtime()
+                        if (
+                            !stopping &&
+                                (snapshot != null ||
+                                    lastPublished == 0L ||
+                                    tick - lastPublished >= 65L)
+                        ) {
+                            app.link.value =
+                                Link(
+                                    LinkPhase.READING,
+                                    car,
+                                    recorder.drive,
+                                    point,
+                                    session,
+                                    profile,
+                                    integration.litersWithoutDistance,
+                                )
+                            lastPublished = tick
                         }
-                        if (!stopping) app.link.value = Link(LinkPhase.READING, car, drive, point)
-                        delay(1000)
+                        if (snapshot != null) pending.send(snapshot)
                     }
                 } catch (_: CancellationException) {
                     outcome = LinkPhase.DONE
@@ -161,19 +203,14 @@ class ObdService : Service() {
                         channel?.close()
                         channel = null
                         if (stopping) outcome = LinkPhase.DONE
-                        val prev = drive
-                        val last = latest
-                        if (prev != null && last != null && last.at > prev.end) {
-                            val next = prev.copy(samples = prev.samples + last)
-                            try {
-                                app.store.edit { it.copy(drives = it.drives.upsert(next)) }
-                                drive = next
-                            } catch (_: Exception) {
-                                outcome = LinkPhase.STORAGE
-                            }
+                        recorder.finish()?.let { tail ->
+                            if (runCatching { pending.send(tail) }.isFailure) failed.set(true)
                         }
+                        pending.close()
+                        writer.join()
+                        if (failed.get()) outcome = LinkPhase.STORAGE
                         withContext(Dispatchers.Main.immediate) {
-                            app.link.value = Link(outcome, car, drive)
+                            app.link.value = Link(outcome, car, recorder.drive, profile = profile)
                             stopForeground(STOP_FOREGROUND_REMOVE)
                             stopSelf()
                         }
@@ -227,14 +264,25 @@ class ObdService : Service() {
 
     companion object {
         fun start(app: GarageApp, car: String, e: Endpoint) {
+            if (app.link.value.active) return
+            val session = uuid()
             val command =
                 Intent(app, ObdService::class.java)
+                    .putExtra("session", session)
                     .putExtra("type", e.type)
                     .putExtra("address", e.address)
                     .putExtra("port", e.port)
                     .putExtra("car", car)
+            app.link.value =
+                Link(LinkPhase.CONNECTING, car, session = session, awaitingForeground = true)
             runCatching { app.startForegroundService(command) }
                 .onFailure { app.link.value = Link(LinkPhase.FAILED, car) }
+                .onSuccess {
+                    // Start both foreground services from the visible connect action. Android
+                    // checks while-in-use location at start, which can fail after screen lock.
+                    if (app.settings.getBoolean(TripService.key(car), false))
+                        TripService.start(app, car, session)
+                }
         }
 
         fun stop(context: Context) {

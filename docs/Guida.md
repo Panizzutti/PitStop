@@ -8,10 +8,10 @@
 
 1. Apri il link sul telefono. Se Android lo chiede, autorizza il browser o l’app File a installare l’APK. Dopo l’installazione puoi togliere di nuovo il permesso.
 2. Avvia **PitStop**. Tocca **EN** per passare all’italiano, se necessario.
-3. Con **Prova la demo** puoi esplorare il garage di esempio e provare la scansione senza toccare il tuo registro. Apri **OBD-II**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
+3. Con **Prova la demo** puoi esplorare il cruscotto e provare la scansione senza toccare il tuo registro. Apri **OBD-II → Schema auto**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Per passare alla **1.4.1**, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Se sincronizzi il garage, [aggiorna anche il server](../server/README.md#upgrading-an-existing-server) e gli altri telefoni prima della prossima sincronizzazione.
+Per passare dalla **1.4.1 alla 1.5.0** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
@@ -178,6 +178,36 @@ L’app usa i [dati aperti del MIMIT](https://www.mimit.gov.it/it/open-data/elen
 
 **Se riparti prima del salvataggio**, la lettura del contachilometri fotografata rimane quella della sosta. Le letture OBD successive aggiornano i chilometri percorsi da quel pieno. Per esempio, con 85.394 km alla pompa e 85.403 km alla fine del tragitto, il rifornimento resta a 85.394 km e la home mostra 9 km percorsi. Se l’ordine delle letture o la distanza è incoerente con il tempo trascorso, la sosta resta da confermare.
 
+## Il cruscotto
+
+A veicolo fermo, nella Home trovi contachilometri, km dal pieno, litri consumati e residui. Se il livello è noto e c’è una media di riferimento, l’app stima l’autonomia. **Collega e registra** apre la modalità guida. Il cruscotto si adatta anche allo schermo orizzontale. Il pulsante di espansione cambia vista senza interrompere la registrazione. Il pulsante arancione ferma la sessione OBD.
+
+<p align="center">
+  <img src="screens/live-it.webp" width="31%" alt="Cruscotto con portata OBD">
+  <img src="screens/driving-estimate-it.webp" width="31%" alt="Modalità guida con stima e velocità GPS">
+  <img src="screens/parked-it.webp" width="31%" alt="Riepilogo a veicolo scollegato">
+</p>
+
+Le immagini usano un veicolo di prova. **Portata OBD** indica il dato della centralina in litri/ora. Se manca, **Stima** usa la velocità attuale e il consumo medio appreso dai pieni o impostato nel garage. Per esempio, a 80 km/h con una media di 6 L/100 km la stima è 4,8 L/h. Non rileva variazioni di carico o accelerazione. Sotto 5 km/h restano visibili solo i litri/ora misurati. I campi senza dati mostrano un trattino.
+
+**Viaggio** indica i litri dall’avvio della sessione. Se la centralina fornisce la portata ma mancano sia la velocità sia i km, il contatore del viaggio continua a sommare quei litri. L’app sospende la media del viaggio in questo caso e tiene separati i litri privi di distanza dal calcolo sul pieno, per evitare di contarli due volte quando correggi il contachilometri.
+
+**Dal pieno** e **Usati** riguardano il periodo dall’ultimo pieno. Il simbolo ≈ indica una stima. Con più serbatoi il cruscotto considera quello dell’ultimo pieno registrato in litri.
+
+### GPS automatico con OBD
+
+<img src="screens/gps-drive-it.webp" align="right" width="207" alt="Viaggio GPS manuale con stima del gasolio e adattatore scollegato">
+
+1. Apri **Collega adattatore** o **Aggiorna km** e attiva **Avvia GPS con OBD** per il veicolo. L’opzione è spenta all’installazione. Consenti posizione precisa e notifiche.
+2. Quando tocchi **Collega e registra**, PitStop avvia anche il GPS. **GPS · In attesa** indica che manca un segnale recente. **GPS · REC auto** indica che il GPS collegato all’OBD sta ricevendo posizioni. Con **GPS · OFF** la registrazione è spenta. Se compare un errore, controlla il GPS e i permessi di Android.
+3. Il GPS associato si ferma quando termina la connessione o se il collegamento fallisce. Un viaggio GPS già avviato a mano mostra **GPS · REC** e rimane indipendente. Tocca l’indicatore GPS per aprire i comandi del viaggio.
+
+Il cruscotto usa la velocità GPS quando manca quella della centralina e lo indica accanto all’unità di misura. Se il telefono fornisce solo le posizioni, PitStop può ricavare la velocità da due punti recenti con uno spostamento superiore al margine di errore. All’avvio di un viaggio scarta le posizioni precedenti.
+
+Il registratore di viaggio salva solo distanze cumulative e orari. I tratti sovrapposti all’OBD vengono conteggiati una volta. Il rilevamento delle soste per le foto ha un interruttore separato.
+
+<br clear="right">
+
 ## Collegare l’auto
 
 A veicolo fermo inserisci l’adattatore compatibile ELM327 e accendi il quadro secondo le indicazioni del veicolo. Apri **OBD-II** e scegli la connessione.
@@ -186,11 +216,11 @@ A veicolo fermo inserisci l’adattatore compatibile ELM327 e accendi il quadro 
 - **BLE** permette la ricerca di adattatori con servizio seriale compatibile.
 - **Wi-Fi** richiede il collegamento alla rete dell’adattatore. Inserisci il suo indirizzo IPv4 locale e la porta TCP. Su Android 17 consenti l’accesso alla rete locale.
 
-PitStop interroga i sensori disponibili e i codici di guasto memorizzati. Ogni veicolo espone un insieme diverso di dati. I valori mancanti sono indicati da un trattino. La vista dell’auto è illustrativa. Le sessioni salvano un campione ogni 15 secondi circa e l’ultimo valore alla chiusura. Interrompi la registrazione dalla notifica o dalla scheda OBD. Non usare il telefono durante la guida.
+PitStop dà priorità a velocità e giri motore. La frequenza dipende dai tempi dell’adattatore e della centralina. Lo storico salva un campione ogni 15 secondi circa e l’ultimo valore alla chiusura. I giri restano in diretta. Per includerli anche nello storico attiva **Salva i giri nello storico** prima del collegamento. Il cruscotto tiene acceso lo schermo durante la registrazione. Puoi interromperla anche dalla notifica. Usa i comandi a veicolo fermo.
 
 ### Grandland X 1.5 diesel
 
-Per la versione 130 CV con centralina Bosch MD1CS003, apri **OBD-II → DPF e fuliggine** e abilita il profilo sperimentale **Grandland X · 1.5 BlueHDi** a registrazione ferma. Riconnetti l’adattatore. Controlla massa della fuliggine, pressione differenziale, stato di rigenerazione e storico. La disponibilità dipende dalla centralina e dall’adattatore. Consulta [comandi e limiti del profilo](Grandland.md). Il simulatore consente di ripetere il test senza auto.
+Per la versione 130 CV con centralina Bosch MD1CS003 confermata, apri **OBD-II → DPF e fuliggine** e abilita **Grandland X · 1.5 BlueHDi** a registrazione ferma. Se la fuliggine manca, puoi provare **Sessione DPF estesa** e ricollegarti a 0 km/h. In **Risposta ECU → Dettagli** controlla le richieste. **Copia esito** esclude VIN, targa e posizione. Il profilo è sperimentale. Consulta [comandi e limiti del profilo](Grandland.md).
 
 <p align="center">
   <img src="screens/filter-it.webp" width="33%" alt="DPF, pressione differenziale e rigenerazione">

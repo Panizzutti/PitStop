@@ -6,7 +6,7 @@ No adapter or real car is involved. Keep this on loopback. Exit with Ctrl+C.
 import argparse
 import math
 import socketserver
-from time import monotonic
+from time import monotonic, sleep
 
 
 def sensor_data(seconds):
@@ -63,7 +63,8 @@ def departure(seconds):
     return 853940 + tenths, 512500 + hundredths, 0 <= seconds < 540
 
 
-def answer(command, elapsed, grandland=False, addressed=False, refuel=None):
+def answer(command, elapsed, grandland=False, addressed=False, refuel=None, *,
+           needs_session=False, opened=False, no_rate=False):
     if refuel is not None:
         grandland = True
         odo, liters, moving = departure(elapsed - refuel)
@@ -76,6 +77,10 @@ def answer(command, elapsed, grandland=False, addressed=False, refuel=None):
     if command in {"ATH1", "ATSH6A8", "ATCRA688", "ATAR", "ATSH7DF"}:
         return "OK"
     if addressed:
+        if grandland and command == "1003":
+            return "688 06 50 03 00 32 01 F4"
+        if grandland and needs_session and not opened and command.startswith("22"):
+            return "688 03 7F 22 31"
         if command == "22D49C" and refuel is not None:
             return "688 07 62 D4 9C " + (odo // 10).to_bytes(4, "big").hex(" ").upper()
         if grandland and command.startswith("22"):
@@ -104,6 +109,8 @@ def answer(command, elapsed, grandland=False, addressed=False, refuel=None):
         data[0x0D] = bytes([60 if moving else 0])
         data[0x5E] = (72 if moving else 0).to_bytes(2, "big")
         data[0x2F] = bytes([255 - round((liters - 512500) * 255 / 5300)])
+    if no_rate:
+        del data[0x5E]
     if grandland:
         # Omit 01 A6 so the app has to request the fallback odometer.
         del data[0xA6]
@@ -129,6 +136,7 @@ class Adapter(socketserver.BaseRequestHandler):
         print("Client connected", flush=True)
         line = bytearray()
         addressed = False
+        opened = False
         self.request.settimeout(360)
         try:
             while chunk := self.request.recv(128):
@@ -145,7 +153,16 @@ class Adapter(socketserver.BaseRequestHandler):
                         reply = answer(
                             command, monotonic() - started, self.server.grandland,
                             addressed, self.server.refuel,
+                            needs_session=self.server.needs_session, opened=opened,
+                            no_rate=self.server.no_rate,
                         )
+                        if command == "ATZ":
+                            opened = False
+                        if command == "1003" and reply.startswith("688 06 50 03"):
+                            opened = True
+                            print("Simulated diagnostic session opened", flush=True)
+                        if self.server.latency_ms:
+                            sleep(self.server.latency_ms / 1000)
                         if command == "22D526" and reply.startswith("688 "):
                             print("Simulated MD1CS003 soot response", flush=True)
                         self.request.sendall((reply + "\r>").encode("ascii"))
@@ -176,12 +193,25 @@ def main():
         "--refuel", type=int, nargs="?", const=240, metavar="SECONDS",
         help="Simulate a Grandland fill at 85,394 km, wait 240 seconds by default, then drive 9 km",
     )
+    parser.add_argument("--needs-session", action="store_true",
+                        help="Require a stationary extended session for simulated MD1 data")
+    parser.add_argument("--no-rate", action="store_true",
+                        help="Omit the fuel flow PID to exercise consumption estimates")
+    parser.add_argument("--latency-ms", type=int, default=0,
+                        help="Delay each ELM reply to simulate a slower adapter")
     args = parser.parse_args()
+    if not 0 <= args.latency_ms <= 5000:
+        parser.error("--latency-ms must be between 0 and 5000")
+    if args.needs_session and args.refuel is None:
+        args.refuel = 30
     if args.refuel is not None and args.refuel < 0:
         parser.error("--refuel requires a non-negative number of seconds")
     with LoopbackServer(("127.0.0.1", args.port), Adapter) as server:
         server.grandland = args.grandland
         server.refuel = args.refuel
+        server.needs_session = args.needs_session
+        server.no_rate = args.no_rate
+        server.latency_ms = args.latency_ms
         if args.refuel is not None:
             print(f"Stationary for {args.refuel}s after connection, then a 9 km trip", flush=True)
         print(f"Android emulator address 10.0.2.2, port {args.port}", flush=True)

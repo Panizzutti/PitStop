@@ -1,5 +1,6 @@
 package io.github.panizzutti.pitstop.obd
 
+import io.github.panizzutti.pitstop.data.Lifetime
 import io.github.panizzutti.pitstop.data.Reading
 import java.io.IOException
 import java.util.Locale
@@ -68,6 +69,11 @@ object Elm {
         }
     }
 
+    fun stationary(raw: String): Boolean {
+        val speeds = bytes(raw, 0x0D)
+        return speeds.isNotEmpty() && speeds.all { it.firstOrNull() == 0 }
+    }
+
     fun value(raw: String, pid: Int): Double? {
         val length =
             when (pid) {
@@ -131,11 +137,26 @@ class NoVehicle : IOException()
 
 class UnsupportedAdapter : IOException()
 
-class ElmSession(private val channel: ElmChannel, private val grandland: Boolean = false) {
-    private var filterPids = emptyList<Int>()
-    private var extended = false
-    private var obfcm = false
+class ElmSession(
+    private val channel: ElmChannel,
+    private val grandland: Boolean = false,
+    private val requestDiagnosticSession: Boolean = false,
+) {
+    private var sessionAttempted = false
+    internal var filterPids = emptyList<Int>()
+        private set
+
+    internal var extended = false
+        private set
+
+    internal var obfcm = false
+        private set
+
     private val unavailable = mutableMapOf<String, Int>()
+    private val resume = mutableMapOf<String, Long>()
+    var profile = ProfileReport(if (grandland) ProfilePhase.WAITING else ProfilePhase.STANDARD)
+        private set
+
     var enabled: List<Int> = emptyList()
         private set
 
@@ -162,6 +183,7 @@ class ElmSession(private val channel: ElmChannel, private val grandland: Boolean
                 channel.query("ATDPN").lineSequence().any {
                     it.trim().uppercase() in setOf("A6", "6")
                 }
+        if (grandland && !extended) profile = ProfileReport(ProfilePhase.PROTOCOL)
         if (enabled.isEmpty() && filterPids.isEmpty() && !extended) throw NoVehicle()
         dtcs = Elm.trouble(channel.query("03", 7000))
         obfcm = Obfcm.supported(channel.query("0900", 4000))
@@ -169,57 +191,96 @@ class ElmSession(private val channel: ElmChannel, private val grandland: Boolean
 
     private fun ok(s: String) = channel.query(s).lineSequence().any { it.trim().equals("OK", true) }
 
-    private fun md1(needOdo: Boolean): Map<String, Double> {
-        val wanted =
-            (Grandland.sensors + listOfNotNull(Grandland.ODOMETER.takeIf { needOdo })).filter {
-                (unavailable[it] ?: 0) < 3
-            }
+    internal fun md1(requests: List<String>, now: Long): Map<String, Double> {
+        val wanted = requests.filter {
+            (it in Grandland.sensors || it == Grandland.ODOMETER) && (resume[it] ?: 0L) <= now
+        }
         if (!extended || wanted.isEmpty()) return emptyMap()
+        // One explicit opt-in per vehicle. Never start or try to reopen a diagnostic
+        // session while moving, when speed is unknown, or after a negative response.
+        val initiate = requestDiagnosticSession && !sessionAttempted
+        sessionAttempted = true
+        val stopped = initiate && 0x0D in enabled && Elm.stationary(channel.query("010D"))
+        if (initiate && !stopped)
+            profile = profile.copy(diagnostic = DiagnosticSession.STOPPED_REQUIRED)
         if (!ok("ATH1")) {
             extended = false
+            profile = profile.copy(phase = ProfilePhase.HEADERS)
             return emptyMap()
         }
         var addressed = false
-        var filtered = false
+        var filterChanged = false
         try {
             addressed = ok("ATSH6A8")
-            if (addressed) filtered = ok("ATCRA688")
-            if (!filtered) {
+            if (!addressed) {
                 extended = false
+                profile = profile.copy(phase = ProfilePhase.ADDRESS)
                 return emptyMap()
             }
+            // CRA is shorthand for a filter and mask. On older adapters set both explicitly.
+            if (!profile.manualFilter && ok("ATCRA688")) filterChanged = true
+            else {
+                filterChanged = ok("ATCF688")
+                if (!filterChanged || !ok("ATCM7FF")) {
+                    extended = false
+                    profile = profile.copy(phase = ProfilePhase.FILTER)
+                    return emptyMap()
+                }
+                profile = profile.copy(manualFilter = true)
+            }
+            if (stopped) profile = profile.withSession(channel.query("1003"))
             val values = mutableMapOf<String, Double>()
             for (did in wanted) {
                 val answer = channel.query("22" + did)
                 val decoded = Grandland.decode(did, answer)
-                if (decoded == null) unavailable[did] = (unavailable[did] ?: 0) + 1
-                else {
+                if (decoded == null) {
+                    val count = (unavailable[did] ?: 0) + 1
+                    unavailable[did] = count
+                    if (count >= 3) resume[did] = now + 60_000
+                } else {
                     values[did] = decoded
                     unavailable.remove(did)
+                    resume.remove(did)
                 }
+                profile = profile.withReply(did, decoded != null, answer)
             }
             return values
         } finally {
             // Do not continue functional 01 requests if the adapter failed to restore its
             // automatic receive address or the broadcast CAN header.
-            val clear = !filtered || ok("ATAR")
+            val clear = !filterChanged || ok("ATAR") || ok("ATCRA")
             val header = !addressed || ok("ATSH7DF")
             if (!ok("ATH0") || !header || !clear) throw UnsupportedAdapter()
         }
     }
 
+    internal fun pid(pid: Int) = Elm.value(channel.query(Elm.command(pid)), pid)
+
+    internal fun filter(pid: Int) =
+        channel.query(Elm.command(pid)).also { profile = profile.withStandard(pid, it) }
+
+    internal fun lifetime() = Obfcm.decode(channel.query("0917"))
+
+    /** Full single pass for protocol checks. The foreground service uses LivePoller. */
     fun read(): Reading {
-        val a = HashMap<Int, Double?>()
-        for (pid in enabled) {
-            a[pid] = Elm.value(channel.query(Elm.command(pid)), pid)
-        }
-        val standard =
-            Particulates.standard(filterPids.associateWith { channel.query(Elm.command(it)) })
-        val totals = if (obfcm) Obfcm.decode(channel.query("0917")) else null
-        val extra = md1(a[0xA6] == null)
-        val filter = Grandland.combine(standard, extra)
+        val a = enabled.associateWith { pid(it) }
+        val raw = filterPids.associateWith { filter(it) }
+        val totals = if (obfcm) lifetime() else null
+        val ids = Grandland.sensors + listOfNotNull(Grandland.ODOMETER.takeIf { a[0xA6] == null })
+        val extra = md1(ids, System.nanoTime() / 1_000_000L)
+        return snapshot(System.currentTimeMillis(), a, raw, totals, extra)
+    }
+
+    internal fun snapshot(
+        at: Long,
+        a: Map<Int, Double?>,
+        raw: Map<Int, String>,
+        totals: Lifetime?,
+        extra: Map<String, Double>,
+    ): Reading {
+        val filter = Grandland.combine(Particulates.standard(raw), extra)
         return Reading(
-            System.currentTimeMillis(),
+            at,
             filter = filter.takeIf { it.present() },
             lifetime = totals,
             rpm = a[0x0C],

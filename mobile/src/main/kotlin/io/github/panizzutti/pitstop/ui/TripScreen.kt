@@ -1,8 +1,5 @@
 package io.github.panizzutti.pitstop.ui
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
@@ -19,11 +16,14 @@ import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
+import androidx.core.content.edit
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
 import java.time.*
 import kotlin.math.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.conflate
 
 fun Summary.preferredTank(): Int = fills.lastOrNull { it.measure == "L" && it.full }?.tank ?: 1
 
@@ -35,8 +35,23 @@ fun rememberProgress(tank: Int): FuelProgress {
     val u = LocalUi.current
     val c = LocalCar.current
     val s = LocalSummary.current
-    val link = if (!u.demo && u.link.car == c.id) u.link else null
-    return remember(s, c, tank, link?.live) { s.progress(c, tank, link?.live, link?.drive?.id) }
+    // The full-tank reconciliation may cover years of history. Keep it independent of the
+    // tachometer refresh rate and do incremental live recalculations off the UI thread.
+    var result by remember(s, c, tank) { mutableStateOf(s.progress(c, tank)) }
+    LaunchedEffect(s, c, tank, u.demo) {
+        if (u.demo) return@LaunchedEffect
+        snapshotFlow { u.link.takeIf { it.car == c.id } }
+            .conflate()
+            .collect { link ->
+                val current = link?.fresh(System.currentTimeMillis())
+                result =
+                    withContext(Dispatchers.Default) {
+                        s.progress(c, tank, current, link?.drive?.id)
+                    }
+                delay(1_000)
+            }
+    }
+    return result
 }
 
 fun FuelProgress.estimated() =
@@ -86,6 +101,51 @@ fun Tanks(tank: Int, select: (Int) -> Unit) {
 }
 
 @Composable
+fun AutoGpsSetting() {
+    val u = LocalUi.current
+    if (u.demo) return
+    val c = LocalCar.current
+    val t = LocalLang.current
+    val key = TripService.key(c.id)
+    var enabled by remember(key) { mutableStateOf(u.app.settings.getBoolean(key, false)) }
+    var denied by rememberSaveable(key) { mutableStateOf(false) }
+    fun set(value: Boolean) {
+        enabled = value
+        u.app.settings.edit { putBoolean(key, value) }
+    }
+    val grant =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            denied = !TripService.allowed(u.app)
+            set(!denied)
+        }
+    Setting(
+        t("Start GPS with OBD", "Avvia GPS con OBD"),
+        t(
+            "For this car, start GPS when you connect and stop it at disconnect. Only distance and time are saved. A manual trip stays independent.",
+            "Su questa auto il GPS parte e si ferma con l’OBD. Salva solo distanze e orari. I viaggi avviati a mano restano indipendenti.",
+        ),
+        enabled,
+    ) { value ->
+        denied = false
+        if (!value || TripService.allowed(u.app)) set(value)
+        else grant.launch(TripService.permissions())
+    }
+    if (denied || (enabled && !TripService.allowed(u.app))) {
+        Hint(
+            t(
+                "GPS needs precise location and notifications. You can still use OBD.",
+                "Per il GPS servono posizione precisa e notifiche. Puoi comunque usare l’OBD.",
+            ),
+            Coral,
+        )
+        if (enabled)
+            TextButton({ grant.launch(TripService.permissions()) }) {
+                Text(t("Grant access", "Consenti accesso"))
+            }
+    }
+}
+
+@Composable
 private fun GpsControl() {
     val t = LocalLang.current
     val u = LocalUi.current
@@ -94,20 +154,12 @@ private fun GpsControl() {
     val gps = u.gps
     val ours = gps.car == c.id
     val active = gps.car.isNotEmpty()
-    val perms = remember {
-        buildList {
-            add(Manifest.permission.ACCESS_COARSE_LOCATION)
-            add(Manifest.permission.ACCESS_FINE_LOCATION)
-            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
-        }
-            .toTypedArray()
-    }
+    val perms = remember { TripService.permissions() }
+    val now = dashboardClock().now
     var denied by rememberSaveable { mutableStateOf(false) }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            denied = perms.any {
-                u.app.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
-            }
+            denied = !TripService.allowed(u.app)
             if (!denied) TripService.start(u.app, c.id)
         }
     Tile {
@@ -120,15 +172,16 @@ private fun GpsControl() {
                 Txt(t("GPS trip", "Viaggio GPS"), 17, White, FontWeight.Bold)
                 Hint(
                     when {
-                        ours && gps.fix ->
+                        ours && gps.fresh(now) ->
                             t.num(gps.km / c.units.km, 2) +
                                 " " +
                                 c.units.distance +
                                 " · " +
-                                t("Recording", "Registrazione in corso")
+                                if (gps.linked) t("Linked to OBD", "Con OBD")
+                                else t("Recording", "In corso")
                         ours -> t("Waiting for GPS", "In attesa del segnale")
                         active -> t("Recording another car", "Registrazione su un’altra auto")
-                        else -> t("For trips without OBD", "Per i viaggi senza OBD")
+                        else -> t("Not recording", "Registrazione spenta")
                     }
                 )
             }
@@ -164,12 +217,10 @@ private fun GpsControl() {
                 Mint,
             ) {
                 denied = false
-                if (
-                    perms.all { u.app.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
-                )
-                    TripService.start(u.app, c.id)
+                if (TripService.allowed(u.app)) TripService.start(u.app, c.id)
                 else launcher.launch(perms)
             }
+        AutoGpsSetting()
     }
 }
 

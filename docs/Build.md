@@ -114,7 +114,7 @@ python3 tools/elm_simulator.py
 
 Open PitStop in a standard Android emulator and add a **test** vehicle outside demo mode. Go to **OBD-II → Connect adapter → Wi-Fi**, enter `10.0.2.2` and port `35000`, then connect. This emulator address maps to the computer's loopback interface. The script only listens on loopback. Expect changing RPM, a simulated P0420 code and a sample odometer starting at 84,000 km. End recording, inspect session history and stop the simulator with Ctrl+C. These readings are saved in the selected test vehicle like any other recording.
 
-### Testing the optional filter profile in 1.1
+### Testing the optional filter profile
 
 ```sh
 python3 tools/elm_simulator.py --grandland
@@ -124,9 +124,31 @@ Select the **Grandland X · 1.5 BlueHDi** read-only profile on the test vehicle 
 
 The [consumption tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/ConsumptionTest.kt) cover same-tank top-ups, missing entries, changes to historical purchases, first-interval estimates, overlapping GPS and OBD, trip computer totals and lifetime counter rollback. The [filter tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/FilterTest.kt) check addresses, frame lengths, units, supported bits, unavailable parameters and adapter reset. The [station tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/StationBoardTest.kt) cover combined prices and town or street searches.
 
-For a reproducible blend test, open the demo and select **HVO & diesel**. Replace the amount with 40 L. At 30%, expect 12.00 L HVO and 28.00 L diesel. Use **Find a station → Mix 30/70**, tap a station, then choose **Use both prices**. Review and save the two quantities. Check both share a station and close a single interval. Leave the demo to discard the simulated changes.
+### Testing live readings and linked GPS
 
-Version 1.4.1 passed all 108 Android tests with the optional fixtures present. The published sources include 105 tests that can run without external files. The [station survey](#national-station-matching-test) needs two public CSVs and two other tests need private fixtures. The following checks used signed builds from the 1.1 and 1.2 series on Android emulators.
+```sh
+python3 tools/elm_simulator.py --needs-session --latency-ms 34
+```
+
+1. Enable the Grandland X test profile, leaving **Extended DPF session** off. Connect and open **DPF & soot → ECU response → Details**. The simulator returns `NRC 31` for `22 D5 26` until it sees a session request.
+2. End the recording. Enable **Extended DPF session** and **Start GPS with OBD**, grant precise location and notification access and connect again. The simulator remains stationary for the first 30 seconds, accepts one `10 03` request, then drives at 60 km/h. Override the initial pause with `--refuel 120` for a slow emulator.
+3. Send location fixes to the emulator. Look for **GPS · REC auto** and active OBD and GPS notifications. Stop OBD and check that both services stop. Repeat with a manual GPS trip started first. That trip must still be running after OBD stops.
+4. Check a session longer than 30 seconds. History has a first point, approximately 15-second snapshots and the final reading. The live feed is independent. Enable **Save RPM to history** to keep RPM with each snapshot.
+5. Restart the simulator with `--no-rate` added. With an average of 6 L/100 km configured in the garage and speed at 60 km/h, expect a 3.60 L/h estimate. Check that estimated fuel flow stays out of the measured PID field.
+
+For a reproducible blend test, open the demo and select **HVO & diesel**. Replace the amount with 40 L. At 30%, expect 12.00 L HVO and 28.00 L diesel. Use **Find a station → Mix 30/70** to select a station offering both products.
+
+### Dashboard and trip checks in 1.5.0
+
+- [LiveTest.kt](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/LiveTest.kt) gives the simulated ELM a deterministic clock. With 38 ms per reply the 32-second test requires more than 90 RPM and 75 speed reads, three stored points and a final snapshot on stop. At 175 ms per reply it also checks that the fuel rate and slower sensors get a turn. Two three-minute runs with the full set of simulated sensors check that the filter readings remain available and no batch holds the CAN header for more than four measurements. PitStop pairs soot and pressure with up to two other DIDs. These are simulation results. Physical adapters can respond at very different rates.
+- [FilterTest.kt](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/FilterTest.kt) checks CAN addressing, fallback filtering, valid and refused replies, the standstill condition, independent standard and manufacturer replies and an advertised but unavailable odometer. [TripServiceTest.kt](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/TripServiceTest.kt) covers opt-in, permission denial, stale GPS fixes, a failed connection, ownership of manual trips and the transition to the driving screen. The UI waits for both requested services to enter the foreground before drawing the dashboard. Android imposes a [short startup deadline](https://developer.android.com/develop/background-work/services/fgs/troubleshooting).
+- [UiTest.kt](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/UiTest.kt) exercises portrait, compact and landscape screens, GPS fallback, diagnostics, consent and the switch from live to saved data.
+
+The 1.5.0 release candidates were installed over 1.4.1 on Android 9 and Android 17 emulators. Both connected to a local simulated ELM over TCP, showed the live view and started and stopped the linked GPS service. Both databases contained timestamped GPS distances without coordinates, DPF readings and no RPM by default. Android 9 also retained all eight purchases and six earlier drives, kept an independent manual trip alive on OBD stop, and shut down the linked GPS on connection failure. With no flow PID and a rejected MD1 soot request, the dashboard displayed an estimate and the standard pressure, and left both missing fields empty in storage. The checks used synthetic data. They do not validate a physical adapter or the vehicle-specific commands on an Opel.
+
+### Earlier emulator checks
+
+The [station survey](#national-station-matching-test) needs two public CSVs and two other tests need private fixtures. The following checks used signed builds from the 1.1 and 1.2 series on Android emulators.
 
 | Check | Result |
 | --- | --- |

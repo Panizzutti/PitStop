@@ -6,27 +6,27 @@ Fuel log, mileage tracker, station map and OBD-II history for Android. Use it en
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.4.1** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.5.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
-Already running PitStop? Back up the garage, open the signed APK above and choose **Update**. If 1.4.0 reports that verification failed, install 1.4.1 directly from this page to get the compatibility fix. For subsequent versions use **More → App updates → Check for updates**. You can enable a daily check when you open the app. PitStop downloads the APK only on request, checks its size, digest, signing certificates and version, then asks Android to confirm installation. The check uses a [public file on GitHub](downloads/update.json). Your garage stays on the phone.
+In PitStop 1.4.1 open **More → App updates → Check for updates**, then download and install. Android asks you to confirm. If you have an earlier version, back up your garage, open the signed APK above and choose **Update**. Keep the existing app installed. PitStop checks the [GitHub manifest](downloads/update.json), size, SHA-256, signing certificate and version before handing an update to Android. An optional daily check runs when you open the app.
 
-If you sync, [upgrade the server](server/README.md#upgrading-an-existing-server) and all your phones before sharing a 1.4 logbook.
+The garage and sync formats are unchanged from 1.4.1. If your server predates the 1.4 series, [upgrade it](server/README.md#upgrading-an-existing-server) and all your phones before syncing.
 
 **[Guida in italiano](docs/Guida.md)** · [Optional server with Nginx](server/README.md) · [Build and test](docs/Build.md)
 
 <br clear="right">
 
 <p align="center">
-  <img src="docs/screens/dashboard.webp" alt="Garage overview with mileage and estimated fuel used since the last full tank" width="31%">
+  <img src="docs/screens/dashboard.webp" alt="Dashboard with speed, RPM, live fuel flow and DPF" width="31%">
   <img src="docs/screens/diagnostics.webp" alt="Interactive cutaway with fuel level history" width="31%">
   <img src="docs/screens/fill.webp" alt="Add a purchase from a pump, receipt or odometer photo" width="31%">
 </p>
 
 ## Try it in a minute
 
-Choose **Explore demo** on the welcome screen. Tap **OBD-II**, then tap the tank, engine or battery in the cutaway. Select a saved session to scrub through sensor history. Use **+ → Pump / receipt** to try a photo. The demo uses simulated data and discards your changes on exit.
+Choose **Explore demo** on the welcome screen. The dashboard shows simulated speed, RPM, fuel flow, distance since a full tank and filter data. Tap the expand icon for driving view. In **OBD-II → Car diagram**, tap a component or open a saved session. Use **+ → Pump / receipt** to try a photo. Demo changes are discarded on exit.
 
 No photos handy? Save a [test receipt](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) and a [test odometer](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Scan them into one draft and check for **20 L, €41.98 and 85,394 km**. [More samples](docs/Build.md#scanner-samples)
 
@@ -104,6 +104,18 @@ GPS precision, Android battery management, camera folders and permissions can al
 
 <br clear="right">
 
+## Live dashboard
+
+<p align="center">
+  <img src="docs/screens/driving-wide-it.webp" width="86%" alt="PitStop in landscape with simulated sensor data">
+</p>
+
+Set up the adapter while parked. **Connect and record** opens the driving view automatically. The screen stays awake while it is showing an active trip. Speed and RPM take priority on the serial connection. Actual rates depend on the adapter. Temperature, tank level and DPF reads run at longer intervals.
+
+- **ECU flow** shows the measured litres per hour. If the vehicle has no flow PID, **Estimate** uses current speed and the per-tank consumption model. The speed source is marked GPS when used. Estimates begin at 5 km/h. At idle only measured flow is shown.
+- **Trip** shows fuel consumed during this session. **Since full** includes preceding trips and partial fill-ups. A ≈ symbol marks an estimate. Fuel economy in L/100 km or mpg needs movement.
+- **Start GPS with OBD** is opt-in per vehicle. Turn it on in **Connect adapter** or **Update mileage**, then grant precise location and notification permissions. GPS begins when you connect and ends on disconnect or connection failure. An existing manual trip remains independent. The dashboard shows OFF, waiting, error, REC or REC auto. The trip recorder saves distances and times. Fuel stop detection has its own switch.
+
 ## Diagnostics and history
 
 With the vehicle parked, connect an ELM327-compatible adapter and follow the vehicle's instructions for turning on the ignition. Open **OBD-II** and select a transport.
@@ -114,9 +126,9 @@ With the vehicle parked, connect an ELM327-compatible adapter and follow the veh
 | Bluetooth LE | Scan nearby. The adapter needs a supported serial GATT service. |
 | Wi-Fi | Join the adapter network. Enter its private IPv4 address and TCP port. Android 17 may ask for local network access. |
 
-The app reads supported Mode 01 sensors, stored Mode 03 trouble codes and Mode 09 fuel counters when advertised. **OBD-II → DPF & soot** shows available filter data. An optional [Grandland X 1.5 diesel profile](docs/Grandland.md) adds a fixed list of read-only UDS requests for Bosch MD1CS003. This profile is experimental and off by default. PitStop cannot clear codes, force a regeneration or change vehicle settings. Available measurements depend on the adapter and ECU. Many cars do not supply a total odometer PID. Missing values are shown as dashes. The car is an illustration of component locations. Developers can [simulate a Wi-Fi adapter](docs/Build.md#simulate-a-wi-fi-adapter) with no car attached.
+The app reads supported Mode 01 sensors, stored Mode 03 trouble codes and Mode 09 fuel counters when advertised. **OBD-II → DPF & soot** shows available filter data. The optional [Grandland X 1.5 diesel profile](docs/Grandland.md) for Bosch MD1CS003 offers fixed sensor requests and a separate switch to request a temporary extended diagnostic session when stationary. If a reading fails, inspect **ECU response → Details**. PitStop cannot clear codes, force a regeneration or change calibration. The profile remains experimental. Developers can [simulate a Wi-Fi adapter](docs/Build.md#simulate-a-wi-fi-adapter) with no car attached.
 
-During an active connection, the app polls for readings and stores a sample roughly every 15 seconds plus the final reading. Stop from the notification or OBD tab. Use the app while parked. Adapter profiles and road behavior need validation on your specific vehicle.
+PitStop integrates live samples before saving history roughly every 15 seconds and at the end of the session. RPM is live-only by default. Enable **Save RPM to history** in the connection screen to include it in those samples. You can stop from the notification or dashboard. Operate the controls while parked.
 
 <p align="center">
   <img src="docs/screens/log.webp" alt="Searchable timeline of purchases and maintenance" width="31%">
