@@ -99,9 +99,8 @@ fun BlendScreen(id: String) {
     val s = LocalSummary.current
     val units = c.units
     val unit = units.volume
-    var tank by rememberSaveable {
-        mutableIntStateOf(id.toIntOrNull()?.takeIf { it in s.tanks() } ?: s.preferredTank())
-    }
+    val route = u.current
+    val tank = (route.tank ?: id.toIntOrNull())?.takeIf { it in s.tanks() } ?: s.preferredTank()
     val p = rememberProgress(tank)
     val ratioKey = "ratio." + c.id + "." + tank
     var pct by
@@ -125,11 +124,11 @@ fun BlendScreen(id: String) {
             if (compensate) concentration.decimal() ?: -1.0 else 0.0,
         )
     }
+    val capacity = c.capacityFor(tank)
     val tooMuch =
-        c.capacityL != null &&
+        capacity != null &&
             n != null &&
-            (n + (if (compensate) left.decimal() ?: 0.0 else 0.0)) * units.liters >
-                c.capacityL + .02
+            (n + (if (compensate) left.decimal() ?: 0.0 else 0.0)) * units.liters > capacity + .02
     var editing by rememberSaveable { mutableStateOf(false) }
     var day by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     var odo by rememberSaveable { mutableStateOf("") }
@@ -150,7 +149,7 @@ fun BlendScreen(id: String) {
         rememberTankEntry(!full, ((h.decimal() ?: 0.0) + (d.decimal() ?: 0.0)) * units.liters, tank)
     var error by rememberSaveable { mutableStateOf("") }
     var confirm by remember { mutableStateOf<List<Fill>?>(null) }
-    var scan by remember { mutableStateOf(false) }
+    var scan by rememberSaveable { mutableStateOf(false) }
     fun saveRatio() {
         if (!u.demo) u.app.settings.edit { putInt(ratioKey, pct) }
     }
@@ -179,7 +178,7 @@ fun BlendScreen(id: String) {
         }
     if (!editing) {
         Screen(gap = 14) {
-            Tanks(tank) { tank = it }
+            Tanks(tank) { route.tank = it }
             Tile(tone = Deep) {
                 Row(
                     Modifier.fillMaxWidth(),
@@ -405,7 +404,7 @@ fun BlendScreen(id: String) {
                 }
             Hint(t(R.string.ps_30_70_is_a_preference_confirm_xtl))
             ActionRow(t(R.string.j_lab), t(R.string.j_lab_link), Icons.Rounded.Insights, Mint) {
-                u.go(Page.JOURNEYS, "hvo")
+                u.go(Page.JOURNEYS, "hvo", tank)
             }
         }
         return
@@ -495,9 +494,7 @@ fun BlendScreen(id: String) {
                     if (text.isBlank()) null else requireNotNull(text.decimal())
                 val first = number(h) ?: 0.0
                 val second = number(d) ?: 0.0
-                require(
-                    c.capacityL == null || (first + second) * units.liters <= c.capacityL * 1.08
-                )
+                require(capacity == null || (first + second) * units.liters <= capacity * 1.08)
                 blendEntries(
                     c,
                     tank,

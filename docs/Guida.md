@@ -11,7 +11,9 @@
 3. Con **Prova la demo** puoi esplorare il cruscotto e provare la scansione senza toccare il tuo registro. Apri **OBD-II → Schema auto**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.0** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
+Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.1** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
+
+**Novità della 1.7.1** · Sul [cruscotto](#il-cruscotto) trovi i simboli dei principali strumenti e l’autonomia accanto ai consumi. Le modifiche a km, data e distributore valgono per tutta la sosta con gasolio e HVO. Correggere il prezzo durante la verifica di uno scontrino conserva il carburante e l’unità che l’app ha letto. Abbiamo corretto anche errori nei conteggi con GPS e OBD insieme, nella reimportazione da Fuelio e nel salvataggio dei backup.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
@@ -67,7 +69,9 @@ Esporta da Fuelio il CSV di un singolo veicolo. Conserva l’originale, anche co
 
 1. Confronta date, erogazioni, importo e litri con l’originale. Le righe illeggibili sono segnalate. Le coordinate `0,0` e l’ID interno di Fuelio non assegnano un distributore.
 2. In **Verifica i carburanti**, controlla i nomi suggeriti per i codici numerici. Modificando un nome lo applichi a tutte le erogazioni associate. Una nota che indica solo HVO può suggerire il prodotto per lo stesso codice. I codici personalizzati possono variare.
-3. Scegli il veicolo in cui aggiungere le voci o creane uno nuovo. Il nome uguale preseleziona l’auto esistente. PitStop mantiene la capacità già impostata e usa quella del CSV se manca. I duplicati riconosciuti vengono saltati.
+3. Scegli il veicolo in cui aggiungere le voci o creane uno nuovo. Il nome uguale preseleziona l’auto esistente. Se il CSV indica una valuta diversa, crea un veicolo separato. PitStop mantiene la capacità già impostata e usa quella del CSV se manca. Salta i duplicati riconosciuti e mantiene distinte le erogazioni di pari importo e quantità a orari diversi.
+
+Per reimportare lo stesso file dopo un viaggio scegli lo stesso veicolo. PitStop usa l’orario scritto nel CSV. Se il primo import risale alla 1.7.0 o a una versione precedente, l’app cerca corrispondenze su almeno due giorni diversi prima di correggere una differenza di fuso. Con lo storico di una sola sosta o con orari incoerenti, ricontrolla il numero di nuove voci prima di confermare.
 4. Tocca **Importa** e controlla il **Registro**. Due prodotti diversi alla stessa ora o a pochi minuti di distanza, con stessa data, stesso serbatoio, stessi km e riferimenti all’impianto coerenti, possono formare una sosta unica. Mantengono prezzi e quantità distinti. Solo l’ultima erogazione chiude il pieno.
 
 Per una prova puoi usare il [CSV di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/fuelio.csv) e scegliere **Nuovo veicolo**. Contiene 4 erogazioni in 3 soste, 76 L, 142,60 € e un livello di 28 L dopo l’ultimo rabbocco. Puoi poi eliminare il veicolo **Demo Fuelio**.
@@ -175,6 +179,7 @@ Da fermo apri **Altro → Rileva rifornimenti**. La funzione è disattivata all�
 In **Altro → Rileva rifornimenti**, lascia attiva **Conferma all’apertura**. Se una sosta è in attesa, quando riapri la Home vedrai auto, ora, km, distributori possibili, quantità, prezzo al litro e totale. La scheda non interrompe la modifica di una voce, una sosta ancora in corso o un viaggio GPS. Puoi riaprirla dalla Home con **Verifica le scansioni**.
 
 - **Controlla questa sosta** spiega il dubbio. Tocca **Verifica corrispondenze** per vedere tutti i motivi. Può bastare un centesimo di differenza, un prezzo non aggiornato, un chilometraggio incompatibile con l’OBD, un possibile doppione o un prodotto mancante.
+- **Controlla i prezzi e le foto**. Per salvare automaticamente, PitStop richiede un elenco del giorno della sosta o del giorno precedente. Se il prezzo riporta una data, accetta fino a sette giorni di distanza. Quando una foto sembra contenere più scontrini, controlla ogni importo e inserisci separatamente gli acquisti mancanti.
 - **Scegli dall’indirizzo** se due impianti sono compatibili. Controlla l’ID MIMIT, la modalità Self o Servito e i prezzi dei singoli prodotti. Se c’è parità, PitStop lascia la scelta aperta. Puoi anche usare **Cerca sulla mappa**.
 - **[Quale foto è dell’HVO?](screens/equal-price-it.webp)** compare se gasolio e HVO costano uguale, sono le sole alternative e hai fotografato due erogazioni senza etichetta con quantità diverse. Se li hai acquistati entrambi, tocca la quantità di HVO. L’altra voce diventa gasolio. Puoi cambiare scelta o modificare le voci separatamente. La percentuale della miscela non condiziona l’abbinamento.
 - **Foto acquisto** e **Foto contachilometri** mostrano lo scatto e il valore letto. Allarga con due dita o tocca due volte per ingrandire. Servono l’originale nella galleria e il permesso di lettura. Le proposte create prima della 1.3 non hanno il collegamento alla foto.
@@ -241,6 +246,10 @@ A veicolo fermo, nella Home trovi contachilometri, km dal pieno, litri consumati
   <img src="screens/driving-estimate-it.webp" width="31%" alt="Modalità guida con stima e velocità GPS">
   <img src="screens/parked-it.webp" width="31%" alt="Riepilogo a veicolo scollegato">
 </p>
+
+In guida trovi la portata di carburante, il consumo istantaneo e l’autonomia nella prima fascia sotto i quadranti. La bandierina indica i chilometri ancora percorribili, la pompa il livello nel serbatoio. Quando la centralina comunica una percentuale, l’app usa la capacità del serbatoio per stimare i litri e l’autonomia. Senza capacità mostra solo la percentuale.
+
+Il riquadro del filtro evidenzia la **[rigenerazione attiva](screens/driving-regen-it.webp)** se la centralina la segnala. Il termometro sull’acqua, l’oliatore e la batteria identificano le due temperature e la tensione. In modalità guida puoi scorrere in basso per le medie e le temperature del DPF.
 
 Le immagini usano un veicolo di prova. **Portata OBD** indica il dato della centralina in litri/ora. Se manca, **Stima** usa la velocità attuale e il consumo medio appreso dai pieni o impostato nel garage. Per esempio, a 80 km/h con una media di 6 L/100 km la stima è 4,8 L/h. Non rileva variazioni di carico o accelerazione. Sotto 5 km/h restano visibili solo i litri/ora misurati. I campi senza dati mostrano un trattino.
 

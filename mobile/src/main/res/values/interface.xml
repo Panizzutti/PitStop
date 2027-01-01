@@ -153,6 +153,7 @@
     <string name="ps_ecu_flow">ECU flow</string>
     <string name="ps_trip_est">Trip est.</string>
     <string name="ps_trip">Trip</string>
+    <string name="ps_trip_fuel">Trip fuel</string>
     <string name="ps_since_full">Since full</string>
     <string name="ps_used_1">Used ≈</string>
     <string name="ps_used_2">Used</string>
@@ -287,7 +288,7 @@
     <string name="ps_delete_cost_1">Delete cost?</string>
     <string name="ps_cost_deleted">Cost deleted</string>
     <string name="ps_compare_the_station_on_the_receipt_with">Compare the station on the receipt with the linked station.</string>
-    <string name="ps_photo_currency_differs_from_the_vehicle_check">Photo currency differs from the vehicle. Check before saving.</string>
+    <string name="ps_photo_currency_differs_from_the_vehicle_check">Check the currency. Enter the amounts in the vehicle’s currency.</string>
     <string name="ps_enter_a_valid_odometer_and_quantity_check">Enter a valid odometer and quantity. Check any prices.</string>
     <string name="ps_pump_receipt">Pump / receipt</string>
     <string name="ps_photo_values_applied_verify_fuel_type_and">Photo values applied. Verify fuel type and full tank before saving.</string>
@@ -303,7 +304,7 @@
     <string name="ps_total_and_unit_price_differ_check_the">Total and unit price differ. Check the receipt.</string>
     <string name="ps_enter_any_two_values_the_third_is">Enter any two values. The third is calculated.</string>
     <string name="ps_recalculate_total">Recalculate total</string>
-    <string name="ps_changing_the_station_updates_both_products_of">Changing the station updates both products of this visit.</string>
+    <string name="ps_changing_the_station_updates_both_products_of">Date, odometer and station apply to the whole stop. Full and fuel left apply to all products in this tank.</string>
     <string name="ps_match_station_fuel_mimit">Match station &amp; fuel · MIMIT</string>
     <string name="ps_turn_off_for_a_partial_fill">Turn off for a partial fill.</string>
     <string name="ps_also_included_from_this_stop">Also included from this stop</string>
@@ -600,7 +601,8 @@
     <string name="ps_save_these_amounts">Save these amounts?</string>
     <string name="ps_some_totals_differ_from_quantity_price_check">Some totals differ from quantity × price. Check for discounts or OCR errors before confirming.</string>
     <string name="ps_i_checked_the_totals">I checked the totals</string>
-    <string name="ps_review_each_purchase_in_the_photographed_units">Review each purchase in the photographed units. Only checked lines will be saved.</string>
+    <string name="ps_review_selected_purchases">Check each purchase. Only selected lines will be saved.</string>
+    <string name="ps_review_converted_gallons">Check each purchase. Gallons are converted to litres. Only selected lines will be saved.</string>
     <string name="ps_odometer_photo">Odometer photo</string>
     <string name="ps_select_a_station_by_its_address_no">Select a station by its address. No station is selected.</string>
     <string name="ps_find_on_the_map">Find on the map</string>
@@ -654,6 +656,8 @@
     <string name="ps_the_receipt_date_differs_from_the_stop">The receipt date differs from the stop date.</string>
     <string name="ps_check_the_currency_and_measurement_units">Check the currency and measurement units.</string>
     <string name="ps_at_least_one_photo_could_not_be">At least one photo could not be read.</string>
+    <string name="ps_check_multiple_receipts">One photo may show multiple purchases. Check each amount and add any missing purchases separately.</string>
+    <string name="ps_receipt_price_conflict">The listed price matches a different fuel or unit. Check the receipt before saving.</string>
     <string name="ps_monitoring_stopped_before_this_visit_ended">Monitoring stopped before this visit ended.</string>
     <string name="ps_you_chose_to_confirm_each_stop">You chose to confirm each stop.</string>
     <string name="ps_this_vehicle_is_missing_from_the_garage">This vehicle is missing from the garage.</string>
@@ -734,6 +738,7 @@
     <string name="ps_add_to">Add to</string>
     <string name="ps_no_currency_conversion_check_the_currency_matches">No currency conversion. Check the currency matches the original file.</string>
     <string name="ps_import_completed">Import completed</string>
+    <string name="ps_import_wrong_currency">The file and vehicle use different currencies. Choose a vehicle with the same currency or import as a new one.</string>
     <string name="ps_backup_contents">Backup contents</string>
     <string name="ps_finish_active_recordings_and_review_pending_stops">Finish active recordings and review pending stops first.</string>
     <string name="ps_this_replaces_the_entire_phone_log_export">This replaces the entire garage. Export it first. Removed vehicles lose their moments and removed GPS trips lose their routes.</string>

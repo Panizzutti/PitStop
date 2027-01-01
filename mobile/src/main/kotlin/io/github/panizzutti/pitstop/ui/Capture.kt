@@ -23,6 +23,8 @@ import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.retain.RetainedEffect
+import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
@@ -50,14 +52,18 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
     val u = LocalUi.current
     val c = LocalCar.current
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var bitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var camera by remember { mutableStateOf(false) }
-    var online by remember { mutableStateOf(false) }
-    var working by remember { mutableStateOf(false) }
-    var result by remember { mutableStateOf<Analysis?>(null) }
-    var problem by remember { mutableStateOf("") }
-    var choice by remember { mutableIntStateOf(0) }
+    // Keep the photo in RAM during a rotation. Never put a bitmap in the saved-state
+    // bundle or restart an already submitted online scan on activity recreation.
+    val app = u.app
+    val scope = retain { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
+    RetainedEffect(scope) { onRetire { scope.cancel() } }
+    var bitmap by retain { mutableStateOf<Bitmap?>(null) }
+    var camera by retain { mutableStateOf(false) }
+    var online by retain { mutableStateOf(false) }
+    var working by retain { mutableStateOf(false) }
+    var result by retain { mutableStateOf<Analysis?>(null) }
+    var problem by retain { mutableStateOf("") }
+    var choice by retain { mutableIntStateOf(0) }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             camera = granted
@@ -70,8 +76,10 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                     working = true
                     problem = ""
                     try {
-                        bitmap = Scanner.photo(context.contentResolver, uri)
+                        bitmap = Scanner.photo(app.contentResolver, uri)
                         result = null
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (_: Exception) {
                         problem = t(R.string.ps_could_not_open_this_photo_try_a)
                     } finally {
@@ -141,7 +149,9 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                         Modifier.fillMaxWidth(),
                         enabled = !working,
                     ) {
-                        pick.launch(arrayOf("image/*"))
+                        launchPicker({ problem = t(R.string.ps_cannot_open_file_manager) }) {
+                            pick.launch(arrayOf("image/*"))
+                        }
                     }
                     Hint(t(R.string.ps_the_photo_is_used_for_this_scan))
                 } else {
@@ -178,7 +188,7 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                 problem = ""
                                 try {
                                     result =
-                                        Scanner.analyze(image, odometer, online, u.app.connection)
+                                        Scanner.analyze(image, odometer, online, app.connection)
                                     choice = 0
                                 } catch (e: CancellationException) {
                                     throw e

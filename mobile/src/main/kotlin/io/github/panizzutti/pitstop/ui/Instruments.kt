@@ -4,12 +4,16 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -25,6 +29,7 @@ internal fun InstrumentText(
     modifier: Modifier = Modifier,
     weight: FontWeight = FontWeight.ExtraBold,
     align: TextAlign = TextAlign.Center,
+    lines: Int = 1,
 ) {
     BasicText(
         text = text,
@@ -38,8 +43,8 @@ internal fun InstrumentText(
                 fontFeatureSettings = "tnum",
                 letterSpacing = (if (size >= 32) -.8 else -.15).sp,
             ),
-        maxLines = 1,
-        softWrap = false,
+        maxLines = lines,
+        softWrap = lines > 1,
         autoSize =
             TextAutoSize.StepBased(
                 minFontSize = min(10, size).sp,
@@ -49,36 +54,117 @@ internal fun InstrumentText(
     )
 }
 
+/** Keep the spoken label intact and give it priority over its decorative symbol. */
 @Composable
-internal fun RowScope.Readout(
+internal fun InstrumentLabel(text: String, symbol: ImageVector, tint: Color, size: Int = 12) {
+    Layout(
+        content = {
+            Icon(symbol, contentDescription = null, modifier = Modifier.size(17.dp), tint = tint)
+            InstrumentText(text, size, Muted, weight = FontWeight.Bold)
+        }
+    ) { (glyph, caption), limits ->
+        val icon = glyph.measure(limits.copy(minWidth = 0))
+        val inset = icon.width + 2.dp.roundToPx()
+        val room = limits.maxWidth - inset
+        // A symbol must fit alongside the smallest permitted text size.
+        val show = room > 0 && caption.maxIntrinsicWidth(limits.maxHeight) * 10f / size <= room
+        val label =
+            caption.measure(
+                limits.copy(minWidth = 0, maxWidth = if (show) room else limits.maxWidth)
+            )
+        val width = label.width + if (show) inset else 0
+        val height = if (show) maxOf(label.height, icon.height) else label.height
+        layout(limits.constrainWidth(width), limits.constrainHeight(height)) {
+            if (show) icon.placeRelative(0, (height - icon.height) / 2)
+            label.placeRelative(if (show) inset else 0, (height - label.height) / 2)
+        }
+    }
+}
+
+/** Switch the whole group to labelled rows when several columns would clip enlarged text. */
+internal class InstrumentGroup(val row: RowScope?)
+
+@Composable
+internal fun InstrumentRow(
+    modifier: Modifier = Modifier,
+    minWidth: Dp = 246.dp,
+    content: @Composable InstrumentGroup.() -> Unit,
+) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        if (maxWidth < minWidth * LocalDensity.current.fontScale) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
+                remember { InstrumentGroup(null) }.content()
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                remember { InstrumentGroup(this) }.content()
+            }
+        }
+    }
+}
+
+@Composable
+internal fun InstrumentGroup.Readout(
     label: String,
     number: String,
     unit: String = "",
     color: Color = White,
     size: Int = 21,
     weight: Float = 1f,
+    symbol: ImageVector? = null,
+    tint: Color = Muted,
 ) {
-    Column(
-        Modifier.weight(weight).padding(horizontal = 3.dp).semantics(mergeDescendants = true) {},
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(1.dp),
-    ) {
-        InstrumentText(label, 12, Muted, weight = FontWeight.Bold)
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center) {
-            InstrumentText(
-                number,
-                size,
-                if (number == "—") Muted else color,
-                Modifier.weight(1f, fill = false),
-            )
-            if (unit.isNotBlank())
+    val spoken = Modifier.semantics(mergeDescendants = true) {}
+    val caption =
+        @Composable {
+            if (symbol == null)
                 InstrumentText(
-                    unit,
-                    11,
+                    label,
+                    12,
                     Muted,
-                    Modifier.padding(start = 3.dp, bottom = (size / 8).dp),
-                    FontWeight.Bold,
+                    weight = FontWeight.Bold,
+                    align = if (row == null) TextAlign.Start else TextAlign.Center,
+                    lines = if (row == null) 2 else 1,
                 )
+            else InstrumentLabel(label, symbol, tint)
+        }
+    val digits = if (row == null) min(size, 19) else size
+    val reading =
+        @Composable {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center) {
+                InstrumentText(
+                    number,
+                    digits,
+                    if (number == "—") Muted else color,
+                    Modifier.weight(1f, fill = false),
+                )
+                if (unit.isNotBlank())
+                    InstrumentText(
+                        unit,
+                        11,
+                        Muted,
+                        Modifier.padding(start = 3.dp, bottom = (digits / 8).dp),
+                        FontWeight.Bold,
+                    )
+            }
+        }
+    if (row == null) {
+        Row(
+            spoken.fillMaxWidth().padding(vertical = 1.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f)) { caption() }
+            reading()
+        }
+    } else {
+        Column(
+            with(row) { spoken.weight(weight).padding(horizontal = 2.dp) },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(1.dp),
+        ) {
+            caption()
+            reading()
         }
     }
 }
@@ -94,10 +180,10 @@ internal fun RowScope.Dial(
     compact: Boolean,
 ) {
     BoxWithConstraints(
-        Modifier.weight(1f).semantics(mergeDescendants = true) {},
+        Modifier.weight(if (rpm) .9f else 1f).semantics(mergeDescendants = true) {},
         contentAlignment = Alignment.Center,
     ) {
-        val width = minOf(maxWidth, if (compact) 155.dp else 215.dp)
+        val width = minOf(maxWidth, if (compact) (if (rpm) 144.dp else 160.dp) else 215.dp)
         val height = width * .81f
         Canvas(Modifier.width(width).height(height)) {
             val center = Offset(size.width / 2f, size.width * .492f)
@@ -146,7 +232,7 @@ internal fun RowScope.Dial(
             Modifier.width(width * .81f).padding(top = height * .21f),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val digits = if (rpm) .26f else .33f
+            val digits = if (rpm) .25f else .35f
             InstrumentText(
                 number,
                 (width.value * digits).roundToInt().coerceIn(25, 68),

@@ -14,6 +14,7 @@ import android.speech.tts.TextToSpeech
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -66,7 +67,7 @@ internal class DigitMic(val s: Spotter, private val context: Context) {
     fun unavailable() {
         cancel()
         s.issue =
-            s.readingLanguage(
+            s.interfaceLanguage(
                 "On-device input is unavailable. Try the system dialog or enter the number.",
                 "Dettatura locale non disponibile. Puoi usare il dialogo di sistema o digitare il numero.",
             )
@@ -77,6 +78,8 @@ internal class DigitMic(val s: Spotter, private val context: Context) {
         if (Build.VERSION.SDK_INT < 31 || !onDevice) return unavailable()
         cancel()
         val attempt = serial
+        val epoch = s.voiceEpoch
+        fun current() = attempt == serial && epoch == s.voiceEpoch
         phase = MicPhase.STARTING
         try {
             val recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
@@ -84,15 +87,15 @@ internal class DigitMic(val s: Spotter, private val context: Context) {
             recognizer.setRecognitionListener(
                 object : RecognitionListener {
                     override fun onReadyForSpeech(params: Bundle?) {
-                        if (attempt == serial) phase = MicPhase.LISTENING
+                        if (current()) phase = MicPhase.LISTENING
                     }
 
                     override fun onBeginningOfSpeech() {
-                        if (attempt == serial) phase = MicPhase.LISTENING
+                        if (current()) phase = MicPhase.LISTENING
                     }
 
                     override fun onEndOfSpeech() {
-                        if (attempt == serial) phase = MicPhase.DECODING
+                        if (current()) phase = MicPhase.DECODING
                     }
 
                     override fun onRmsChanged(value: Float) = Unit
@@ -104,7 +107,7 @@ internal class DigitMic(val s: Spotter, private val context: Context) {
                     override fun onPartialResults(partial: Bundle?) = Unit
 
                     override fun onError(error: Int) {
-                        if (attempt != serial) return
+                        if (!current()) return
                         cancel()
                         if (
                             error == SpeechRecognizer.ERROR_NO_MATCH ||
@@ -115,7 +118,7 @@ internal class DigitMic(val s: Spotter, private val context: Context) {
                     }
 
                     override fun onResults(results: Bundle?) {
-                        if (attempt != serial) return
+                        if (!current()) return
                         val answers =
                             results
                                 ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
@@ -149,6 +152,7 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
     val scope = rememberCoroutineScope()
     val audio = remember(s) { PlateAudio(app, scope) }
     val mic = remember(s) { DigitMic(s, app) }
+    var pendingEpoch by rememberSaveable { mutableLongStateOf(-1L) }
     val owner = LocalLifecycleOwner.current
     val stage by owner.lifecycle.currentStateFlow.collectAsState()
 
@@ -161,6 +165,8 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result
             ->
             mic.external = false
+            if (pendingEpoch != s.voiceEpoch) return@rememberLauncherForActivityResult
+            pendingEpoch = -1L
             if (result.resultCode == Activity.RESULT_OK) {
                 val alternatives =
                     result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS).orEmpty()
@@ -173,6 +179,8 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
         }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (pendingEpoch != s.voiceEpoch) return@rememberLauncherForActivityResult
+            pendingEpoch = -1L
             if (granted) mic.startLocal() else mic.unavailable()
         }
     val install =
@@ -194,6 +202,7 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
         prepare()
         try {
             mic.external = true
+            pendingEpoch = s.voiceEpoch
             dialog.launch(s.spokenIntent())
         } catch (_: RuntimeException) {
             unavailable()
@@ -214,12 +223,19 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
             mic.startLocal()
         else
             try {
+                pendingEpoch = s.voiceEpoch
                 permission.launch(Manifest.permission.RECORD_AUDIO)
             } catch (_: RuntimeException) {
                 mic.unavailable()
             }
     }
 
+    DisposableEffect(s.voiceEpoch, mic) {
+        onDispose {
+            mic.cancel()
+            mic.fallback = false
+        }
+    }
     DisposableEffect(owner, mic, audio) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {

@@ -6,7 +6,7 @@ An Android fuel log with a live OBD-II dashboard, trip replay, station prices an
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.7.0** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.7.1** · Android 8 or later · Universal signed APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
@@ -15,6 +15,8 @@ In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, 
 The garage and sync formats are unchanged from 1.4.1. If your server predates the 1.4 series, [upgrade it](server/README.md#upgrading-an-existing-server) and all your phones before syncing.
 
 **[Italiano](docs/Guida.md)** · [Server with Nginx](server/README.md) · [Build and test](docs/Build.md)
+
+**Changes in 1.7.1** · The driving view puts fuel flow, economy and range next to each other. Small dashboard symbols help identify readings at a glance. PitStop now keeps diesel and HVO together when you edit a mixed stop. Changing a price during receipt review preserves the fuel and units printed on the receipt. This update also fixes overlapping GPS and OBD readings, repeated Fuelio imports and backup interruptions. See the [regression checks](docs/Build.md#regression-checks-for-171).
 
 <br clear="right">
 
@@ -35,6 +37,8 @@ No photos handy? Save a [test receipt](https://raw.githubusercontent.com/Panizzu
 Start your own garage with **Add a vehicle** or **Import from Fuelio**. Use **More → Import & export** for subsequent imports. Bring one vehicle CSV at a time and review the units, currency, dates and skipped rows. Keep your original [Fuelio CSV](https://www.fuel.io/en-US/faq/import-from-other-apps/) until you've checked the result. Attachments, recurring templates and some proprietary fields do not transfer. The preview shows purchases, visits, level readings and editable suggestions for numeric fuel codes. A mixed visit can contain separate purchases at the same mileage, each with its own price and time.
 
 Try the [sample CSV](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/fuelio.csv) as a new vehicle. It has four purchases in three visits, 76 L, €142.60 and one partial reading. Importing it into the same vehicle a second time should show zero new entries.
+
+When merging a CSV into an existing vehicle, check the currency. PitStop blocks a merge if the file specifies a different currency. It keeps both purchases when you buy the same volume at different times. Editing notes or switching display units preserves the original measurements.
 
 ## Save a moment and replay your drive
 
@@ -126,6 +130,7 @@ Leave **Review when opening** enabled. When you return to the garage, a pending 
 - **Verify the station.** Compare addresses, MIMIT IDs and matching self-service or attended prices. Tied stations start unselected. You can also find a different station on the map. A confirmed station links every product in the stop. Correcting it later updates the other purchases for the same stop and vehicle.
 - **Verify the readings.** Open a pump or odometer photo and zoom in. Original photos must still be readable in the gallery. Correct the mileage, price or quantity, deselect repeated entries and check the full-tank setting. When two photos show different quantities at an identical price and only HVO and diesel match, [choose which one was HVO](docs/screens/equal-price-it.webp) to fill in both lines.
 - **Choose how much to automate.** Disable **Save verified stops** before your next visit to approve every stop. A single tap then confirms a consistent proposal. PitStop checks totals to the cent, odometer history, recent prices, duplicate entries and possible missing products. These checks do not establish a statistical confidence level.
+- **Review uncertain prices.** For automatic matching, the station list must be from the day of the stop or the day before. A dated price report must be at most seven days old. PitStop asks for review when these checks fail. If the photo appears to contain two receipts, check each purchase and add any missing one separately.
 
 [See the confirmation screens](docs/Guida.md#verifica-delle-soste) · [Test an automated stop on an Android emulator](docs/Build.md#replay-a-visit-on-an-android-emulator)
 
@@ -157,6 +162,7 @@ GPS precision, Android battery management, camera folders and permissions can al
 Set up the adapter while parked. **Connect and record** opens the driving view automatically. The screen stays awake while it is showing an active trip. Speed and RPM take priority on the serial connection. Actual rates depend on the adapter. Temperature, tank level and DPF reads run at longer intervals.
 
 - **ECU flow** shows the measured litres per hour. If the vehicle has no flow PID, **Estimate** uses current speed and the per-tank consumption model. The speed source is marked GPS when used. Estimates begin at 5 km/h. At idle only measured flow is shown.
+- **Range** uses the same level as the fuel bar. The flag marks the estimated distance left and the pump marks the fuel remaining. A live percentage needs a known tank capacity to give a volume. In the [DPF panel](docs/screens/driving-regen-it.webp), an active regeneration is highlighted when the ECU reports it.
 - **Trip** shows fuel consumed during this session. **Since full** includes preceding trips and partial fill-ups. A ≈ symbol marks an estimate. Fuel economy in L/100 km or mpg needs movement.
 - **Start GPS with OBD** is opt-in per vehicle. Turn it on in **Connect adapter** or **Update mileage**, then grant precise location and notification permissions. GPS begins when you connect and ends on disconnect or connection failure. An existing manual trip remains independent. The dashboard shows OFF, waiting, error, REC or REC auto. Saving precise route points for replay and detecting fuel stops have separate switches.
 

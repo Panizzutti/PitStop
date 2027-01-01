@@ -7,6 +7,7 @@ import kotlin.math.*
 /** Evidence is categorical. A unique published price is not a calibrated probability. */
 internal enum class ReviewReason {
     EXISTING,
+    MULTIPLE_RECEIPTS,
     INCOMPLETE_PAIR,
     ODO_CONFLICT,
     ODO_MISSING,
@@ -79,7 +80,8 @@ internal fun StopBatch.check(book: Book): StopCheck {
     if (vehicle == null) reasons += ReviewReason.VEHICLE
     else if (vehicle.currency != "EUR") reasons += ReviewReason.CURRENCY
     if (!auto) reasons += ReviewReason.MANUAL
-    if (needsReview) reasons += ReviewReason.SCAN
+    if (needsReview || hits.size != windowHits.size) reasons += ReviewReason.SCAN
+    if (items.any { it.multiplePurchases }) reasons += ReviewReason.MULTIPLE_RECEIPTS
     if (interrupted) reasons += ReviewReason.INTERRUPTED
     if (items.isEmpty()) reasons += ReviewReason.NO_PURCHASE
     else if (missingProduct) reasons += ReviewReason.INCOMPLETE_PAIR
@@ -106,7 +108,10 @@ internal fun StopBatch.check(book: Book): StopCheck {
     when {
         stations.isEmpty() -> reasons += ReviewReason.STATION_UNKNOWN
         stations.any { it.personal } -> reasons += ReviewReason.STATION_PRIVATE
-        stations.any { !it.validOn(day) } -> reasons += ReviewReason.OLD_PRICES
+        stations.any { !it.validOn(day) } ||
+            withPrice.any { receipt ->
+                matches(stations, receipt, day, requireFresh = false).any { !it.price.fresh(day) }
+            } -> reasons += ReviewReason.OLD_PRICES
         selected == null && withPrice.isNotEmpty() -> {
             val compatible = candidates.count { s -> withPrice.all { offer(s, it).isNotEmpty() } }
             reasons += if (compatible > 1) ReviewReason.STATION_TIE else ReviewReason.PRICE_UNKNOWN
@@ -115,12 +120,13 @@ internal fun StopBatch.check(book: Book): StopCheck {
         selected != null -> {
             if (timing != null && (timing.site != selected.id || timing.offset >= 100))
                 reasons += ReviewReason.STATION_CONFLICT
+            val name = Regex.escape(selected.name.substringBefore(" · ").trim())
+            val brand = Regex("""(?<![\p{L}\d])$name(?![\p{L}\d])""", RegexOption.IGNORE_CASE)
             if (
                 items
                     .mapNotNull { it.station }
                     .any {
-                        it.isNotBlank() &&
-                            !it.contains(selected.name.substringBefore(" · "), ignoreCase = true)
+                        it.isNotBlank() && !brand.containsMatchIn(it)
                     }
             )
                 reasons += ReviewReason.STATION_CONFLICT
@@ -159,15 +165,13 @@ internal fun StopBatch.check(book: Book): StopCheck {
             reasons += ReviewReason.PAYMENT
         if (km == null || cents == null) continue
         val offer = prices[index]
-        // A price can be real even if the pump sold a completely different fuel.
-        // Ask instead of converting an unlabelled photo to petrol for a diesel car.
-        if (offer != null && receipt.fuel.isNullOrBlank() && vehicle != null) {
+        if (offer != null && totalCents(quantity, offer.amount) != cents)
+            reasons += ReviewReason.PAYMENT
+        // Even a perfectly matched OCR label may belong to a different vehicle.
+        if (offer != null && vehicle != null) {
             val diesel = setOf("HVO", "Diesel")
             val normal = fuelKind(vehicle.fuel)
-            if (
-                normal in diesel && offer.kind == "Benzina" ||
-                    normal == "Benzina" && offer.kind in diesel
-            )
+            if (!normal.equals(offer.kind, true) && !(normal in diesel && offer.kind in diesel))
                 reasons += ReviewReason.UNUSUAL_FUEL
         }
         val entry =
@@ -189,13 +193,14 @@ internal fun StopBatch.check(book: Book): StopCheck {
         if (book.fills.samePurchase(entry)) reasons += ReviewReason.EXISTING
         if (offer != null && selected != null) entries += entry
     }
-    if (entries.map { it.fuel.lowercase() }.distinct().size != entries.size)
+    if (entries.map { fuelKind(it.fuel).lowercase() }.distinct().size != entries.size)
         reasons += ReviewReason.PRODUCT_REPEATED
-    if (
-        vehicle?.capacityL != null &&
-            entries.filter { it.measure == "L" }.sumOf { it.liters } > vehicle.capacityL * 1.08
-    )
-        reasons += ReviewReason.CAPACITY
+    val liquid = entries.filter { it.measure == "L" }
+    if (liquid.isNotEmpty() && vehicle?.capacityL != null) {
+        val bought = book.fills.filter { it.sameVisit(liquid.first()) }.sumOf { it.liters }
+        if (bought + liquid.sumOf { it.liters } > vehicle.capacityL + .02)
+            reasons += ReviewReason.CAPACITY
+    }
     if (entries.size != items.size && reasons.isEmpty()) reasons += ReviewReason.PRICE_UNKNOWN
     val rows = entries.mapIndexed { i, f ->
         f.copy(full = full && entries.indexOfLast { it.measure == f.measure } == i)

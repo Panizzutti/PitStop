@@ -49,7 +49,10 @@ enum class Page {
     DETOUR,
 }
 
-data class Route(val page: Page, val id: String = "")
+data class Route(val page: Page, val id: String = "") {
+    // Keep a choice with the page that made it, including on the way back from HVO Lab.
+    var tank by mutableStateOf<Int?>(null)
+}
 
 enum class Export {
     JSON,
@@ -170,8 +173,6 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
     var busy by mutableStateOf(false)
     var csv by mutableStateOf<Migration?>(null)
     var restore by mutableStateOf<Book?>(null)
-    var export by mutableStateOf<Export?>(null)
-    var importType by mutableStateOf("")
     internal var fillPreset by mutableStateOf<FillPreset?>(null)
         private set
 
@@ -182,16 +183,49 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
 
     var pickedBlend by mutableStateOf<Offer?>(null)
 
-    private val foregroundState =
-        combine(app.link, app.gps) { obd, trip -> obd to trip }
-            .filterNot { (obd, trip) -> obd.awaitingForeground || trip.awaitingForeground }
+    private val services = combine(app.link, app.gps) { obd, trip -> obd to trip }
+    private val foregroundState = services.filterNot { (obd, trip) ->
+        obd.awaitingForeground || trip.awaitingForeground
+    }
+    private var starting by mutableStateOf(false)
+
+    internal val recording: Boolean
+        get() = starting || link.active || gps.car.isNotEmpty() || inbox.active != null
+
+    internal fun protectsVehicle(id: String, latest: Boolean = false): Boolean {
+        if (demo || id.isBlank()) return false
+        val obd = if (latest) app.link.value else link
+        val trip = if (latest) app.gps.value else gps
+        val photos = if (latest) app.watch.inbox.value else inbox
+        return (!latest && starting) ||
+            obd.awaitingForeground ||
+            trip.awaitingForeground ||
+            (obd.active && obd.car == id) ||
+            trip.car == id ||
+            photos.active?.car == id ||
+            photos.pending.any { it.car == id }
+    }
+
+    // Permission prompts, dialogs and network I/O can outlive the UI snapshot.
+    internal fun recordingNow(): Boolean {
+        val obd = app.link.value
+        val trip = app.gps.value
+        return obd.active ||
+            obd.awaitingForeground ||
+            trip.awaitingForeground ||
+            trip.car.isNotEmpty() ||
+            app.watch.inbox.value.active != null
+    }
 
     init {
         viewModelScope.launch { app.store.state.collect { local = it } }
         viewModelScope.launch {
-            foregroundState.collect { (obd, trip) ->
-                link = obd
-                gps = trip
+            services.collect { (obd, trip) ->
+                starting = obd.awaitingForeground || trip.awaitingForeground
+                if (!starting) {
+                    link = obd
+                    gps = trip
+                }
             }
         }
         viewModelScope.launch { app.watch.inbox.collect { inbox = it } }
@@ -278,7 +312,8 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
         messages.tryEmit(s)
     }
 
-    fun go(page: Page, id: String = "") {
+    fun go(page: Page, id: String = "", tank: Int? = null) {
+        if (current == Route(page, id)) return
         if (current.page == Page.COCKPIT && spotter.quick) spotter.closeQuick()
         if (demo && page in setOf(Page.SYNC, Page.WATCH, Page.CONNECT, Page.TRANSFER)) {
             message(t(R.string.ps_exit_the_demo_to_use_this_feature))
@@ -303,7 +338,7 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
         if (page == Page.FILL) {
             fillPreset = null
         }
-        stack.add(Route(page, id))
+        stack.add(Route(page, id).also { it.tank = tank })
     }
 
     fun switch(page: Page) {
@@ -374,9 +409,21 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
         }
     }
 
+    // A provider can return after another operation has started, or after process recreation.
+    // A newly created document already exists at this point, so never drop its result.
+    private fun documentTask(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            snapshotFlow { !busy && (demo || local.ready || local.failed) }.first { it }
+            task {
+                check(demo || !local.failed)
+                block()
+            }
+        }
+    }
+
     fun importFile(uri: Uri, kind: String) {
         if (demo) return
-        task {
+        documentTask {
             try {
                 val (migration, backup) =
                     withContext(Dispatchers.IO) {
@@ -405,9 +452,11 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
         }
     }
 
-    fun saveFile(uri: Uri, type: Export, vehicle: Vehicle?) {
-        val snapshot = book
-        task {
+    fun saveFile(uri: Uri, type: Export, vehicleId: String?) {
+        documentTask {
+            val snapshot = book
+            val vehicle = snapshot.vehicles.find { it.id == vehicleId }
+            check(type == Export.JSON || vehicle != null) { "stale" }
             withContext(Dispatchers.IO) {
                 val bytes =
                     when (type) {

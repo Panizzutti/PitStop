@@ -16,12 +16,16 @@ internal class TankEntry(
     val units: Units,
     textState: MutableState<String>,
     beforeState: MutableState<Boolean>,
+    private val initialL: Double?,
+    private val initialText: String,
 ) {
     var text by textState
     var before by beforeState
     val afterL: Double?
         get() =
             if (!visible) null
+            else if (!before && text == initialText)
+                initialL?.takeIf { validTankLevel(it, addedL, capacityL) }
             else
                 text.decimal()?.let {
                     tankLevelAfter(it, before, addedL, capacityL, units)
@@ -40,12 +44,22 @@ internal fun rememberTankEntry(
 ): TankEntry {
     val c = LocalCar.current
     val t = LocalLang.current
+    val initialText = t.plain(initialL?.div(c.units.liters), 6)
     val text =
         rememberSaveable(c.id, tank, initialL) {
-            mutableStateOf(t.plain(initialL?.div(c.units.liters), 6))
+            mutableStateOf(initialText)
         }
     val before = rememberSaveable(c.id, tank, initialL) { mutableStateOf(false) }
-    return TankEntry(active, addedL, c.capacityFor(tank), c.units, text, before)
+    return TankEntry(
+        active,
+        addedL,
+        c.capacityFor(tank),
+        c.units,
+        text,
+        before,
+        initialL,
+        initialText,
+    )
 }
 
 private fun Lang.amountL(liters: Double, unit: Units) =

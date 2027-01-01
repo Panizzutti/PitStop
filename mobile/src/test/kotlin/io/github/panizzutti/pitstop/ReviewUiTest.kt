@@ -170,6 +170,9 @@ class ReviewUiTest {
         ui.onNodeWithText("Verifica corrispondenze").performClick()
         ui.waitForIdle()
         ui.onNodeWithText("Quale foto è dell’HVO?").performScrollTo().assertExists()
+        // The list price "Gasolio" and the localized "Diesel" identify one chip per purchase.
+        ui.onAllNodes(hasText("Gasolio") and hasClickAction() and !hasSetTextAction())
+            .assertCountEquals(2)
         inspect("Conferma e salva")
         ui.onNodeWithText("Controlla chilometraggio, carburante, quantità e totale.").assertExists()
         Assert.assertTrue(model.book.fills.isEmpty())

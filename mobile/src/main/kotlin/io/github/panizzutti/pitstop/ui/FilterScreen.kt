@@ -226,7 +226,7 @@ fun FilterCard(point: Reading?, driveId: String = "") {
         ActionRow(
             t(R.string.ps_dpf_soot),
             quick.ifBlank { t(R.string.ps_filter_readings_and_profile) },
-            Icons.Rounded.Grain,
+            InstrumentSymbols.Filter,
             Coral,
         ) {
             u.go(Page.FILTER, driveId)
@@ -256,7 +256,9 @@ fun FilterScreen(id: String) {
     val live = !u.demo && id.isEmpty() && u.link.car == c.id && u.link.active
     val current = if (live) u.link.fresh(now) else null
     val drive = if (id.isEmpty()) s.drives.firstOrNull() else s.drives.find { it.id == id }
-    val sample = if (live) current else drive?.samples?.lastOrNull()
+    val sample =
+        if (live) current
+        else drive?.samples?.lastOrNull { it.filter != null } ?: drive?.samples?.lastOrNull()
     val f = sample?.filter
     val units = c.units
     val readings = drive?.samples.orEmpty()

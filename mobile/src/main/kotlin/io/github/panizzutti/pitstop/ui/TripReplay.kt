@@ -163,7 +163,7 @@ internal fun TripReplay(id: String) {
         Waiting(result?.isFailure == true)
         return
     }
-    val trip = data.trips.find { it.drive.id == id || it.linkedGps?.id == id }
+    val trip = data.trips.find { it.drive.id == id } ?: data.trips.find { it.linkedGps?.id == id }
     if (trip == null) {
         Hint(t(R.string.j_missing), modifier = Modifier.padding(20.dp))
         return
@@ -322,7 +322,7 @@ internal fun Player(
         }
     }
     val at = start + (duration * timeline.value.toDouble()).roundToLong().coerceIn(0, duration)
-    val p = points.atTime(at, mark != null)
+    val p = points.atTime(at, mark != null, gps)
     val fuel = liveFuel(p?.rate, p?.speed, estimate)
     val gap = if (mark == null) 30_000L else 4000L
     Tile(padding = 13, gap = 9, tone = Deep, modifier = Modifier.border(1.dp, Line, Radius)) {
@@ -389,15 +389,25 @@ internal fun Player(
             }
         }
         if (p == null) Hint(t(R.string.j_no_sample), Coral)
-        Row(Modifier.fillMaxWidth()) {
+        InstrumentRow {
             Readout(
                 Sensor.SPEED.name(t),
                 Sensor.SPEED.display(t, p, units),
                 Sensor.SPEED.unit(units),
                 Blue,
                 20,
+                symbol = Sensor.SPEED.icon,
+                tint = Blue,
             )
-            if (!gps) Readout("RPM", Sensor.ENGINE.display(t, p, units), "", White, 20)
+            if (!gps)
+                Readout(
+                    "RPM",
+                    Sensor.ENGINE.display(t, p, units),
+                    "",
+                    White,
+                    20,
+                    symbol = Sensor.ENGINE.icon,
+                )
             Readout(
                 Sensor.RATE.name(t),
                 (if (fuel?.estimated == true) "≈" else "") +
@@ -405,14 +415,39 @@ internal fun Player(
                 Sensor.RATE.unit(units),
                 Mint,
                 20,
+                symbol = Sensor.RATE.icon,
+                tint = Mint,
             )
         }
         if (fuel?.estimated == true) Hint(t(R.string.j_from_model))
         if (!gps) {
-            Row(Modifier.fillMaxWidth()) {
-                Readout(t(R.string.j_coolant), Sensor.TEMP.display(t, p, units), "°C", Blue, 19)
-                Readout(Sensor.VOLT.name(t), Sensor.VOLT.display(t, p, units), "V", White, 19)
-                Readout(t(R.string.j_exhaust), t.num(p?.filter?.inletC, 0), "°C", Coral, 19)
+            InstrumentRow {
+                Readout(
+                    t(R.string.j_coolant),
+                    Sensor.TEMP.display(t, p, units),
+                    "°C",
+                    Blue,
+                    19,
+                    symbol = Sensor.TEMP.icon,
+                    tint = Blue,
+                )
+                Readout(
+                    Sensor.VOLT.name(t),
+                    Sensor.VOLT.display(t, p, units),
+                    "V",
+                    White,
+                    19,
+                    symbol = Sensor.VOLT.icon,
+                )
+                Readout(
+                    t(R.string.j_exhaust),
+                    t.num(p?.filter?.inletC, 0),
+                    "°C",
+                    Coral,
+                    19,
+                    symbol = InstrumentSymbols.Filter,
+                    tint = Coral,
+                )
             }
             if (p?.filter != null) {
                 val f = p.filter

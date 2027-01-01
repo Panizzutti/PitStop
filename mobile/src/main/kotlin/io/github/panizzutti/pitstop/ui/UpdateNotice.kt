@@ -26,9 +26,7 @@ internal fun UpdateNotice(modifier: Modifier = Modifier) {
     if (
         u.demo ||
             u.busy ||
-            u.link.active ||
-            u.gps.car.isNotEmpty() ||
-            u.inbox.active != null ||
+            u.recording ||
             u.proposedStop.isNotBlank() ||
             u.csv != null ||
             u.restore != null

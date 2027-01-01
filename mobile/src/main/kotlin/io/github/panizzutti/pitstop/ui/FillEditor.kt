@@ -40,7 +40,9 @@ fun FillEditor(id: String) {
     val symbol = t.currency(car.currency)
     var day by rememberSaveable { mutableStateOf(old?.date ?: LocalDate.now().toString()) }
     var odo by rememberSaveable { mutableStateOf(t.plain(old?.km?.div(units.km))) }
-    var measure by rememberSaveable { mutableStateOf(old?.measure ?: preset?.unit ?: "L") }
+    var measure by rememberSaveable {
+        mutableStateOf(old?.measure ?: preset?.unit ?: fuelMeasure(car.fuel))
+    }
     val factor = if (measure == "L") units.liters else 1.0
     val volumeUnit = if (measure == "L") units.volume else measure
     var qty by rememberSaveable { mutableStateOf(t.plain(old?.liters?.div(factor))) }
@@ -53,12 +55,13 @@ fun FillEditor(id: String) {
     var fuel by rememberSaveable {
         mutableStateOf(old?.fuel?.ifBlank { car.fuel } ?: preset?.label ?: car.fuel)
     }
-    var full by rememberSaveable { mutableStateOf(old?.full ?: true) }
+    val visit = remember(s, old) { old?.let { s.fills.visitTank(it) }.orEmpty() }
+    var full by rememberSaveable { mutableStateOf(visit.lastOrNull()?.full ?: true) }
     var missed by rememberSaveable { mutableStateOf(old?.missed ?: false) }
     var tank by rememberSaveable { mutableIntStateOf(old?.tank ?: 1) }
     var note by rememberSaveable { mutableStateOf(old?.note.orEmpty()) }
     var error by rememberSaveable { mutableStateOf("") }
-    var scan by remember { mutableStateOf<Boolean?>(null) }
+    var scan by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var confirm by remember { mutableStateOf(false) }
     var warn by remember { mutableStateOf("") }
     var stationPicker by remember { mutableStateOf(false) }
@@ -75,8 +78,10 @@ fun FillEditor(id: String) {
                     it >= (s.fills.lastOrNull()?.km ?: 0.0) &&
                     it >= (progress.lastKm ?: 0.0)
             }
-    val prev = remember(s, day, id) { s.fills.lastOrNull { it.date <= day && it.id != id } }
-    val next = remember(s, day, id) { s.fills.firstOrNull { it.date > day && it.id != id } }
+    fun otherVisit(f: Fill) =
+        f.id != id && (old == null || old.stop.isBlank() || f.stop != old.stop)
+    val prev = remember(s, day, id) { s.fills.lastOrNull { it.date <= day && otherVisit(it) } }
+    val next = remember(s, day, id) { s.fills.firstOrNull { it.date > day && otherVisit(it) } }
     val fuels =
         remember(car.fuel, fuel, t) {
             listOf("Diesel", "HVO", car.fuel, "Benzina", "GPL", "Metano", "GNL", "E10")
@@ -102,7 +107,14 @@ fun FillEditor(id: String) {
         }
     }
     fun accept(result: Receipt, isOdo: Boolean) {
-        val converted = result.forVehicle(car)
+        val active = u.inbox.active?.takeIf { it.car == car.id }
+        val hit =
+            if (isOdo || active == null) null
+            else
+                matches(active.stations, result, LocalDate.parse(result.date ?: day)).singleOrNull()
+        val receipt =
+            if (result.currency == null && hit != null) result.copy(currency = "EUR") else result
+        val converted = receipt.forEntry(car)
         if (isOdo) {
             converted.odometer?.let { odo = t.plain(it) }
             return
@@ -113,6 +125,10 @@ fun FillEditor(id: String) {
             price = ""
         }
         measure = m
+        if (receipt.foreignTo(car)) {
+            total = ""
+            price = ""
+        }
         converted.quantity?.let { qty = t.plain(it, 4) }
         converted.price?.let { price = t.plain(it, 4) }
         converted.total?.let { total = t.plain(it, 2) }
@@ -129,9 +145,7 @@ fun FillEditor(id: String) {
         }
         scanned = true
         verifyFuel = converted.fuel.isNullOrBlank()
-        val active = u.inbox.active?.takeIf { it.car == car.id }
         if (active != null) {
-            val hit = matches(active.stations, result, LocalDate.parse(day)).singleOrNull()
             if (hit != null && (stationId.isBlank() || stationId == hit.station.id)) {
                 verifyFuel = false
                 fuel = hit.price.label
@@ -141,37 +155,30 @@ fun FillEditor(id: String) {
             }
         }
         if (verifyFuel && old == null) fuel = ""
-        if (result.currency != null && result.currency != car.currency)
+        if (receipt.foreignTo(car))
             error = t(R.string.ps_photo_currency_differs_from_the_vehicle_check)
     }
 
+    // Keep exact stored SI values on a note-only edit. The localized display may
+    // round a mile, gallon or derived unit price to just a few decimal places.
     val quantity = qty.decimal()
-    val earlierL =
-        remember(s, old, tank) {
-            if (old == null || old.stop.isEmpty()) 0.0
-            else
-                s.fills
-                    .asSequence()
-                    .takeWhile { it.id != old.id }
-                    .filter {
-                        it.stop == old.stop &&
-                            it.measure == "L" &&
-                            it.tank == tank &&
-                            it.date == old.date &&
-                            it.km == old.km
-                    }
-                    .sumOf { it.liters }
-        }
+    val added =
+        if (old != null && old.measure == measure && qty == t.plain(old.liters / factor)) old.liters
+        else quantity?.times(factor)
+    val shared = visit.size > 1 && old?.tank == tank && old.measure == measure
+    val otherLiters = if (shared) visit.filterNot { it.id == id }.sumOf { it.liters } else 0.0
     val level =
         rememberTankEntry(
             !full && measure == "L",
-            earlierL + (quantity ?: 0.0) * factor,
+            otherLiters + (added ?: 0.0),
             tank,
-            old?.tankAfterL,
+            if (shared) visit.last().tankAfterL else old?.tankAfterL,
         )
     val unitPrice = price.decimal()
     val amount = total.toCents()
-    val distance = odo.decimal()?.times(units.km)
+    val distance =
+        if (old != null && odo == t.plain(old.km / units.km)) old.km
+        else odo.decimal()?.times(units.km)
     val conflict =
         quantity != null &&
             unitPrice != null &&
@@ -181,9 +188,9 @@ fun FillEditor(id: String) {
         if (
             distance == null ||
                 distance !in 0.0..1e9 ||
-                quantity == null ||
-                quantity <= 0 ||
-                quantity * factor > 1e6 ||
+                added == null ||
+                added <= 0 ||
+                added > 1e6 ||
                 (price.isNotBlank() && (unitPrice == null || unitPrice < 0)) ||
                 (total.isNotBlank() && (amount == null || amount < 0))
         ) {
@@ -196,7 +203,7 @@ fun FillEditor(id: String) {
                 car.id,
                 day,
                 distance,
-                quantity * factor,
+                added,
                 amount,
                 full,
                 missed,
@@ -204,7 +211,13 @@ fun FillEditor(id: String) {
                 station.trim(),
                 note,
                 tank,
-                unitPrice?.div(factor),
+                if (
+                    old != null &&
+                        old.measure == measure &&
+                        price == t.plain(old.price?.times(factor), 4)
+                )
+                    old.pricePerLiter
+                else unitPrice?.div(factor),
                 old?.location.orEmpty(),
                 measure,
                 stationId,
@@ -215,7 +228,7 @@ fun FillEditor(id: String) {
                 fuelioType = old?.fuelioType.takeIf { fuel.trim() == old?.fuel },
             )
         u.edit(t(R.string.ps_fill_up_saved)) {
-            it.saveFillAtStation(entry)
+            it.saveFillAtStation(entry, wholeTank = shared)
         }
     }
     Screen {
@@ -305,15 +318,7 @@ fun FillEditor(id: String) {
             verifyFuel = false
             error = ""
             fuel = fuels[it]
-            measure =
-                when (fuel) {
-                    "Metano",
-                    "CNG",
-                    "GNC",
-                    "GNL",
-                    "LNG" -> "kg"
-                    else -> "L"
-                }
+            measure = fuelMeasure(fuel)
         }
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -430,11 +435,11 @@ fun FillEditor(id: String) {
             ) {
                 full = it
             }
-            if (level.visible && earlierL > 0)
+            if (level.visible && otherLiters > 0)
                 Hint(
                     t(R.string.ps_also_included_from_this_stop) +
                         " · " +
-                        t.num(earlierL / factor, 3) +
+                        t.num(otherLiters / factor, 3) +
                         " " +
                         volumeUnit,
                     Blue,
@@ -475,7 +480,9 @@ fun FillEditor(id: String) {
                             it.date == day &&
                             it.km == distance &&
                             it.cents == amount &&
-                            it.fuel == fuel
+                            it.tank == tank &&
+                            it.measure == measure &&
+                            fuelKind(it.fuel).equals(fuelKind(fuel), true)
                     } -> t(R.string.ps_this_looks_like_an_existing_entry)
                     conflict -> t(R.string.ps_total_and_price_dont_match)
                     else -> ""
@@ -525,8 +532,15 @@ fun FillEditor(id: String) {
                         verifyFuel = false
                         fuel = offer.label
                         measure = offer.unit
-                        price = t.plain(offer.amount * if (measure == "L") units.liters else 1.0, 4)
-                        if (total.isBlank() || qty.isBlank()) recalc("price")
+                        if (car.currency == "EUR") {
+                            price =
+                                t.plain(offer.amount * if (measure == "L") units.liters else 1.0, 4)
+                            if (total.isBlank() || qty.isBlank()) recalc("price")
+                        } else {
+                            price = ""
+                            autoField = ""
+                            error = t(R.string.ps_price_omitted_because_your_currency_is_not)
+                        }
                     }
                     stationPicker = false
                 },

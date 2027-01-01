@@ -89,6 +89,15 @@ class Store(context: Context) : AutoCloseable {
         _state.update { it.copy(selected = id) }
     }
 
+    // Serialize the opening of a photo window with vehicle removal and garage replacement.
+    // The block may write the separate stop inbox, never the garage itself.
+    internal suspend fun withVehicle(id: String, block: suspend (Book) -> Unit) =
+        withContext(Dispatchers.IO) {
+            lock.withLock {
+                if (_state.value.car?.id == id) block(current())
+            }
+        }
+
     suspend fun edit(transform: (Book) -> Book) =
         withContext(Dispatchers.IO) {
             lock.withLock { persist(transform(current()).checked()) }
@@ -105,25 +114,32 @@ class Store(context: Context) : AutoCloseable {
         val now = System.currentTimeMillis()
         database.transaction {
             for (id in old.keys - fresh.keys) database.delete("records", "id=?", arrayOf(id))
-            database.compileStatement("INSERT OR REPLACE INTO records VALUES (?,?,?)").use { st ->
-                for ((id, row) in fresh) {
-                    if (old[id] == row) continue
-                    val kind =
-                        when (row) {
-                            is Vehicle -> "v"
-                            is Fill -> "f"
-                            is Cost -> "c"
-                            is Drive -> "d"
-                            else -> error("record")
-                        }
-                    val payload = row.payload()
-                    require(payload.toByteArray().size <= 1_800_000)
-                    st.bindString(1, id)
-                    st.bindString(2, kind)
-                    st.bindString(3, payload)
-                    st.executeInsert()
+            // SQLite REPLACE normally allocates a new rowid. Preserve it so edits
+            // don't change the default car or reorder purchases after a restart.
+            database
+                .compileStatement(
+                    "INSERT OR REPLACE INTO records(rowid,id,kind,payload) " +
+                        "VALUES ((SELECT rowid FROM records WHERE id=?1),?1,?2,?3)"
+                )
+                .use { st ->
+                    for ((id, row) in fresh) {
+                        if (old[id] == row) continue
+                        val kind =
+                            when (row) {
+                                is Vehicle -> "v"
+                                is Fill -> "f"
+                                is Cost -> "c"
+                                is Drive -> "d"
+                                else -> error("record")
+                            }
+                        val payload = row.payload()
+                        require(payload.toByteArray().size <= 1_800_000)
+                        st.bindString(1, id)
+                        st.bindString(2, kind)
+                        st.bindString(3, payload)
+                        st.executeInsert()
+                    }
                 }
-            }
             if (origin != null) {
                 database.delete("baseline", null, null)
                 database.compileStatement("INSERT INTO baseline VALUES (?,?)").use { st ->
@@ -178,19 +194,23 @@ class Store(context: Context) : AutoCloseable {
             }
         }
 
-    suspend fun confirm(api: Api, plan: Plan, phone: Boolean) =
+    suspend fun confirm(api: Api, plan: Plan, phone: Boolean, allowed: (Book) -> Boolean) =
         withContext(Dispatchers.IO) {
             lock.withLock {
                 check(plan.original == current() && api.origin == plan.origin) { "stale" }
                 val book = (if (phone) plan.phone else plan.server).combined
+                check(allowed(book)) { "stale" }
                 api.put(plan.etag, book)
                 persist(book, api.origin)
             }
         }
 
-    suspend fun restore(replacement: Book) =
+    suspend fun restore(replacement: Book, allowed: () -> Boolean = { true }) =
         withContext(Dispatchers.IO) {
-            lock.withLock { persist(replacement.checked(), "") }
+            lock.withLock {
+                check(allowed()) { "stale" }
+                persist(replacement.checked(), "")
+            }
         }
 }
 

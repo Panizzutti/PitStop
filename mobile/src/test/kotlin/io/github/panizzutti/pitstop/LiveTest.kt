@@ -3,10 +3,35 @@ package io.github.panizzutti.pitstop
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
+import io.github.panizzutti.pitstop.ui.dashboardTank
 import org.junit.Assert.*
 import org.junit.Test
 
 class LiveTest {
+    @Test
+    fun rangeAndFuelBarUseTheSameTankAndLiveLevel() {
+        val car = Vehicle(name = "Test")
+        val progress =
+            Book(vehicles = listOf(car))
+                .summary(car.id)
+                .progress(car)
+                .copy(
+                    remainingL = 30.0,
+                    tankCapacityL = 50.0,
+                    forecastL100 = 5.0,
+                )
+        val live = progress.dashboardTank(70.0, 40.0)
+        assertEquals(20.0, live.left!!, .0001)
+        assertEquals(400.0, live.rangeKm!!, .0001)
+        assertEquals(0.0, progress.dashboardTank(70.0, 0.0).rangeKm!!, .0001)
+        assertEquals(600.0, progress.dashboardTank(70.0, 108.0).rangeKm!!, .0001)
+        assertNull(progress.copy(forecastL100 = null).dashboardTank(null, 40.0).rangeKm)
+        val percentageOnly = progress.copy(tankCapacityL = null).dashboardTank(null, 40.0)
+        assertEquals(40.0, percentageOnly.measured!!, .0001)
+        assertNull(percentageOnly.left)
+        assertNull(percentageOnly.rangeKm)
+    }
+
     private class Fake(
         val latency: Long = 38,
         val atLatency: Long = latency,

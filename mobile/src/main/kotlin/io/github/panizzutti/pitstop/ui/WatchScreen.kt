@@ -125,7 +125,7 @@ fun WatchSettings() {
                         "  ·  " +
                         t(R.string.ps_relevant) +
                         " " +
-                        active.hits.size
+                        active.windowHits.size
                 )
                 if (running) {
                     Primary(t(R.string.ps_finish_now), Icons.Rounded.DoneAll) {
@@ -177,7 +177,9 @@ fun WatchSettings() {
                         batch.matchingStation()?.name
                             ?: if (batch.stations.size > 1) t(R.string.ps_check_station)
                             else t(R.string.ps_fuel_stop),
-                        t.time(batch.started) + " · " + t.count(R.plurals.photos, batch.hits.size),
+                        t.time(batch.started) +
+                            " · " +
+                            t.count(R.plurals.photos, batch.windowHits.size),
                         Icons.Rounded.PhotoLibrary,
                         Coral,
                     ) {

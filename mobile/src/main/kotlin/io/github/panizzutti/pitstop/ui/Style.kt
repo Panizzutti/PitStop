@@ -4,6 +4,8 @@ import android.app.DatePickerDialog
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -18,6 +20,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.*
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.*
@@ -375,12 +378,14 @@ fun ActionRow(
     detail: String,
     icon: ImageVector,
     tint: Color = Mint,
+    enabled: Boolean = true,
     click: () -> Unit,
 ) {
     Row(
         Modifier.fillMaxWidth()
+            .alpha(if (enabled) 1f else .5f)
             .clip(SmallRadius)
-            .clickable(onClick = click)
+            .clickable(enabled = enabled, onClick = click)
             .padding(vertical = 9.dp, horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(13.dp),
@@ -462,21 +467,39 @@ fun Input(
 fun DayField(day: String, label: String, optional: Boolean = false, change: (String) -> Unit) {
     val context = LocalContext.current
     val t = LocalLang.current
+    var draft by
+        androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    val onChange by rememberUpdatedState(change)
+    if (draft != null)
+        DisposableEffect(context, t.language) {
+            val d = LocalDate.parse(draft)
+            val localized =
+                android.view.ContextThemeWrapper(context, 0).apply {
+                    applyOverrideConfiguration(t.language.configuration(context))
+                }
+            val dialog =
+                DatePickerDialog(
+                    localized,
+                    { _, y, m, a -> onChange(LocalDate.of(y, m + 1, a).toString()) },
+                    d.year,
+                    d.monthValue - 1,
+                    d.dayOfMonth,
+                )
+            dialog.datePicker.setOnDateChangedListener { _, y, m, a ->
+                draft = LocalDate.of(y, m + 1, a).toString()
+            }
+            dialog.setOnDismissListener { draft = null }
+            dialog.show()
+            onDispose {
+                dialog.setOnDismissListener(null)
+                dialog.dismiss()
+            }
+        }
     Row(
         Modifier.fillMaxWidth()
             .clip(SmallRadius)
             .border(1.dp, Line, SmallRadius)
-            .clickable {
-                val d = if (day.isBlank()) LocalDate.now() else LocalDate.parse(day)
-                DatePickerDialog(
-                        context,
-                        { _, y, m, a -> change(LocalDate.of(y, m + 1, a).toString()) },
-                        d.year,
-                        d.monthValue - 1,
-                        d.dayOfMonth,
-                    )
-                    .show()
-            }
+            .clickable { draft = day.ifBlank { LocalDate.now().toString() } }
             .padding(horizontal = 15.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -502,7 +525,7 @@ fun DayField(day: String, label: String, optional: Boolean = false, change: (Str
 @Composable
 fun Choose(items: List<String>, index: Int, onChoice: (Int) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items.forEachIndexed { i, s ->
@@ -510,7 +533,7 @@ fun Choose(items: List<String>, index: Int, onChoice: (Int) -> Unit) {
             Row(
                 Modifier.clip(Capsule)
                     .background(if (selected) Mint else Raised)
-                    .clickable { onChoice(i) }
+                    .selectable(selected, role = Role.RadioButton) { onChoice(i) }
                     .padding(vertical = 10.dp, horizontal = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

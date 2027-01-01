@@ -49,50 +49,26 @@ internal class Session(
     }
 }
 
-/** Recover pre-integrator recordings from adjacent snapshots only. */
-private fun segment(a: Reading, b: Reading): Motion? {
-    val ms = b.at - a.at
-    val hours = ms / 3_600_000.0
-    val prev = a.motion
-    val next = b.motion
-    if (prev != null && next != null) {
-        // The first point can be the end of the previous chunk, not a fresh zero.
-        val d = next - prev
-        if (d.km == 0.0 && d.liters == 0.0 && a.speed == null && a.odometer == null) return null
-        return d.takeIf {
-            d.km in 0.0..(300 * hours + .12) && d.meteredKm in 0.0..(d.km + .00001) && d.liters >= 0
-        }
-    }
-    if (ms > 45_000) return null
-    val startSpeed = a.speed
-    val endSpeed = b.speed
-    val startKm = a.odometer
-    val endKm = b.odometer
-    val km =
-        when {
-            startSpeed != null && endSpeed != null -> (startSpeed + endSpeed) * .5 * hours
-            startKm != null && endKm != null ->
-                (endKm - startKm).takeIf { it in 0.0..(260 * hours + .11) }
-            else -> null
-        } ?: return null
-    val startRate = a.rate ?: return Motion(km)
-    val endRate = b.rate ?: return Motion(km)
-    return Motion(km, km, (startRate + endRate) * .5 * hours)
-}
-
-/** GPS fallback clipped at OBD boundaries. A simultaneous recording never adds to OBD distance. */
-private fun Drive.overlapKm(startAt: Long, endAt: Long): Pair<Double, Long>? {
+/** Clip GPS measurements to uncovered OBD time. Both sequences are chronological. */
+private fun Drive.overlapKm(gaps: List<LongRange>): Pair<Double, Long>? {
     var km = 0.0
     var ms = 0L
+    var gap = 0
+    val intervals = MotionIntervals()
     for (i in 1 until samples.size) {
         val a = samples[i - 1]
         val b = samples[i]
-        if (a.at >= endAt) break
-        val overlap = min(b.at, endAt) - max(a.at, startAt)
-        if (overlap <= 0 || b.at - a.at > 45_000) continue
-        val d = segment(a, b) ?: continue
-        km += d.km * overlap / (b.at - a.at)
-        ms += overlap
+        while (gap < gaps.size && gaps[gap].last <= a.at) gap++
+        if (gap == gaps.size) break
+        if (b.at <= gaps[gap].first || b.at - a.at > 45_000) continue
+        val d = intervals.saved(a, b) ?: continue
+        var index = gap
+        while (index < gaps.size && gaps[index].first < b.at) {
+            val span = gaps[index++]
+            val overlap = min(b.at, span.last) - max(a.at, span.first)
+            km += d.km * overlap / (b.at - a.at)
+            ms += overlap
+        }
     }
     return if (km > 0) km to ms else null
 }
@@ -143,26 +119,30 @@ internal fun analyze(drive: Drive, model: Double?, linkedGps: Drive?): Session {
     val laterCoolant = TimeMean()
     val laterVoltage = TimeMean()
     var total = Motion()
+    val gaps = mutableListOf<LongRange>()
     var observedMs = 0L
     var dpfKm = 0.0
     var dpfObserved = false
     val samples = drive.samples
     var lastDpf = samples.first().takeIf { it.counterKm != null }?.at
+    var distanceAtDpf = 0.0
+    val intervals = RecordedMotion(drive, listOfNotNull(linkedGps))
     for (i in 1 until samples.size) {
         val a = samples[i - 1]
         val b = samples[i]
         val ms = b.at - a.at
-        val d = segment(a, b)
+        val d = intervals.saved(a, b)
         if (d != null) {
             observedMs += ms
             total += d
-        }
+        } else if (linkedGps != null) gaps.add(a.at..b.at)
         if (b.counterKm != null) {
             if (lastDpf != null && b.at - lastDpf <= 45_000) {
                 dpfObserved = true
-                if (a.at == lastDpf) dpfKm += d?.km ?: 0.0
+                dpfKm += total.km - distanceAtDpf
             }
             lastDpf = b.at
+            distanceAtDpf = total.km
         }
         if (ms > 45_000) continue
         coolant.add(a.coolant, b.coolant, ms)
@@ -180,13 +160,13 @@ internal fun analyze(drive: Drive, model: Double?, linkedGps: Drive?): Session {
     val distance = endpoint ?: total.km.takeIf { observedMs > 0 }
     val counter = drive.counter(distance)
     val gps =
-        if (counter == null && distance == null) linkedGps?.overlapKm(drive.start, drive.end)
+        if (counter == null && endpoint == null && gaps.isNotEmpty()) linkedGps?.overlapKm(gaps)
         else null
-    val km = counter?.km ?: distance ?: gps?.first
+    val km = counter?.km ?: gps?.let { total.km + it.first } ?: distance
     val continuous =
         endpoint != null ||
             counter != null ||
-            (gps?.second ?: observedMs) >= (drive.end - drive.start) * .9
+            observedMs + (gps?.second ?: 0L) >= (drive.end - drive.start) * .9
     // Float cancellation is possible when subtracting cumulative snapshots.
     val metered = if (total.km - total.meteredKm < .00001) total.km else total.meteredKm
     val used = Motion(km ?: 0.0, metered, total.liters).used(model)
@@ -205,7 +185,7 @@ internal fun analyze(drive: Drive, model: Double?, linkedGps: Drive?): Session {
         counter?.liters ?: used?.liters,
         source,
         continuous,
-        gps != null || (drive.source == "GPS" && km != null),
+        gps != null || intervals.usedGps || (drive.source == "GPS" && km != null),
         laterCoolant.value?.takeIf { laterCoolant.ms >= 60_000 },
         laterVoltage.value?.takeIf { laterVoltage.ms >= 60_000 },
         coolant,

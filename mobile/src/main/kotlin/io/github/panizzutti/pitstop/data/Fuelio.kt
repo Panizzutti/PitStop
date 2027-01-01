@@ -3,13 +3,18 @@ package io.github.panizzutti.pitstop.data
 import io.github.panizzutti.pitstop.stops.fuelKind
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 import java.time.temporal.ChronoField
 import java.util.Locale
+import java.util.UUID
 import kotlin.math.abs
+
+data class FuelioClock(val local: LocalDateTime, val product: String)
 
 data class Migration(
     val vehicle: Vehicle,
@@ -20,7 +25,48 @@ data class Migration(
     val skippedTemplates: Int,
     val fuelNames: Map<Int, String> = emptyMap(),
     val ignoredLevels: List<Int> = emptyList(),
+    val sourceCurrency: String? = null,
+    private val sourceTimes: Map<String, FuelioClock> = emptyMap(),
+    private val levelLines: Map<String, Int> = emptyMap(),
 ) {
+    // Fuelio clock values have no zone. Identify a row by the wall time in the file
+    // and scope it to the destination car. The instant is still stored for the trip log.
+    private fun Fill.importId(carId: String): String {
+        val stamp = sourceTimes[id] ?: return id
+        val name =
+            listOf(
+                "fuelio",
+                carId,
+                stamp.local,
+                stamp.product,
+                km,
+                liters,
+                cents,
+                tank,
+                measure,
+                fuelioType ?: fuel.lowercase(),
+            )
+        return UUID.nameUUIDFromBytes(name.joinToString("|").encodeToByteArray()).toString()
+    }
+
+    fun withCapacityOf(target: Vehicle?): Migration {
+        val cap = target?.capacityL ?: return this
+        val invalid =
+            fills
+                .filter {
+                    it.tank == 1 &&
+                        it.tankAfterL != null &&
+                        !validTankLevel(it.tankAfterL, it.liters, cap)
+                }
+                .mapTo(mutableSetOf()) { it.id }
+        if (invalid.isEmpty()) return this
+        return copy(
+            fills = fills.map { if (it.id in invalid) it.copy(tankAfterL = null) else it },
+            ignoredLevels =
+                (ignoredLevels + invalid.mapNotNull { levelLines[it] }).distinct().sorted(),
+        )
+    }
+
     val visits: Int
         get() = fills.distinctBy { it.stop.ifBlank { it.id } }.size
 
@@ -44,16 +90,57 @@ data class Migration(
     }
 
     fun applyTo(book: Book, target: Vehicle? = null): Book {
+        if (target != null && book.vehicles.any { it.id == target.id })
+            require(sourceCurrency == null || target.currency == sourceCurrency)
         val c =
             target?.copy(
                 capacityL = target.capacityL ?: vehicle.capacityL,
                 fuel = target.fuel.ifBlank { vehicle.fuel },
             ) ?: vehicle
-        val (newFills, newCosts) = newRows(book, c.id)
+        val matched = matchedFills(book, c.id)
+        val newCosts = newCosts(book, c.id)
+        val additions = withCapacityOf(c).fills.filterNot { it.id in matched }
+        val updates = mutableMapOf<String, Fill>()
+        val linked = mutableMapOf<String, String>()
+        // A later export may complete a previously imported mixed visit. Reuse its
+        // existing IDs and any user notes. Don't rewrite an already complete import.
+        val existingGroups =
+            book.fills.filter { it.car == c.id && it.stop.isNotEmpty() }.groupBy { it.stop }
+        for ((stop, group) in fills.filter { it.stop.isNotEmpty() }.groupBy { it.stop }) {
+            val known = group.mapNotNull { matched[it.id] }
+            if (known.isEmpty() || known.size == group.size) continue
+            val visitIds = known.map { it.stop }.filter { it.isNotBlank() }.distinct()
+            if (visitIds.size > 1) continue
+            val visit = visitIds.singleOrNull() ?: stop
+            if (existingGroups[visit].orEmpty().any { it !in known }) continue
+            linked[stop] = visit
+            val totals = mutableMapOf<Pair<Int, String>, Double>()
+            for (incoming in group.sortedWith(fillOrder)) {
+                val tank = incoming.tank to incoming.measure
+                val delivered = totals.getOrDefault(tank, 0.0) + incoming.liters
+                totals[tank] = delivered
+                val old = matched[incoming.id] ?: continue
+                val level =
+                    if (incoming.full) null
+                    else
+                        (old.tankAfterL ?: incoming.tankAfterL)?.takeIf {
+                            validTankLevel(it, delivered, c.capacityFor(incoming.tank))
+                        }
+                updates[old.id] = old.copy(stop = visit, full = incoming.full, tankAfterL = level)
+            }
+        }
         return book
             .copy(
                 vehicles = book.vehicles.upsert(c),
-                fills = book.fills + newFills.map { it.copy(car = c.id) },
+                fills =
+                    book.fills.map { updates[it.id] ?: it } +
+                        additions.map {
+                            it.copy(
+                                id = it.importId(c.id),
+                                car = c.id,
+                                stop = linked[it.stop] ?: it.stop,
+                            )
+                        },
                 costs = book.costs + newCosts.map { it.copy(car = c.id) },
             )
             .checked()
@@ -61,15 +148,97 @@ data class Migration(
 
     fun countNew(book: Book, target: Vehicle?): Pair<Int, Int> {
         if (target == null) return fills.size to costs.size
-        val (newFills, newCosts) = newRows(book, target.id)
-        return newFills.size to newCosts.size
+        return fills.size - matchedFills(book, target.id).size to newCosts(book, target.id).size
     }
 
-    private fun newRows(book: Book, car: String): Pair<List<Fill>, List<Cost>> {
-        val existing = book.fills.filter { it.car == car }.groupBy { it.date }
+    private fun matchedFills(book: Book, car: String): Map<String, Fill> = buildMap {
+        val rows = book.fills.filter { it.car == car }
+        val existing = rows.groupBy { it.date to it.cents }
+        val used = mutableSetOf<String>()
+        if (sourceTimes.isNotEmpty()) {
+            val ids = rows.associateBy { it.id }
+            for (f in fills) {
+                val found = ids[f.importId(car)] ?: continue
+                if (used.add(found.id)) put(f.id, found)
+            }
+        }
+        if (size == fills.size) return@buildMap
+        val legacy = legacyTimes(existing, keys)
+        // Each existing purchase can cover just one CSV line. Match precise records before
+        // allowing a date-only row to cover any time of day.
+        fun match(acceptTime: (Fill, Fill) -> Boolean) {
+            for (f in fills) {
+                if (containsKey(f.id)) continue
+                val found =
+                    existing[f.date to f.cents]?.firstOrNull {
+                        it.id !in used && acceptTime(f, it) && sameFill(f, it)
+                    } ?: continue
+                used += found.id
+                put(f.id, found)
+            }
+        }
+        match { f, old -> f.at != null && f.at == old.at }
+        if (legacy.isNotEmpty()) match { f, old -> old.at != null && legacy[f.id] == old.at }
+        match { f, old -> f.at == null || old.at == null }
+    }
+
+    // Before stable import IDs, PitStop stored the instant in the phone's then-current zone.
+    // Infer it only from unambiguous purchases on different days. The two zones need not
+    // change their clocks on the same day, or even both observe daylight saving time.
+    private fun legacyTimes(
+        existing: Map<Pair<String, Long?>, List<Fill>>,
+        matched: Set<String>,
+    ): Map<String, Long> {
+        if (sourceTimes.isEmpty()) return emptyMap()
+        val anchors = mutableMapOf<LocalDateTime, Long>()
+        val candidates = mutableMapOf<String, LocalDateTime>()
+        var shifted = false
+        for (f in fills) {
+            if (f.id in matched || f.at == null || f.fuelioType == null) continue
+            val clock = sourceTimes[f.id]?.local ?: continue
+            val rows =
+                existing[f.date to f.cents]?.filter {
+                    it.at != null && it.fuelioType == f.fuelioType && sameFill(f, it)
+                } ?: continue
+            if (rows.isEmpty()) continue
+            candidates[f.id] = clock
+            val at = rows.singleOrNull()?.at ?: continue
+            if (anchors.put(clock, at)?.let { it != at } == true) return emptyMap()
+            if (at != f.at) shifted = true
+        }
+        if (!shifted || anchors.keys.distinctBy { it.toLocalDate() }.size < 2) return emptyMap()
+
+        fun LocalDateTime.instantIn(zone: ZoneId) = atZone(zone).toInstant().toEpochMilli()
+        fun fits(zone: ZoneId) = anchors.all { (local, at) -> local.instantIn(zone) == at }
+        val (local, at) = anchors.entries.first()
+        val offset = local.instantIn(ZoneOffset.UTC) - at
+        if (abs(offset) > 14 * 3_600_000L || offset % 900_000L != 0L) return emptyMap()
+        val fixed = ZoneOffset.ofTotalSeconds((offset / 1000).toInt())
+        if (fits(fixed)) return candidates.mapValues { it.value.instantIn(fixed) }
+
+        // Real transition dates must explain every anchor. When multiple zones fit, only
+        // infer other timestamps on which those zones agree.
+        val uncertain = candidates.values.filterNot { it in anchors }.toSet()
+        var resolved: MutableMap<LocalDateTime, Long>? = null
+        for (id in ZoneId.getAvailableZoneIds()) {
+            val zone = ZoneId.of(id)
+            if (!fits(zone)) continue
+            if (resolved == null)
+                resolved = uncertain.associateWith { it.instantIn(zone) }.toMutableMap()
+            else resolved.entries.removeAll { (clock, time) -> clock.instantIn(zone) != time }
+            if (resolved.isEmpty()) break
+        }
+        if (resolved == null) return emptyMap()
+        anchors.putAll(resolved)
+        return candidates.filterValues { it in anchors }.mapValues { anchors.getValue(it.value) }
+    }
+
+    private fun newCosts(book: Book, car: String): List<Cost> {
         val expenses = book.costs.filter { it.car == car }.groupBy { it.date }
-        return fills.filter { f -> existing[f.date].orEmpty().none { sameFill(f, it) } } to
-            costs.filter { c -> expenses[c.date].orEmpty().none { sameCost(c, it) } }
+        val used = mutableSetOf<String>()
+        return costs.filter { c ->
+            expenses[c.date].orEmpty().none { sameCost(c, it) && used.add(it.id) }
+        }
     }
 }
 
@@ -88,7 +257,7 @@ private fun sameCost(a: Cost, b: Cost) =
     a.date == b.date &&
         a.title == b.title &&
         a.cents == b.cents &&
-        a.km == b.km &&
+        (a.km == b.km || a.km != null && b.km != null && abs(a.km - b.km) < .001) &&
         a.category == b.category &&
         a.note == b.note
 
@@ -139,7 +308,7 @@ object Fuelio {
 
     // Android Fuelio exports a time even with ImportCSVDateFormat=yyyy-MM-dd.
     // Keep an absent time absent. Midnight would incorrectly include an entire day of driving.
-    private fun stamp(s: String, pattern: String): Pair<String, Long?> {
+    private fun stamp(s: String, pattern: String): Pair<String, LocalDateTime?> {
         val datePattern = pattern.replace("yyyy", "uuuu")
         val fmt =
             DateTimeFormatter.ofPattern(
@@ -153,10 +322,6 @@ object Fuelio {
         val at =
             if (parsed.isSupported(ChronoField.HOUR_OF_DAY)) {
                 day.atTime(LocalTime.from(parsed))
-                    .atZone(ZoneId.systemDefault())
-                    .toInstant()
-                    .toEpochMilli()
-                    .takeIf { it > 0 }
             } else null
         return day.toString() to at
     }
@@ -175,8 +340,12 @@ object Fuelio {
         var defaultMeasure = "L"
         var dieselTank = false
         var nativeStops = false
+        var sourceCurrency: String? = null
+        val zone = ZoneId.systemDefault()
+        val sourceTimes = mutableMapOf<String, FuelioClock>()
         val categories = mutableMapOf<String, String>()
         val ignoredLevels = mutableListOf<Int>()
+        val levelLines = mutableMapOf<String, Int>()
         val stationKeys = mutableMapOf<String, String>()
         val fills = linkedMapOf<List<Any?>, Fill>()
         val costs = linkedMapOf<List<Any?>, Cost>()
@@ -229,8 +398,13 @@ object Fuelio {
                 }
                 continue
             }
-            fun get(vararg names: String): String =
-                row.getOrNull(headers.indexOfFirst { it in names }).orEmpty()
+            fun get(vararg names: String): String {
+                val field = row.getOrNull(headers.indexOfFirst { it in names }).orEmpty()
+                // Only undo our spreadsheet-safe quoting on files carrying our own headers.
+                return if (nativeStops && field.startsWith("'") && needsPrefix(field.drop(1)))
+                    field.drop(1)
+                else field
+            }
             fun flag(name: String, default: Boolean = false) =
                 when (get(name).lowercase()) {
                     "1",
@@ -266,6 +440,8 @@ object Fuelio {
                     Units.entries.find { it.km == distFactor && it.liters == volFactor }
                         ?: Units.METRIC
                 dieselTank = get("tank1type") == "200"
+                sourceCurrency =
+                    get("currency").uppercase(Locale.ROOT).takeIf { it.matches(Regex("[A-Z]{3}")) }
                 vehicle =
                     vehicle.copy(
                         name = get("name").ifBlank { "Fuelio" },
@@ -275,8 +451,7 @@ object Fuelio {
                                 it > 0 && it <= 1e6
                             },
                         plate = get("plate"),
-                        currency =
-                            get("currency").takeIf { it.matches(Regex("[A-Z]{3}")) } ?: "EUR",
+                        currency = sourceCurrency ?: "EUR",
                         units = units,
                         note = get("description"),
                     )
@@ -296,10 +471,15 @@ object Fuelio {
                             number("volumeprice", "unitprice")?.div(factor)?.takeIf { it > 0 }
                         val total =
                             get("price", "total", "cost").let {
-                                if (it.isBlank()) unit?.let { price -> totalCents(volume, price) }
+                                if (it.isBlank())
+                                    unit
+                                        ?.takeUnless { nativeStops }
+                                        ?.let { price -> totalCents(volume, price) }
                                 else requireNotNull(it.toCents())
                             }
-                        val (day, clock) = stamp(get("data", "date"), pattern)
+                        val (day, wallTime) = stamp(get("data", "date"), pattern)
+                        val clock =
+                            wallTime?.atZone(zone)?.toInstant()?.toEpochMilli()?.takeIf { it > 0 }
                         val tank = get("tanknumber").ifBlank { "1" }.toInt()
                         val hasLevel = get("full") == "2"
                         val full = !hasLevel && flag("full", true)
@@ -341,19 +521,13 @@ object Fuelio {
                                             .ifBlank { get("otherstationid") }
                                     },
                                 tank = tank,
-                                location =
-                                    listOf(get("latitude"), get("longitude"))
-                                        .takeIf { parts ->
-                                            parts.all { it.decimal() != null } &&
-                                                parts.any { it.decimal() != 0.0 }
-                                        }
-                                        ?.joinToString(",")
-                                        .orEmpty(),
+                                location = coordinates(get("latitude"), get("longitude")),
                             )
                         Book(vehicles = listOf(vehicle), fills = listOf(f)).checked()
                         val id =
                             listOf(
                                 f.date,
+                                f.at,
                                 f.km,
                                 f.liters,
                                 f.cents,
@@ -361,11 +535,16 @@ object Fuelio {
                                 f.measure,
                                 f.fuel.lowercase(),
                                 f.fuelioType,
+                                line.takeIf { nativeStops },
                             )
                         if (id in fills) duplicates++
                         else {
                             fills[id] = f
+                            if (clock != null && !nativeStops)
+                                sourceTimes[f.id] =
+                                    FuelioClock(requireNotNull(wallTime), f.fuel.lowercase())
                             if (hasLevel && level == null) ignoredLevels += line
+                            if (level != null) levelLines[f.id] = line
                             // A Fuelio StationID is useful as a grouping constraint, never as a
                             // MIMIT id.
                             stationKeys[f.id] = get("stationid").takeUnless { it == "0" }.orEmpty()
@@ -399,7 +578,16 @@ object Fuelio {
                                 done = flag("completed"),
                             )
                         Book(vehicles = listOf(vehicle), costs = listOf(c)).checked()
-                        val id = listOf(c.date, c.title, c.cents, c.km, c.category, c.note)
+                        val id =
+                            listOf(
+                                c.date,
+                                c.title,
+                                c.cents,
+                                c.km,
+                                c.category,
+                                c.note,
+                                line.takeIf { nativeStops },
+                            )
                         if (id in costs) duplicates++ else costs[id] = c
                     }
                 }
@@ -420,15 +608,37 @@ object Fuelio {
                     ?.key
             vehicle = vehicle.copy(fuel = mostUsed.orEmpty())
         }
+        val visits = if (nativeStops) named else combineVisits(named, stationKeys)
+        val invalid = mutableSetOf<String>()
+        if (levelLines.isNotEmpty()) {
+            val groups =
+                visits
+                    .filter { it.stop.isNotBlank() && it.measure == "L" }
+                    .groupBy { it.stop to it.tank }
+            for (group in groups.values) {
+                var delivered = 0.0
+                for (line in group.sortedWith(fillOrder)) {
+                    delivered += line.liters
+                    val level = line.tankAfterL ?: continue
+                    if (!validTankLevel(level, delivered, vehicle.capacityFor(line.tank))) {
+                        invalid += line.id
+                        ignoredLevels += levelLines.getValue(line.id)
+                    }
+                }
+            }
+        }
         return Migration(
             vehicle,
-            if (nativeStops) named else combineVisits(named, stationKeys),
+            visits.map { if (it.id in invalid) it.copy(tankAfterL = null) else it },
             costs.values.toList(),
             rejected,
             duplicates,
             templates,
             labelled.second,
-            ignoredLevels,
+            ignoredLevels.sorted(),
+            sourceCurrency,
+            sourceTimes,
+            levelLines,
         )
     }
 
@@ -509,13 +719,18 @@ object Fuelio {
         return result
     }
 
+    private fun coordinates(latitude: String, longitude: String): String {
+        val lat = latitude.decimal()?.takeIf { it in -90.0..90.0 } ?: return ""
+        val lon = longitude.decimal()?.takeIf { it in -180.0..180.0 } ?: return ""
+        return if (lat == 0.0 && lon == 0.0) "" else "$lat,$lon"
+    }
+
+    private fun needsPrefix(s: String) = s.trimStart().firstOrNull() in listOf('=', '+', '-', '@')
+
     private fun row(vararg fields: Any?): String =
         fields.joinToString(",") { value ->
             val s = value?.toString().orEmpty()
-            val safe =
-                if (value is String && s.trimStart().firstOrNull() in listOf('=', '+', '-', '@'))
-                    "'$s"
-                else s
+            val safe = if (value is String && needsPrefix(s)) "'$s" else s
             "\"" + safe.replace("\"", "\"\"") + "\""
         } + "\r\n"
 
@@ -624,8 +839,8 @@ object Fuelio {
                     if (f.full) 1 else if (f.tankAfterL != null) 2 else 0,
                     f.cents?.let { it / 100.0 },
                     null,
-                    f.location.substringBefore(',', ""),
-                    f.location.substringAfter(',', ""),
+                    f.location.substringBefore(',', "").decimal(),
+                    f.location.substringAfter(',', "").decimal(),
                     f.station,
                     f.note,
                     if (f.missed) 1 else 0,
@@ -723,7 +938,7 @@ object Fuelio {
                 "DPF_delta_mbar",
                 "DPF_since_km",
                 "DPF_mean10_km",
-                "DPF_ash_percent",
+                "D52F_index_pct",
                 "DPF_request",
                 "DPF_permitted",
                 "DPF_regenerating",

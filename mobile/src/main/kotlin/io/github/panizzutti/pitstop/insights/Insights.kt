@@ -139,10 +139,11 @@ internal fun insights(
 internal fun Fill.latestTime(zone: ZoneId): Long =
     at ?: LocalDate.parse(date).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
 
-/** Only the longest overlapping track is used for replay. Avoid counting shorter chunks twice. */
+/** Link the best matching track. Keep the original replay when OBD covered only part of it. */
 private fun pairGps(obd: List<Drive>, gps: List<Drive>): Pair<Map<String, Drive>, Set<String>> {
     val active = mutableListOf<Drive>()
-    val paired = mutableSetOf<String>()
+    val covered = mutableMapOf<String, Long>()
+    val until = mutableMapOf<String, Long>()
     val links = mutableMapOf<String, Drive>()
     var next = 0
     for (drive in obd) {
@@ -153,11 +154,29 @@ private fun pairGps(obd: List<Drive>, gps: List<Drive>): Pair<Map<String, Drive>
         for (track in active) {
             val overlap = minOf(track.end, drive.end) - maxOf(track.start, drive.start)
             if (overlap <= 0) continue
-            paired += track.id
+            // OBD sessions are ordered by start. Measure their union to avoid double counting.
+            val from = maxOf(drive.start, until[track.id] ?: track.start)
+            val to = minOf(track.end, drive.end)
+            if (to > from) {
+                until[track.id] = to
+                covered[track.id] = (covered[track.id] ?: 0L) + (to - from)
+            }
             if (overlap > best) {
                 links[drive.id] = track
                 best = overlap
             }
+        }
+    }
+    // Allow a little start/stop skew when connecting an adapter.
+    val paired = mutableSetOf<String>()
+    var linkedEnd = 0L
+    // At equal start time inspect the longest trace first. A shorter copy contained
+    // in the linked track must not appear as a second journey.
+    for (track in gps.sortedWith(compareBy<Drive> { it.start }.thenByDescending { it.end })) {
+        val overlap = covered[track.id] ?: continue
+        if (track.end <= linkedEnd || overlap >= (track.end - track.start) * .8) {
+            paired += track.id
+            linkedEnd = max(linkedEnd, track.end)
         }
     }
     return links to paired

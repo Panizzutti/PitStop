@@ -85,7 +85,7 @@ data class Fill(
 
 // A mixed stop closes once. Put a level recorded for the whole stop after other
 // products with the same timestamp, even after the database has reordered rows.
-private val fillOrder =
+internal val fillOrder =
     compareBy<Fill>({ it.date }, { it.km }, { it.full }, { it.at }, { it.tankAfterL != null })
 
 @Serializable

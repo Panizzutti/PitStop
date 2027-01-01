@@ -2,27 +2,46 @@ package io.github.panizzutti.pitstop.stops
 
 import io.github.panizzutti.pitstop.data.*
 import java.time.*
+import java.time.format.DateTimeFormatter
+import java.time.format.ResolverStyle
 import kotlin.math.*
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Price(val label: String, val mills: Int, val self: Boolean) {
+data class Price(
+    val label: String,
+    val mills: Int,
+    val self: Boolean,
+    val reported: String? = null,
+) {
     @kotlinx.serialization.Transient val kind = fuelKind(label)
 
     val unit
-        get() =
-            when (label.uppercase()) {
-                "GNL",
-                "L-GNC",
-                "METANO",
-                "CNG",
-                "LNG" -> "kg"
-                else -> "L"
-            }
+        get() = fuelMeasure(label)
 
     val amount
         get() = mills / 1000.0
+
+    // At exactly half a mill the receipt is compatible with two published prices.
+    fun matches(value: Double?) = value != null && abs(mills - value * 1000) < .5 - 1e-8
+
+    // A missing field in an older saved stop uses its station snapshot. An unreadable
+    // date in a new feed is unknown and can never authorize automatic saving.
+    fun fresh(day: LocalDate): Boolean {
+        val date = reported ?: return true
+        val stamp = runCatching { LocalDate.parse(date) }.getOrNull() ?: return false
+        return day.toEpochDay() - stamp.toEpochDay() in 0..7
+    }
 }
+
+internal fun fuelMeasure(label: String) =
+    when (fuelKind(label).uppercase()) {
+        "GNL",
+        "L-GNC",
+        "METANO" -> "kg"
+        "KWH" -> "kWh"
+        else -> "L"
+    }
 
 fun fuelKind(raw: String): String {
     val key = raw.lowercase().trim()
@@ -103,7 +122,8 @@ fun matches(
         .flatMap { station ->
             station.prices
                 .filter {
-                    abs(it.mills - p * 1000) < .50001 &&
+                    it.matches(p) &&
+                        (!requireFresh || it.fresh(date)) &&
                         (receipt.unit == null || receipt.measure() == it.unit) &&
                         (key == null || it.kind.equals(key, true) || it.label.equals(key, true))
                 }
@@ -130,6 +150,9 @@ class Stations(val day: String, val all: List<Station>) {
     }
 
     companion object {
+        private val communicationDate =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT)
+
         private fun day(first: String): String {
             val text = Regex("""\d{4}-\d\d-\d\d""").find(first)?.value ?: error("MIMIT date")
             return LocalDate.parse(text).toString()
@@ -157,6 +180,7 @@ class Stations(val day: String, val all: List<Station>) {
             val splitStations = if ('|' in stations.next()) '|' else ';'
             val splitPrices = if ('|' in prices.next()) '|' else ';'
             val groups = mutableMapOf<String, MutableList<Price>>()
+            val days = mutableMapOf<String, String>()
             for (line in prices) {
                 val a = line.indexOf(splitPrices)
                 val b = line.indexOf(splitPrices, a + 1)
@@ -166,11 +190,25 @@ class Stations(val day: String, val all: List<Station>) {
                 val amount = line.substring(b + 1, c).number() ?: continue
                 val title = line.substring(a + 1, b).trim().take(80)
                 if (amount !in .01..1000.0 || title.isBlank()) continue
+                val date = line.substring(d + 1).trim().take(10)
+                val reported =
+                    days.getOrPut(date) {
+                        runCatching {
+                                LocalDate.parse(
+                                        date,
+                                        if ('/' in date) communicationDate
+                                        else DateTimeFormatter.ISO_LOCAL_DATE,
+                                    )
+                                    .toString()
+                            }
+                            .getOrDefault("")
+                    }
                 groups.getOrPut(line.substring(0, a).trim()) { mutableListOf() } +=
                     Price(
                         title,
                         (amount * 1000).roundToInt(),
                         line.substring(c + 1, d).trim() == "1",
+                        reported,
                     )
             }
             val list = mutableListOf<Station>()

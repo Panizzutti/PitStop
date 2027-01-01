@@ -20,7 +20,7 @@ internal fun List<Fill>.expectedProducts(car: String, site: String, now: Long, r
         .sortedByDescending { it.first().at }
     val local = recent.filter { it.first().stationId == site }
     val sample = local.ifEmpty { if (recent.size >= 2) recent else return 1 }.take(8)
-    val counts = sample.map { stop -> stop.map { it.fuel.trim().lowercase() }.distinct().size }
+    val counts = sample.map { stop -> stop.map { fuelKind(it.fuel).lowercase() }.distinct().size }
     return counts.upperQuartile().coerceIn(1, 49)
 }
 
@@ -50,29 +50,76 @@ internal fun StopBatch.hvoAndDieselAtSamePrice(station: Station?): EqualPriceFue
     return EqualPriceFuels(bio, diesel)
 }
 
-/** The station belongs to the whole stop. A correction must not leave the second fuel behind. */
-internal fun Book.saveFillAtStation(entry: Fill): Book {
-    val old = fills.find { it.id == entry.id }
-    val update =
-        old != null &&
-            old.stop.isNotBlank() &&
-            old.stop == entry.stop &&
-            (old.station != entry.station || old.stationId != entry.stationId)
-    val next =
-        if (!update) fills
-        else
-            fills.map {
-                if (it.car == entry.car && it.stop == entry.stop)
-                    it.copy(station = entry.station, stationId = entry.stationId)
-                else it
+/** The receipt and price belong to one purchase. The odometer and station belong to its visit. */
+internal fun List<Fill>.visitTank(row: Fill): List<Fill> =
+    if (row.stop.isBlank()) listOf(row)
+    else
+        filter {
+                it.car == row.car &&
+                    it.stop == row.stop &&
+                    it.measure == row.measure &&
+                    it.tank == row.tank
             }
-    return copy(fills = next.upsert(entry))
+            .sortedWith(fillOrder)
+
+internal fun Book.saveFillAtStation(entry: Fill, wholeTank: Boolean = false): Book {
+    val old = fills.find { it.id == entry.id }
+    if (old == null || old.stop.isBlank() || old.stop != entry.stop || old.car != entry.car)
+        return copy(fills = fills.upsert(entry))
+
+    val tank = fills.upsert(entry).visitTank(entry)
+    // Keep the original closing ID when possible. A later manual fuel reading references it.
+    val closing =
+        if (old.tank == entry.tank && old.measure == entry.measure) fills.visitTank(old).last()
+        else tank.last()
+    val changeLevel = wholeTank || old.full != entry.full || old.tankAfterL != entry.tankAfterL
+    val group = tank.mapTo(mutableSetOf()) { it.id }
+    if (changeLevel && entry.tankAfterL != null)
+        require(validTankLevel(entry.tankAfterL, tank.sumOf { it.liters }, null))
+    val next = fills.map { line ->
+        if (line.car != old.car || line.stop != old.stop) return@map line
+        val item =
+            if (line.id == entry.id) entry
+            else
+                line.copy(
+                    station = entry.station,
+                    stationId = entry.stationId,
+                    km = entry.km,
+                    date = entry.date,
+                    at = if (old.date != entry.date) entry.at else line.at,
+                )
+        if (!changeLevel || item.id !in group || tank.size == 1) return@map item
+        val last = item.id == closing.id
+        item.copy(
+            full = last && entry.full,
+            // Preserve a separate intermediate reading imported from Fuelio.
+            tankAfterL = if (last) entry.tankAfterL else line.tankAfterL,
+        )
+    }
+    return copy(fills = next)
 }
 
-internal fun List<Fill>.samePurchase(entry: Fill) = any {
-    it.car == entry.car &&
-        it.measure == entry.measure &&
-        kotlin.math.abs(it.km - entry.km) < .01 &&
-        it.cents == entry.cents &&
+// An odometer photo often has no decimals. A 53-litre tank cannot take another
+// 53 litres just because an earlier entry recorded the same visit to 100 m.
+internal fun Fill.sameVisit(entry: Fill, rounded: Boolean = true) =
+    car == entry.car &&
+        tank == entry.tank &&
+        measure == entry.measure &&
+        date == entry.date &&
+        (kotlin.math.abs(km - entry.km) < .01 ||
+            rounded &&
+                kotlin.math.abs(km - entry.km) <= .5 &&
+                (km % 1.0 == 0.0 || entry.km % 1.0 == 0.0))
+
+// An automatic match stays conservative, even when OCR produced a different fuel.
+// In review the driver can confirm two different products with identical amounts.
+internal fun List<Fill>.samePurchase(entry: Fill, confirmed: Boolean = false) = any {
+    it.sameVisit(entry, rounded = !confirmed) &&
+        (!confirmed || fuelKind(it.fuel).equals(fuelKind(entry.fuel), ignoreCase = true)) &&
+        (it.cents == entry.cents ||
+            !confirmed && (it.cents == null || entry.cents == null) ||
+            it.cents != null &&
+                entry.cents != null &&
+                kotlin.math.abs(it.cents - entry.cents) <= 1L) &&
         kotlin.math.abs(it.liters - entry.liters) < .005
 }

@@ -43,6 +43,12 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
     private val t
         get() = u.t
 
+    internal val interfaceLanguage
+        get() = t.language
+
+    internal var voiceEpoch by mutableLongStateOf(0L)
+        private set
+
     private var sample = false
     private var loadedDemo by mutableStateOf<Boolean?>(null)
     private var loading: Job? = null
@@ -288,6 +294,7 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
     var enteredHin = ""
 
     private fun clearMessages() {
+        voiceEpoch++
         pendingPlate = null
         enteredHin = ""
         issue = ""
@@ -445,15 +452,17 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
         }
         val target = editing
         val hit = target?.copy(plate = plate) ?: freshSighting(plate)
-        val prior = journal.seen[plate.un]?.last
-        val recent = prior != null && prior.plate == plate && hit.at - prior.at in 0L..20_000L
+        val prior =
+            journal.seen[plate.un]?.items?.firstOrNull {
+                it.plate == plate && hit.at - it.at in 0L..20_000L
+            }
         fun show(duplicate: Boolean) {
             view(plate, if (duplicate) prior else hit)
             lastAdded = hit.takeIf { !duplicate && target == null }
             justRepeated = duplicate
             if (spoken && readAloud) announce(plate)
         }
-        if (target == null && recent && !another) {
+        if (target == null && prior != null && !another) {
             show(true)
             return
         }

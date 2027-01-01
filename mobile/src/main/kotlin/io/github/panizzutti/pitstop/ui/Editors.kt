@@ -129,13 +129,12 @@ fun CarEditor(id: String) {
     var currency by rememberSaveable { mutableStateOf(current.currency) }
     var confirm by remember { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf("") }
-    val hasMoney = u.book.fills.any { it.car == id } || u.book.costs.any { it.car == id }
-    val protected =
-        !u.demo &&
-            ((u.link.active && u.link.car == id) ||
-                (id.isNotBlank() && u.gps.car == id) ||
-                u.inbox.active?.car == id ||
-                u.inbox.pending.any { it.car == id })
+    fun Book.hasEntries() = fills.any { it.car == id } || costs.any { it.car == id }
+    val hasMoney = u.book.hasEntries()
+    val protected = u.protectsVehicle(id)
+    LaunchedEffect(protected) { if (protected) confirm = false }
+    // A verified stop can arrive while a draft currency is being edited.
+    LaunchedEffect(hasMoney) { if (hasMoney) currency = current.currency }
     Screen {
         Input(
             name,
@@ -170,7 +169,7 @@ fun CarEditor(id: String) {
             units = Units.entries[it]
         }
         Input(
-            currency,
+            if (hasMoney) current.currency else currency,
             { currency = it.uppercase().filter { ch -> ch in 'A'..'Z' }.take(3) },
             t(R.string.ps_currency),
             hint = "EUR",
@@ -201,7 +200,7 @@ fun CarEditor(id: String) {
                         capacityL = cap,
                         seedL100 = seed.decimal(),
                         units = units,
-                        currency = currency,
+                        currency = if (hasMoney) current.currency else currency,
                         note = note,
                     )
                 u.edit(
@@ -211,6 +210,14 @@ fun CarEditor(id: String) {
                         u.switch(Page.HOME)
                     },
                 ) {
+                    if (id.isNotBlank()) {
+                        check(
+                            it.vehicles.find { row -> row.id == id } == current &&
+                                (current.currency == v.currency || !it.hasEntries())
+                        ) {
+                            "stale"
+                        }
+                    }
                     it.copy(vehicles = it.vehicles.upsert(v))
                 }
             }
@@ -228,7 +235,7 @@ fun CarEditor(id: String) {
             if (protected) Hint(t(R.string.ps_end_recording_and_review_pending_photos_first))
         }
     }
-    if (confirm)
+    if (confirm && !protected)
         Confirm(
             t(R.string.ps_delete_vehicle_1),
             t(R.string.ps_all_fill_ups_expenses_and_obd_sessions),
@@ -237,6 +244,7 @@ fun CarEditor(id: String) {
             true,
         ) {
             u.edit(t(R.string.ps_vehicle_deleted), { u.switch(Page.HOME) }) {
+                check(!u.protectsVehicle(id, latest = true)) { "stale" }
                 it.withoutCar(id)
             }
         }
@@ -324,10 +332,12 @@ fun CostEditor(id: String) {
                         title.trim().ifBlank { cat },
                         cat,
                         price,
-                        km.decimal()?.times(c.units.km),
+                        if (old != null && km == t.plain(old.km?.div(c.units.km))) old.km
+                        else km.decimal()?.times(c.units.km),
                         note,
                         due,
-                        dueKm.decimal()?.times(c.units.km),
+                        if (old != null && dueKm == t.plain(old.dueKm?.div(c.units.km))) old.dueKm
+                        else dueKm.decimal()?.times(c.units.km),
                         done,
                     )
                 u.edit(t(R.string.ps_cost_saved)) { it.copy(costs = it.costs.upsert(cost)) }

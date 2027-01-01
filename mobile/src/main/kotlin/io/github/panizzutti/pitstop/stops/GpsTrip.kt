@@ -20,7 +20,12 @@ class GpsTrip {
 
     fun push(point: Fix): Double {
         inferredKph = null
-        if (point.accuracy !in .1f..30f || point.lat !in -90.0..90.0 || point.lon !in -180.0..180.0)
+        if (
+            point.accuracy !in .1f..30f ||
+                point.lat !in -90.0..90.0 ||
+                point.lon !in -180.0..180.0 ||
+                point.speed?.let { it !in 0f..72f } == true
+        )
             return km
         val prev = last
         if (prev == null) {
@@ -36,7 +41,10 @@ class GpsTrip {
         if (ms < 1_000L) return km
         val distance = meters(point.lat, point.lon, prev.lat, prev.lon)
         val speed = distance * 1000 / ms
-        if (speed > 72 || point.speed?.let { it > 72f } == true) return km
+        if (speed > 72) return km
+        // Some providers keep emitting a stale velocity while reporting the same
+        // position. Don't publish that as the vehicle's live speed.
+        if (distance < 1.0 && (point.speed ?: 0f) >= 1.6f) return km
         if ((point.speed ?: speed.toFloat()) < 1.6f || speed < 1.0) {
             last = point
             return km
@@ -78,6 +86,9 @@ class GpsRecorder {
 
     val km
         get() = trip.km
+
+    val lastAcceptedAt
+        get() = trip.lastAt
 
     val inferredKph
         get() = trip.inferredKph

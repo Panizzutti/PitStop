@@ -28,22 +28,147 @@ data class Motion(val km: Double = 0.0, val meteredKm: Double = 0.0, val liters:
 private fun flowLiters(a: Reading, b: Reading, hours: Double) =
     if (a.rate != null && b.rate != null) (a.rate + b.rate) * .5 * hours else null
 
-// A missing distance is different from a measured standstill. Don't let a fuel-only
-// observation displace a valid GPS segment or be charged twice after an odometer update.
-private fun delta(a: Reading, b: Reading, maxGap: Long): Motion? {
-    val ms = b.at - a.at
-    if (ms !in 1..maxGap) return Motion()
-    val hours = ms / 3600000.0
-    val km =
-        if (a.speed != null && b.speed != null) (a.speed + b.speed) * .5 * hours
-        else if (a.odometer != null && b.odometer != null)
-            (b.odometer - a.odometer).takeIf { it in 0.0..(hours * 260 + 0.11) } ?: return null
-        else return null
-    val liters = flowLiters(a, b, hours) ?: return Motion(km)
-    return Motion(km, km, liters)
+// Whole-kilometre odometers (e.g. D49C) only change after many polls. Track
+// how much of each step is already covered by speed and how much is still missing.
+internal class MotionIntervals {
+    private var elapsed = 0L
+    private var bySpeed = 0.0
+    private var missing = 0L
+    private var metered = 0L
+
+    private fun reset() {
+        elapsed = 0L
+        bySpeed = 0.0
+        missing = 0L
+        metered = 0L
+    }
+
+    private fun observed(
+        a: Reading,
+        b: Reading,
+        maxGap: Long,
+        integrated: Motion? = null,
+    ): Motion? {
+        val ms = b.at - a.at
+        if (ms !in 1..maxGap) {
+            reset()
+            return null
+        }
+        val hours = ms / 3_600_000.0
+        val liters = flowLiters(a, b, hours)
+        val speedKm =
+            if (a.speed != null && b.speed != null) (a.speed + b.speed) * .5 * hours else null
+        val measured = speedKm?.let { if (liters == null) Motion(it) else Motion(it, it, liters) }
+        if (a.odometer == null || b.odometer == null) {
+            reset()
+            return measured
+        }
+        val step = b.odometer - a.odometer
+        elapsed += ms
+        // A live GPS speed may have been integrated without becoming an ECU speed field.
+        val known = integrated?.km?.takeIf { it > 0 && step == 0.0 } ?: speedKm
+        if (known == null) {
+            missing += ms
+            if (liters != null) metered += ms
+        } else bySpeed += known
+        val base = measured ?: Motion(liters = liters ?: 0.0)
+        if (step == 0.0) return base
+        val plausible =
+            step in 0.0..(elapsed / 3_600_000.0 * 260 + .11) && step <= max(1.0, hours * 260 + .11)
+        val additional = if (missing > 0) max(0.0, step - bySpeed) else 0.0
+        val fraction = if (missing > 0) metered.toDouble() / missing else 0.0
+        reset()
+        return if (!plausible) measured else base + Motion(additional, additional * fraction)
+    }
+
+    fun live(a: Reading, b: Reading) = observed(a, b, 20_000)
+
+    fun saved(a: Reading, b: Reading): Motion? {
+        val d = if (a.motion != null && b.motion != null) b.motion - a.motion else null
+        val estimate = observed(a, b, if (d == null) 45_000 else 20_000, d)
+        if (d == null) return estimate
+        val ms = b.at - a.at
+        if (ms <= 0 || d.km < 0 || d.meteredKm !in 0.0..(d.km + .00001) || d.liters < 0) return null
+        // Recover a step skipped by older integrators. A zero delta over a blackout
+        // must never become measured flow from the two last known rates.
+        if (
+            d.km == 0.0 && estimate != null && estimate.km > 0 && a.speed == null && b.speed == null
+        )
+            return estimate.copy(liters = d.liters.takeIf { it > 0 } ?: estimate.liters)
+        if (d.km == 0.0 && d.liters == 0.0 && estimate == null) return null
+        if (
+            d.km > ms / 3_600_000.0 * 300 + .12 && (estimate == null || d.km > estimate.km + .00001)
+        )
+            return null
+        return d
+    }
+}
+
+// A stationary whole-km display is inconclusive while the speed PID is missing.
+// Only use a simultaneous GPS span *after* the last odometer step. Earlier spans
+// have already been counted by MotionIntervals when the odometer advanced.
+internal class RecordedMotion(
+    private val drive: Drive,
+    private val tracks: List<Drive>,
+    private val live: Reading? = null,
+) {
+    private val intervals = MotionIntervals()
+    var usedGps = false
+        private set
+
+    private val lastTick by lazy {
+        var previous: Double? = null
+        var tick = drive.start
+        for (p in drive.samples.asSequence() + listOfNotNull(live)) {
+            val km = p.odometer ?: continue
+            if (previous != null && previous != km) tick = p.at
+            previous = km
+        }
+        tick
+    }
+
+    fun saved(a: Reading, b: Reading): Motion? {
+        val d = intervals.saved(a, b)
+        if (
+            tracks.isEmpty() ||
+                drive.source == "GPS" ||
+                a.speed != null ||
+                b.speed != null ||
+                (d?.km ?: 0.0) > 0 ||
+                a.odometer != b.odometer ||
+                b.at - a.at !in 1..20_000 ||
+                a.at < lastTick
+        )
+            return d
+        val distance = tracks.firstNotNullOfOrNull { it.distanceDuring(a.at, b.at) } ?: return d
+        if (distance <= 0.0) return d
+        usedGps = true
+        val liters = d?.liters?.takeIf { it > 0 } ?: flowLiters(a, b, (b.at - a.at) / 3_600_000.0)
+        return if (liters == null) Motion(distance) else Motion(distance, distance, liters)
+    }
+
+    // Both endpoints must be covered by the same recording. Reject a gap or
+    // a counter reset even if the endpoints happen to look plausible.
+    private fun Drive.distanceDuring(from: Long, until: Long): Double? {
+        if (from < start || until > end) return null
+        val hit = samples.binarySearchBy(from) { it.at }
+        var i = if (hit < 0) -hit - 2 else hit
+        var km = 0.0
+        val gps = MotionIntervals()
+        while (samples[i].at < until) {
+            val a = samples[i++]
+            val b = samples[i]
+            val ms = b.at - a.at
+            if (ms !in 1..45_000) return null
+            val d = gps.saved(a, b) ?: return null
+            km += d.km * (min(until, b.at) - max(from, a.at)) / ms
+        }
+        return km
+    }
 }
 
 class TripIntegrator {
+    private val intervals = MotionIntervals()
     private var last: Reading? = null
     private var total = Motion()
 
@@ -59,9 +184,9 @@ class TripIntegrator {
                 point.copy(speed = gpsKph)
             else point
         if (prev != null) {
-            val part = delta(prev, current, 20_000)
+            val part = intervals.live(prev, current)
             if (part != null) total += part
-            else
+            else if (current.at - prev.at in 1..20_000)
                 litersWithoutDistance +=
                     flowLiters(prev, current, (current.at - prev.at) / 3600000.0) ?: 0.0
         }
@@ -73,23 +198,13 @@ class TripIntegrator {
 /** Integrate only observed segments. GPS fills gaps in OBD when they run concurrently. */
 private data class Segment(val from: Long, val until: Long, val amount: Motion, val gps: Boolean)
 
-private fun Drive.segments(live: Reading?): Sequence<Segment> = sequence {
+private fun Drive.segments(live: Reading?, tracks: List<Drive>): Sequence<Segment> = sequence {
+    val intervals = RecordedMotion(this@segments, tracks, live)
     var a = samples.first()
     for (i in 1..samples.size) {
         val b = samples.getOrNull(i) ?: live ?: break
-        val prev = a.motion
-        val next = b.motion
-        val ms = b.at - a.at
-        val amount =
-            if (prev != null && next != null) next - prev else delta(a, b, 45_000) ?: Motion()
-        if (
-            ms > 0 &&
-                amount.km >= 0 &&
-                amount.meteredKm >= 0 &&
-                amount.liters >= 0 &&
-                (amount.km > 0 || amount.liters > 0) &&
-                amount.km <= ms / 3600000.0 * 300 + .12
-        )
+        val amount = intervals.saved(a, b)
+        if (amount != null && (amount.km > 0 || amount.liters > 0))
             yield(Segment(a.at, b.at, amount, source == "GPS"))
         a = b
     }
@@ -214,14 +329,17 @@ fun Summary.progress(
     val full = log.getOrNull(start)
     val after = log.drop(start + 1)
     val partial = if (full == null) 0.0 else after.sumOf { it.liters }
-    val gap = full != null && after.any { it.missed || it.km < full.km }
+    // A rollback between two partial fills also breaks the interval, even if both
+    // odometer values are higher than the last full tank.
+    fun gapAfter(index: Int) =
+        (index + 1 until log.size).any { log[it].missed || log[it].km < log[it - 1].km }
+    val gap = full != null && gapAfter(start)
     val cap = car.capacityFor(tank)
     val levelIndex = after.indexOfLast { it.tankAfterL != null }
     val sinceLevel = after.drop(levelIndex + 1)
     val recorded =
         after.getOrNull(levelIndex)?.takeIf { mark ->
-            validTankLevel(mark.tankAfterL!!, mark.liters, cap) &&
-                sinceLevel.none { it.missed || it.km < mark.km }
+            validTankLevel(mark.tankAfterL!!, mark.liters, cap) && !gapAfter(start + 1 + levelIndex)
         }
     val laterTopUps = if (recorded == null) 0.0 else sinceLevel.sumOf { it.liters }
     // A standalone reading can answer "how much is left?" without pretending that
@@ -256,12 +374,16 @@ fun Summary.progress(
     val anchor = fillTime(origin)
     var observed = origin?.km
     var at = anchor
+    var preciseAt = origin?.at != null
     var date = origin?.date.orEmpty()
     fun accept(km: Double?, whenDate: String, stamp: Long, precise: Boolean = true) {
         if (km == null || whenDate < date || (observed != null && km < observed!!)) return
-        if (whenDate > date || km > (observed ?: -1.0) || (precise && stamp >= at)) {
+        if (
+            whenDate > date || km > (observed ?: -1.0) || (precise && (!preciseAt || stamp >= at))
+        ) {
             observed = km
             at = stamp
+            preciseAt = precise
             date = whenDate
         }
     }
@@ -272,11 +394,19 @@ fun Summary.progress(
         accept(c.km, c.date, c.date.endOfDate(zone), false)
     val recent = records.filter { it.end >= anchor - 30 * 60_000L }
     var manual: Reading? = null
+    var atLevel: Reading? = null
     var level: Reading? = null
     val counters = mutableListOf<Reading>()
-    fun sample(p: Reading) {
-        if (p.lifetime != null && p.at >= anchor - 30 * 60_000L) counters += p
-        if (p.odometer != null && p.at >= anchor && (observed == null || p.odometer >= observed!!))
+    fun sample(p: Reading, repeated: Boolean = false) {
+        if (!multiTank && p.lifetime != null && p.at >= anchor - 30 * 60_000L) counters += p
+        // A cached ECU counter is not a new manual correction. Retain the distance
+        // integrated since the first read until the next real counter change.
+        if (
+            !repeated &&
+                p.odometer != null &&
+                p.at >= anchor &&
+                (observed == null || p.odometer >= observed!!)
+        )
             accept(p.odometer, p.at.date(zone), p.at)
         if (
             p.at >= anchor &&
@@ -284,21 +414,38 @@ fun Summary.progress(
                 p.measured.fullId == full?.id &&
                 p.measured.tank == tank &&
                 p.odometer != null &&
-                p.odometer >= full.km &&
-                p.at > (manual?.at ?: 0L)
-        )
-            manual = p
+                p.odometer >= full.km
+        ) {
+            if (p.at > (manual?.at ?: 0L)) manual = p
+            // A trip computer mark taken at the partial fill also anchors the
+            // measured amount left, even without the tank's nominal capacity.
+            if (
+                recorded != null &&
+                    abs(p.odometer - recorded.km) < .01 &&
+                    (recorded.at?.let { abs(p.at - it) <= 300_000 }
+                        ?: (p.at.date(zone) == recorded.date)) &&
+                    p.at > (atLevel?.at ?: 0L)
+            )
+                atLevel = p
+        }
         if (p.tank != null && p.at > (level?.at ?: 0L)) level = p
     }
+    var liveOdo: Double? = null
     for (d in recent.asReversed()) {
-        for (p in d.samples) if (p.at >= anchor - 30 * 60_000L) sample(p)
+        var previous: Double? = null
+        for (p in d.samples) if (p.at >= anchor - 30 * 60_000L) {
+            sample(p, d.source != "ODO" && previous != null && previous == p.odometer)
+            if (p.at >= anchor) previous = p.odometer
+        }
+        if (d.id == liveDrive) liveOdo = previous
     }
-    if (live != null) sample(live)
+    if (live != null) sample(live, liveOdo != null && liveOdo == live.odometer)
+    val tracks = recent.filter { it.source == "GPS" }
     val segments =
         recent
             .asSequence()
             .filter { it.source != "ODO" }
-            .flatMap { it.segments(live.takeIf { _ -> it.id == liveDrive }) }
+            .flatMap { it.segments(live.takeIf { _ -> it.id == liveDrive }, tracks) }
             .filter { it.until > anchor }
             .sortedBy { it.from }
             .toList()
@@ -352,7 +499,11 @@ fun Summary.progress(
             }
             .minByOrNull { abs(it.at - startAt) }
     val first = startCounter?.lifetime
-    val endCounter = ordered.lastOrNull()
+    // Repeated snapshots in the PID cache must not swallow newer speed and flow samples.
+    val endCounter =
+        ordered.lastOrNull()?.let { tip ->
+            ordered[ordered.indexOfLast { it.lifetime != tip.lifetime } + 1]
+        }
     val last = endCounter?.lifetime
     val endKm =
         endCounter?.odometer ?: last?.km?.takeIf { first != null && abs(first.km - meterKm) <= .3 }
@@ -362,7 +513,7 @@ fun Summary.progress(
                 last != null &&
                 endCounter.at > startCounter.at &&
                 last.km >= first.km &&
-                last.liters >= first.liters &&
+                last.liters > first.liters &&
                 endKm != null &&
                 abs((endKm - meterKm) - (last.km - first.km)) <=
                     max(1.0, (last.km - first.km) * .02) &&
@@ -382,7 +533,11 @@ fun Summary.progress(
     val remainingKm =
         if (counter != null && endCounter!!.odometer == null) coverage(segments, at).km else extra
     val distance = (observed!! + remainingKm - knownKm).coerceAtLeast(0.0)
-    val flow = coverage(segments, if (counter != null) endCounter!!.at else startAt)
+    // OBD's generic flow PID cannot identify which tank powered a bifuel car.
+    // Use tank-specific manual marks and calibrated estimates in that case.
+    val flow =
+        if (multiTank) Motion()
+        else coverage(segments, if (counter != null) endCounter!!.at else startAt)
     val covered = min(distance, flow.meteredKm)
     // Reject incompatible coverage (an odometer correction may invalidate a long recording).
     val fits = flow.meteredKm <= distance + max(.2, distance * .06)
@@ -447,13 +602,33 @@ fun Summary.progress(
             else -> explicit + liters + missing * (forecastRate ?: 0.0) / 100
         }
     val currentKm = observed!! + remainingKm
+    val levelMeter = atLevel?.measured?.liters
     val remaining =
         when {
             relative && consumed != null -> recorded!!.tankAfterL!! + laterTopUps - consumed
+            recorded != null &&
+                !useLevel &&
+                levelMeter != null &&
+                consumed != null &&
+                consumed >= levelMeter ->
+                recorded.tankAfterL!! + laterTopUps - (consumed - levelMeter)
             !relative && cap != null && consumed != null -> cap + partial - consumed
+            recorded != null && cap == null -> {
+                // The reading still anchors the fuel left even when the previous full tank
+                // has no capacity. Only estimate the distance the flow meter didn't cover.
+                val kmSince = max(0.0, currentKm - recorded.km)
+                val measured =
+                    (if (multiTank) Motion() else coverage(segments, recordedAt)).takeIf {
+                        it.meteredKm <= kmSince + max(.2, kmSince * .06)
+                    } ?: Motion()
+                val uncovered = max(0.0, kmSince - measured.meteredKm)
+                if (uncovered > .0001 && forecastRate == null) null
+                else
+                    recorded.tankAfterL!! + laterTopUps -
+                        measured.liters -
+                        uncovered * (forecastRate ?: 0.0) / 100
+            }
             recorded != null && currentKm == recorded.km -> recorded.tankAfterL!! + laterTopUps
-            recorded != null && cap == null && forecastRate != null ->
-                recorded.tankAfterL!! + laterTopUps - (currentKm - recorded.km) * forecastRate / 100
             else -> null
         }?.coerceIn(0.0, cap ?: 1e6)
     return FuelProgress(

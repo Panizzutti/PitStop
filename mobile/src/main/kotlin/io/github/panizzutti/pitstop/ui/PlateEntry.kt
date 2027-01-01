@@ -234,6 +234,7 @@ internal fun PlateEntry(s: Spotter, catalog: Catalog, v: PlateVoice) {
                                         10 ->
                                             if (upper) doneUpper()
                                             else {
+                                                problem = ""
                                                 s.enteredHin = hin
                                                 v.dictate()
                                             }

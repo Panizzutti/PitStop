@@ -6,6 +6,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.*
@@ -13,6 +15,7 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
@@ -20,6 +23,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.*
@@ -34,6 +38,16 @@ import kotlin.math.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 
+internal inline fun launchPicker(failed: () -> Unit, launch: () -> Unit) {
+    try {
+        launch()
+    } catch (_: android.content.ActivityNotFoundException) {
+        failed()
+    } catch (_: SecurityException) {
+        failed()
+    }
+}
+
 @Composable
 fun GarageRoot(u: GarageUi) {
     val t = u.t
@@ -42,24 +56,44 @@ fun GarageRoot(u: GarageUi) {
     val book = u.book
     val summary = remember(book, car?.id) { book.summary(car?.id.orEmpty()) }
     val snack = remember { SnackbarHostState() }
+    val logState = key(car?.id, u.demo, u.tab) { rememberSaveableStateHolder() }
+    var pendingImport by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingExport by rememberSaveable { mutableStateOf<Export?>(null) }
+    var exportVehicle by rememberSaveable { mutableStateOf<String?>(null) }
+    val pickerFailed = {
+        pendingImport = null
+        pendingExport = null
+        exportVehicle = null
+        u.message(t(R.string.ps_cannot_open_file_manager))
+    }
     val open =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null) u.importFile(uri, u.importType)
+            val kind = pendingImport
+            pendingImport = null
+            if (uri != null && kind != null) u.importFile(uri, kind)
         }
     val save =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
-            val kind = u.export
-            if (uri != null && kind != null) u.saveFile(uri, kind, u.car)
-            u.export = null
+            val kind = pendingExport
+            if (uri != null && kind != null) u.saveFile(uri, kind, exportVehicle)
+            pendingExport = null
+            exportVehicle = null
         }
     val loadFile: (String) -> Unit = { kind ->
-        u.importType = kind
-        open.launch(arrayOf("*/*"))
+        if (!u.busy && pendingExport == null && pendingImport == null) {
+            pendingImport = kind
+            launchPicker(pickerFailed) { open.launch(arrayOf("*/*")) }
+        }
     }
     val writeFile: (Export) -> Unit = { kind ->
-        u.export = kind
-        val ext = if (kind == Export.JSON) "json" else "csv"
-        save.launch("PitStop-" + kind.name.lowercase() + "-" + LocalDate.now() + "." + ext)
+        if (!u.busy && pendingExport == null && pendingImport == null) {
+            pendingExport = kind
+            exportVehicle = u.car?.id
+            val ext = if (kind == Export.JSON) "json" else "csv"
+            launchPicker(pickerFailed) {
+                save.launch("PitStop-" + kind.name.lowercase() + "-" + LocalDate.now() + "." + ext)
+            }
+        }
     }
     BackHandler(!u.root || u.tab != Page.HOME || u.demo) { if (!u.busy) u.back() }
     LaunchedEffect(u) { u.messages.collectLatest { snack.showSnackbar(it) } }
@@ -103,7 +137,8 @@ fun GarageRoot(u: GarageUi) {
                                         current.page == Page.PLATES -> PlateScreen()
                                         car == null -> Welcome { loadFile("csv") }
                                         current.page == Page.HOME -> Home()
-                                        current.page == Page.LOG -> Logbook()
+                                        current.page == Page.LOG ->
+                                            logState.SaveableStateProvider("log") { Logbook() }
                                         current.page == Page.STATS -> Statistics()
                                         current.page == Page.OBD -> Diagnostics()
                                         cockpit -> DrivingScreen()
@@ -269,6 +304,7 @@ fun Welcome(onImport: () -> Unit) {
                 t(R.string.ps_import_from_fuelio),
                 Icons.Rounded.FileUpload,
                 Modifier.fillMaxWidth(),
+                enabled = !u.busy,
                 onClick = onImport,
             )
             Row(
@@ -380,14 +416,17 @@ fun NavBar() {
     Column(Modifier.fillMaxWidth().background(Color(0xFF0B1A28))) {
         HorizontalDivider(color = Line)
         Row(
-            Modifier.fillMaxWidth().height(78.dp).padding(horizontal = 6.dp),
+            Modifier.fillMaxWidth().height(78.dp).padding(horizontal = 6.dp).selectableGroup(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             @Composable
             fun RowScope.item(page: Page, name: String, image: ImageVector) {
                 val on = u.tab == page
                 Column(
-                    Modifier.weight(1f).fillMaxHeight().clip(SmallRadius).clickable {
+                    Modifier.weight(1f).fillMaxHeight().clip(SmallRadius).selectable(
+                        on,
+                        role = Role.Tab,
+                    ) {
                         u.switch(page)
                     },
                     horizontalAlignment = Alignment.CenterHorizontally,

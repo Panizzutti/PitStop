@@ -153,6 +153,7 @@
     <string name="ps_ecu_flow">Portata OBD</string>
     <string name="ps_trip_est">Viaggio ≈</string>
     <string name="ps_trip">Viaggio</string>
+    <string name="ps_trip_fuel">Consumo viaggio</string>
     <string name="ps_since_full">Dal pieno</string>
     <string name="ps_used_1">Usati ≈</string>
     <string name="ps_used_2">Usati</string>
@@ -163,7 +164,7 @@
     <string name="ps_oil">Olio</string>
     <string name="ps_battery">Batteria</string>
     <string name="ps_load">Carico</string>
-    <string name="ps_regenerating">Rigenerazione</string>
+    <string name="ps_regenerating">Rigenerazione attiva</string>
     <string name="ps_requested">Richiesta</string>
     <string name="ps_regen_off">Rigenerazione off</string>
     <string name="ps_no_data">Nessun dato</string>
@@ -287,7 +288,7 @@
     <string name="ps_delete_cost_1">Eliminare la spesa?</string>
     <string name="ps_cost_deleted">Spesa eliminata</string>
     <string name="ps_compare_the_station_on_the_receipt_with">Confronta l’impianto dello scontrino con quello collegato.</string>
-    <string name="ps_photo_currency_differs_from_the_vehicle_check">Valuta diversa da quella del veicolo. Verifica prima di salvare.</string>
+    <string name="ps_photo_currency_differs_from_the_vehicle_check">Verifica la valuta. Inserisci gli importi nella valuta del veicolo.</string>
     <string name="ps_enter_a_valid_odometer_and_quantity_check">Inserisci chilometraggio e quantità validi. Controlla i prezzi.</string>
     <string name="ps_pump_receipt">Pompa / scontrino</string>
     <string name="ps_photo_values_applied_verify_fuel_type_and">Dati letti dalla foto. Verifica carburante e pieno prima di salvare.</string>
@@ -303,10 +304,10 @@
     <string name="ps_total_and_unit_price_differ_check_the">Importo e prezzo non coincidono. Verifica lo scontrino.</string>
     <string name="ps_enter_any_two_values_the_third_is">Inserisci due valori. Il terzo viene calcolato.</string>
     <string name="ps_recalculate_total">Ricalcola totale</string>
-    <string name="ps_changing_the_station_updates_both_products_of">La modifica dell’impianto vale per tutti i prodotti di questa sosta.</string>
+    <string name="ps_changing_the_station_updates_both_products_of">Data, km e impianto valgono per tutta la sosta. Pieno e residuo valgono per tutti i prodotti nello stesso serbatoio.</string>
     <string name="ps_match_station_fuel_mimit">Cerca impianto e carburante · MIMIT</string>
     <string name="ps_turn_off_for_a_partial_fill">Disattiva per un rabbocco.</string>
-    <string name="ps_also_included_from_this_stop">Già erogati in questa sosta</string>
+    <string name="ps_also_included_from_this_stop">Altri prodotti di questa sosta</string>
     <string name="ps_missed_a_fill_up">Rifornimento saltato</string>
     <string name="ps_reset_the_consumption_calculation">Azzera l’intervallo di consumo.</string>
     <string name="ps_save_fill_up">Salva rifornimento</string>
@@ -600,7 +601,8 @@
     <string name="ps_save_these_amounts">Salvare questi importi?</string>
     <string name="ps_some_totals_differ_from_quantity_price_check">Alcuni totali differiscono da quantità × prezzo. Verifica gli sconti o eventuali errori di lettura prima di confermare.</string>
     <string name="ps_i_checked_the_totals">Ho controllato gli importi</string>
-    <string name="ps_review_each_purchase_in_the_photographed_units">Controlla ogni acquisto nelle unità fotografate. Verranno salvate solo le righe selezionate.</string>
+    <string name="ps_review_selected_purchases">Controlla ogni acquisto. Verranno salvate solo le righe selezionate.</string>
+    <string name="ps_review_converted_gallons">Controlla ogni acquisto. I galloni sono convertiti in litri. Verranno salvate solo le righe selezionate.</string>
     <string name="ps_odometer_photo">Foto contachilometri</string>
     <string name="ps_select_a_station_by_its_address_no">Scegli dall’indirizzo. Nessun impianto è preselezionato.</string>
     <string name="ps_find_on_the_map">Cerca sulla mappa</string>
@@ -654,6 +656,8 @@
     <string name="ps_the_receipt_date_differs_from_the_stop">Lo scontrino e la sosta hanno date diverse.</string>
     <string name="ps_check_the_currency_and_measurement_units">Controlla valuta e unità di misura.</string>
     <string name="ps_at_least_one_photo_could_not_be">Non ho potuto leggere almeno una foto.</string>
+    <string name="ps_check_multiple_receipts">Una foto potrebbe contenere più acquisti. Controlla gli importi e aggiungi separatamente gli acquisti mancanti.</string>
+    <string name="ps_receipt_price_conflict">Il prezzo di listino corrisponde a un altro carburante o a un’altra unità. Controlla lo scontrino prima di salvare.</string>
     <string name="ps_monitoring_stopped_before_this_visit_ended">Rilevamento interrotto durante la sosta.</string>
     <string name="ps_you_chose_to_confirm_each_stop">Hai scelto di confermare ogni sosta.</string>
     <string name="ps_this_vehicle_is_missing_from_the_garage">Il veicolo manca dal garage.</string>
@@ -734,6 +738,7 @@
     <string name="ps_add_to">Aggiungi a</string>
     <string name="ps_no_currency_conversion_check_the_currency_matches">Nessuna conversione di valuta. Controlla che la valuta coincida con quella del file.</string>
     <string name="ps_import_completed">Importazione completata</string>
+    <string name="ps_import_wrong_currency">Il file e il veicolo usano valute diverse. Scegli un veicolo con la stessa valuta o importane uno nuovo.</string>
     <string name="ps_backup_contents">Contenuto backup</string>
     <string name="ps_finish_active_recordings_and_review_pending_stops">Termina le registrazioni e verifica le soste in attesa.</string>
     <string name="ps_this_replaces_the_entire_phone_log_export">Il ripristino sostituisce il garage. Esportalo prima. Elimina i momenti dei veicoli rimossi e i percorsi dei viaggi GPS rimossi.</string>

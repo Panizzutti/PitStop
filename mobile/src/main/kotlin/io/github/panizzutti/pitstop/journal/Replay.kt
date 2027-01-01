@@ -4,8 +4,21 @@ import io.github.panizzutti.pitstop.data.Reading
 import kotlin.math.*
 
 /** A sample is held only until the ordinary recording cadence expires. Never bridge signal gaps. */
-internal fun List<Reading>.atTime(at: Long, moment: Boolean = false): Reading? {
+internal fun List<Reading>.atTime(
+    at: Long,
+    moment: Boolean = false,
+    gps: Boolean = false,
+): Reading? {
     val hit = binarySearchBy(at) { it.at }
+    // gpsSpeeds stores the interval average at the *end* of the interval. Inside
+    // it, use that value only if there really is a measured span under the cursor.
+    if (gps && hit < 0) {
+        val next = -hit - 1
+        if (next == 0) return null
+        return getOrNull(next)?.takeIf {
+            it.speed != null && it.at - this[next - 1].at in 1_000..30_000
+        }
+    }
     val i = if (hit >= 0) hit else -hit - 2
     val current = getOrNull(i) ?: return null
     if (at - current.at > (if (moment) 4_000L else 30_000L)) return null

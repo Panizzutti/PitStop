@@ -170,7 +170,7 @@ private val commands =
 /** Numeric SI data only. Relative time, no location, identifiers, notes or spreadsheet formulas. */
 internal fun Moment.csv(): String = buildString {
     appendLine(
-        "offset_ms,rpm,speed_kmh,coolant_c,control_v,tank_pct,load_pct,intake_c,throttle_pct,oil_c,fuel_lph,mil,soot_g,open_g_l,closed_g_l,dpf_mbar,since_regen_km,ash_pct,regen_running,dpf_inlet_c,dpf_outlet_c"
+        "offset_ms,rpm,speed_kmh,coolant_c,control_v,tank_pct,load_pct,intake_c,throttle_pct,oil_c,fuel_lph,mil,soot_g,open_g_l,closed_g_l,dpf_mbar,since_regen_km,D52F_index_pct,regen_running,dpf_inlet_c,dpf_outlet_c"
     )
     for (p in points) {
         val d = p.filter

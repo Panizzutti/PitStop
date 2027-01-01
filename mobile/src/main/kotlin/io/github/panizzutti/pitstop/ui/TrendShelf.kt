@@ -48,12 +48,10 @@ internal fun TrendShelf(data: Insights) {
                         Triple(
                             t(R.string.j_average_fuel),
                             units.efficiency,
-                            Icons.Rounded.WaterDrop,
+                            InstrumentSymbols.Road,
                         )
-                    TrendMetric.COOLANT ->
-                        Triple(t(R.string.j_coolant), "°C", Icons.Rounded.Thermostat)
-                    TrendMetric.VOLTAGE ->
-                        Triple(Sensor.VOLT.name(t), "V", Icons.Rounded.BatteryChargingFull)
+                    TrendMetric.COOLANT -> Triple(t(R.string.j_coolant), "°C", Sensor.TEMP.icon)
+                    TrendMetric.VOLTAGE -> Triple(Sensor.VOLT.name(t), "V", Sensor.VOLT.icon)
                 }
             fun show(v: Double) =
                 t.num(
@@ -97,7 +95,7 @@ private fun DpfOutlook(d: DpfForecast?) {
         Caption(t(R.string.j_dpf), Mint)
         if (d == null) {
             Hint(t(R.string.j_no_dpf))
-            Secondary(t(R.string.ps_particulate_filter), Icons.Rounded.ChevronRight) {
+            Secondary(t(R.string.ps_particulate_filter), InstrumentSymbols.Filter) {
                 u.go(Page.FILTER)
             }
             return@Tile
@@ -164,7 +162,7 @@ private fun DpfOutlook(d: DpfForecast?) {
 }
 
 @Composable
-internal fun LabShelf(lab: HvoLab) {
+internal fun LabShelf(lab: HvoLab, tank: Int) {
     val u = LocalUi.current
     val t = LocalLang.current
     val units = LocalCar.current.units
@@ -326,6 +324,10 @@ internal fun LabShelf(lab: HvoLab) {
                 }
             }
         }
-        item { Secondary(t(R.string.ps_hvo_diesel), Icons.Rounded.WaterDrop) { u.go(Page.BLEND) } }
+        item {
+            Secondary(t(R.string.ps_hvo_diesel), Icons.Rounded.WaterDrop) {
+                u.go(Page.BLEND, tank.toString())
+            }
+        }
     }
 }

@@ -197,12 +197,30 @@ class UiTest {
     }
 
     @Test
+    fun activeRegenerationIsVisibleAlongsideSpeedFuelAndRange() {
+        val model = dashboardFixture()
+        ui.runOnIdle {
+            val current = model.link.live!!
+            model.link =
+                model.link.copy(live = current.copy(filter = current.filter!!.copy(running = true)))
+            model.go(Page.COCKPIT)
+        }
+        for (text in listOf("83", "Portata OBD", "Autonomia ≈", "Rigenerazione attiva", "12,4")) {
+            ui.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed()
+        }
+        capture("driving-regen-it")
+        assertInstrumentsFit()
+        ui.onNodeWithText("1,65", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun dashboardSwitchesBetweenEcuEstimateAndOfflineWithoutMixingSessions() {
         val model = dashboardFixture()
         ui.onNodeWithText("1872", useUnmergedTree = true).assertIsDisplayed()
         ui.onNodeWithText("Portata OBD", useUnmergedTree = true).assertIsDisplayed()
         ui.onNodeWithText("GPS · REC auto").assertIsDisplayed()
         ui.onNodeWithText("DPF e fuliggine").assertIsDisplayed()
+        ui.onNodeWithText("Autonomia ≈", useUnmergedTree = true).assertIsDisplayed()
         capture("live-it")
         ui.onNodeWithContentDescription("Modalità guida").performClick()
         ui.onNodeWithContentDescription("Esci dalla modalità guida").assertIsDisplayed()
@@ -214,6 +232,7 @@ class UiTest {
         }
         ui.onNodeWithText("Stima", useUnmergedTree = true).assertIsDisplayed()
         ui.onNodeWithText("km/h · GPS", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("Autonomia ≈", useUnmergedTree = true).assertIsDisplayed()
         capture("driving-estimate-it")
         ui.runOnIdle {
             model.gps = GpsStatus()
@@ -234,11 +253,63 @@ class UiTest {
     fun dashboardLandscape() {
         val model = dashboardFixture()
         ui.runOnIdle { model.go(Page.COCKPIT) }
+        ui.onNodeWithText("Autonomia ≈", useUnmergedTree = true).assertIsDisplayed()
         capture("driving-wide-it")
+        assertInstrumentsFit()
         ui.onNodeWithText("1872", useUnmergedTree = true).assertIsDisplayed()
         ui.onNodeWithText("Portata OBD", useUnmergedTree = true).assertIsDisplayed()
         ui.onNodeWithText("DPF e fuliggine").assertIsDisplayed()
         ui.onNodeWithText("218", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    private fun assertInstrumentsFit() {
+        val fields =
+            ui.onAllNodes(
+                    SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),
+                    useUnmergedTree = true,
+                )
+                .fetchSemanticsNodes()
+        Assert.assertTrue(fields.size > 20)
+        val clipped = ui.runOnIdle {
+            fields.flatMap { node ->
+                val layouts = mutableListOf<TextLayoutResult>()
+                if (
+                    node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts) !=
+                        true
+                )
+                    return@flatMap emptyList()
+                layouts
+                    .filter { result ->
+                        result.multiParagraph.didExceedMaxLines ||
+                            result.multiParagraph.height > result.size.height + 1f ||
+                            (0 until result.lineCount).any { line ->
+                                result.isLineEllipsized(line) ||
+                                    result.getLineLeft(line) < -1f ||
+                                    result.getLineRight(line) > result.size.width + 1f
+                            }
+                    }
+                    .map { it.layoutInput.text.text }
+            }
+        }
+        Assert.assertTrue("Clipped instruments: $clipped", clipped.isEmpty())
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w320dp-h640dp-xhdpi")
+    fun dashboardWithLargeTextPrioritisesCaptionsAndUnitsOverSymbols() {
+        waitForApp()
+        ui.runOnIdle { org.robolectric.RuntimeEnvironment.setFontScale(1.7f) }
+        ui.activityRule.scenario.recreate()
+        Assert.assertTrue(ui.activity.resources.configuration.fontScale > 1.5f)
+        val model = dashboardFixture()
+        ui.runOnIdle { model.go(Page.COCKPIT) }
+        capture("driving-large-text-it")
+        ui.onNodeWithText("4,65", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("Autonomia ≈", useUnmergedTree = true).assertIsDisplayed()
+        assertInstrumentsFit()
+        ui.runOnIdle { model.language(false) }
+        capture("driving-large-text-en")
+        assertInstrumentsFit()
     }
 
     @Test
@@ -247,10 +318,11 @@ class UiTest {
         val model = dashboardFixture()
         ui.runOnIdle { model.go(Page.COCKPIT) }
         capture("driving-small-it")
+        assertInstrumentsFit()
         for (text in listOf("OBD · LIVE", "GPS · REC auto")) {
             ui.onNodeWithText(text).assertIsDisplayed().assertHasClickAction()
         }
-        for (text in listOf("LIVE", "REC auto")) {
+        for (text in listOf("LIVE", "REC auto", "Autonomia ≈", "Portata OBD")) {
             val node = ui.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed()
             val layouts = mutableListOf<TextLayoutResult>()
             node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) {

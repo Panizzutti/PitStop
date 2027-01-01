@@ -106,6 +106,33 @@ PITSTOP_FIXTURES=/private/path/fixtures ./gradlew :mobile:testDebugUnitTest --re
 
 To rebuild the standalone Linux server packages, run [`sh tools/package_server.sh`](../tools/package_server.sh) at the repository root with Go, GNU tar and sha256sum. The script runs the Go tests and writes the archives and their SHA-256 file under `downloads/`.
 
+### Regression checks for 1.7.1
+
+The [Android tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop) use synthetic vehicles and transactions. The following cases can be repeated without a car, API key or location history.
+
+| Area | How to reproduce | Expected result |
+| --- | --- | --- |
+| Fuelio | Import a mixed visit twice, changing the phone time zone between imports. Include winter and summer rows with legacy IDs from a zone that changes its clocks on different dates. Then import a file that adds a second purchase to an earlier visit. | The original transactions retain their IDs and notes. Only the new purchase is added. |
+| Units and partial fills | Record 30 L remaining and 6 L used since full. Update the trip computer total to 14 L with no other purchases. Change units and edit a note. | 22 L remain. The original measurements keep their precision. |
+| Dashboard | Run `UiTest` at 320 dp, 800 × 360 dp and 170% text size. Simulate an active regeneration, then interrupt the fuel flow signal. | Flow, range and regeneration state remain readable. Labels and units stay accessible. The dashboard identifies estimated flow. |
+| OBD and GPS | Replay 10 km at 60 km/h with 3.6 L/h flow and a whole-kilometre odometer. Drop the speed signal for half of every minute. | 10 km and 0.60 L. The odometer and integrated speed cover the same distance. |
+| Receipts | Edit the price of 20 L of diesel to match a methane offer. Try a second photo with two receipts. | Changing the price keeps the diesel label and litres. Multiple receipts require review. |
+| Nearby stations | Read a Q8 receipt with “Via Filippo Rossi” in the header near an IP station. | The letters “IP” inside the address cannot establish the brand. |
+| Garage and backup | Start a second export during a slow write. Try removing a vehicle after a stop has entered review. | No second empty document is created. The vehicle remains available for review. |
+| UN plates | Dictate a correction, rotate before choosing a result, then leave the keypad with a request pending. Search the log using both rows of a panel. | Explicit confirmation keeps the original sighting time. Late results do not create extra sightings. Both panel numbers are checked. |
+
+Run a short selection with the command below. The full command above also checks the [station simulation](#national-station-matching-test) when the two public files are available.
+
+```sh
+./gradlew :mobile:testDebugUnitTest \
+  --tests '*ImportContinuityTest' --tests '*UnitChangeUiTest' \
+  --tests '*DriveContinuityTest' --tests '*TravelCoverageTest' \
+  --tests '*UiTest.dashboard*' --tests '*UiTest.activeRegeneration*' \
+  --tests '*TicketIdentificationTest' --tests '*OfferSelectionUiTest' \
+  --tests '*GarageUpdateUiTest' --tests '*TransferLifecycleUiTest' \
+  --tests '*NavigationUiTest' --tests '*VoiceLifecycleTest'
+```
+
 ### Trips, bookmarks and station comparisons in 1.7
 
 - The [moment tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/MomentTest.kt) cover the 60-second boundaries, delayed voice recognition, overlapping windows, session changes and a burst crossing the tap. [SQLite tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/JourneyStoreTest.kt) check isolation, deletion, notes, route retention and read-only CSV sharing. They reopen a 1,202-reading clip at 10 Hz with a burst split by the bookmark and a corrected sample at a checkpoint. The tests also check that each checkpoint writes a small fragment, deleting a moment removes those fragments and a previous single-block recording still opens. [Replay tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/ReplayTest.kt) check discontinuities.
@@ -225,8 +252,8 @@ For each listed price, the test simulates a 20-unit purchase, without a fuel lab
 
 | Position | Single purchases accepted | Held for review | Two-product visits accepted | Held for review |
 | --- | ---: | ---: | ---: | ---: |
-| Listed location | 81,827 | 11,089 | 784 | 1,921 |
-| 45 m north | 77,926 | 14,990 | 739 | 1,966 |
+| Listed location | 78,369 | 14,547 | 756 | 1,949 |
+| 45 m north | 74,786 | 18,130 | 712 | 1,993 |
 | 100 m north | 0 | 92,916 | 0 | 2,705 |
 
 No accepted purchase had the wrong station, product or unit in these simulations. **This is a consistency check with ideal inputs.** Prices and coordinates come from the same snapshot used for matching. It cannot measure camera recognition, actual position errors, delayed price updates, or real-world accuracy.

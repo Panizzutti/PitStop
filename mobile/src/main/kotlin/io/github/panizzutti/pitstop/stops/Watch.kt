@@ -144,35 +144,55 @@ class Watch(private val app: GarageApp) {
         old.copy(visits = old.visits.filter { it.car in cars && day - it.day in 0L until 90L })
     }
 
-    suspend fun begin(time: Long, stations: List<Station>, timing: StopTiming? = null) {
-        val car = app.store.state.value.car ?: return
-        val prefs = app.settings
-        val active =
-            StopBatch(
-                car = car.id,
-                started = time,
-                date =
-                    Instant.ofEpochMilli(time)
-                        .atZone(ZoneId.systemDefault())
-                        .toLocalDate()
-                        .toString(),
-                stations = stations,
-                timing =
-                    timing?.copy(
-                        expectedProducts =
-                            app.store.state.value.book.fills.expectedProducts(
-                                car.id,
-                                timing.site,
-                                time,
-                                prefs.getLong("visitReset.${car.id}", 0L),
-                            )
-                    ),
-                limit = prefs.getInt("limit", 10).coerceIn(2, 50),
-                full = prefs.getBoolean("autoFull", true),
-                auto = prefs.getBoolean("autoSave", true),
-            )
-        change { if (it.active == null) it.copy(active = active) else it }
+    suspend fun begin(
+        time: Long,
+        stations: List<Station>,
+        timing: StopTiming? = null,
+        expectedCar: String? = app.store.state.value.car?.id,
+    ) {
+        val car = expectedCar ?: return
+        app.store.withVehicle(car) { book ->
+            val prefs = app.settings
+            val active =
+                StopBatch(
+                    car = car,
+                    started = time,
+                    date =
+                        Instant.ofEpochMilli(time)
+                            .atZone(ZoneId.systemDefault())
+                            .toLocalDate()
+                            .toString(),
+                    stations = stations,
+                    timing =
+                        timing?.copy(
+                            expectedProducts =
+                                book.fills.expectedProducts(
+                                    car,
+                                    timing.site,
+                                    time,
+                                    prefs.getLong("visitReset.$car", 0L),
+                                )
+                        ),
+                    limit = prefs.getInt("limit", 10).coerceIn(2, 50),
+                    full = prefs.getBoolean("autoFull", true),
+                    auto = prefs.getBoolean("autoSave", true),
+                )
+            change {
+                if (it.active == null && app.store.state.value.car?.id == car)
+                    it.copy(active = active)
+                else it
+            }
+        }
     }
+
+    // A window can lose permission to save automatically, never gain it mid-visit.
+    private fun StopBatch.restricted(previous: StopBatch = this) =
+        copy(
+            interrupted =
+                interrupted || previous.interrupted || car != app.store.state.value.car?.id,
+            full = full && previous.full && app.settings.getBoolean("autoFull", true),
+            auto = auto && previous.auto && app.settings.getBoolean("autoSave", true),
+        )
 
     suspend fun update(active: StopBatch) = change {
         if (it.active?.id != active.id) it
@@ -181,16 +201,18 @@ class Watch(private val app: GarageApp) {
                 if (it.active.timing?.remember == false)
                     active.copy(timing = active.timing?.copy(remember = false))
                 else active
-            it.copy(active = next)
+            it.copy(active = next.restricted(it.active))
         }
     }
 
     suspend fun finish(reviewOnly: Boolean): String {
-        val batch = _inbox.value.active ?: return ""
+        var batch = _inbox.value.active?.closeWindow()?.restricted() ?: return ""
         var saved = false
-        if (!reviewOnly && batch.hasContent()) {
+        if (!reviewOnly && !batch.interrupted && batch.hasContent()) {
             app.store.edit { book ->
-                if (book.fills.any { it.stop == batch.id }) {
+                batch = batch.restricted()
+                if (_inbox.value.active?.id != batch.id) book
+                else if (book.fills.any { it.car == batch.car && it.stop == batch.id }) {
                     saved = true
                     book
                 } else {
@@ -209,7 +231,7 @@ class Watch(private val app: GarageApp) {
                 old.copy(
                     active = null,
                     visits =
-                        if (reviewOnly) old.visits
+                        if (reviewOnly || batch.interrupted) old.visits
                         else
                             old.record(
                                 old.active.visit(
@@ -219,7 +241,12 @@ class Watch(private val app: GarageApp) {
                             ),
                     pending =
                         if (!saved && batch.hasContent())
-                            listOf(old.active.copy(interrupted = reviewOnly)) + old.pending
+                            listOf(
+                                old.active
+                                    .closeWindow()
+                                    .restricted(batch)
+                                    .copy(interrupted = reviewOnly || batch.interrupted)
+                            ) + old.pending
                         else old.pending,
                 )
         }

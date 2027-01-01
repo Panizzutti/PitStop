@@ -279,16 +279,25 @@ private fun PlateShelves(s: Spotter, catalog: Catalog, v: PlateVoice) {
                 }
         }
     val matchingNumbers = remember(matches) { matches?.mapTo(hashSetOf()) { it.un } }
-    val seen =
-        remember(journal, matchingNumbers) {
-            journal.seen.values.filter {
-                matchingNumbers == null || it.last.plate.un in matchingNumbers
-            }
+    val exactPanel =
+        remember(search, searching) {
+            if (searching) PlateReader.read(search)?.takeIf { it.hin.isNotEmpty() } else null
         }
     val log =
-        remember(journal, matchingNumbers) {
+        remember(journal, matchingNumbers, exactPanel) {
             if (matchingNumbers == null) journal.history
-            else journal.history.filter { it.plate.un in matchingNumbers }
+            else
+                journal.history.filter {
+                    it.plate.un in matchingNumbers && (exactPanel == null || it.plate == exactPanel)
+                }
+        }
+    val seen =
+        remember(journal, matchingNumbers, exactPanel) {
+            if (exactPanel != null) listOfNotNull(log.takeIf { it.isNotEmpty() }?.let { Seen(it) })
+            else
+                journal.seen.values.filter {
+                    matchingNumbers == null || it.last.plate.un in matchingNumbers
+                }
         }
     val total =
         when (s.shelf) {
@@ -593,7 +602,16 @@ private fun PlateShelves(s: Spotter, catalog: Catalog, v: PlateVoice) {
             }
         } else {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(11.dp)) {
-                controls(false)
+                // Large fonts, voice errors or the keyboard can use the entire viewport.
+                // Reserve part of it for the user's sightings, even on a short phone.
+                Column(
+                    Modifier.fillMaxWidth()
+                        .heightIn(max = this@BoxWithConstraints.maxHeight * .64f)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(11.dp),
+                ) {
+                    controls(false)
+                }
                 listArea()
             }
         }

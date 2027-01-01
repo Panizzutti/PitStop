@@ -137,7 +137,12 @@ internal fun StationChoice(
                     count +
                     "/" +
                     offers.size +
-                    (if (station.asOf.isBlank()) "" else " · " + station.asOf),
+                    (offers
+                        .flatten()
+                        .map { it.reported ?: station.asOf }
+                        .minOrNull()
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { " · " + t.date(it) } ?: ""),
                 if (count == offers.size) Mint else Coral,
             )
             for (prices in offers.filter { it.isNotEmpty() }.take(3)) {

@@ -278,8 +278,8 @@ fun StationMap(
     }
     fun pick(st: Station, price: Price?) {
         val valid = price.takeIf { c.currency == "EUR" }
-        if (onPick != null) onPick(st, valid)
-        else u.startFill(FillPreset(st, valid?.label, valid?.amount, valid?.unit ?: "L"))
+        if (onPick != null) onPick(st, price)
+        else u.startFill(FillPreset(st, price?.label, valid?.amount, price?.unit ?: "L"))
     }
     LaunchedEffect(Unit) { reload(false) }
     LaunchedEffect(board, query, filter, self, ratio, live, t.decimalComma) {
@@ -670,7 +670,7 @@ fun StationMap(
                 }
                 if (listed.isEmpty()) Hint(t(R.string.ps_no_listed_offers))
                 for (offer in listed) {
-                    val matched = matching != null && abs(offer.amount - matching) < .000501
+                    val matched = offer.matches(matching)
                     Tile(
                         padding = 14,
                         click = if (onBlend == null) ({ pick(st, offer) }) else null,
@@ -684,8 +684,11 @@ fun StationMap(
                                     FontWeight.Bold,
                                 )
                                 Hint(
-                                    if (offer.self) t(R.string.service_self)
-                                    else t(R.string.ps_attended)
+                                    (if (offer.self) t(R.string.service_self)
+                                    else t(R.string.ps_attended)) +
+                                        (offer.reported
+                                            ?.takeIf { it.isNotBlank() }
+                                            ?.let { " · " + t.date(it) } ?: "")
                                 )
                             }
                             Txt(

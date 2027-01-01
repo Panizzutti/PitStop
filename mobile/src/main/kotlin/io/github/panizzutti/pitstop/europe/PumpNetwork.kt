@@ -76,7 +76,8 @@ internal class NationalFiles(private val client: PumpHttp = PumpNetwork) : PumpH
 
 internal fun PumpQuote.age(today: LocalDate = LocalDate.now()): Long? = runCatching {
     today.toEpochDay() - LocalDate.parse(date).toEpochDay()
-}.getOrNull()
+}
+    .getOrNull()
 
 internal fun italianQuotes(data: Stations, q: PumpQuery, ratio: Int): List<PumpQuote> = buildList {
     for (st in data.all) {
@@ -85,7 +86,8 @@ internal fun italianQuotes(data: Stations, q: PumpQuery, ratio: Int): List<PumpQ
             val diesel =
                 st.prices.filter { it.kind == "Diesel" }.minByOrNull { it.mills } ?: continue
             val hvo = st.prices.filter { it.kind == "HVO" }.minByOrNull { it.mills } ?: continue
-            val price = Offer(st, hvo, diesel, ratio).cost ?: continue
+            val offer = Offer(st, hvo, diesel, ratio)
+            val price = offer.cost ?: continue
             add(
                 PumpQuote(
                     st.id,
@@ -97,7 +99,7 @@ internal fun italianQuotes(data: Stations, q: PumpQuery, ratio: Int): List<PumpQ
                     "$ratio% HVO · " + hvo.label + " + " + diesel.label,
                     price,
                     "EUR",
-                    st.asOf,
+                    offer.reported,
                     "MIMIT",
                     if (hvo.self == diesel.self) hvo.self else null,
                 )
@@ -115,7 +117,7 @@ internal fun italianQuotes(data: Stations, q: PumpQuery, ratio: Int): List<PumpQ
                         p.label,
                         p.amount,
                         "EUR",
-                        st.asOf,
+                        p.reported ?: st.asOf,
                         "MIMIT",
                         p.self,
                     )
@@ -142,7 +144,7 @@ internal fun Offer.forComparison(): PumpSite {
                     else "$ratio% HVO · " + main?.label + " + " + diesel.label,
                     price,
                     "EUR",
-                    station.asOf,
+                    reported,
                     "MIMIT",
                     main?.self?.takeIf { diesel == null || diesel.self == it },
                 )

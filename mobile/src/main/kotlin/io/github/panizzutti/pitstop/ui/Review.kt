@@ -98,18 +98,28 @@ fun Review(id: String) {
         }
     val candidates = (check.options + listOfNotNull(extra) + u.inbox.places).distinctBy { it.id }
     val selectedStation = candidates.firstOrNull { it.id == selectedId }
+    // Review uses SI volumes while the regular editor uses the driver's display units.
+    val receipts =
+        remember(batch, resolved) {
+            batch.purchases.map { r ->
+                if (r.currency == null && batch.offer(resolved, r).isNotEmpty())
+                    r.copy(currency = "EUR")
+                else r
+            }
+        }
     val lines =
         rememberSaveable(id, saver = lineSaver) {
             mutableStateListOf<PurchaseEdit>().apply {
-                batch.purchases.forEach { r ->
+                receipts.forEach { r ->
+                    val entry = r.forEntry(c.copy(units = Units.METRIC))
                     val m =
                         matches(listOfNotNull(resolved), r, LocalDate.parse(batch.date))
                             .singleOrNull()
                     add(
                         PurchaseEdit(
-                            t.plain(r.total, 2),
-                            t.plain(r.quantity),
-                            t.plain(r.price, 4),
+                            t.plain(entry.total, 2),
+                            t.plain(entry.quantity, 6),
+                            t.plain(entry.price, 7),
                             m?.price?.label ?: r.fuel.orEmpty(),
                             m?.price?.unit ?: r.measure(),
                         )
@@ -119,18 +129,23 @@ fun Review(id: String) {
             }
         }
     var error by rememberSaveable { mutableStateOf("") }
-    fun link(s: Station?) {
+    fun link(s: Station?, picked: Price? = null) {
         error = ""
         selectedId = s?.id.orEmpty()
         station = s?.name.orEmpty()
         unlinked = s == null
+        val single = lines.indices.singleOrNull { lines[it].include }
         lines.forEachIndexed { index, line ->
-            if (!line.manualFuel) {
+            if (picked != null && index == single) {
+                // The driver explicitly tapped a product. Keep the amount and
+                // the price from the receipt, even if the public price changed.
+                lines[index] = line.copy(fuel = picked.label, unit = picked.unit, manualFuel = true)
+            } else if (!line.manualFuel) {
                 val r = batch.purchases.getOrNull(index) ?: Receipt()
                 val choice =
                     matches(
                             listOfNotNull(s),
-                            r.copy(price = line.price.decimal()),
+                            r.copy(price = line.price.decimal(), currency = c.currency),
                             LocalDate.parse(day),
                         )
                         .singleOrNull()
@@ -150,7 +165,7 @@ fun Review(id: String) {
             u.app.store.edit { b ->
                 when {
                     b.fills.any { it.stop == id && it.car == c.id } -> b
-                    entries.any { b.fills.samePurchase(it) } -> {
+                    entries.any { b.fills.samePurchase(it, confirmed = true) } -> {
                         duplicate = true
                         b
                     }
@@ -174,10 +189,16 @@ fun Review(id: String) {
         FullDialog(t(R.string.ps_station_for_this_stop), { picker = false }) {
             StationMap(
                 initial = selectedId.takeIf { it.all(Char::isDigit) }.orEmpty(),
-                matching = lines.filter { it.include }.singleOrNull()?.price?.decimal(),
-                onPick = { s, _ ->
+                matching =
+                    lines
+                        .filter { it.include }
+                        .singleOrNull()
+                        ?.price
+                        ?.decimal()
+                        ?.takeIf { c.currency == "EUR" },
+                onPick = { s, picked ->
                     mapChoice = codec.encodeToString(s)
-                    link(candidates.firstOrNull { it.id == s.id } ?: s)
+                    link(candidates.firstOrNull { it.id == s.id } ?: s, picked)
                     picker = false
                 },
             )
@@ -196,7 +217,13 @@ fun Review(id: String) {
         Caption(c.name + " · " + t.time(batch.started), Mint)
         Tile(padding = 14) { CheckReasons(check) }
         if (ReviewReason.DATE in check.reasons) DayField(day, t(R.string.ps_date)) { day = it }
-        Hint(t(R.string.ps_review_each_purchase_in_the_photographed_units))
+        Hint(
+            t(
+                if (receipts.any { it.unit == "US_GAL" || it.unit == "UK_GAL" })
+                    R.string.ps_review_converted_gallons
+                else R.string.ps_review_selected_purchases
+            )
+        )
         Input(
             odo,
             {
@@ -342,7 +369,21 @@ fun Review(id: String) {
                     lines[index] = line.copy(include = it)
                 }
                 if (line.include) {
-                    batch.hits
+                    receipts
+                        .getOrNull(index)
+                        ?.takeIf { it.foreignTo(c) }
+                        ?.let { receipt ->
+                            Hint(
+                                t(R.string.ps_photo_currency_differs_from_the_vehicle_check) +
+                                    " · " +
+                                    t.money(
+                                        receipt.total?.toString()?.toCents(),
+                                        receipt.currency!!,
+                                    ),
+                                Coral,
+                            )
+                        }
+                    batch.windowHits
                         .filter { it.receipt.odometer == null }
                         .getOrNull(index)
                         ?.let { image ->
@@ -354,23 +395,38 @@ fun Review(id: String) {
                         }
                     val offers = selectedStation?.prices.orEmpty()
                     val exact =
-                        offers
-                            .filter { abs(it.amount - (line.price.decimal() ?: -1.0)) < .000501 }
-                            .map { it.label }
-                            .distinct()
+                        matches(
+                                listOfNotNull(selectedStation),
+                                Receipt(price = line.price.decimal(), currency = c.currency),
+                                LocalDate.parse(day),
+                            )
+                            .map { it.price.label }
+                    val conflict =
+                        line.fuel.isNotBlank() &&
+                            exact.isNotEmpty() &&
+                            exact.none {
+                                fuelKind(it).equals(fuelKind(line.fuel), true) &&
+                                    fuelMeasure(it) == line.unit
+                            }
                     val fuels =
-                        (exact + listOf("Diesel", "HVO") + offers.map { it.label }).distinct()
+                        (exact + offers.map { it.label } + listOf("Diesel", "HVO")).distinctBy(
+                            t::fuel
+                        )
                     if (exact.isNotEmpty())
                         Hint(
                             "MIMIT · " + exact.joinToString(" / ") { t.fuel(it) },
-                            if (exact.size == 1) Mint else Coral,
+                            if (exact.size == 1 && !conflict) Mint else Coral,
                         )
-                    Choose(fuels.map(t::fuel), fuels.indexOf(line.fuel)) { i ->
+                    if (conflict) Hint(t(R.string.ps_receipt_price_conflict), Coral)
+                    Choose(
+                        fuels.map(t::fuel),
+                        fuels.indexOfFirst { t.fuel(it) == t.fuel(line.fuel) },
+                    ) { i ->
                         lines[index] =
                             line.copy(
                                 fuel = fuels[i],
                                 manualFuel = true,
-                                unit = offers.find { it.label == fuels[i] }?.unit ?: "L",
+                                unit = fuelMeasure(fuels[i]),
                             )
                     }
                     Input(
@@ -380,7 +436,8 @@ fun Review(id: String) {
                     )
                     Choose(listOf("L", "kg", "kWh"), listOf("L", "kg", "kWh").indexOf(line.unit)) {
                         i ->
-                        lines[index] = line.copy(unit = listOf("L", "kg", "kWh")[i])
+                        lines[index] =
+                            line.copy(unit = listOf("L", "kg", "kWh")[i], manualFuel = true)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Input(
@@ -394,24 +451,30 @@ fun Review(id: String) {
                         Input(
                             line.price,
                             { value ->
+                                val evidence = receipts.getOrNull(index) ?: Receipt()
                                 val next =
-                                    offers
-                                        .filter {
-                                            abs(it.amount - (value.decimal() ?: -1.0)) < .000501
-                                        }
-                                        .distinctBy { it.label }
+                                    matches(
+                                            listOfNotNull(selectedStation),
+                                            evidence.copy(
+                                                price = value.decimal(),
+                                                currency = c.currency,
+                                            ),
+                                            LocalDate.parse(day),
+                                        )
                                         .singleOrNull()
+                                        ?.price
                                 lines[index] =
                                     if (
                                         line.manualFuel ||
+                                            c.currency != "EUR" ||
                                             selectedStation?.validOn(LocalDate.parse(day)) != true
                                     )
                                         line.copy(price = value)
                                     else
                                         line.copy(
                                             price = value,
-                                            fuel = next?.label.orEmpty(),
-                                            unit = next?.unit ?: line.unit,
+                                            fuel = next?.label ?: evidence.fuel.orEmpty(),
+                                            unit = next?.unit ?: evidence.measure(),
                                         )
                             },
                             t(R.string.ps_unit_price_1),
@@ -541,10 +604,9 @@ fun Review(id: String) {
                     )
                 }
                 if (
-                    entries
-                        .map { listOf(it.measure, it.fuel.lowercase(), it.liters, it.cents) }
-                        .distinct()
-                        .size != entries.size
+                    entries.indices.any { i ->
+                        entries.subList(0, i).samePurchase(entries[i], confirmed = true)
+                    }
                 )
                     error = t(R.string.ps_deselect_the_repeated_purchase)
                 else if (

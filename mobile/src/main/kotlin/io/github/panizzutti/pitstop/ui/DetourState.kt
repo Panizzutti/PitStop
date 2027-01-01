@@ -47,8 +47,11 @@ internal fun Lang.pin(p: Pin) = plain(p.lat, 5) + " · " + plain(p.lon, 5)
 
 internal fun Lang.pumpTitle(site: PumpSite) = site.station.name.ifBlank { this(R.string.d_target) }
 
-internal fun Lang.priceLabel(q: PumpQuote) =
-    num(q.price, if (q.price >= 100) 1 else 3, true) + " " + currency(q.currency) + "/L"
+internal fun Lang.priceLabel(q: PumpQuote): String {
+    val digits = if (q.price >= 100) 1 else 3
+    val rounded = q.price.toBigDecimal().setScale(digits, java.math.RoundingMode.HALF_UP)
+    return num(rounded.toDouble(), digits, true) + " " + currency(q.currency) + "/L"
+}
 
 @Stable
 internal class DetourState(
@@ -62,7 +65,7 @@ internal class DetourState(
     val files = NationalFiles()
     val atlas = Atlas(u.app)
     val ratio =
-        u.detourOffer?.ratio
+        u.detourOffer?.takeIf { it.diesel != null }?.ratio
             ?: if (demo) 30
             else
                 u.app.settings
@@ -71,8 +74,8 @@ internal class DetourState(
     private val fills =
         summary.fills.filter { it.tank == summary.preferredTank() && it.measure == "L" }
     private val initSite = u.detourOffer?.forComparison()
-    private val original = initSite?.quotes?.firstOrNull()
     val fuels = pumpFuels + BOTH
+    private val original = initSite?.quotes?.firstOrNull { it.fuel in fuels }
     val currencies =
         (regions.values.map { it.currency } + listOf(c.currency, "USD")).distinct().sorted()
     val units = c.units
@@ -269,6 +272,9 @@ internal class DetourState(
         }
 
     fun waypoint(point: Waypoint, p: Pin?) {
+        val old = pin(point)
+        if (p == old || p != null && old != null && meters(p.lat, p.lon, old.lat, old.lon) < 1.0)
+            return
         cancel()
         when (point) {
             Waypoint.START -> start = p
@@ -434,8 +440,7 @@ internal class DetourState(
                 if (closest != null && closest != country) searchCountry(closest)
                 term = ""
                 updateCenter(p)
-                start = p
-                clearRoad()
+                if (start == null && distance.isBlank() && road == null) start = p
             } else waypoint(point, p)
             if (l != null && l.accuracy > 125f)
                 error = t(R.string.ps_approximate_location_check_the_station)

@@ -31,7 +31,7 @@ fun UpdateScreen() {
     val updates = u.updates
     val info = updates.release
     val phase = updates.phase
-    val recording = u.link.active || u.gps.car.isNotEmpty() || u.inbox.active != null
+    val recording = u.recording
     var launching by remember { mutableStateOf(false) }
     var warning by remember { mutableStateOf("") }
     fun open(intent: Intent) {
@@ -42,7 +42,7 @@ fun UpdateScreen() {
         }
     }
     fun install() {
-        if (recording || launching || u.busy) return
+        if (recording || u.recordingNow() || launching || u.busy) return
         if (!context.packageManager.canRequestPackageInstalls()) {
             warning = t(R.string.ps_allow_installation_from_pitstop_to_update_here)
             return
@@ -50,7 +50,7 @@ fun UpdateScreen() {
         launching = true
         scope.launch {
             try {
-                updates.installation()?.let { open(it) }
+                updates.installation()?.let { if (!u.recordingNow()) open(it) }
             } finally {
                 launching = false
             }

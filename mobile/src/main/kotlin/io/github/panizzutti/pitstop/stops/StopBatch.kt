@@ -116,11 +116,22 @@ data class StopBatch(
             timing = if (hit != null) timing?.photo(started, taken) else timing,
         )
 
+    // The location provider can confirm departure *after* MediaStore has delivered
+    // a photo. Keep it reversible while the GPS can still return to the pump.
+    internal val windowHits
+        get() = hits.filter { it.source == null || it.source.at in (started - 999)..photoEnd }
+
+    internal fun closeWindow(): StopBatch {
+        val valid = windowHits
+        return if (valid.size == hits.size) this
+        else copy(hits = valid, needsReview = needsReview || valid.isNotEmpty())
+    }
+
     val purchases
-        get() = hits.map { it.receipt }.filter { it.odometer == null }
+        get() = windowHits.map { it.receipt }.filter { it.odometer == null }
 
     val odometers
-        get() = hits.filter { it.receipt.odometer != null }
+        get() = windowHits.filter { it.receipt.odometer != null }
 
     fun hasContent() = hits.isNotEmpty() || needsReview
 

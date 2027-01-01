@@ -221,7 +221,7 @@ fun TripScreen() {
     val vol = unit.volume
     var odo by rememberSaveable { mutableStateOf("") }
     var amount by rememberSaveable(tank, p.full?.id) { mutableStateOf("") }
-    var scan by remember { mutableStateOf(false) }
+    var scan by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf("") }
     var remove by remember { mutableStateOf<Drive?>(null) }
     fun km(value: Double?) = t.num(value?.div(unit.km), 1) + " " + dist

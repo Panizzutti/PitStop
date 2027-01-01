@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
@@ -230,6 +231,7 @@ fun Transfer(open: (String) -> Unit, save: (Export) -> Unit) {
                     t(R.string.ps_save_a_backup),
                     t(R.string.ps_all_vehicles_entries_and_obd_data_json),
                     Icons.Rounded.SaveAlt,
+                    enabled = !u.busy,
                 ) {
                     save(Export.JSON)
                 }
@@ -238,6 +240,7 @@ fun Transfer(open: (String) -> Unit, save: (Export) -> Unit) {
                 t(R.string.ps_review_before_replacing_local_data),
                 Icons.Rounded.Restore,
                 Coral,
+                enabled = !u.busy,
             ) {
                 open("json")
             }
@@ -258,6 +261,7 @@ fun Transfer(open: (String) -> Unit, save: (Export) -> Unit) {
                     t(R.string.ps_fuel_and_costs_csv),
                     t(R.string.ps_one_vehicle_fuelio_layout),
                     Icons.Rounded.TableChart,
+                    enabled = !u.busy,
                 ) {
                     save(Export.LOG)
                 }
@@ -266,6 +270,7 @@ fun Transfer(open: (String) -> Unit, save: (Export) -> Unit) {
                     t(R.string.ps_all_sessions_si_units),
                     Icons.Rounded.MonitorHeart,
                     Blue,
+                    enabled = !u.busy,
                 ) {
                     save(Export.SENSORS)
                 }
@@ -279,18 +284,23 @@ fun ImportPreview() {
     val t = LocalLang.current
     val u = LocalUi.current
     val source = u.csv
-    var names by remember(source) { mutableStateOf(source?.fuelNames.orEmpty()) }
-    val migration = remember(source, names) { source?.withFuelNames(names) }
+    // Keep only small editable values in the activity state. The parsed CSV lives in GarageUi.
+    var names by rememberSaveable(source) { mutableStateOf(source?.fuelNames.orEmpty().toMap()) }
     val backup = u.restore
     val vehicles = u.book.vehicles
-    var which by remember {
-        mutableIntStateOf(
-            vehicles.indexOfFirst { it.name.equals(migration?.vehicle?.name, true) } + 1
-        )
-    }
-    var currency by remember { mutableStateOf(migration?.vehicle?.currency ?: "EUR") }
-    val target = vehicles.getOrNull(which - 1)
-    var name by remember { mutableStateOf(migration?.vehicle?.name.orEmpty()) }
+    var targetId by
+        rememberSaveable(source) {
+            mutableStateOf(
+                vehicles.singleOrNull { it.name.equals(source?.vehicle?.name, true) }?.id
+            )
+        }
+    var currency by rememberSaveable(source) { mutableStateOf(source?.vehicle?.currency ?: "EUR") }
+    val target = vehicles.find { it.id == targetId }
+    val migration =
+        remember(source, names, target) { source?.withFuelNames(names)?.withCapacityOf(target) }
+    val which =
+        if (targetId == null) 0 else if (target == null) -1 else vehicles.indexOf(target) + 1
+    var name by rememberSaveable(source) { mutableStateOf(migration?.vehicle?.name.orEmpty()) }
     var confirm by remember { mutableStateOf(false) }
     val close = {
         u.csv = null
@@ -302,14 +312,25 @@ fun ImportPreview() {
     ) {
         Screen {
             if (migration != null) {
+                val declared = migration.sourceCurrency
+                val mismatch = target != null && declared != null && declared != target.currency
                 val (fills, costs) =
-                    remember(which, migration) { migration.countNew(u.book, target) }
+                    remember(target, migration, u.book.fills, u.book.costs) {
+                        migration.countNew(u.book, target)
+                    }
                 val ignored =
                     migration.fills.size + migration.costs.size - fills - costs +
                         migration.duplicates
                 val units = migration.vehicle.units
                 Tile {
-                    Caption("Fuelio  ·  " + units.distance + " / " + units.volume, Mint)
+                    Caption(
+                        "Fuelio  ·  " +
+                            units.distance +
+                            " / " +
+                            units.volume +
+                            (declared?.let { " · " + it } ?: ""),
+                        Mint,
+                    )
                     Txt(migration.vehicle.name, 20, White, FontWeight.ExtraBold)
                     Row {
                         Metric(
@@ -352,7 +373,8 @@ fun ImportPreview() {
                                         "    ·    " +
                                             t.money(
                                                 cents,
-                                                target?.currency
+                                                declared
+                                                    ?: target?.currency
                                                     ?: currency.takeIf { it.length == 3 }
                                                     ?: "EUR",
                                             )
@@ -426,7 +448,7 @@ fun ImportPreview() {
                     listOf(t(R.string.ps_new_vehicle)) + vehicles.map { it.name },
                     which,
                 ) {
-                    which = it
+                    targetId = vehicles.getOrNull(it - 1)?.id
                 }
                 if (target == null) {
                     Input(name, { name = it.take(100) }, t(R.string.ps_name))
@@ -436,13 +458,16 @@ fun ImportPreview() {
                         t(R.string.ps_currency),
                     )
                 } else Hint(t(R.string.ps_add_to) + " " + target.name + " · " + target.currency)
-                Hint(t(R.string.ps_no_currency_conversion_check_the_currency_matches))
+                if (mismatch) Hint(t(R.string.ps_import_wrong_currency), Coral)
+                else Hint(t(R.string.ps_no_currency_conversion_check_the_currency_matches))
                 Primary(
                     t(R.string.ps_import) + " " + (fills + costs),
                     Icons.Rounded.Check,
                     enabled =
                         !u.busy &&
                             fills + costs > 0 &&
+                            !mismatch &&
+                            which >= 0 &&
                             names.values.none { it.isBlank() } &&
                             (target != null || name.isNotBlank() && currency.length == 3),
                 ) {
@@ -456,6 +481,10 @@ fun ImportPreview() {
                             u.switch(Page.HOME)
                         },
                     ) {
+                        val existing = targetId?.let { id ->
+                            it.vehicles.singleOrNull { v -> v.id == id }
+                        }
+                        check(existing == target) { "stale" }
                         migration.applyTo(it, car)
                     }
                 }
@@ -478,7 +507,8 @@ fun ImportPreview() {
                             .joinToString(" · ")
                     )
                 }
-                val allowed = !u.link.active && u.inbox.active == null && u.inbox.pending.isEmpty()
+                val allowed = !u.recording && u.inbox.pending.isEmpty()
+                LaunchedEffect(allowed) { if (!allowed) confirm = false }
                 if (!allowed)
                     Hint(
                         t(R.string.ps_finish_active_recordings_and_review_pending_stops),
@@ -495,7 +525,7 @@ fun ImportPreview() {
                 ) {
                     confirm = true
                 }
-                if (confirm)
+                if (confirm && allowed)
                     Confirm(
                         t(R.string.ps_replace_local_data),
                         t(R.string.ps_the_change_cannot_be_undone_without_another),
@@ -504,7 +534,9 @@ fun ImportPreview() {
                         true,
                     ) {
                         u.task {
-                            u.app.store.restore(backup)
+                            u.app.store.restore(backup) {
+                                !u.recordingNow() && u.app.watch.inbox.value.pending.isEmpty()
+                            }
                             close()
                             u.switch(Page.HOME)
                             u.message(t(R.string.ps_backup_restored))
@@ -528,10 +560,19 @@ fun Synchronization() {
     var phone by remember { mutableStateOf(true) }
     var confirm by remember { mutableStateOf(false) }
     var clear by remember { mutableStateOf(false) }
-    val blocked = u.link.active || u.inbox.active != null
+    val blocked = u.recording
+    LaunchedEffect(blocked) {
+        if (blocked) {
+            confirm = false
+            plan = null
+        }
+    }
     fun preview() {
+        if (u.recordingNow()) return
         u.task {
-            plan = withContext(Dispatchers.IO) { u.app.store.plan(connection.client()) }
+            plan =
+                withContext(Dispatchers.IO) { u.app.store.plan(connection.client()) }
+                    .takeUnless { u.recordingNow() }
         }
     }
     val grant =
@@ -616,13 +657,22 @@ fun Synchronization() {
                     u.app.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) !=
                         PackageManager.PERMISSION_GRANTED
             )
-                TextButton({ grant.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) }) {
+                TextButton(
+                    { grant.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) },
+                    enabled = !u.busy && !blocked,
+                ) {
                     Text(t(R.string.ps_allow_a_lan_server))
                 }
         }
         val p = plan
         if (p != null) {
             val result = if (phone) p.phone else p.server
+            fun orphans(book: Book, inbox: Inbox) =
+                inbox.pending.any { batch ->
+                    book.vehicles.none { it.id == batch.car }
+                }
+            val orphaned = orphans(result.combined, u.inbox)
+            LaunchedEffect(orphaned) { if (orphaned) confirm = false }
             Tile {
                 Caption(t(R.string.ps_changes), Mint)
                 Txt(t(R.string.ps_to_phone) + " · " + result.received)
@@ -651,11 +701,7 @@ fun Synchronization() {
                         " · " +
                         result.combined.vehicles.joinToString(", ") { it.name }
                 )
-                val orphans =
-                    u.inbox.pending.any { batch ->
-                        result.combined.vehicles.none { it.id == batch.car }
-                    }
-                if (orphans)
+                if (orphaned)
                     Hint(
                         t(R.string.ps_review_pending_stops_first),
                         Coral,
@@ -663,12 +709,12 @@ fun Synchronization() {
                 Primary(
                     t(R.string.ps_apply_sync),
                     Icons.Rounded.DoneAll,
-                    enabled = !blocked && !u.busy && !orphans,
+                    enabled = !blocked && !u.busy && !orphaned,
                 ) {
                     confirm = true
                 }
             }
-            if (confirm)
+            if (confirm && !blocked && !orphaned)
                 Confirm(
                     t(R.string.ps_apply_changes),
                     t(R.string.ps_both_devices_will_use_this_combined_log),
@@ -677,7 +723,9 @@ fun Synchronization() {
                 ) {
                     u.task {
                         withContext(Dispatchers.IO) {
-                            u.app.store.confirm(connection.client(), p, phone)
+                            u.app.store.confirm(connection.client(), p, phone) { book ->
+                                !u.recordingNow() && !orphans(book, u.app.watch.inbox.value)
+                            }
                         }
                         plan = null
                         u.switch(Page.HOME)

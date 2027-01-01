@@ -39,6 +39,7 @@ internal fun ReviewReason.explain(t: Lang) =
         ReviewReason.DATE -> t(R.string.ps_the_receipt_date_differs_from_the_stop)
         ReviewReason.CURRENCY -> t(R.string.ps_check_the_currency_and_measurement_units)
         ReviewReason.SCAN -> t(R.string.ps_at_least_one_photo_could_not_be)
+        ReviewReason.MULTIPLE_RECEIPTS -> t(R.string.ps_check_multiple_receipts)
         ReviewReason.INTERRUPTED -> t(R.string.ps_monitoring_stopped_before_this_visit_ended)
         ReviewReason.MANUAL -> t(R.string.ps_you_chose_to_confirm_each_stop)
         ReviewReason.VEHICLE -> t(R.string.ps_this_vehicle_is_missing_from_the_garage)
@@ -132,7 +133,10 @@ private fun ScanSummary(batch: StopBatch, result: StopCheck, car: Vehicle) {
                     )
                 }
                 Txt(
-                    t.money(r.total?.toString()?.toCents(), r.currency ?: car.currency),
+                    t.money(
+                        r.total?.toString()?.toCents(),
+                        r.currency ?: if (price != null) "EUR" else car.currency,
+                    ),
                     15,
                     Mint,
                     FontWeight.ExtraBold,

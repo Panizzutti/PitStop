@@ -8,7 +8,6 @@ import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
@@ -131,7 +130,8 @@ internal fun Journeys() {
     val s = LocalSummary.current
     val tab = u.journeyTab
     val failed by u.app.journal.failed.collectAsStateWithLifecycle()
-    var tank by rememberSaveable { mutableIntStateOf(s.preferredTank()) }
+    val route = u.current
+    val tank = route.tank?.takeIf { it in s.tanks() } ?: s.preferredTank()
     Column(
         Modifier.fillMaxSize().padding(horizontal = 18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -146,7 +146,7 @@ internal fun Journeys() {
             MomentsGallery()
             return@Column
         }
-        if (tab == 3) Tanks(tank) { tank = it }
+        if (tab == 3) Tanks(tank) { route.tank = it }
         val result by reportState(tank)
         val data = result?.getOrNull()
         if (data == null) {
@@ -157,7 +157,7 @@ internal fun Journeys() {
             when (tab) {
                 0 -> TripShelf(data.trips)
                 2 -> TrendShelf(data)
-                3 -> LabShelf(data.hvo)
+                3 -> LabShelf(data.hvo, tank)
             }
         }
     }

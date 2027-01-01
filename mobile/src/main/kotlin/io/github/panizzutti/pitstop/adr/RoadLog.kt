@@ -106,9 +106,11 @@ object SightingsBackup {
         )
 
     fun decode(value: String, catalog: Catalog): List<Sighting> {
-        require(value.length <= LIMIT)
+        require(value.length <= LIMIT && value.encodeToByteArray().size <= LIMIT)
         val data = Json.decodeFromString<Backup>(value)
-        require(data.pitstopSightings == 1 && data.entries.size <= 100_000)
+        // The size limit already bounds the number of records. A backup created
+        // within that limit must still import after merging multiple devices.
+        require(data.pitstopSightings == 1)
         val seen = hashSetOf<String>()
         return data.entries.map { e ->
             require(e.id.length == 36 && UUID.fromString(e.id).toString() == e.id && seen.add(e.id))

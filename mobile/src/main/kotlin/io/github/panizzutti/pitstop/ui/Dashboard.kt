@@ -2,7 +2,6 @@ package io.github.panizzutti.pitstop.ui
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
@@ -12,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
@@ -42,6 +42,7 @@ fun DrivingScreen() {
 @Composable
 private fun Status(
     name: String,
+    symbol: ImageVector,
     color: Color,
     modifier: Modifier,
     onClick: (() -> Unit)? = null,
@@ -55,7 +56,7 @@ private fun Status(
     ) {
         // Four driving controls share this row. Keep the two status labels readable even
         // on a 320 dp phone while exposing their original, complete text to TalkBack.
-        if (maxWidth < 104.dp * LocalDensity.current.fontScale) {
+        if (maxWidth < 116.dp * LocalDensity.current.fontScale) {
             Column(
                 Modifier.fillMaxWidth().clearAndSetSemantics { text = AnnotatedString(name) },
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -64,7 +65,7 @@ private fun Status(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(6.dp).background(color, CircleShape))
+                    Icon(symbol, null, Modifier.size(15.dp), tint = color)
                     InstrumentText(name.substringBefore(" · "), 11, color, weight = FontWeight.Bold)
                 }
                 BasicText(
@@ -87,7 +88,7 @@ private fun Status(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(8.dp).background(color, CircleShape))
+                Icon(symbol, null, Modifier.size(19.dp), tint = color)
                 InstrumentText(name, 13, color, weight = FontWeight.Bold)
             }
         }
@@ -136,6 +137,7 @@ private fun Indicators(
     ) {
         Status(
             obd,
+            InstrumentSymbols.Connector,
             when {
                 u.demo -> Mint
                 live -> Mint
@@ -148,6 +150,11 @@ private fun Indicators(
         }
         Status(
             gpsName,
+            when {
+                u.demo || fix -> Icons.Rounded.GpsFixed
+                tracking && !gps.error -> Icons.Rounded.GpsNotFixed
+                else -> Icons.Rounded.GpsOff
+            },
             when {
                 gps.error -> Danger
                 u.demo || fix -> Blue
@@ -220,7 +227,7 @@ private fun Instruments(speed: Double?, fromGps: Boolean, rpm: Double?, compact:
 }
 
 @Composable
-private fun FlowCard(fuel: LiveFuel?, trip: TripFuel?, compact: Boolean) {
+private fun FlowCard(fuel: LiveFuel?, rangeKm: Double?, compact: Boolean) {
     val t = LocalLang.current
     val units = LocalCar.current.units
     val source =
@@ -235,12 +242,10 @@ private fun FlowCard(fuel: LiveFuel?, trip: TripFuel?, compact: Boolean) {
             .background(Brush.horizontalGradient(listOf(Color(0xFF103335), Color(0xFF112734)))),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(
-            Modifier.fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = if (compact) 6.dp else 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        InstrumentRow(
+            Modifier.padding(horizontal = 4.dp, vertical = if (compact) 6.dp else 10.dp)
         ) {
-            val size = if (compact) 23 else 26
+            val size = if (compact) 26 else 29
             Readout(
                 source,
                 t.num(fuel?.litersPerHour?.div(units.liters), 2, true),
@@ -248,34 +253,65 @@ private fun FlowCard(fuel: LiveFuel?, trip: TripFuel?, compact: Boolean) {
                 Mint,
                 size,
                 1.15f,
+                symbol = Sensor.RATE.icon,
+                tint = Mint,
             )
-            Readout(units.efficiency, t.num(fuel?.efficiency(units), 1, true), size = size)
             Readout(
-                if (trip?.estimated == true) t(R.string.ps_trip_est) else t(R.string.ps_trip),
-                t.num(trip?.liters?.div(units.liters), 2, true),
-                units.volume,
+                (if (fuel?.estimated == true) "≈ " else "") + units.efficiency,
+                t.num(fuel?.efficiency(units), 1, true),
+                size = size,
+                weight = .9f,
+                symbol = InstrumentSymbols.Road,
+            )
+            Readout(
+                t(R.string.ps_range),
+                t.num(rangeKm?.div(units.km), 0),
+                units.distance,
                 White,
                 size,
+                weight = 1.1f,
+                symbol = Icons.Rounded.Flag,
+                tint = Blue,
             )
         }
     }
 }
 
+// Range and the fuel bar must refer to the same tank. A single level PID
+// cannot tell us which tank it represents on a dual-fuel vehicle.
+internal data class DashboardTank(
+    val capacity: Double?,
+    val measured: Double?,
+    val left: Double?,
+    val rangeKm: Double?,
+)
+
+internal fun FuelProgress.dashboardTank(capacityL: Double?, percent: Double?): DashboardTank {
+    val capacity = (tankCapacityL ?: capacityL)?.takeIf { it > 0 && it.isFinite() }
+    val measured = percent?.takeIf { it in 0.0..100.0 }
+    val left = if (measured == null) remainingL else capacity?.let { it * measured / 100 }
+    val rate = forecastL100?.takeIf { it > 0 }
+    return DashboardTank(
+        capacity,
+        measured,
+        left,
+        if (rate == null) null else left?.times(100)?.div(rate),
+    )
+}
+
 @Composable
 private fun TankReadings(
     p: FuelProgress,
-    point: Reading?,
+    tank: DashboardTank,
     compact: Boolean,
     parked: Boolean = false,
 ) {
     val t = LocalLang.current
     val u = LocalUi.current
     val c = LocalCar.current
-    val summary = LocalSummary.current
     val units = c.units
-    val capacity = p.tankCapacityL ?: c.capacityFor(summary.preferredTank())
-    val measured = point?.tank?.takeUnless { summary.multiTank }
-    val left = if (capacity != null && measured != null) capacity * measured / 100 else p.remainingL
+    val (capacity, measured, left) = tank
+    if (p.full == null && p.lastLevel == null && measured == null) return
     val fraction =
         measured?.div(100) ?: left?.let { l -> capacity?.takeIf { it > 0 }?.let { l / it } }
     val value =
@@ -293,16 +329,18 @@ private fun TankReadings(
             .padding(horizontal = 7.dp, vertical = if (compact) 6.dp else 10.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-        Row(Modifier.fillMaxWidth()) {
+        InstrumentRow {
             Readout(
                 t(R.string.ps_since_full),
                 t.num(p.distance?.div(units.km), 1),
                 units.distance,
+                symbol = Icons.Rounded.Route,
             )
             Readout(
                 if (p.estimated()) t(R.string.ps_used_1) else t(R.string.ps_used_2),
                 t.num(p.usedL?.div(units.liters), 2),
                 units.volume,
+                symbol = Icons.Rounded.WaterDrop,
             )
             val label =
                 when {
@@ -311,7 +349,15 @@ private fun TankReadings(
                     measured != null -> t(R.string.ps_level)
                     else -> t(R.string.ps_left)
                 }
-            Readout(label, value, suffix, Mint)
+            Readout(
+                label,
+                value,
+                suffix,
+                Mint,
+                if (parked) 21 else 24,
+                symbol = Icons.Rounded.LocalGasStation,
+                tint = Mint,
+            )
         }
         if (parked && p.lastLevel != null) {
             Box(Modifier.padding(horizontal = 7.dp)) { TankBalance(p) }
@@ -322,11 +368,23 @@ private fun TankReadings(
 @Composable
 internal fun EngineReadings(r: Reading?, compact: Boolean) {
     val t = LocalLang.current
-    Row(Modifier.fillMaxWidth().padding(vertical = if (compact) 3.dp else 5.dp)) {
-        Readout(t(R.string.ps_coolant), t.num(r?.coolant, 0), "°C", Blue)
-        Readout(t(R.string.ps_oil), t.num(r?.oil, 0), "°C")
-        Readout(t(R.string.ps_battery), t.num(r?.volts, 1, true), "V")
-        Readout(t(R.string.ps_load), t.num(r?.load, 0), "%")
+    InstrumentRow(Modifier.padding(vertical = if (compact) 3.dp else 5.dp)) {
+        Readout(
+            t(R.string.ps_coolant),
+            t.num(r?.coolant, 0),
+            "°C",
+            Blue,
+            symbol = Sensor.TEMP.icon,
+            tint = Blue,
+        )
+        Readout(t(R.string.ps_oil), t.num(r?.oil, 0), "°C", symbol = Sensor.OIL.icon)
+        Readout(
+            t(R.string.ps_battery),
+            t.num(r?.volts, 1, true),
+            "V",
+            symbol = Sensor.VOLT.icon,
+        )
+        Readout(t(R.string.ps_load), t.num(r?.load, 0), "%", symbol = Sensor.LOAD.icon)
     }
 }
 
@@ -336,6 +394,7 @@ private fun FilterReadings(point: Reading?, compact: Boolean) {
     val u = LocalUi.current
     val units = LocalCar.current.units
     val f = point?.filter
+    val regenerating = f?.running == true || f?.requested == true
     val state =
         when {
             f?.running == true -> t(R.string.ps_regenerating)
@@ -347,56 +406,85 @@ private fun FilterReadings(point: Reading?, compact: Boolean) {
     Column(
         Modifier.fillMaxWidth()
             .clip(SmallRadius)
-            .background(Panel)
+            .background(if (regenerating) Coral.copy(alpha = .12f) else Panel)
+            .then(
+                if (regenerating) Modifier.border(1.dp, Coral.copy(.65f), SmallRadius) else Modifier
+            )
             .clickable { u.go(Page.FILTER) }
+            .heightIn(min = 44.dp)
             .padding(horizontal = 8.dp, vertical = if (compact) 5.dp else 8.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
     ) {
         Row(
             Modifier.fillMaxWidth().padding(start = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            Icon(Icons.Rounded.Grain, null, Modifier.size(18.dp), tint = Coral)
-            InstrumentText(
-                t(R.string.ps_dpf_soot),
-                14,
-                White,
-                Modifier.weight(1f),
-                align = TextAlign.Start,
+            Icon(
+                InstrumentSymbols.Filter,
+                null,
+                Modifier.size(21.dp),
+                tint = if (regenerating) Coral else Muted,
             )
-            InstrumentText(
-                state,
-                12,
-                if (f?.running == true || f?.requested == true) Coral else Muted,
-                Modifier.weight(1f),
-                FontWeight.Bold,
-                TextAlign.End,
-            )
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val narrow = maxWidth < 218.dp * LocalDensity.current.fontScale
+                val title =
+                    @Composable { modifier: Modifier ->
+                        InstrumentText(
+                            t(R.string.ps_dpf_soot),
+                            14,
+                            White,
+                            modifier,
+                            align = TextAlign.Start,
+                        )
+                    }
+                val status =
+                    @Composable { modifier: Modifier ->
+                        InstrumentText(
+                            state,
+                            if (regenerating) 14 else 12,
+                            if (regenerating) Coral else Muted,
+                            modifier,
+                            FontWeight.Bold,
+                            if (narrow) TextAlign.Start else TextAlign.End,
+                        )
+                    }
+                if (narrow)
+                    Column {
+                        title(Modifier)
+                        status(Modifier)
+                    }
+                else
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        title(Modifier.weight(1f))
+                        status(Modifier.weight(1.13f))
+                    }
+            }
             Icon(Icons.Rounded.ChevronRight, null, Modifier.size(17.dp), tint = Muted)
         }
-        Row(Modifier.fillMaxWidth()) {
-            val density = f?.closedGL ?: f?.openGL
-            Readout(
-                t(R.string.ps_soot),
-                t.num(f?.sootG ?: density, 1),
-                if (f?.sootG == null && density != null) "g/L" else "g",
-                Coral,
-                20,
-            )
-            Readout(t(R.string.ps_pressure), t.num(f?.pressureMbar, 1), "mbar", size = 20)
-            Readout(
-                t(R.string.ps_last_regen),
-                t.num(f?.sinceKm?.div(units.km), 0),
-                units.distance,
-                size = 20,
-            )
-        }
+        if (f != null)
+            InstrumentRow {
+                val density = f.closedGL ?: f.openGL
+                Readout(
+                    t(R.string.ps_soot),
+                    t.num(f.sootG ?: density, 1),
+                    if (f.sootG == null && density != null) "g/L" else "g",
+                    if (regenerating) Coral else White,
+                    20,
+                )
+                Readout(t(R.string.ps_pressure), t.num(f.pressureMbar, 1), "mbar", size = 20)
+                Readout(
+                    t(R.string.ps_last_regen),
+                    t.num(f.sinceKm?.div(units.km), 0),
+                    units.distance,
+                    size = 20,
+                )
+            }
     }
 }
 
 @Composable
-private fun Mileage(p: FuelProgress, r: Reading?, drive: Drive?) {
+private fun Mileage(p: FuelProgress, r: Reading?, drive: Drive?, trip: TripFuel? = null) {
     val t = LocalLang.current
     val c = LocalCar.current
     val u = LocalUi.current
@@ -421,6 +509,16 @@ private fun Mileage(p: FuelProgress, r: Reading?, drive: Drive?) {
             Modifier.weight(1f),
             align = TextAlign.Start,
         )
+        if (trip != null && r?.mil != true) {
+            val label = if (trip.estimated) R.string.ps_trip_est else R.string.ps_trip
+            InstrumentText(
+                t(label) + " · " + t.num(trip.liters / c.units.liters, 2) + " " + c.units.volume,
+                14,
+                White,
+                Modifier.weight(1.35f),
+                align = TextAlign.Center,
+            )
+        }
         if (r?.mil == true) InstrumentText("MIL", 13, Coral)
         if (codes != null)
             InstrumentText(
@@ -433,31 +531,32 @@ private fun Mileage(p: FuelProgress, r: Reading?, drive: Drive?) {
 
 @Composable
 private fun TripStats(
-    p: FuelProgress,
     point: Reading?,
     km: Double?,
     trip: TripFuel?,
+    completeDistance: Boolean,
     compact: Boolean,
 ) {
     val t = LocalLang.current
     val c = LocalCar.current
     val u = c.units
-    val rate = p.forecastL100
-    val tank = if (LocalSummary.current.multiTank) null else point?.tank
-    val left = if (tank != null && c.capacityL != null) c.capacityL * tank / 100 else p.remainingL
-    val range = if (rate != null && rate > 0) left?.times(100)?.div(rate) else null
     val mean =
-        if (trip != null && trip.liters > 0 && km != null && km >= .1) u.efficiency(km, trip.liters)
+        if (completeDistance && trip != null && trip.liters > 0 && km != null && km >= .1)
+            u.efficiency(km, trip.liters)
         else null
-    Row(
-        Modifier.fillMaxWidth()
-            .clip(SmallRadius)
+    InstrumentRow(
+        Modifier.clip(SmallRadius)
             .background(Panel)
-            .padding(vertical = if (compact) 5.dp else 9.dp, horizontal = 4.dp)
+            .padding(vertical = if (compact) 5.dp else 9.dp, horizontal = 4.dp),
+        minWidth = if (compact) 510.dp else 276.dp,
     ) {
         Readout(t(R.string.ps_trip_1), t.num(km?.div(u.km), 1), u.distance)
         Readout(t(R.string.ps_trip_avg), t.num(mean, 1), u.efficiency, weight = 1.3f)
-        Readout(t(R.string.ps_range), t.num(range?.div(u.km), 0), u.distance)
+        Readout(
+            t(if (trip?.estimated == true) R.string.ps_trip_est else R.string.ps_trip_fuel),
+            t.num(trip?.liters?.div(u.liters), 2, true),
+            u.volume,
+        )
         if (compact) {
             Readout(t(R.string.ps_intake), t.num(point?.intake, 0), "°C")
             Readout(t(R.string.filter_in), t.num(point?.filter?.inletC, 0), "°C")
@@ -465,7 +564,7 @@ private fun TripStats(
         }
     }
     if (!compact) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        InstrumentRow(Modifier.padding(vertical = 4.dp)) {
             Readout(t(R.string.ps_intake), t.num(point?.intake, 0), "°C")
             Readout(t(R.string.ps_throttle), t.num(point?.throttle, 0), "%")
             Readout(t(R.string.filter_in), t.num(point?.filter?.inletC, 0), "°C")
@@ -482,8 +581,8 @@ private fun Parked(p: FuelProgress) {
     val t = LocalLang.current
     val v = c.units
     val forecast = p.forecastL100
-    val range =
-        if (forecast != null && forecast > 0) p.remainingL?.times(100)?.div(forecast) else null
+    val tank = p.dashboardTank(c.capacityFor(s.preferredTank()), null)
+    val range = tank.rangeKm
     Column(
         Modifier.fillMaxWidth()
             .clip(SmallRadius)
@@ -494,12 +593,7 @@ private fun Parked(p: FuelProgress) {
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1.35f)) {
-                InstrumentText(
-                    t(R.string.ps_odometer),
-                    13,
-                    Muted,
-                    weight = FontWeight.Bold,
-                )
+                InstrumentLabel(t(R.string.ps_odometer), Icons.Rounded.Route, Muted, 13)
                 InstrumentText(
                     (if (p.extraKm > 0) "≈ " else "") +
                         t.num((p.odoKm ?: s.km)?.div(v.km), 0) +
@@ -511,20 +605,10 @@ private fun Parked(p: FuelProgress) {
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 if (range != null) {
-                    InstrumentText(
-                        t(R.string.ps_est_range),
-                        13,
-                        Muted,
-                        weight = FontWeight.Bold,
-                    )
+                    InstrumentLabel(t(R.string.ps_est_range), Icons.Rounded.Flag, Blue, 13)
                     InstrumentText(t.num(range / v.km, 0) + " " + v.distance, 27, Mint)
                 } else {
-                    InstrumentText(
-                        t(R.string.ps_average),
-                        13,
-                        Muted,
-                        weight = FontWeight.Bold,
-                    )
+                    InstrumentLabel(t(R.string.ps_average), InstrumentSymbols.Road, Muted, 13)
                     InstrumentText(
                         t.num(forecast?.let { v.efficiency(100.0, it) }, 1) + " " + v.efficiency,
                         23,
@@ -537,7 +621,7 @@ private fun Parked(p: FuelProgress) {
             Hint(t(R.string.ps_record_a_full_tank_or_the_level))
         else if (p.gap || p.usedL == null) Hint(p.explain(t))
     }
-    if (p.full != null || p.lastLevel != null) TankReadings(p, null, false, parked = true)
+    if (p.full != null || p.lastLevel != null) TankReadings(p, tank, false, parked = true)
 }
 
 @Composable
@@ -563,6 +647,11 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
     val fallback = gps.speed?.takeIf { tracking && gps.fresh(now) }
     val speed = point?.speed ?: fallback
     val fuel = liveFuel(point?.rate, speed, progress.forecastL100)
+    val tank =
+        progress.dashboardTank(
+            c.capacityFor(s.preferredTank()),
+            point?.tank?.takeUnless { s.multiTank },
+        )
     val motion = point?.motion ?: if (tracking) Motion(gps.km) else null
     val extra = if (point == null) 0.0 else link.litersWithoutDistance
     val trip =
@@ -620,7 +709,7 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
                         Modifier.weight(1f),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        InstrumentText(t(R.string.ps_gps_trip), 14, Blue)
+                        InstrumentLabel(t(R.string.ps_gps_trip), Icons.Rounded.Route, Blue, 14)
                         InstrumentText(
                             t.num(gps.km / units.km, 2, true) + " " + units.distance,
                             29,
@@ -634,10 +723,10 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
                         )
                     }
                 }
-                FlowCard(fuel, trip, compact)
+                FlowCard(fuel, tank.rangeKm, compact)
                 if (progress.full != null || progress.lastLevel != null)
-                    TankReadings(progress, null, compact)
-                Mileage(progress, null, null)
+                    TankReadings(progress, tank, compact)
+                Mileage(progress, null, null, trip)
                 Secondary(
                     t(R.string.ps_stop_gps),
                     Icons.Rounded.StopCircle,
@@ -663,14 +752,14 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
                                 point?.rpm,
                                 true,
                             )
-                            FlowCard(fuel, trip, true)
-                            Mileage(progress, point, liveDrive)
+                            FlowCard(fuel, tank.rangeKm, true)
+                            Mileage(progress, point, liveDrive, trip.takeUnless { expanded })
                         }
                         Column(
                             Modifier.weight(1.05f),
                             verticalArrangement = Arrangement.spacedBy(gap),
                         ) {
-                            TankReadings(progress, point, true)
+                            TankReadings(progress, tank, true)
                             EngineReadings(point, true)
                             FilterReadings(point, true)
                         }
@@ -682,14 +771,13 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
                         point?.rpm,
                         compact,
                     )
-                    FlowCard(fuel, trip, compact)
-                    TankReadings(progress, point, compact)
-                    EngineReadings(point, compact)
+                    FlowCard(fuel, tank.rangeKm, compact)
+                    TankReadings(progress, tank, compact)
                     FilterReadings(point, compact)
-                    Mileage(progress, point, liveDrive)
+                    EngineReadings(point, compact)
+                    Mileage(progress, point, liveDrive, trip.takeUnless { expanded })
                 }
-                if (expanded)
-                    TripStats(progress, point, motion?.km, trip.takeIf { extra == 0.0 }, wide)
+                if (expanded) TripStats(point, motion?.km, trip, extra == 0.0, wide)
             } else Parked(progress)
             if (driving && speed != null && speed >= 5 && fuel == null)
                 Hint(

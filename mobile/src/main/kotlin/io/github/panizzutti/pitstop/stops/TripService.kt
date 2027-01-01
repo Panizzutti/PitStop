@@ -213,6 +213,12 @@ class TripService : Service(), LocationListener {
             trip.push(
                 Fix(stamp, p.latitude, p.longitude, p.accuracy, if (p.hasSpeed()) p.speed else null)
             )
+        // A rejected fix can still flush valid pending samples. It must not refresh
+        // the dashboard or supply a fictitious velocity to the OBD integrator.
+        if (trip.lastAcceptedAt != stamp) {
+            enqueue(batch)
+            return
+        }
         app.gps.value =
             app.gps.value.copy(
                 km = trip.km,

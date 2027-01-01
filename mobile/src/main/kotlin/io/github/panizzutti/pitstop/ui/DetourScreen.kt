@@ -13,6 +13,8 @@ import androidx.compose.material.icons.automirrored.rounded.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.retain.RetainedEffect
+import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.Offset
@@ -36,9 +38,13 @@ internal fun DetourScreen() {
     val c = LocalCar.current
     val t = LocalLang.current
     val s = LocalSummary.current
-    val scope = rememberCoroutineScope()
-    val d = remember(c.id, u.demo, t) { DetourState(u, c, s, scope) }
-    var locating by remember { mutableStateOf(Waypoint.AREA) }
+    // Keep an in-progress quote and its lookup together across rotation. No
+    // coordinates, API credentials or map results go into the saved-state bundle.
+    val scope =
+        retain(c.id, u.demo, t) { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
+    RetainedEffect(scope) { onRetire { scope.cancel() } }
+    val d = retain(scope) { DetourState(u, c, s, scope) }
+    var locating by retain { mutableStateOf(Waypoint.AREA) }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             if (it.values.any { granted -> granted }) d.locate(locating)

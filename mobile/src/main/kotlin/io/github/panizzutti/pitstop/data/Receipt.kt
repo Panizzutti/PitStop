@@ -17,6 +17,7 @@ data class Receipt(
     val currency: String? = null,
     val odometer: Double? = null,
     val distanceUnit: String? = null,
+    val multiplePurchases: Boolean = false,
 ) {
     fun clean() =
         copy(
@@ -54,6 +55,7 @@ data class Receipt(
             currency ?: other.currency,
             odometer ?: other.odometer,
             distanceUnit ?: other.distanceUnit,
+            multiplePurchases || other.multiplePurchases,
         )
 
     fun hasDetails() = quantity != null || total != null || price != null || odometer != null
@@ -70,6 +72,15 @@ data class Receipt(
             "KWH" -> "kWh"
             else -> "L"
         }
+
+    fun foreignTo(car: Vehicle) = currency != null && !currency.equals(car.currency, true)
+
+    // The log has a single currency per vehicle. Never relabel a foreign amount or
+    // infer a conversion rate. The source receipt remains available during review.
+    fun forEntry(car: Vehicle): Receipt {
+        val converted = forVehicle(car)
+        return if (foreignTo(car)) converted.copy(total = null, price = null) else converted
+    }
 
     fun forVehicle(car: Vehicle): Receipt {
         val factor =
@@ -117,12 +128,33 @@ object ReceiptParser {
         Regex("""\b(litri|litres?|liters?|gallons?|quantit[aàé]|menge|volume|qty|lt)\b""")
     private val unitLabel =
         Regex(
-            """(?:€|eur|usd|gbp|\$|£)\s*/\s*(?:l|lt|gal|kg|kwh)\b|(?:prezz[o0]|price|preis|einzelpreis|prix|p\.u\.|unitario|costo unitario)"""
+            """(?:€|\b(?:eur|usd|gbp|chf|pln|czk|sek|dkk|nok|huf|ron|rsd|bam|bgn|isk|mkd)|\$|£)\s*/\s*(?:l|lt|gal|kg|kwh)\b|(?:prezz[o0]|price|preis|einzelpreis|prix|p\.u\.|unitario|costo unitario)"""
         )
+    private val currencyCode =
+        Regex(
+            """(?<!\p{L})(eur|usd|gbp|chf|pln|czk|sek|dkk|nok|huf|rsd|bam|bgn|isk|mkd)(?!\p{L})"""
+        )
+    // RON can also mean an octane grade, as in "95 RON".
+    private val lei = Regex("""\d[.,]\d{2,4}\s*ron\b|\bron\b\s*(?:/|\d+[.,]\d)""")
     private val amountLabel =
         Regex(
             """\b(totale|total|betrag|gesamtbetrag|summe|gesamt|montant|payé|importo|pagato|amount|erogato|corrispettivo|da pagare|vendita)\b"""
         )
+    private val minimumLabel =
+        Regex(
+            """\b(?:mmq|min(?:imum|ima|imo)?\.?\s*(?:delivery|quantity|dispenser|erogazion\w*|vendita)|(?:erogazione|quantit[aà]|vendita)\s+min(?:ima)?|minimum\s+measured\s+quantity)\b"""
+        )
+    private val dashboard =
+        Regex(
+            """(?:l(?:itri|itres?|iters?)?|kg|kwh)\s*/\s*(?:100\s*)?(?:km|mi|h)\b|\b(?:km|mi)\s*/\s*(?:l|gal)\b|\b(?:mpg|km/h|mph)\b"""
+        )
+    private val distanceLabel = Regex("""\b\d[\d '’.,]*\s*(?:km|mi|miles?|chilometri)\b""")
+    private val promotion =
+        Regex(
+            """\b(?:prova|scopri|sconto|promo(?:zione)?|punti|coupon|try|discover|discount|points|save\s+on)\b"""
+        )
+    private val productLabel =
+        Regex("""\b(?:prodotto|carburante|product|fuel|produit|kraftstoff)\s*[:=]""")
     private val odoLabel =
         Regex(
             """\b(odo(?:meter)?|km|miglia|chilometri|contachilometri|kilometerstand|kilométrage|compteur|mileage|miles)\b\s*[:=]?\s*(\d{1,9})\b"""
@@ -151,12 +183,30 @@ object ReceiptParser {
         var total: Double? = null
         var odo: Double? = null
         var station: String? = null
+        val products = mutableListOf<Pair<String, Boolean>>()
+        var volumes = 0
+        var totals = 0
         for ((i, s) in lower.withIndex()) {
+            if (odo == null) odo = odoLabel.find(s)?.groupValues?.get(2)?.decimal()
+            if (minimumLabel.containsMatchIn(s) || dashboard.containsMatchIn(s)) continue
+            if (
+                distanceLabel.containsMatchIn(s) &&
+                    !unitLabel.containsMatchIn(s) &&
+                    !volume.containsMatchIn(s) &&
+                    !s.contains('€')
+            )
+                continue
             val next =
                 lower
                     .getOrNull(i + 1)
                     .orEmpty()
-                    .takeIf { it.length < 24 && !it.contains(':') }
+                    .takeIf {
+                        it.length < 24 &&
+                            !it.contains(':') &&
+                            !dashboard.containsMatchIn(it) &&
+                            !distanceLabel.containsMatchIn(it) &&
+                            !minimumLabel.containsMatchIn(it)
+                    }
                     .orEmpty()
             fun values() =
                 nums
@@ -166,8 +216,14 @@ object ReceiptParser {
                     .ifEmpty {
                         nums.findAll(next).mapNotNull { it.value.decimal() }.toList()
                     }
+            val isAmount =
+                amountLabel.containsMatchIn(s) &&
+                    (nums.containsMatchIn(s) ||
+                        next.firstOrNull()?.isDigit() == true ||
+                        next.startsWith("€"))
             if (
                 station == null &&
+                    !isAmount &&
                     (brands.containsMatchIn(s) ||
                         s.startsWith("stazione ") ||
                         s.startsWith("station "))
@@ -180,44 +236,72 @@ object ReceiptParser {
                     }
             }
             val vol = volume.find(s)
-            if (vol != null) qty = vol.groupValues[1].decimal()
+            val named = productLabel.containsMatchIn(s)
+            if (named || vol != null || !promotion.containsMatchIn(s)) {
+                val label =
+                    if (hvoLabel.containsMatchIn(s)) "HVO"
+                    else fuelNames.find(s)?.value?.replaceFirstChar { it.uppercase() }
+                if (label != null)
+                    products += label to (named || vol != null || unitLabel.containsMatchIn(s))
+            }
+            if (vol != null) {
+                qty = vol.groupValues[1].decimal()
+                volumes += volume.findAll(s).count()
+            }
             if (quantityLabel.containsMatchIn(s) && !unitLabel.containsMatchIn(s) && qty == null)
                 qty = values().firstOrNull()
             if (unitLabel.containsMatchIn(s)) {
                 price =
                     values().let { vals -> vals.firstOrNull { it != qty } ?: vals.singleOrNull() }
             }
-            if (amountLabel.containsMatchIn(s) && !s.contains("iva") && !s.contains("tax")) {
+            if (isAmount && !s.contains("iva") && !s.contains("tax")) {
+                totals++
                 total =
                     money.findAll(s).lastOrNull()?.value?.decimal()
                         ?: values().lastOrNull()
                         ?: total
             }
-            if (odo == null) odo = odoLabel.find(s)?.groupValues?.get(2)?.decimal()
         }
-        val currency =
-            when {
-                '€' in all || "eur" in all -> "EUR"
-                '£' in all || "gbp" in all -> "GBP"
-                '$' in all || "usd" in all -> "USD"
-                else -> null
-            }
+        val currencies = buildSet {
+            currencyCode.findAll(all).forEach { add(it.value.trim().uppercase(Locale.ROOT)) }
+            if (
+                lower.any {
+                    lei.containsMatchIn(it) ||
+                        it == "ron" ||
+                        it.contains("ron") &&
+                            amountLabel.containsMatchIn(it) &&
+                            Regex("""\bron\b""").containsMatchIn(it)
+                }
+            )
+                add("RON")
+            if ('€' in all) add("EUR")
+            if ('£' in all) add("GBP")
+            if ('$' in all) add("USD")
+            if ("zł" in all) add("PLN")
+            if ("kč" in all) add("CZK")
+        }
+        // A dual-currency ticket needs a choice before any amount is copied.
+        val currency = if (currencies.size > 1) "XXX" else currencies.singleOrNull()
         val unit =
             when {
-                "kwh" in all -> "KWH"
-                "kg" in all -> "KG"
+                Regex("""(?<!\p{L})kwh\b""").containsMatchIn(all) -> "KWH"
+                Regex("""(?<!\p{L})kg\b""").containsMatchIn(all) -> "KG"
                 "uk gal" in all || "imp gal" in all -> "UK_GAL"
-                Regex("""\bgal(?:lons?)?\b""").containsMatchIn(all) -> "US_GAL"
-                Regex("""\b(?:litri|liters?|litres?|lt|l)\b""").containsMatchIn(all) -> "L"
+                Regex("""(?<!\p{L})gal(?:lons?)?\b""").containsMatchIn(all) -> "US_GAL"
+                Regex("""(?<!\p{L})(?:litri|liters?|litres?|lt|l)\b""").containsMatchIn(all) -> "L"
                 else -> null
             }
-        val fuel =
-            if (hvoLabel.containsMatchIn(all)) "HVO"
-            else fuelNames.find(all)?.value?.replaceFirstChar { it.uppercase() }
+        // A product line is stronger evidence than a promotional footer. A tie stays unknown.
+        val labels =
+            products
+                .filter { it.second }
+                .ifEmpty { products }
+                .map { it.first }
+                .distinctBy { io.github.panizzutti.pitstop.stops.fuelKind(it) }
         return Receipt(
                 toDate(all),
                 station,
-                fuel,
+                labels.singleOrNull(),
                 qty,
                 unit,
                 price,
@@ -225,6 +309,7 @@ object ReceiptParser {
                 currency,
                 odo,
                 if (odo == null) null else if ("miles" in all || "miglia" in all) "mi" else "km",
+                multiplePurchases = labels.size > 1 || volumes > 1 || totals > 1,
             )
             .clean()
     }

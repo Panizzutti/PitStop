@@ -133,6 +133,11 @@ class Directory(context: Context) {
                         name.take(80),
                         Math.round(price * 1000).toInt(),
                         fuel["isSelf"]?.jsonPrimitive?.booleanOrNull == true,
+                        valid
+                            ?.atZone(ZoneId.of("Europe/Rome"))
+                            ?.toLocalDate()
+                            ?.toString()
+                            .orEmpty(),
                     )
                 }
             check(prices.isNotEmpty())

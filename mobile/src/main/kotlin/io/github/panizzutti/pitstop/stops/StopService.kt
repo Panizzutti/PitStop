@@ -1,7 +1,5 @@
 package io.github.panizzutti.pitstop.stops
 
-import io.github.panizzutti.pitstop.i18n.appText
-
 import android.annotation.SuppressLint
 import android.app.*
 import android.content.*
@@ -9,6 +7,7 @@ import android.location.*
 import android.os.*
 import io.github.panizzutti.pitstop.*
 import io.github.panizzutti.pitstop.data.*
+import io.github.panizzutti.pitstop.i18n.appText
 import java.time.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -176,7 +175,11 @@ class StopService : Service(), LocationListener {
                     watch.status.value = if (ok) "ready" else "offline"
                 }
                 if (next == "MANUAL") {
-                    watch.begin(now, if (f != null) latest(nearby(f)) else emptyList())
+                    watch.begin(
+                        now,
+                        if (f != null) latest(nearby(f)) else emptyList(),
+                        expectedCar = vehicle.first,
+                    )
                 } else if (f != null && f.at != lastFix) {
                     lastFix = f.at
                     val local = nearby(f)
@@ -184,16 +187,21 @@ class StopService : Service(), LocationListener {
                         val near = detector.candidates(f, local)
                         val h = near.firstOrNull()?.let { watch.habits(it.id, now) } ?: Habits()
                         detector.observe(f, near, h)?.let { arrival ->
-                            watch.begin(arrival.at, latest(near), arrival.timing)
+                            watch.begin(arrival.at, latest(near), arrival.timing, vehicle.first)
                         }
                     } else
                         gate.observe(f, local.isNotEmpty())?.let { time ->
-                            watch.begin(time, latest(local))
+                            watch.begin(time, latest(local), expectedCar = vehicle.first)
                         }
                 }
                 if (watch.status.value !in setOf("offline", "local"))
                     watch.status.value = if (f == null) "location" else "ready"
                 active = watch.inbox.value.active
+            }
+            if (active != null && active.car != app.store.state.value.car?.id) {
+                watch.finish(true)
+                notifications.notify(81, notification(R.string.watch_idle, true))
+                active = null
             }
             if (active != null && next == "SKIP") {
                 watch.skip(active.id, now)
@@ -219,7 +227,12 @@ class StopService : Service(), LocationListener {
                 val pictures = if (stopRequested) emptyList() else watch.photos(batch)
                 for ((id, taken) in pictures) {
                     currentCoroutineContext().ensureActive()
-                    if (stopRequested || !watch.allowed()) break
+                    if (
+                        stopRequested ||
+                            !watch.allowed() ||
+                            batch.car != app.store.state.value.car?.id
+                    )
+                        break
                     val hit =
                         try {
                             watch.inspect(id)

@@ -41,8 +41,10 @@ data class Offer(
     val displayMills
         get() = weighted?.let { (it + 50) / 100 }
 
-    fun matches(amount: Double?) =
-        amount != null && main != null && diesel == null && abs(main.amount - amount) < .000501
+    val reported
+        get() = minOf(main?.reported ?: station.asOf, diesel?.reported ?: station.asOf)
+
+    fun matches(amount: Double?) = diesel == null && main?.matches(amount) == true
 }
 
 private fun String.searchable(): String {
@@ -123,7 +125,7 @@ class StationBoard(stations: List<Station>) {
                             else
                                 s.prices
                                     .filter {
-                                        (!self || it.self) && abs(it.amount - matching) < .000501
+                                        (!self || it.self) && it.matches(matching)
                                     }
                                     .singleOrNull()
                         add(Offer(s, exact))
