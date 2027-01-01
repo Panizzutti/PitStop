@@ -48,6 +48,28 @@ class PhotoLogicTest {
     }
 
     @Test
+    fun onlyOneMissingDecimalSupportedByTwoValuesAndTankCapacityIsRepaired() {
+        assertEquals(pump, context.pump(pump.copy(price = .2099)))
+        // Preserve a sound cheap purchase and do not guess if the smaller total is possible.
+        val cheap = pump.copy(price = .2099, total = 4.20)
+        assertEquals(cheap, context.pump(cheap))
+        assertFalse(PumpValues.complete(context.pump(cheap.copy(total = 42.00))))
+        assertEquals(pump, context.pump(pump.copy(quantity = 200.0)))
+        assertEquals(pump, context.pump(pump.copy(quantity = 2000.0)))
+        assertEquals(pump, context.pump(pump.copy(total = 4198.0)))
+        assertFalse(PumpValues.complete(context.pump(pump.copy(quantity = 2000.0, price = 2099.0))))
+        assertFalse(PumpValues.complete(context.pump(pump.copy(quantity = 200.0, total = 40.0))))
+        assertFalse(
+            PumpValues.complete(context.copy(capacityL = null).pump(pump.copy(quantity = 200.0)))
+        )
+        assertFalse(PumpValues.complete(context.pump(pump.copy(quantity = 2.0))))
+        assertFalse(
+            PumpValues.complete(context.pump(pump.copy(quantity = 200.0, currency = "HUF")))
+        )
+        assertFalse(PumpValues.complete(context.pump(pump.copy(quantity = 200.0, unit = "KG"))))
+    }
+
+    @Test
     fun pumpOcrRequiresThreeRowsAndCanMoveDecimalOnlyWhereConsistent() {
         for (text in
             listOf(

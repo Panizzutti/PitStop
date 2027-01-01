@@ -953,8 +953,8 @@
     <string name="ps_to_review">To review</string>
     <string name="ps_check_station">Check station</string>
     <string name="ps_fuel_stop">Fuel stop</string>
-    <string name="ps_latest_camera_photos">Latest camera photos</string>
-    <string name="ps_only_new_camera_shots_from_the_stop">At a detected stop, new camera photos are checked as they arrive. A changed limit applies to the next stop.</string>
+    <string name="ps_latest_camera_photos">Maximum photos per stop</string>
+    <string name="ps_only_new_camera_shots_from_the_stop">Time and location are checked first. Only matching photos count towards the limit. The limit does not apply to a manual selection.</string>
     <string name="ps_save_verified_stops">Save verified stops</string>
     <string name="ps_a_single_odometer_matching_amounts_and_a">A single odometer, matching amounts and a unique fuel match are required.</string>
     <string name="ps_review_when_opening">Review when opening</string>

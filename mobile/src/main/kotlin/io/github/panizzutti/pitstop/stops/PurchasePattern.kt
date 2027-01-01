@@ -123,3 +123,10 @@ internal fun List<Fill>.samePurchase(entry: Fill, confirmed: Boolean = false) = 
                 kotlin.math.abs(it.cents - entry.cents) <= 1L) &&
         kotlin.math.abs(it.liters - entry.liters) < .005
 }
+
+// Any edit propagating shared station details must be based on the same saved visit.
+internal fun Book.unchangedStop(snapshot: List<Fill>): Boolean {
+    val first = snapshot.firstOrNull() ?: return true
+    if (first.stop.isBlank()) return fills.singleOrNull { it.id == first.id } == first
+    return fills.filter { it.car == first.car && it.stop == first.stop }.toSet() == snapshot.toSet()
+}

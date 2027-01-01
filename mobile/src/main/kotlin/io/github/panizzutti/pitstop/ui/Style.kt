@@ -464,7 +464,13 @@ fun Input(
 }
 
 @Composable
-fun DayField(day: String, label: String, optional: Boolean = false, change: (String) -> Unit) {
+fun DayField(
+    day: String,
+    label: String,
+    optional: Boolean = false,
+    pastOnly: Boolean = false,
+    change: (String) -> Unit,
+) {
     val context = LocalContext.current
     val t = LocalLang.current
     var draft by
@@ -485,6 +491,7 @@ fun DayField(day: String, label: String, optional: Boolean = false, change: (Str
                     d.monthValue - 1,
                     d.dayOfMonth,
                 )
+            if (pastOnly) dialog.datePicker.maxDate = System.currentTimeMillis()
             dialog.datePicker.setOnDateChangedListener { _, y, m, a ->
                 draft = LocalDate.of(y, m + 1, a).toString()
             }
@@ -556,7 +563,9 @@ fun Confirm(
     AlertDialog(
         close,
         title = { Txt(title, 21, White, FontWeight.ExtraBold) },
-        text = { Txt(message, 14, Muted) },
+        text = {
+            Txt(message, 14, Muted, modifier = Modifier.verticalScroll(rememberScrollState()))
+        },
         confirmButton = {
             TextButton({
                 close()

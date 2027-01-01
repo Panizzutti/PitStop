@@ -11,9 +11,11 @@
 3. Con **Prova la demo** puoi esplorare il cruscotto e provare la scansione senza toccare il tuo registro. Apri **OBD-II → Schema auto**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.3** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
+Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.4** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
 
 Per i Pixel e gli altri telefoni ARM a 64 bit usa il link principale. Se aggiorni dalla 1.7.1 o da una versione precedente su un telefono [ARM a 32 bit](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/armeabi-v7a/PitStop.apk) oppure su un dispositivo Intel ([x86_64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86_64/PitStop.apk), [x86](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86/PitStop.apk)), installa una volta l’APK specifico. Dalla 1.7.2 l’app seleziona il pacchetto in base al processore.
+
+**Novità della 1.7.4** · [Rianalizza una giornata](#rianalizzare-una-giornata), confronta gli scatti con il registro e riunisci le erogazioni di una sosta. Lo schermo resta acceso finché PitStop è visibile.
 
 **Novità della 1.7.3** · [Collega una volta l’adattatore](#collegare-lauto). La connessione OBD può partire anche quando il telefono si collega all’autoradio. La Home propone Gemma, voci e GPS e mostra lo stato dei download.
 
@@ -194,7 +196,9 @@ Il telefono cerca nel listino nazionale scaricato dal MIMIT. La mappa usa MapLib
 
 ## Registrare un rifornimento
 
-Tocca **+**, poi **Pompa / scontrino**. Inquadra importo, quantità e prezzo al litro, oppure scegli una foto già scattata. Seleziona **Leggi sul dispositivo**, verifica i dati e tocca **Usa questi valori**. Per il chilometraggio, premi **Contachilometri** e inquadra il totale ODO con l’unità, evitando il parziale TRIP. In alternativa usa la lettura OBD se l’auto la fornisce.
+**Una sosta, una scheda.** Con **Scegli foto** puoi selezionare insieme la pompa del gasolio, quella dell’HVO se lo hai acquistato e il contachilometri totale. L’ordine è indifferente. Controlla [la proposta](screens/stop-bundle-it.webp) e tocca **Salva rifornimento**. Nello storico, tocca [la voce della sosta](screens/stop-log-expanded-it.webp) per vedere le singole erogazioni. Se i litri sono molti meno del previsto per un pieno, PitStop ti avvisa. Puoi indicare un rifornimento parziale.
+
+**Una foto alla volta.** Tocca **+**, poi **Pompa / scontrino**. Inquadra importo, quantità e prezzo al litro, oppure scegli una foto già scattata. Seleziona **Leggi sul dispositivo**, verifica i dati e tocca **Usa questi valori**. Per il chilometraggio, premi **Contachilometri** e inquadra il totale ODO con l’unità, evitando il parziale TRIP. In alternativa usa la lettura OBD se l’auto la fornisce.
 
 Se il prodotto non si legge, scegli **Diesel** o **HVO**, digita un altro nome o premi **Cerca impianto e carburante · MIMIT**. Per localizzare il distributore usa **Vicino a me**, il comune, l’indirizzo o l’ID. Il prezzo da solo potrebbe corrispondere a più prodotti.
 
@@ -202,9 +206,20 @@ Puoi compilare manualmente due campi tra quantità, prezzo unitario e totale. Pi
 
 ## Foto automatiche alla stazione
 
-**Hai già fatto rifornimento?** Apri PitStop da fermo. Alla prima apertura del cruscotto con la tua auto, scegli **Solo foto all’apertura** se vuoi evitare il monitoraggio della posizione. Consenti la lettura delle foto. Per cercare subito usa **Cerca nelle foto recenti** dal cruscotto o dal modulo di rifornimento. Puoi cambiare preferenza in **Altro → Rileva rifornimenti → Cerca foto all’apertura**.
+**Hai già fatto rifornimento?** Apri PitStop da fermo. Alla prima apertura del cruscotto scegli **Solo foto all’apertura** per controllare gli scatti anche senza il rilevamento continuo delle soste. Per farlo subito premi **Cerca alla pompa** dal cruscotto o dal modulo. Per modificare la preferenza vai in **Altro → Rileva rifornimenti → Cerca foto all’apertura**.
 
-PitStop cerca gli ultimi scatti della fotocamera nelle 24 ore precedenti. Dà priorità alle foto vicine a una stazione e ai gruppi scattati a breve distanza di tempo. Considera anche gli scatti appena prima e dopo la sosta. Per associare la stazione usa le informazioni disponibili sul telefono, ad esempio posizione dello scatto, traccia salvata o posizione recente. La ricerca funziona anche senza coordinate. Le soste recuperate all’apertura richiedono una verifica prima del salvataggio.
+PitStop abbina gli scatti delle ultime 24 ore ai distributori prima di avviare la lettura. Usa la posizione della foto, gli orari delle soste rilevate o un tratto da fermo di una traccia salvata. Può includere un contachilometri senza coordinate scattato a breve distanza dalle foto della pompa. Esclude una foto localizzata altrove. Se mancano sia la posizione sia uno storico utile, puoi selezionare gli scatti insieme. Per leggere le coordinate originali occorrono il permesso di Android e la posizione attiva nella fotocamera quando scatti.
+
+### Rianalizzare una giornata
+
+1. Nella Home o in **Registro**, tocca **Rianalizza giornata** per oggi. Per un giorno passato premi il calendario accanto al pulsante, scegli la data e avvia l’analisi. Se Android ti ha dato accesso solo a certe foto, il controllo copre quelle disponibili.
+2. PitStop cerca tra gli scatti della fotocamera da mezzanotte a mezzanotte nel fuso del telefono. Usa tutti quelli collegabili a ciascuna sosta, anche se li hai già analizzati. Il limite di foto del rilevamento automatico riguarda le scansioni ordinarie. Due visite allo stesso impianto a distanza di ore rimangono distinte. Se Android assegna la stessa ora di copia a più foto, PitStop verifica l’orario di scatto nei metadati quando l’indice ha la precisione del secondo. Se una foto trasferita compare sotto un altro giorno nella galleria, usa **Scegli foto** per includerla manualmente.
+3. Controlla il [riepilogo](screens/day-review-it.webp). Ogni scheda mostra ora, distributore, chilometri, carburanti e spesa. Tocca il numero di foto per aprire gli originali e ingrandirli. Se manca una lettura, usa **Correggi lettura** o **Escludi foto**. Puoi sempre ripristinare la lettura originale prima di accettare. Con **Rileggi sosta** ripeti l’analisi solo per quell’impianto e quell’orario.
+4. Se i valori [non coincidono](screens/day-merge-it.webp), scegli cosa tenere per ciascuna differenza. Quantità, prezzo unitario e importo costituiscono un unico pagamento. Quando la virgola sembra spostata, controlla il calcolo sotto il confronto e tocca **Usa i valori consigliati** se torna. Se invece l’unica foto della pompa e la voce registrata sono due acquisti diversi, usa **Sono due erogazioni** e controlla la somma. Se avevi registrato solo il totale, PitStop può proporre la divisione tra le due pompe quando litri e spesa tornano.
+5. Seleziona le soste, controlla il totale della giornata e tocca **Accetta giornata**. La lettura non modifica il registro. Le voci già corrette o senza scatti corrispondenti rimangono intatte. I possibili doppioni senza una corrispondenza sicura restano esclusi.
+6. In **Registro** puoi **annullare le modifiche alla giornata** o recuperare la versione precedente dell’ultima sosta modificata. Il ripristino riguarda l’ultima modifica compatibile, anche dopo aver chiuso l’app. Il confronto e la cronologia per annullare una modifica restano sul telefono e sono esclusi dal backup e dal server.
+
+La barra in alto mostra l’avanzamento. Se blocchi il telefono, il lavoro può continuare. Se Android interrompe il processo, riaprendo PitStop riprendi dagli scatti rimasti, purché le foto siano disponibili e il permesso sia valido. Lo stato della lettura e l’ultimo confronto durano fino a 24 ore dall’avvio della scansione. Per una vecchia data puoi sempre ripetere l’analisi con le foto ancora presenti.
 
 **Per rilevare anche le soste a schermo spento**, tocca **Attiva e dai i permessi** sulla prima schermata. Android chiede posizione precisa, accesso alle foto e notifiche. **Non ora** lascia disattivati i controlli. Puoi riattivarli da **Altro → Rileva rifornimenti**.
 
@@ -404,7 +419,7 @@ Il filtro agisce solo sul registro della pagina. Il riepilogo del veicolo, il gr
 
 1. **Scarica Gemma 4** in alto sul cruscotto avvia il download di **Gemma 4 E2B-it** (2,59 GB) anche su rete mobile. Puoi seguire l’avanzamento in alto, sospendere e riprendere. L’app controlla il file prima di usarlo. Se chiudi il suggerimento, lo ritrovi in **Altro**. Il modello scaricato da altre app non viene condiviso automaticamente.
 2. Con l’app in primo piano e il modello pronto, PitStop prova prima Gemma 4. Se necessario prova [Gemini Nano](https://developers.google.com/ml-kit/genai/prompt/android/get-started) quando Android lo rende disponibile. **Altro** mostra gli stati separati. La schermata foto indica il lettore usato.
-3. Il modello riceve l’immagine con istruzioni in inglese. PitStop verifica quantità, importo e prezzo unitario. In caso di risposta incompleta o incoerente può riprovare la singola foto, ingrandendo il display individuato. Il confronto con i chilometri già registrati esclude contatori incompatibili come l’autonomia residua.
-4. Il lettore dei display a segmenti e l’OCR sono inclusi e funzionano anche senza modelli generativi. Il rilevamento a schermo spento usa i lettori locali. All’apertura puoi ricontrollare le foto della sosta.
+3. Il modello riceve fino a tre immagini della stessa sosta per volta, con istruzioni in inglese. PitStop verifica quantità, importo e prezzo unitario. In caso di risposta incompleta o incoerente può riprovare la singola foto, ingrandendo il display individuato. Il confronto con i chilometri già registrati esclude contatori incompatibili come l’autonomia residua.
+4. Il lettore dei display a segmenti e l’OCR sono inclusi e funzionano anche senza modelli generativi. Una scansione Gemma già iniziata può proseguire a schermo bloccato. Se il rilevamento parte in background usa i lettori locali disponibili. All’apertura puoi ricontrollare le foto della sosta.
 
 Per usare OpenAI occorre configurare separatamente il [server personale](../server/README.md) con una chiave API e scegliere l’analisi online per quella singola immagine. L’API può comportare costi. Le scansioni automatiche restano sul telefono.

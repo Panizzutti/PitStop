@@ -158,7 +158,11 @@ internal object PhotoVision {
                 for (engine in listOf(Engine.GEMMA, Engine.NANO)) {
                     if (remaining.isEmpty()) break
                     if (engine == Engine.GEMMA && !app.gemma.ready) continue
-                    if (engine == Engine.NANO && Scanner.status() != FeatureStatus.AVAILABLE)
+                    if (
+                        engine == Engine.NANO &&
+                            (task == PhotoTask.STOP && !app.watch.visible ||
+                                Scanner.status() != FeatureStatus.AVAILABLE)
+                    )
                         continue
                     val client = if (engine == Engine.GEMMA) GemmaClient(app) else null
                     try {
@@ -180,9 +184,17 @@ internal object PhotoVision {
                                 else task
                             val prompt =
                                 photoPrompt(kind, indices.size, retry) +
-                                    if (indices.size == 1 && kind != PhotoTask.FUEL)
-                                        input[indices.single()].context.mileageHint()
-                                    else ""
+                                    if (kind != PhotoTask.FUEL) {
+                                        val context = input[indices.first()].context
+                                        context.mileageHint() +
+                                            if (
+                                                kind == PhotoTask.STOP &&
+                                                    context.diesel &&
+                                                    indices.size == 3
+                                            )
+                                                "\nThese images may be two separate fills (diesel and HVO) and a total odometer, in ANY order. Use only visible evidence. Do not assign fuel by order or volume. Keep the two pump readings separate."
+                                            else ""
+                                    } else ""
                             for (i in indices) results[i] = VisionOutput(null, engine)
                             val answer =
                                 try {
@@ -202,15 +214,10 @@ internal object PhotoVision {
                                     PhotoResult.receipt(it, kind, input[indices[pos]].context)
                                 }
                             }
-                            // Do not assign numbers from a misaligned answer to neighbouring
-                            // photos. Empty rows for unrelated images are legitimate.
-                            if (
-                                rows.size > 1 &&
-                                    rows.indices.any {
-                                        rows[it]?.isEmpty() != true && decoded[it] == null
-                                    }
-                            )
-                                return true
+                            // rows() has already required the exact array length. A non-object
+                            // may signal broken alignment. For aligned objects, retain each valid
+                            // reading and only retry the one whose numbers failed validation.
+                            if (rows.size > 1 && rows.any { it == null }) return true
                             for ((position, index) in indices.withIndex()) {
                                 val item = input[index]
                                 val receipt = decoded[position]

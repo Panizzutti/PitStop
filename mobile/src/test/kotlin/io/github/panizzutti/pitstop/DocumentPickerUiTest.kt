@@ -98,10 +98,51 @@ class DocumentPickerUiTest {
     fun pumpScannerSurvivesUnavailableDocumentPicker() {
         val u = start(garage, Page.FILL)
         tap("Pump / receipt")
-        tap("Choose a photo")
-        assertEquals(Intent.ACTION_OPEN_DOCUMENT, attempted.single())
+        ui.onAllNodesWithText(u.t(R.string.photo_select))
+            .onLast()
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(1, attempted.size)
+        assertNotNull(attempted.single())
         assertEquals(Page.FILL, u.current.page)
         ui.onNodeWithText("Cannot open file manager.").assertExists()
         ui.onNodeWithText("Take photo").assertIsEnabled()
+    }
+
+    @Test
+    fun oneTapFromHomeLaunchesAMultiImagePickerWithoutTheLibraryPermission() {
+        val model = start(garage, Page.HOME)
+        tap(model.t(R.string.photo_select))
+        assertEquals(1, attempted.size)
+        assertTrue(
+            attempted.single() in
+                setOf(
+                    Intent.ACTION_OPEN_DOCUMENT,
+                    "android.provider.action.PICK_IMAGES",
+                    "androidx.activity.result.contract.action.PICK_IMAGES",
+                    "com.google.android.gms.provider.action.PICK_IMAGES",
+                )
+        )
+        assertFalse(model.pickingPhotos)
+        ui.onNodeWithText(model.t(R.string.photo_select)).assertIsEnabled()
+        assertTrue(model.book.fills.isEmpty())
+    }
+
+    @Test
+    fun multipleExternalDocumentsKeepTheirOwnUrisAndOrder() {
+        val a = android.net.Uri.parse("content://example.test/3")
+        val b = android.net.Uri.parse("content://example.test/1")
+        val c = android.net.Uri.parse("content://example.test/2")
+        val result =
+            Intent().apply {
+                clipData =
+                    android.content.ClipData.newRawUri("images", a).apply {
+                        addItem(android.content.ClipData.Item(b))
+                        addItem(android.content.ClipData.Item(c))
+                    }
+            }
+        val pick = io.github.panizzutti.pitstop.ui.StationPhotoPicker()
+        assertEquals(listOf(a, b, c), pick.parseResult(android.app.Activity.RESULT_OK, result))
+        assertTrue(pick.parseResult(android.app.Activity.RESULT_CANCELED, result).isEmpty())
     }
 }

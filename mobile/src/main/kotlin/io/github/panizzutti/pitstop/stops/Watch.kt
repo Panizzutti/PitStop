@@ -26,9 +26,18 @@ data class Inbox(
     val reviewedPhotos: List<CameraPhoto> = emptyList(),
     val unmatchedOdometers: List<CameraPhoto> = emptyList(),
     val awaitingGemma: List<CameraPhoto> = emptyList(),
+    val windows: List<PhotoWindow> = emptyList(),
+    val scan: PhotoRun? = null,
+    val day: DayRead? = null,
 )
 
-@kotlinx.serialization.Serializable data class CameraPhoto(val id: Long, val at: Long)
+@kotlinx.serialization.Serializable
+data class CameraPhoto(
+    val id: Long,
+    val at: Long,
+    val picked: String? = null,
+    val dated: Boolean = true,
+)
 
 class Watch(private val app: GarageApp) {
     private val lock = Mutex()
@@ -60,6 +69,7 @@ class Watch(private val app: GarageApp) {
     @Volatile internal var visible = false
     val running = MutableStateFlow(false)
     val status = MutableStateFlow("")
+    internal val reading = MutableStateFlow<ScanProgress?>(null)
     val directory = Directory(app)
 
     suspend fun open() =
@@ -85,9 +95,60 @@ class Watch(private val app: GarageApp) {
                         throw e
                     }
                     _inbox.value = next
+                    // Picker permissions are retained only for an outstanding job or review.
+                    (current.pickedUris() - next.pickedUris()).forEach {
+                        app.releasePickerAccess(it)
+                    }
                 }
             }
         }
+
+    internal suspend fun saveRun(run: PhotoRun) {
+        change { old ->
+            check(old.scan == null || old.scan.id == run.id)
+            check(app.store.state.value.car?.id == run.car)
+            old.copy(scan = run)
+        }
+    }
+
+    /** Publish the comparison in one write. No log or ordinary review state changes on scan. */
+    internal suspend fun completeDay(run: PhotoRun, result: DayRead) = change { old ->
+        check(old.scan?.id == run.id && run.mode == PhotoMode.DAY && result.car == run.car)
+        check(app.store.state.value.car?.id == run.car)
+        if (run.day?.focus != null)
+            check(old.day?.visits?.any { it.batch.id == run.day.focus } == true)
+        old.copy(day = result, scan = null)
+    }
+
+    internal suspend fun acceptDay(shown: DayPreview, choices: Map<String, DayChoice>) {
+        val read = shown.read
+        app.store.correctDay(read.car, read.date) { book ->
+            val latest = inbox.value
+            check(latest.day == read && latest.scan == null) { "stale" }
+            val verified = read.preview(book, choices, latest.active)
+            check(shown == verified) { "stale" }
+            if (verified.selected.isEmpty()) {
+                check(latest.pending.any(verified::covers)) { "stale" }
+                book
+            } else verified.applyTo(book)
+        }
+        // If Android stops here, the comparison is replay-safe. A second review now
+        // finds the same purchases in the ledger instead of inserting them again.
+        change { old ->
+            val refs = shown.confirmed.flatMap { it.visit.set.photos }
+            old.copy(
+                pending = old.pending.filterNot(shown::covers),
+                reviewedPhotos = old.remembered(refs),
+                awaitingGemma = old.awaitingGemma.filterNot { shot -> refs.any(shot::sameShot) },
+                unmatchedOdometers =
+                    old.unmatchedOdometers.filterNot { shot -> refs.any(shot::sameShot) },
+            )
+        }
+    }
+
+    internal suspend fun dropRun(id: String) = change { old ->
+        if (old.scan?.id != id) old else old.copy(scan = null)
+    }
 
     // Private stations live with the local stop queue, outside backups and sync.
     suspend fun addPlace(name: String, lat: Double, lon: Double) = change { old ->
@@ -101,6 +162,7 @@ class Watch(private val app: GarageApp) {
         old.copy(
             places = old.places.filterNot { it.id == id },
             visits = old.visits.filterNot { it.site == id },
+            windows = old.windows.filterNot { id in it.sites },
         )
     }
 
@@ -132,7 +194,12 @@ class Watch(private val app: GarageApp) {
 
     /** The ledger never contains camera IDs. Short-lived references stay in the local inbox. */
     private fun Inbox.remembered(refs: List<CameraPhoto>, now: Long = System.currentTimeMillis()) =
-        (refs + reviewedPhotos).distinct().filter { now - it.at in -2000..DAY_MS }.take(160)
+        (refs + reviewedPhotos)
+            .filter { it.id > 0 }
+            .map { if (it.picked == null) it else it.copy(picked = null) }
+            .distinct()
+            .filter { now - it.at in -2000..DAY_MS }
+            .take(160)
 
     internal suspend fun recover(
         proposals: List<StopBatch>,
@@ -142,11 +209,15 @@ class Watch(private val app: GarageApp) {
         unmatched: List<CameraPhoto> = emptyList(),
         awaitingGemma: List<CameraPhoto> = emptyList(),
         rechecks: List<PhotoHit> = emptyList(),
+        runId: String? = null,
     ): List<StopBatch> {
         val fresh = mutableListOf<StopBatch>()
         app.store.withVehicle(car) { book ->
             change { old ->
-                if (app.store.state.value.car?.id != car) return@change old
+                if (
+                    app.store.state.value.car?.id != car || (runId != null && old.scan?.id != runId)
+                )
+                    return@change old
                 val active = old.active
                 fun inWindow(photo: CameraPhoto) =
                     active != null && photo.at in (active.started - 180_000)..(active.end + 180_000)
@@ -174,16 +245,27 @@ class Watch(private val app: GarageApp) {
                         continue
                     val refs = batch.hits.mapNotNull { it.source }.toSet()
                     if (refs.isEmpty()) continue
-                    val original = initial.pending.firstOrNull { it.id == batch.id }
+                    val original =
+                        initial.pending
+                            .firstOrNull { it.id == batch.id }
+                            ?.refine(rechecks.filter { it.source?.let(::inWindow) == false })
                     val current = held.firstOrNull { it.id == batch.id }
-                    if (original != current || current != null && !current.recovered) continue
+                    if (
+                        original != current ||
+                            current != null &&
+                                (!current.recovered ||
+                                    current.car != car ||
+                                    current.hits.any { it !in batch.hits })
+                    )
+                        continue
                     if ((current == null && held.size >= 40) || refs.any(::inWindow)) {
                         retry += refs
                         continue
                     }
                     if (
                         held.any { other ->
-                            other != current && other.hits.any { it.source in refs }
+                            other != current &&
+                                other.hits.any { h -> refs.any { h.source?.sameShot(it) == true } }
                         }
                     )
                         continue
@@ -194,13 +276,17 @@ class Watch(private val app: GarageApp) {
                         retry += refs
                         continue
                     }
-                    if (current != null) held.remove(current)
+                    if (current != null) {
+                        held.remove(current)
+                        fresh.remove(current)
+                    }
                     fresh += batch
                     held.add(batch)
                 }
                 val remembered = old.remembered(checked.filter { !inWindow(it) && it !in retry })
                 val linked = fresh.flatMap { it.hits }.mapNotNull { it.source }.toSet()
                 old.copy(
+                    scan = if (old.scan?.id == runId) null else old.scan,
                     pending = fresh + held.filterNot { it in fresh },
                     reviewedPhotos = remembered,
                     awaitingGemma =
@@ -261,6 +347,7 @@ class Watch(private val app: GarageApp) {
             if (this.car == car) copy(timing = timing?.copy(remember = false)) else this
         old.copy(
             visits = old.visits.filterNot { it.car == car },
+            windows = old.windows.filterNot { it.car == car },
             active = old.active?.forgetVisit(),
             pending = old.pending.map { it.forgetVisit() },
         )
@@ -271,6 +358,15 @@ class Watch(private val app: GarageApp) {
         val recent = old.remembered(emptyList())
         old.copy(
             visits = old.visits.filter { it.car in cars && day - it.day in 0L until 90L },
+            windows =
+                old.windows.filter {
+                    it.car in cars && System.currentTimeMillis() - it.end in 0..DAY_MS
+                },
+            scan = old.scan?.takeIf { it.car in cars && it.valid(System.currentTimeMillis()) },
+            day =
+                old.day?.takeIf {
+                    it.car in cars && System.currentTimeMillis() - it.at in -2000..DAY_MS
+                },
             reviewedPhotos = recent,
             awaitingGemma = old.awaitingGemma.filter { it in recent },
             unmatchedOdometers = old.unmatchedOdometers.filter { it in recent },
@@ -338,6 +434,35 @@ class Watch(private val app: GarageApp) {
         }
     }
 
+    /**
+     * A manual selection from the same visit takes ownership atomically, retaining any readings
+     * already on disk. A selection from a different day must leave it running.
+     */
+    internal suspend fun handoff(car: String, shots: List<CameraPhoto>): StopBatch? {
+        var owned: StopBatch? = null
+        app.store.withVehicle(car) { book ->
+            change { old ->
+                val stop = old.active?.takeIf { it.car == car } ?: return@change old
+                if (
+                    book.fills.any { it.car == car && it.stop == stop.id } ||
+                        shots.none { it.dated && it.at in (stop.started - 999)..stop.photoEnd }
+                )
+                    return@change old
+                val draft =
+                    stop
+                        .closeWindow()
+                        .copy(auto = false, recovered = true, photoMatch = PhotoMatch.STOP)
+                owned = draft
+                old.copy(
+                    active = null,
+                    windows = old.withWindow(stop, System.currentTimeMillis()),
+                    pending = if (draft.hasContent()) listOf(draft) + old.pending else old.pending,
+                )
+            }
+        }
+        return owned
+    }
+
     suspend fun finish(reviewOnly: Boolean): String {
         var batch = _inbox.value.active?.closeWindow()?.restricted() ?: return ""
         var saved = false
@@ -364,6 +489,9 @@ class Watch(private val app: GarageApp) {
                 old.copy(
                     active = null,
                     reviewedPhotos = old.remembered(batch.hits.mapNotNull { it.source }),
+                    windows =
+                        if (saved) old.windows
+                        else old.withWindow(batch, System.currentTimeMillis()),
                     awaitingGemma =
                         if (saved) old.awaitingGemma.filterNot { it.id in batch.seen }
                         else
@@ -386,12 +514,49 @@ class Watch(private val app: GarageApp) {
                                 old.active
                                     .closeWindow()
                                     .restricted(batch)
-                                    .copy(interrupted = reviewOnly || batch.interrupted)
+                                    .copy(
+                                        interrupted = reviewOnly || batch.interrupted,
+                                        // Once an observed window closes, a later photo can
+                                        // complete
+                                        // that review without turning it into another automatic
+                                        // write.
+                                        auto = batch.auto && batch.hits.none { it.source != null },
+                                        recovered =
+                                            batch.recovered ||
+                                                (!reviewOnly &&
+                                                    batch.hits.any { it.source != null }),
+                                        photoMatch =
+                                            batch.photoMatch
+                                                ?: PhotoMatch.STOP.takeIf {
+                                                    batch.stations.isNotEmpty() &&
+                                                        batch.hits.any { h -> h.source != null }
+                                                },
+                                    )
                             ) + old.pending
                         else old.pending,
                 )
         }
         return if (!batch.hasContent()) "" else if (saved) "saved" else "review"
+    }
+
+    private fun Inbox.withWindow(batch: StopBatch, now: Long): List<PhotoWindow> {
+        val recent = windows.filter { now - it.end in 0..DAY_MS }
+        if (
+            batch.stations.isEmpty() ||
+                batch.interrupted ||
+                batch.timing?.remember == false ||
+                batch.started > now ||
+                now - batch.started > DAY_MS + MAX_MANUAL
+        )
+            return recent
+        val window =
+            PhotoWindow(
+                batch.car,
+                batch.started,
+                minOf(batch.photoEnd, now),
+                batch.stations.map { it.id },
+            )
+        return (listOf(window) + recent).distinct().take(24)
     }
 
     fun photoPermissions(): List<String> = buildList {
@@ -430,6 +595,21 @@ class Watch(private val app: GarageApp) {
      */
     internal fun photos(stop: StopBatch): List<CameraPhoto> {
         if (stop.seen.size >= stop.limit) return emptyList()
+        return camera(stop.started, stop.photoEnd)
+            .asSequence()
+            .filterNot { it.id in stop.seen }
+            .filter { photo ->
+                // Within an observed stop a missing geotag is fine, an opposing geotag is not.
+                val point = if (stop.stations.isEmpty()) null else app.geotag(photo)
+                point == null || stop.stations.any { it.distance(point.lat, point.lon) <= 125.0 }
+            }
+            .take(stop.limit - stop.seen.size)
+            .toList()
+            .asReversed()
+    }
+
+    /** Query timestamps first. Only station-matched images consume the inference budget. */
+    internal fun camera(start: Long, end: Long): List<CameraPhoto> {
         val media = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         val id = MediaStore.Images.Media._ID
         val taken = MediaStore.Images.Media.DATE_TAKEN
@@ -438,7 +618,13 @@ class Watch(private val app: GarageApp) {
         val dir =
             if (Build.VERSION.SDK_INT >= 29) MediaStore.Images.Media.RELATIVE_PATH
             else MediaStore.Images.Media.DATA
-        val args = arrayOf((stop.started / 1000).toString(), (stop.end / 1000).toString())
+        val args =
+            arrayOf(
+                start.toString(),
+                end.toString(),
+                (start / 1000).toString(),
+                (end / 1000).toString(),
+            )
         val pending = if (Build.VERSION.SDK_INT >= 29) " AND is_pending=0" else ""
         val fields = arrayOf(id, taken, added, dir)
         val found = mutableListOf<CameraPhoto>()
@@ -446,12 +632,12 @@ class Watch(private val app: GarageApp) {
             .query(
                 media,
                 fields,
-                "$added >= ? AND $added <= ?$pending",
+                "(($taken >= ? AND $taken <= ?) OR (($taken IS NULL OR $taken <= 0) AND $added >= ? AND $added <= ?))$pending",
                 args,
-                "$added DESC, $id DESC",
+                "$taken DESC, $id DESC",
             )
             ?.use { cursor ->
-                while (cursor.moveToNext() && found.size < stop.limit) {
+                while (cursor.moveToNext()) {
                     val path = "/" + cursor.getString(3).orEmpty().lowercase()
                     val camera =
                         "/dcim/camera" in path ||
@@ -459,19 +645,21 @@ class Watch(private val app: GarageApp) {
                             ("/dcim/" in path && "screen" !in path && "thumbnail" !in path)
                     if (!camera) continue
                     val at = cursor.getLong(1).takeIf { it > 0 } ?: cursor.getLong(2) * 1000
-                    if (
-                        at < stop.started - 999 ||
-                            at > stop.photoEnd ||
-                            at > System.currentTimeMillis() + 2000
-                    )
+                    if (at < start - 999 || at > end || at > System.currentTimeMillis() + 2000)
                         continue
-                    found += CameraPhoto(cursor.getLong(0), at)
+                    found += CameraPhoto(cursor.getLong(0), at, dated = cursor.getLong(1) > 0)
                 }
             }
+        // Release the provider cursor before opening metadata streams. In particular
+        // never pull a photo from another day into a stop just because it was copied.
         return found
-            .filterNot { it.id in stop.seen }
-            .take((stop.limit - stop.seen.size).coerceAtLeast(0))
-            .asReversed()
+            .distinct()
+            .mapNotNull { shot ->
+                if (!shot.dated) return@mapNotNull shot
+                val at = app.captureOrIndex(shot.uri(), shot.at)
+                if (at == shot.at) shot else if (at in start..end) shot.copy(at = at) else null
+            }
+            .sortedByDescending { it.at }
     }
 
     // Only the specific hit being reviewed can open its source. A removed gallery
@@ -487,63 +675,111 @@ class Watch(private val app: GarageApp) {
                     ref.at !in stop.started - 999..stop.photoEnd
             )
                 return@withContext null
-            val uri =
-                ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ref.id)
-            val resolver = app.contentResolver
-            val columns =
-                arrayOf(MediaStore.Images.Media.DATE_TAKEN, MediaStore.Images.Media.DATE_ADDED)
-            val timestamp =
-                resolver.query(uri, columns, null, null, null)?.use { cursor ->
-                    if (cursor.moveToFirst())
-                        cursor.getLong(0).takeIf { it > 0 } ?: (cursor.getLong(1) * 1000)
-                    else null
-                }
-            if (ref.at != timestamp) return@withContext null
-            Scanner.photo(resolver, uri)
+            original(ref)
         }
 
-    suspend fun inspect(
-        id: Long,
-        at: Long = System.currentTimeMillis(),
-        preferModel: Boolean = visible,
-    ): PhotoHit? {
-        val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+    internal suspend fun daySource(visitId: String, ref: CameraPhoto): android.graphics.Bitmap? =
+        withContext(Dispatchers.IO) {
+            val read = inbox.value.day ?: return@withContext null
+            if (
+                read.car != app.store.state.value.car?.id ||
+                    !canReadPhotos() ||
+                    ref.picked != null ||
+                    read.visits.none { it.batch.id == visitId && ref in it.set.photos }
+            )
+                return@withContext null
+            original(ref)
+        }
+
+    private suspend fun original(ref: CameraPhoto): android.graphics.Bitmap? {
+        val uri = ref.uri()
+        if (ref.picked != null) {
+            val at = app.pickedAt(uri, System.currentTimeMillis())
+            if (ref.dated && at != null && at != ref.at) return null
+            return Scanner.photo(app.contentResolver, uri)
+        }
+        val resolver = app.contentResolver
+        val columns =
+            arrayOf(MediaStore.Images.Media.DATE_TAKEN, MediaStore.Images.Media.DATE_ADDED)
+        val times =
+            resolver.query(uri, columns, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getLong(0) to cursor.getLong(1) else null
+            } ?: return null
+        val timestamp =
+            if (times.first > 0) app.captureOrIndex(uri, times.first)
+            else if (ref.dated) app.captureInstant(uri) else times.second * 1000
+        if (ref.at != timestamp) return null
+        return Scanner.photo(resolver, uri)
+    }
+
+    /**
+     * The live stop uses the same three-image reader as a gallery selection. An already started
+     * scan continues through screen lock and checkpoints every hit.
+     */
+    internal suspend fun readStop(
+        current: StopBatch,
+        photos: List<CameraPhoto>,
+        lastPass: Boolean,
+        stopping: () -> Boolean,
+    ): StopBatch {
+        if (photos.isEmpty()) return current
+        var batch = current
+        val state = app.store.state.value
+        val vehicle = state.car?.takeIf { it.id == batch.car } ?: return current
+        val context = PhotoContext.from(state.book.summary(vehicle.id), vehicle, batch.started)
+        val model =
+            when {
+                visible && app.gemma.ready -> Engine.GEMMA
+                visible &&
+                    Scanner.status() == com.google.mlkit.genai.common.FeatureStatus.AVAILABLE ->
+                    Engine.NANO
+                else -> null
+            }
+        var completed = 0
+        fun progress(engine: Engine?) {
+            reading.value =
+                ScanProgress(
+                    completed,
+                    photos.size,
+                    engine,
+                    PhotoMatch.STOP,
+                    batch.stations.singleOrNull()?.name,
+                )
+        }
         val cpu =
             app.getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PitStop:scan")
-        cpu.acquire(120_000)
+        cpu.acquire(20 * 60_000L)
         try {
-            val bitmap = Scanner.photo(app.contentResolver, uri)
-            try {
-                val state = app.store.state.value
-                val context =
-                    state.car?.let { PhotoContext.from(state.book.summary(it.id), it, at) }
-                        ?: PhotoContext()
-                if (preferModel && visible) {
-                    val result =
-                        PhotoVision.read(
-                                app,
-                                listOf(VisionInput(bitmap, context, uri)),
-                                PhotoTask.STOP,
+            progress(model)
+            for (group in photos.chunked(3)) {
+                if (stopping() || !allowed() || inbox.value.active?.id != batch.id) break
+                RecentPhotos(app).inspect(group, context, model, ::progress) { outcome ->
+                    if (stopping() || !allowed() || inbox.value.active?.id != batch.id)
+                        return@inspect
+                    completed++
+                    if (!outcome.read && !lastPass) return@inspect
+                    if (!outcome.read) batch = batch.copy(needsReview = true)
+                    val photo = outcome.photo
+                    // A generative guess can pre-fill review, never authorize unattended saving.
+                    val hit =
+                        outcome.hit?.let {
+                            if (
+                                it.engine in listOf(Engine.GEMMA, Engine.NANO) &&
+                                    it.receipt.odometer != null
                             )
-                            .single()
-                    result.receipt?.let { receipt ->
-                        // A model's guess alone never promotes an odometer to automatic save.
-                        return PhotoHit(receipt, engine = result.engine)
-                    }
+                                it.copy(verifiedOdo = false)
+                            else it
+                        }
+                    batch = batch.scanned(photo.id, photo.at, hit)
+                    update(batch)
+                    progress(model)
                 }
-                val hit = Scanner.inspectStop(bitmap, context) ?: return null
-                return PhotoHit(
-                    hit.receipt,
-                    hit.verifiedOdo,
-                    hit.choices.map { it.value },
-                    engine = hit.engine,
-                )
-            } finally {
-                bitmap.recycle()
             }
         } finally {
+            reading.value = null
             if (cpu.isHeld) cpu.release()
         }
+        return batch
     }
 }

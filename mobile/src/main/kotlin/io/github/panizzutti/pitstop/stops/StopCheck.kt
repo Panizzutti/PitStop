@@ -8,6 +8,7 @@ import kotlin.math.*
 internal enum class ReviewReason {
     EXISTING,
     MULTIPLE_RECEIPTS,
+    POSSIBLE_PARTIAL,
     INCOMPLETE_PAIR,
     ODO_CONFLICT,
     ODO_MISSING,
@@ -80,7 +81,8 @@ internal fun StopBatch.check(book: Book): StopCheck {
     if (vehicle == null) reasons += ReviewReason.VEHICLE
     else if (vehicle.currency != "EUR") reasons += ReviewReason.CURRENCY
     if (!auto) reasons += ReviewReason.MANUAL
-    if (needsReview || hits.size != windowHits.size) reasons += ReviewReason.SCAN
+    if (needsReview || hits.size != windowHits.size || possibleMissedPump)
+        reasons += ReviewReason.SCAN
     if (items.any { it.multiplePurchases }) reasons += ReviewReason.MULTIPLE_RECEIPTS
     if (interrupted) reasons += ReviewReason.INTERRUPTED
     if (items.isEmpty()) reasons += ReviewReason.NO_PURCHASE
@@ -104,6 +106,8 @@ internal fun StopBatch.check(book: Book): StopCheck {
                 reasons += ReviewReason.ODO_CONFLICT
         }
     }
+    if (full && km != null && shortfall(book, km) != null) reasons += ReviewReason.POSSIBLE_PARTIAL
+    if (book.fills.any { it.car == car && it.stop == id }) reasons += ReviewReason.EXISTING
     val withPrice = items.filter { it.price != null }
     when {
         stations.isEmpty() -> reasons += ReviewReason.STATION_UNKNOWN

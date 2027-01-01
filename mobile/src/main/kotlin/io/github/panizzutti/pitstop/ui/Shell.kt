@@ -110,7 +110,11 @@ fun GarageRoot(u: GarageUi) {
             ) {
                 val cockpit = current.page == Page.COCKPIT
                 Column(Modifier.widthIn(max = if (cockpit) 1040.dp else 680.dp).fillMaxSize()) {
-                    if (u.demo) DemoBar() else DownloadHeader()
+                    if (u.demo) DemoBar()
+                    else {
+                        DownloadHeader()
+                        ScanHeader()
+                    }
                     when {
                         !u.local.ready && !u.demo ->
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -187,7 +191,8 @@ fun GarageRoot(u: GarageUi) {
         ResumeObd()
         ResumeStopDetection()
         CheckPhotosOnOpen()
-        if (!u.demo && u.proposedStop.isNotBlank()) {
+        if (!u.demo && u.photoDay.isNotBlank() && u.car != null) DayReviewDialog()
+        else if (!u.demo && u.proposedStop.isNotBlank()) {
             u.inbox.pending.firstOrNull { it.id == u.proposedStop }?.let { ReviewPrompt(it) }
         }
     }

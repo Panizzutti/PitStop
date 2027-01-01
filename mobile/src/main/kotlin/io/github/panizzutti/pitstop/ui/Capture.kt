@@ -49,7 +49,13 @@ import kotlin.math.*
 import kotlinx.coroutines.*
 
 @Composable
-fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
+fun ScanDialog(
+    odometer: Boolean,
+    exit: () -> Unit,
+    bundle: Boolean = false,
+    onSite: ((Station, Long?) -> Unit)? = null,
+    apply: (Receipt) -> Unit,
+) {
     val t = LocalLang.current
     val u = LocalUi.current
     val c = LocalCar.current
@@ -57,6 +63,11 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
     // Keep the photo in RAM during a rotation. Never put a bitmap in the saved-state
     // bundle or restart an already submitted online scan on activity recreation.
     val app = u.app
+    DisposableEffect(u) {
+        u.capturingPhoto = true
+        onDispose { u.capturingPhoto = false }
+    }
+    var site by retain { mutableStateOf<Station?>(null) }
     val scope = retain { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
     RetainedEffect(scope) { onRetire { scope.cancel() } }
     var bitmap by retain { mutableStateOf<Bitmap?>(null) }
@@ -73,28 +84,31 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
             camera = granted
             if (!granted) problem = t(R.string.ps_camera_access_denied_you_can_still_select)
         }
+    fun openPhoto(uri: android.net.Uri) {
+        scope.launch {
+            working = true
+            problem = ""
+            try {
+                site = null
+                var time: Long? = null
+                bitmap = Scanner.photo(app.contentResolver, uri) { time = it }
+                takenAt = time
+                source = uri
+                result = null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                problem = t(R.string.ps_could_not_open_this_photo_try_a)
+            } finally {
+                working = false
+            }
+        }
+    }
+
     val pick =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null)
-                scope.launch {
-                    working = true
-                    problem = ""
-                    try {
-                        var time: Long? = null
-                        bitmap = Scanner.photo(app.contentResolver, uri) { time = it }
-                        takenAt = time
-                        source = uri
-                        result = null
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        problem = t(R.string.ps_could_not_open_this_photo_try_a)
-                    } finally {
-                        working = false
-                    }
-                }
+            if (uri != null) openPhoto(uri)
         }
-
     FullDialog(
         if (odometer) t(R.string.ps_read_odometer) else t(R.string.ps_pump_or_receipt),
         exit,
@@ -103,6 +117,7 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
             CameraPanel(
                 onShot = {
                     source = null
+                    site = null
                     takenAt = System.currentTimeMillis()
                     bitmap = it
                     camera = false
@@ -152,16 +167,20 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                             camera = true
                         else permission.launch(Manifest.permission.CAMERA)
                     }
-                    Secondary(
-                        t(R.string.ps_choose_a_photo),
-                        Icons.Rounded.PhotoLibrary,
-                        Modifier.fillMaxWidth(),
-                        enabled = !working,
-                    ) {
-                        launchPicker({ problem = t(R.string.ps_cannot_open_file_manager) }) {
-                            pick.launch(arrayOf("image/*"))
+                    if (bundle && !u.demo) {
+                        if (!working) PickStopPhotos(Modifier.fillMaxWidth(), exit, ::openPhoto)
+                        Hint(t(R.string.photo_bundle))
+                    } else
+                        Secondary(
+                            t(R.string.ps_choose_a_photo),
+                            Icons.Rounded.PhotoLibrary,
+                            Modifier.fillMaxWidth(),
+                            enabled = !working,
+                        ) {
+                            launchPicker({ problem = t(R.string.ps_cannot_open_file_manager) }) {
+                                pick.launch(arrayOf("image/*"))
+                            }
                         }
-                    }
                     Hint(t(R.string.ps_the_photo_is_used_for_this_scan))
                 } else {
                     Image(
@@ -214,7 +233,31 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                 working = true
                                 problem = ""
                                 try {
-                                    result =
+                                    val ref = source
+                                    val time = System.currentTimeMillis()
+                                    val log = u.book.summary(c.id)
+                                    val info =
+                                        if (ref != null && onSite != null && !online)
+                                            async(Dispatchers.IO) {
+                                                try {
+                                                    val photos = app.pickedPhotos(listOf(ref), time)
+                                                    PhotoMetadata(app)
+                                                        .locate(
+                                                            photos,
+                                                            c.id,
+                                                            log,
+                                                            app.watch.inbox.value,
+                                                            time,
+                                                        )
+                                                        .singleOrNull()
+                                                } catch (e: CancellationException) {
+                                                    throw e
+                                                } catch (_: Exception) {
+                                                    null
+                                                }
+                                            }
+                                        else null
+                                    val reading =
                                         Scanner.analyze(
                                             image,
                                             odometer,
@@ -227,6 +270,11 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                             ),
                                             source,
                                         )
+                                    val meta = info?.await()
+                                    site = meta?.stations?.singleOrNull()
+                                    if (takenAt == null && meta?.photo?.dated == true)
+                                        takenAt = meta.photo.at
+                                    result = reading
                                     choice = 0
                                 } catch (e: CancellationException) {
                                     throw e
@@ -350,6 +398,7 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                         (!r.mismatch() && (r.quantity != null || r.total != null)),
                             ) {
                                 val selected = scan.choices.getOrNull(choice)
+                                site?.let { onSite?.invoke(it, takenAt) }
                                 apply(
                                     if (odometer && selected != null)
                                         Receipt(

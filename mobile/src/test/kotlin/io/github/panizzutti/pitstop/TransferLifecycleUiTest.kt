@@ -79,8 +79,9 @@ class TransferLifecycleUiTest {
         val u = start()
         ui.runOnIdle { u.go(Page.FILL) }
         tap("Pump / receipt")
-        tap("Choose a photo")
-        val key = request(Intent.ACTION_OPEN_DOCUMENT)
+        ui.onNode(hasText(u.t(R.string.photo_select)) and hasAnyAncestor(isDialog()))
+            .performSemanticsAction(SemanticsActions.OnClick)
+        val key = request(android.provider.MediaStore.ACTION_PICK_IMAGES)
         ui.activityRule.scenario.recreate()
         val uri = Uri.parse("content://example.test/receipt.jpg")
         shadowOf(u.app.contentResolver)
@@ -95,7 +96,7 @@ class TransferLifecycleUiTest {
         ui.waitForIdle()
         tap("Pump / receipt")
         ui.onNodeWithContentDescription("Selected image").assertDoesNotExist()
-        ui.onNodeWithText("Choose a photo").assertExists()
+        ui.onNode(hasText(u.t(R.string.photo_select)) and hasAnyAncestor(isDialog())).assertExists()
     }
 
     @Test

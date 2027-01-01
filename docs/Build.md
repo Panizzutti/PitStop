@@ -124,6 +124,21 @@ PITSTOP_FIXTURES=/private/path/fixtures ./gradlew :mobile:testDebugUnitTest --re
 
 To rebuild the standalone Linux server packages, run [`sh tools/package_server.sh`](../tools/package_server.sh) at the repository root with Go, GNU tar and sha256sum. The script runs the Go tests and writes the archives and their SHA-256 file under `downloads/`.
 
+### Regression checks for 1.7.4
+
+A local check varied the volumes and prices for 200 synthetic purchases, with equal unit prices in half the cases. For every initial ordering of the three photos it repeated the scan in each possible order. All 7,200 comparisons preserved the cost in cents, mileage, linked payments and existing notes without creating an extra visit. A further 10,080 cases introduced a decimal shift in one payment of a fragmented visit. Each comparison kept the original log until approval and preserved the payment IDs and notes after applying the recommendation.
+
+The [camera tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/RecentRecoveryTest.kt) use generated geotags, temporary gallery permissions and a controlled reader. They check which pictures reach the model, what a restart reuses, and how selected files and captured locations stay out of an exported garage. They also cover whole-second copy timestamps, subsecond camera times, foreground notifications and stale start requests. [Stop tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/PhotoStopTest.kt) cover both pump orders, an optional second fuel, possible partial fills and stricter checks before unattended saving.
+
+[Day review](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/DayReviewTest.kt) covers both daylight-saving boundaries, two visits to one station, collision detection, single-stop retries and undo. [Merge tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/DayMergeTest.kt) compare both directions of decimal errors, keep payments intact, distinguish a missing pump from a changed payment and check repeated scans. [UI tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/ReviewUiTest.kt) exercise the photo viewer, corrections, acceptance and undo. The screenshots in this guide use synthetic data.
+
+For an on-device check, use a test garage and keep a private backup.
+
+1. With the car parked, photograph the pump or pumps and the total odometer. Let the camera save location and grant PitStop access to the photos and their locations. Take additional pictures away from the station. Confirm the progress counter includes only matched photos.
+2. Lock the phone during a scan. Reopen PitStop and check the completed work. If the process was reclaimed, a saved work list can resume within 24 hours. An image batch still being analysed can run again. A revoked grant or a deleted original may require a new selection.
+3. Reanalyse the date. Inspect both pump photos, select a stop and accept. Repeat for the same date. Check that the log still contains a single visit, the two payments keep their amounts and only one line closes the tank. Undo and compare with the backup.
+4. Verify the reader shown for each visit. Tests with controlled model output and emulator OCR do not measure Gemma speed or recognition on a phone. An ARM64 device with the optional model installed is needed for that check.
+
 ### Regression checks for 1.7.3
 
 The full Android run passed 465 checks. Four require private fixtures and skip on a clean checkout. The UI checks cover 320, 360 and 412 dp widths in both languages. The release includes the same signing certificate as 1.7.2. The optional speech and image models download separately.

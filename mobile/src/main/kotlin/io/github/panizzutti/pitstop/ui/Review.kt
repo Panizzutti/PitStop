@@ -61,7 +61,7 @@ fun Review(id: String) {
         return
     }
     val check = remember(batch, u.book) { batch.check(u.book) }
-    val resolved = check.suggested
+    val resolved = check.suggested ?: batch.photoStation()
     var day by rememberSaveable { mutableStateOf(batch.date) }
     val history =
         remember(batch, u.book) {
@@ -93,7 +93,7 @@ fun Review(id: String) {
             )
         )
     }
-    var full by rememberSaveable { mutableStateOf(batch.full && !batch.missingProduct) }
+    var full by rememberSaveable { mutableStateOf(batch.full) }
     var station by rememberSaveable { mutableStateOf(resolved?.name.orEmpty()) }
     var selectedId by rememberSaveable { mutableStateOf(resolved?.id.orEmpty()) }
     var mapChoice by rememberSaveable { mutableStateOf("") }
@@ -115,7 +115,8 @@ fun Review(id: String) {
                 else r
             }
         }
-    val inferred = batch.blendByVolume(c, selectedStation)
+    val suggested = batch.dispenses(c, selectedStation)
+    val inferred = suggested?.takeIf { it.evidence == FuelEvidence.VOLUME }?.labels
     val lines =
         rememberSaveable(id, saver = lineSaver) {
             mutableStateListOf<PurchaseEdit>().apply {
@@ -129,7 +130,7 @@ fun Review(id: String) {
                             t.plain(entry.total, 2),
                             t.plain(entry.quantity, 6),
                             t.plain(entry.price, 7),
-                            m?.price?.label ?: r.fuel ?: inferred?.get(index).orEmpty(),
+                            m?.price?.label ?: r.fuel ?: suggested?.labels?.get(index).orEmpty(),
                             m?.price?.unit ?: r.measure(),
                         )
                     )
@@ -163,7 +164,7 @@ fun Review(id: String) {
                         fuel =
                             choice?.price?.label
                                 ?: r.fuel
-                                ?: batch.blendByVolume(c, s)?.get(index).orEmpty(),
+                                ?: batch.dispenses(c, s)?.labels?.get(index).orEmpty(),
                         unit = choice?.price?.unit ?: r.measure(),
                     )
             }
@@ -174,15 +175,27 @@ fun Review(id: String) {
     fun save(entries: List<Fill>) {
         u.task {
             var duplicate = false
+            var stale = false
             u.app.store.edit { b ->
                 when {
-                    b.fills.any { it.stop == id && it.car == c.id } -> b
+                    u.app.watch.inbox.value.pending.singleOrNull { it.id == id } != batch -> {
+                        stale = true
+                        b
+                    }
+                    b.fills.any { it.stop == id && it.car == c.id } -> {
+                        duplicate = true
+                        b
+                    }
                     entries.any { b.fills.samePurchase(it, confirmed = true) } -> {
                         duplicate = true
                         b
                     }
                     else -> b.copy(fills = b.fills + entries)
                 }
+            }
+            if (stale) {
+                error = t(R.string.ps_data_changed_check_the_stop_again)
+                return@task
             }
             if (duplicate) {
                 error = t(R.string.ps_a_purchase_is_already_in_your_log)
@@ -490,7 +503,7 @@ fun Review(id: String) {
                                             fuel =
                                                 next?.label
                                                     ?: evidence.fuel
-                                                    ?: inferred?.get(index).orEmpty(),
+                                                    ?: suggested?.labels?.get(index).orEmpty(),
                                             unit = next?.unit ?: evidence.measure(),
                                         )
                             },

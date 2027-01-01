@@ -154,6 +154,7 @@ class StopService : Service(), LocationListener {
     private suspend fun loop() {
         var event = Event("INIT")
         var lastFix = 0L
+        var owned: StopBatch? = null
         var context: Pair<String?, Boolean>? = null
         while (currentCoroutineContext().isActive) {
             val next = event.action
@@ -179,6 +180,11 @@ class StopService : Service(), LocationListener {
             val f = fix?.takeIf { now - it.at in -2000..120000 }
             var active = watch.inbox.value.active
             if (active == null) {
+                owned?.let {
+                    detector.suppress(it.stations.firstOrNull())
+                    notifications.notify(81, notification(R.string.watch_idle, true))
+                    owned = null
+                }
                 if (next == "INIT") {
                     val ok = runCatching { watch.directory.index() }.isSuccess
                     watch.status.value = if (ok) "ready" else "offline"
@@ -223,6 +229,7 @@ class StopService : Service(), LocationListener {
                 watch.status.value = "window"
                 notifications.notify(81, notification(R.string.watch_busy, true))
                 var batch: StopBatch = active
+                owned = active
                 if (point != null) {
                     batch = batch.observe(point)
                     lastFix = point.at
@@ -250,37 +257,27 @@ class StopService : Service(), LocationListener {
                                 .toSet()
                         watch.photos(batch.copy(seen = emptyList())).filter { it !in done }
                     } else watch.photos(batch)
-                for ((id, taken) in pictures) {
-                    currentCoroutineContext().ensureActive()
-                    if (
-                        stopRequested ||
-                            !watch.allowed() ||
-                            batch.car != app.store.state.value.car?.id
-                    )
-                        break
-                    if (id !in batch.seen && batch.seen.size >= batch.limit) continue
-                    val hit =
-                        try {
-                            watch.inspect(id, taken)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            // A camera may still be writing a JPEG. Retry next pass.
-                            if (now < batch.end && next != "FINISH") continue
-                            batch = batch.copy(needsReview = true)
-                            null
-                        }
-                    batch = batch.scanned(id, taken, hit)
-                    watch.update(batch)
-                }
-                if (stopRequested || !watch.allowed()) continue
-                if (now >= batch.end || next == "FINISH") {
+                batch =
+                    watch.readStop(batch, pictures, now >= batch.end || next == "FINISH") {
+                        stopRequested || batch.car != app.store.state.value.car?.id
+                    }
+                if (stopRequested || !watch.allowed() || watch.inbox.value.active?.id != batch.id)
+                    continue
+                // On opening the app, a complete two-pump stop can be reviewed immediately.
+                // A sole pump may still be followed by HVO while the driver is at the station.
+                val complete =
+                    revisit &&
+                        batch.purchases.size == 2 &&
+                        batch.purchases.all(PumpValues::complete) &&
+                        batch.odometers.isNotEmpty()
+                if (System.currentTimeMillis() >= batch.end || next == "FINISH" || complete) {
                     if (batch.timing != null)
                         detector.suppress(
                             if (batch.timing.departure == null) batch.stations.firstOrNull()
                             else null
                         )
                     val result = watch.finish(false)
+                    owned = null
                     watch.status.value = "ready"
                     notifications.notify(81, notification(R.string.watch_idle, true))
                     if (result.isNotBlank())

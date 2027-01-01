@@ -1,10 +1,10 @@
 {
   "applicationId": "io.github.panizzutti.pitstop",
-  "versionCode": 16,
-  "versionName": "1.7.3",
+  "versionCode": 17,
+  "versionName": "1.7.4",
   "minSdk": 26,
-  "bytes": 16914537,
-  "sha256": "d4614c027e5292719f74b2c616533d96fc4b43f5a88d9349a76aa0ebd3edce83",
-  "it": "Scegli una volta il tuo adattatore. PitStop si riconnette e può avviare l’OBD anche ad app chiusa quando il telefono si collega al Bluetooth dell’auto. In Home puoi scaricare Gemma e le voci su rete mobile, seguire i progressi o mettere in pausa. Il GPS è facoltativo.",
-  "en": "Choose your OBD adapter once. PitStop reconnects and can start with the car stereo even when the app is closed. Home offers Gemma and the voice pack. Download on mobile data or Wi-Fi and track, pause or resume each transfer. Trip GPS remains optional."
+  "bytes": 17037417,
+  "sha256": "d2a603f0eaaac8d24a2b93bb4ec277373ef2b13d89dc08869cb2e3a3db0d7ee5",
+  "it": "Rianalizza oggi o una data passata. PitStop raggruppa le foto per sosta, unisce gasolio, HVO e chilometri e segnala le virgole fuori posto. Confronta le differenze prima di accettare o annulla dal registro. Puoi scegliere più foto insieme e riprendere la lettura dopo il blocco dello schermo.",
+  "en": "Reanalyse today or a past date. PitStop groups photos by stop, combines diesel, HVO and mileage, and flags misplaced decimals. Review differences before saving and undo changes from the log. Select multiple photos together and resume scans after screen lock."
 }

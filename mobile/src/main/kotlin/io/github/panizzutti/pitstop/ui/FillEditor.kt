@@ -26,6 +26,7 @@ import io.github.panizzutti.pitstop.stops.*
 import java.time.*
 import kotlin.math.*
 import kotlinx.coroutines.*
+import kotlinx.serialization.*
 
 @Composable
 fun FillEditor(id: String) {
@@ -33,7 +34,26 @@ fun FillEditor(id: String) {
     val u = LocalUi.current
     val car = LocalCar.current
     val s = LocalSummary.current
-    val old = s.fills.find { it.id == id }
+    // Keep the original value across recompositions. A later sync must not change the
+    // target of a form which is already open (or turn an edit into an insertion).
+    val snapshot =
+        rememberSaveable(id, car.id) {
+            codec.encodeToString(
+                s.fills
+                    .find { it.id == id }
+                    ?.let { row ->
+                        if (row.stop.isBlank()) listOf(row)
+                        else s.fills.filter { it.stop == row.stop }.sortedBy { it.id }
+                    }
+                    .orEmpty()
+            )
+        }
+    val original = remember(snapshot) { codec.decodeFromString<List<Fill>>(snapshot) }
+    val old = original.singleOrNull { it.id == id }
+    if (id.isNotBlank() && old == null) {
+        Screen { Hint(t(R.string.ps_data_changed_check_the_stop_again), Coral) }
+        return
+    }
     val preset = if (old == null) u.fillPreset else null
     val located = preset?.station
     val units = car.units
@@ -55,7 +75,7 @@ fun FillEditor(id: String) {
     var fuel by rememberSaveable {
         mutableStateOf(old?.fuel?.ifBlank { car.fuel } ?: preset?.label ?: car.fuel)
     }
-    val visit = remember(s, old) { old?.let { s.fills.visitTank(it) }.orEmpty() }
+    val visit = remember(original, old) { old?.let { original.visitTank(it) }.orEmpty() }
     var full by rememberSaveable { mutableStateOf(visit.lastOrNull()?.full ?: true) }
     var missed by rememberSaveable { mutableStateOf(old?.missed ?: false) }
     var tank by rememberSaveable { mutableIntStateOf(old?.tank ?: 1) }
@@ -68,6 +88,17 @@ fun FillEditor(id: String) {
     var autoField by rememberSaveable { mutableStateOf(if (old == null) "total" else "") }
     var scanned by rememberSaveable { mutableStateOf(false) }
     var verifyFuel by rememberSaveable { mutableStateOf(false) }
+    var inferred by rememberSaveable { mutableStateOf(false) }
+    var extra by rememberSaveable { mutableStateOf(false) }
+    var secondQty by rememberSaveable { mutableStateOf("") }
+    var secondPrice by rememberSaveable { mutableStateOf("") }
+    var secondTotal by rememberSaveable { mutableStateOf("") }
+    var secondTarget by rememberSaveable { mutableStateOf("total") }
+    var photoSite by remember { mutableStateOf<Station?>(null) }
+    var replacing by remember { mutableStateOf<Receipt?>(null) }
+    val diesel = setOf("Diesel", "HVO")
+    val canPair = old == null && measure == "L" && fuelKind(fuel) in diesel
+    val otherName = if (fuelKind(fuel) == "HVO") "Diesel" else "HVO"
     val scope = rememberCoroutineScope()
     val progress = rememberProgress(tank)
     val fromObd =
@@ -106,12 +137,37 @@ fun FillEditor(id: String) {
             "qty" -> qty = if (p != null && p > 0 && c != null) t.plain(c / p, 3) else ""
         }
     }
-    fun accept(result: Receipt, isOdo: Boolean) {
+    fun recalcSecond(last: String) {
+        if (secondTarget == last) secondTarget = ""
+        if (secondQty.isBlank() && last != "qty") secondTarget = "qty"
+        else if (secondPrice.isBlank() && last != "price") secondTarget = "price"
+        else if (secondTotal.isBlank() && last != "total") secondTarget = "total"
+        val q = secondQty.decimal()
+        val p = secondPrice.decimal()
+        val c = secondTotal.decimal()
+        when (secondTarget) {
+            "total" ->
+                secondTotal =
+                    if (q != null && p != null && q in 0.0..1e6 && p in 0.0..1e8)
+                        t.plain(totalCents(q, p)?.div(100.0), 2)
+                    else ""
+            "price" -> secondPrice = if (q != null && q > 0 && c != null) t.plain(c / q, 4) else ""
+            "qty" -> secondQty = if (p != null && p > 0 && c != null) t.plain(c / p, 3) else ""
+        }
+    }
+
+    fun accept(result: Receipt, isOdo: Boolean, replace: Boolean = false) {
         val active = u.inbox.active?.takeIf { it.car == car.id }
+        val sources = photoSite?.let { listOf(it) } ?: active?.stations.orEmpty()
+        if (old == null && stationId.isBlank() && station.isBlank()) {
+            sources.singleOrNull()?.let {
+                station = it.name
+                stationId = it.id
+            }
+        }
         val hit =
-            if (isOdo || active == null) null
-            else
-                matches(active.stations, result, LocalDate.parse(result.date ?: day)).singleOrNull()
+            if (isOdo) null
+            else matches(sources, result, LocalDate.parse(result.date ?: day)).singleOrNull()
         val receipt =
             if (result.currency == null && hit != null) result.copy(currency = "EUR") else result
         val converted = receipt.forEntry(car)
@@ -120,6 +176,66 @@ fun FillEditor(id: String) {
             return
         }
         val m = result.measure()
+        if (!replace && (qty.isNotBlank() || total.isNotBlank())) {
+            val other = hit?.price?.label ?: converted.fuel
+            val first = qty.decimal()
+            val q = converted.quantity
+            if (
+                canPair &&
+                    first != null &&
+                    q != null &&
+                    q > 0 &&
+                    first > 0 &&
+                    m == "L" &&
+                    !receipt.foreignTo(car) &&
+                    (other == null || fuelKind(other) in diesel) &&
+                    !(first == q && total.toCents() == converted.total?.toString()?.toCents()) &&
+                    (inferred || other == null || fuelKind(other) != fuelKind(fuel))
+            ) {
+                if (secondQty.isNotBlank() || secondTotal.isNotBlank()) {
+                    error = t(R.string.photo_not_paired)
+                    return
+                }
+                if (
+                    (receipt.date != null && receipt.date != day) ||
+                        (hit != null && stationId.isNotBlank() && stationId != hit.station.id)
+                ) {
+                    error = t(R.string.photo_different_stop)
+                    return
+                }
+                if (inferred || !scanned && preset?.label == null && other == null) {
+                    fuel =
+                        when {
+                            other != null -> if (fuelKind(other) == "HVO") "Diesel" else "HVO"
+                            q > first -> "HVO"
+                            else -> "Diesel"
+                        }
+                    inferred = other == null
+                }
+                extra = true
+                secondQty = t.plain(q, 4)
+                secondPrice = t.plain(converted.price, 4)
+                secondTotal = t.plain(converted.total, 2)
+                secondTarget = ""
+                if (secondPrice.isBlank() || secondTotal.isBlank()) recalcSecond("")
+                if (hit != null) {
+                    station = hit.station.name
+                    stationId = hit.station.id
+                }
+                scanned = true
+                verifyFuel = false
+                error = ""
+                return
+            }
+            replacing = result
+            return
+        }
+        // Never mix the second photo's numbers with leftovers from an earlier receipt.
+        if (replace) {
+            qty = ""
+            total = ""
+            price = ""
+        }
         if (m != measure) {
             qty = ""
             price = ""
@@ -145,7 +261,7 @@ fun FillEditor(id: String) {
         }
         scanned = true
         verifyFuel = converted.fuel.isNullOrBlank()
-        if (active != null) {
+        if (sources.isNotEmpty()) {
             if (hit != null && (stationId.isBlank() || stationId == hit.station.id)) {
                 verifyFuel = false
                 fuel = hit.price.label
@@ -153,6 +269,16 @@ fun FillEditor(id: String) {
                 stationId = hit.station.id
                 measure = hit.price.unit
             }
+        }
+        inferred =
+            verifyFuel &&
+                old == null &&
+                m == "L" &&
+                fuelKind(car.fuel) in diesel &&
+                preset?.label == null
+        if (inferred) {
+            fuel = fuelKind(car.fuel)
+            verifyFuel = false
         }
         if (verifyFuel && old == null) fuel = ""
         if (receipt.foreignTo(car))
@@ -165,8 +291,13 @@ fun FillEditor(id: String) {
     val added =
         if (old != null && old.measure == measure && qty == t.plain(old.liters / factor)) old.liters
         else quantity?.times(factor)
+    val secondVolume = if (extra) secondQty.decimal()?.times(factor) else null
+    val secondPaid = secondTotal.toCents()
+    val secondUnit = secondPrice.decimal()
+    val hasSecond = extra && (secondVolume ?: 0.0) > 0.0
     val shared = visit.size > 1 && old?.tank == tank && old.measure == measure
-    val otherLiters = if (shared) visit.filterNot { it.id == id }.sumOf { it.liters } else 0.0
+    val otherLiters =
+        if (shared) visit.filterNot { it.id == id }.sumOf { it.liters } else secondVolume ?: 0.0
     val level =
         rememberTankEntry(
             !full && measure == "L",
@@ -184,9 +315,35 @@ fun FillEditor(id: String) {
             unitPrice != null &&
             amount != null &&
             abs(quantity * unitPrice - amount / 100.0) > .05
+    val secondConflict =
+        hasSecond &&
+            secondUnit != null &&
+            secondPaid != null &&
+            abs(secondVolume!! * secondUnit / factor - secondPaid / 100.0) > .05
+    val shortfall =
+        remember(s, car, full, distance, added, otherLiters, tank, measure, old, missed, day) {
+            if (
+                !full ||
+                    missed ||
+                    measure != "L" ||
+                    old != null ||
+                    distance == null ||
+                    added == null ||
+                    prev?.date?.let { it > day } == true ||
+                    next != null
+            )
+                null
+            else s.possiblePartial(car, distance, added + otherLiters, tank)
+        }
     fun save() {
         if (
-            distance == null ||
+            extra &&
+                (!canPair ||
+                    secondQty.isNotBlank() && (secondVolume == null || secondVolume !in 0.0..1e6) ||
+                    secondPrice.isNotBlank() && (secondUnit == null || secondUnit < 0) ||
+                    secondTotal.isNotBlank() &&
+                        (secondPaid == null || secondPaid < 0 || !hasSecond && secondPaid > 0)) ||
+                distance == null ||
                 distance !in 0.0..1e9 ||
                 added == null ||
                 added <= 0 ||
@@ -227,12 +384,34 @@ fun FillEditor(id: String) {
                 tankAfterL = level.afterL,
                 fuelioType = old?.fuelioType.takeIf { fuel.trim() == old?.fuel },
             )
-        u.edit(t(R.string.ps_fill_up_saved)) {
-            it.saveFillAtStation(entry, wholeTank = shared)
+        val entries =
+            if (hasSecond) {
+                val stop = uuid()
+                listOf(
+                    entry.copy(full = false, tankAfterL = null, stop = stop),
+                    entry.copy(
+                        id = uuid(),
+                        stop = stop,
+                        liters = secondVolume!!,
+                        cents = secondPaid,
+                        fuel = otherName,
+                        pricePerLiter = secondUnit?.div(factor),
+                        missed = false,
+                        note = "",
+                    ),
+                )
+            } else listOf(entry)
+        u.edit(t(R.string.ps_fill_up_saved)) { book ->
+            if (!book.unchangedStop(original)) error("stale")
+            if (old == null) book.copy(fills = book.fills + entries)
+            else book.saveFillAtStation(entry, wholeTank = shared)
         }
     }
     Screen {
         Caption(car.name, Mint)
+        if (old != null)
+            Hint(t(R.string.photo_editing, t.fuel(old.fuel.ifBlank { car.fuel })), Blue)
+        if (id.isEmpty() && !scanned) RecentPhotoButton()
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Secondary(
                 t(R.string.ps_pump_receipt),
@@ -251,7 +430,6 @@ fun FillEditor(id: String) {
                 scan = true
             }
         }
-        if (id.isEmpty() && !scanned) RecentPhotoButton()
         if (scanned)
             Hint(
                 t(R.string.ps_photo_values_applied_verify_fuel_type_and),
@@ -310,6 +488,8 @@ fun FillEditor(id: String) {
                 if (estimate) Hint(t(R.string.ps_confirm_estimated_mileage_on_the_dashboard))
             }
         }
+        if (inferred && !extra) Hint(t(R.string.photo_probable_one), Blue)
+        if (inferred && hasSecond) Hint(t(R.string.photo_estimate), Mint)
         if (verifyFuel)
             Hint(
                 t(R.string.ps_select_the_fuel_or_match_the_unit),
@@ -318,6 +498,7 @@ fun FillEditor(id: String) {
         Choose(fuels.map(t::fuel), fuels.indexOfFirst { t.fuel(it) == t.fuel(fuel) }) {
             verifyFuel = false
             error = ""
+            inferred = false
             fuel = fuels[it]
             measure = fuelMeasure(fuel)
         }
@@ -330,6 +511,7 @@ fun FillEditor(id: String) {
                 {
                     verifyFuel = false
                     error = ""
+                    inferred = false
                     fuel = it.take(80)
                 },
                 t(R.string.ps_fuel),
@@ -399,6 +581,81 @@ fun FillEditor(id: String) {
                     Text(t(R.string.ps_recalculate_total))
                 }
         }
+        if (extra) {
+            Tile(gap = 10) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Txt(t.fuel(otherName), 16, Mint, FontWeight.Bold, Modifier.weight(1f))
+                    IconButton({
+                        extra = false
+                        secondQty = ""
+                        secondPrice = ""
+                        secondTotal = ""
+                        secondTarget = "total"
+                    }) {
+                        Icon(Icons.Rounded.Close, t(R.string.photo_remove_other), tint = Muted)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Input(
+                        secondQty,
+                        {
+                            secondQty = it
+                            recalcSecond("qty")
+                        },
+                        t(R.string.ps_quantity),
+                        Modifier.weight(1f),
+                        true,
+                        volumeUnit,
+                    )
+                    Input(
+                        secondPrice,
+                        {
+                            secondPrice = it
+                            recalcSecond("price")
+                        },
+                        t(R.string.ps_price),
+                        Modifier.weight(1f),
+                        true,
+                        "$symbol/$volumeUnit",
+                    )
+                }
+                Input(
+                    secondTotal,
+                    {
+                        secondTotal = it
+                        recalcSecond("total")
+                    },
+                    t(R.string.ps_total_paid),
+                    numeric = true,
+                    suffix = symbol,
+                )
+                if (secondConflict)
+                    Hint(t(R.string.ps_total_and_unit_price_differ_check_the), Coral)
+                if (!canPair) Hint(t(R.string.photo_pair), Coral)
+                if (hasSecond && added != null) {
+                    HorizontalDivider(color = Line)
+                    Hint(t(R.string.photo_mixed_total), Muted)
+                    Txt(
+                        t.num((added + otherLiters) / factor, 3) +
+                            " " +
+                            volumeUnit +
+                            (if (amount != null && secondPaid != null)
+                                " · " + t.money(amount + secondPaid, car.currency)
+                            else ""),
+                        20,
+                        Mint,
+                        FontWeight.Bold,
+                    )
+                }
+            }
+        } else if (canPair)
+            Secondary(
+                t(R.string.photo_add_fuel, t.fuel(otherName)),
+                Icons.Rounded.Add,
+                Modifier.fillMaxWidth(),
+            ) {
+                extra = true
+            }
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Input(
                 station,
@@ -445,6 +702,7 @@ fun FillEditor(id: String) {
                         volumeUnit,
                     Blue,
                 )
+            if (shortfall != null) Hint(t(R.string.photo_probable_partial, t.num(shortfall)), Coral)
             TankField(level)
             HorizontalDivider(color = Line)
             Setting(
@@ -485,7 +743,8 @@ fun FillEditor(id: String) {
                             it.measure == measure &&
                             fuelKind(it.fuel).equals(fuelKind(fuel), true)
                     } -> t(R.string.ps_this_looks_like_an_existing_entry)
-                    conflict -> t(R.string.ps_total_and_price_dont_match)
+                    conflict || secondConflict -> t(R.string.ps_total_and_price_dont_match)
+                    old != null && scanned -> t(R.string.photo_review_edit)
                     else -> ""
                 }
             if (warn.isEmpty()) save()
@@ -500,6 +759,16 @@ fun FillEditor(id: String) {
                 confirm = true
             }
     }
+    replacing?.let { replacement ->
+        Confirm(
+            t(R.string.photo_replace_line),
+            t(R.string.photo_replace_help),
+            t(R.string.photo_replace),
+            { replacing = null },
+        ) {
+            accept(replacement, false, replace = true)
+        }
+    }
     if (warn.isNotBlank())
         Confirm(t(R.string.ps_save_anyway), warn, t(R.string.ps_save), { warn = "" }) {
             save()
@@ -513,11 +782,28 @@ fun FillEditor(id: String) {
             true,
         ) {
             u.edit(t(R.string.ps_fill_up_deleted)) { b ->
+                if (!b.unchangedStop(original)) error("stale")
                 b.copy(fills = b.fills.filterNot { it.id == id })
             }
         }
     scan?.let { odoMode ->
-        ScanDialog(odoMode, { scan = null }) { result ->
+        ScanDialog(
+            odoMode,
+            { scan = null },
+            bundle = old == null && !scanned && qty.isBlank() && total.isBlank(),
+            onSite =
+                if (old != null || u.demo) null
+                else
+                    { site, time ->
+                        photoSite = site
+                        if (time != null && !scanned && qty.isBlank())
+                            day =
+                                Instant.ofEpochMilli(time)
+                                    .atZone(ZoneId.systemDefault())
+                                    .toLocalDate()
+                                    .toString()
+                    },
+        ) { result ->
             accept(result, odoMode)
             scan = null
         }

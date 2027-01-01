@@ -38,6 +38,8 @@ class Store(context: Context) : AutoCloseable {
     private val db = Db(context)
     private val lock = Mutex()
     private val _state = MutableStateFlow(Local())
+    private val _correction = MutableStateFlow<FillCorrection?>(null)
+    internal val correction = _correction.asStateFlow()
     val state = _state.asStateFlow()
     private val prefs = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
 
@@ -65,9 +67,16 @@ class Store(context: Context) : AutoCloseable {
                             }
                         }
                     val meta = metadata()
+                    val book = Book.from(rows)
+                    _correction.value =
+                        meta["lastFillEdit"]?.let { raw ->
+                            runCatching { codec.decodeFromString<FillCorrection>(raw) }
+                                .getOrNull()
+                                ?.takeIf { it.current(book) }
+                        }
                     _state.value =
                         Local(
-                            Book.from(rows),
+                            book,
                             prefs.getString("selected", "").orEmpty(),
                             meta["last"]?.toLongOrNull() ?: 0,
                             ready = true,
@@ -103,16 +112,60 @@ class Store(context: Context) : AutoCloseable {
             lock.withLock { persist(transform(current()).checked()) }
         }
 
+    /** The day and its undo live in the same SQLite transaction. */
+    internal suspend fun correctDay(car: String, date: String, transform: (Book) -> Book) =
+        withContext(Dispatchers.IO) {
+            lock.withLock {
+                check(state.value.car?.id == car) { "stale" }
+                val original = current()
+                val next = transform(original).checked()
+                if (next != original)
+                    persist(next, reviewed = original.dayCorrection(next, car, date))
+            }
+        }
+
+    internal suspend fun undoCorrection(expected: FillCorrection) =
+        withContext(Dispatchers.IO) {
+            lock.withLock {
+                check(_correction.value == expected && _state.value.car?.id == expected.car) {
+                    "stale"
+                }
+                persist(expected.restored(current()).checked(), undoing = true)
+            }
+        }
+
     private fun current(): Book = _state.value.also { check(it.ready) }.book
 
     // Only changed rows are written. A drive is split before reaching the
     // SQLite cursor window limit. Update the sync watermark in the same commit.
-    private fun persist(book: Book, origin: String? = null) {
+    private fun persist(
+        book: Book,
+        origin: String? = null,
+        undoing: Boolean = false,
+        reviewed: FillCorrection? = null,
+    ) {
+        val prior = _correction.value
+        val correction =
+            when {
+                undoing || origin == "" -> null
+                reviewed != null -> reviewed
+                book.fills == current().fills -> prior
+                origin != null -> prior?.takeIf { it.current(book) }
+                else -> current().newCorrection(book) ?: prior?.takeIf { it.current(book) }
+            }
         val old = current().all().associateBy { it.id }
         val fresh = book.all().associateBy { it.id }
         val database = db.writableDatabase
         val now = System.currentTimeMillis()
         database.transaction {
+            if (correction != prior || origin == "") {
+                if (correction == null) database.delete("metadata", "name='lastFillEdit'", null)
+                else
+                    database.execSQL(
+                        "INSERT OR REPLACE INTO metadata VALUES ('lastFillEdit',?)",
+                        arrayOf(codec.encodeToString(correction)),
+                    )
+            }
             for (id in old.keys - fresh.keys) database.delete("records", "id=?", arrayOf(id))
             // SQLite REPLACE normally allocates a new rowid. Preserve it so edits
             // don't change the default car or reorder purchases after a restart.
@@ -160,6 +213,7 @@ class Store(context: Context) : AutoCloseable {
                 )
             }
         }
+        _correction.value = correction
         _state.update {
             it.copy(
                 book = book,

@@ -79,6 +79,56 @@ internal object PumpValues {
     }
 
     /**
+     * A single missing decimal can be restored only when the two untouched readings agree and all
+     * other single-field interpretations violate a physical or currency bound. This never changes
+     * saved records. Unknown tank sizes and non-euro units are left alone.
+     */
+    fun withTankBounds(r: Receipt, currency: String?, capacityL: Double?): Receipt {
+        if (
+            capacityL == null ||
+                complete(r) ||
+                (r.currency ?: currency) != "EUR" ||
+                r.unit !in listOf(null, "L") ||
+                r.multiplePurchases
+        )
+            return r
+        val q = r.quantity ?: return r
+        val p = r.price ?: return r
+        val total = r.total ?: return r
+        if (p !in .05..9.9999 || q <= 0 || total <= 0) return r
+        val options = mutableListOf<Receipt>()
+        for (factor in listOf(10.0, 100.0, 1000.0, 10000.0)) {
+            // The decimal can also have moved to the left on a unit price. Restoring
+            // it must beat both alternative explanations: ten times the fuel would
+            // overflow the tank and the smaller payment would require fractional cents.
+            val raisedPrice = round(p * factor * 10000.0) / 10000.0
+            if (
+                p < .35 &&
+                    raisedPrice in .65..3.99 &&
+                    q <= capacityL &&
+                    q * factor > capacityL &&
+                    abs(total / factor * 100 - round(total / factor * 100)) > 1e-6 &&
+                    agrees(total, q, raisedPrice)
+            ) {
+                options += r.copy(price = raisedPrice)
+            }
+            if (q > capacityL && q / factor <= capacityL && agrees(total, q / factor, p))
+                options += r.copy(quantity = round(q / factor * 1e6) / 1e6)
+            if (
+                q <= capacityL &&
+                    q * factor > capacityL &&
+                    p * factor > 9.9999 &&
+                    total > capacityL * p + .05 &&
+                    agrees(total / factor, q, p)
+            ) {
+                val cents = round(total / factor * 100) / 100
+                if (abs(cents - total / factor) < 1e-7) options += r.copy(total = cents)
+            }
+        }
+        return options.singleOrNull()?.takeIf(::complete) ?: r
+    }
+
+    /**
      * Pump displays often have three aligned rows and no "Total" label. Only accept a missing
      * decimal when the *other* two rows agree.
      */

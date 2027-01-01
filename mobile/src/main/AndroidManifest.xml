@@ -68,6 +68,7 @@
         <service android:name=".data.VoiceDownloadService" android:foregroundServiceType="dataSync" android:exported="false" />
         <service android:name=".data.ModelDownloadService" android:foregroundServiceType="dataSync" android:exported="false" />
         <service android:name=".data.GemmaService" android:process=":vision" android:exported="false" />
+        <service android:name=".stops.PhotoScanService" android:foregroundServiceType="dataSync" android:exported="false" />
         <service android:name=".stops.StopService" android:foregroundServiceType="location"
             android:exported="false" android:stopWithTask="false" />
         <service android:name=".stops.TripService" android:foregroundServiceType="location"

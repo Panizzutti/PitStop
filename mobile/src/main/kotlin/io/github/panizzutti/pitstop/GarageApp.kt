@@ -16,6 +16,7 @@ class GarageApp : Application() {
     internal val voices by lazy { VoicePack(this, scope) }
     internal val gemma by lazy { GemmaWeights(this, scope) }
     internal val nano by lazy { NanoAvailability(scope) }
+    internal val scans by lazy { io.github.panizzutti.pitstop.stops.PhotoScans(this) }
     val watch by lazy { io.github.panizzutti.pitstop.stops.Watch(this) }
     val settings by lazy { getSharedPreferences("prefs", MODE_PRIVATE) }
     internal val adapters by lazy {

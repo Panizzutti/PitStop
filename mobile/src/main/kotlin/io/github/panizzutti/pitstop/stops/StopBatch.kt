@@ -77,6 +77,7 @@ data class StopBatch(
     val extendedTo: Long? = null,
     val interrupted: Boolean = false,
     val recovered: Boolean = false,
+    val photoMatch: PhotoMatch? = null,
 ) {
     val end
         get() = timing?.deadline ?: extendedTo ?: (started + WINDOW)
@@ -89,6 +90,10 @@ data class StopBatch(
         return if (timing == null) copy(extendedTo = next)
         else copy(timing = timing.copy(deadline = next, extraUntil = next, extended = true))
     }
+
+    // A pump and an odometer are sufficient unless a third photo remains unexplained.
+    internal val possibleMissedPump: Boolean
+        get() = purchases.size == 1 && odometers.isNotEmpty() && seen.size > hits.size
 
     val missingProduct: Boolean
         get() {

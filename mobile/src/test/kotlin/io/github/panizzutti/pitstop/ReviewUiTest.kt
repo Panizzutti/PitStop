@@ -51,6 +51,8 @@ class ReviewUiTest {
         ambiguous: Boolean,
         manual: Boolean = false,
         samePrice: Boolean = false,
+        photos: Boolean = false,
+        onlyCar: Boolean = false,
     ): GarageUi {
         ui.waitUntil(20000) {
             ui.onAllNodesWithText("Explore demo").fetchSemanticsNodes().isNotEmpty()
@@ -65,6 +67,7 @@ class ReviewUiTest {
             model.car != null && !model.busy
         }
         ui.runOnIdle { model.language(true) }
+        if (onlyCar) return model
         val app = model.app
         val now = System.currentTimeMillis()
         val day = LocalDate.now().toString()
@@ -109,7 +112,25 @@ class ReviewUiTest {
                                 PhotoHit(Receipt(odometer = 85394.0, distanceUnit = "km"), true),
                             ),
                     )
-            watch.update(batch)
+            watch.update(
+                if (photos)
+                    batch.copy(
+                        hits =
+                            batch.hits.mapIndexed { i, h ->
+                                h.copy(
+                                    source =
+                                        io.github.panizzutti.pitstop.stops.CameraPhoto(
+                                            i + 1L,
+                                            now + i,
+                                        ),
+                                    engine = io.github.panizzutti.pitstop.data.Engine.GEMMA,
+                                )
+                            },
+                        seen = listOf(1L, 2L, 3L),
+                        photoMatch = io.github.panizzutti.pitstop.stops.PhotoMatch.GPS,
+                    )
+                else batch
+            )
             Assert.assertEquals("review", watch.finish(false))
         }
         ui.mainClock.advanceTimeBy(6000)
@@ -145,7 +166,8 @@ class ReviewUiTest {
         ui.onNodeWithContentDescription("Selezionato").assertExists()
         inspect("Conferma e salva")
         ui.waitUntil(20000) {
-            ui.onAllNodesWithText("MIMIT · 900102").fetchSemanticsNodes().size == 2 &&
+            ui.onAllNodesWithText("MIMIT · 900102").fetchSemanticsNodes().size == 1 &&
+                model.book.fills.size == 2 &&
                 model.inbox.pending.isEmpty()
         }
         val rows = model.book.fills
@@ -156,7 +178,10 @@ class ReviewUiTest {
         Assert.assertEquals(1, rows.map { it.stop }.distinct().size)
         ui.mainClock.advanceTimeBy(5500)
         capture("confirmed-it")
-        ui.onAllNodesWithText("MIMIT · 900102").assertCountEquals(2)
+        ui.onAllNodesWithText("MIMIT · 900102").assertCountEquals(1)
+        ui.onNodeWithText("Gasolio + HVOlution").assertExists().performClick()
+        ui.onNodeWithText("Gasolio").assertExists()
+        ui.onNodeWithText("HVOlution").assertExists()
         ui.runOnIdle { model.go(Page.FILL, rows.first().id) }
         ui.onNodeWithText("MIMIT · 900102").performScrollTo().assertExists()
     }
@@ -184,7 +209,8 @@ class ReviewUiTest {
         capture("equal-price-it")
         inspect("Conferma e salva")
         ui.waitUntil(20000) {
-            ui.onAllNodesWithText("MIMIT · 900101").fetchSemanticsNodes().size == 2 &&
+            ui.onAllNodesWithText("MIMIT · 900101").fetchSemanticsNodes().size == 1 &&
+                model.book.fills.size == 2 &&
                 model.inbox.pending.isEmpty()
         }
         val rows = model.book.fills
@@ -219,12 +245,172 @@ class ReviewUiTest {
         capture("confirm-it", true)
         ui.onNodeWithText("Conferma e salva").performClick()
         ui.waitUntil(20000) {
-            ui.onAllNodesWithText("MIMIT · 900101").fetchSemanticsNodes().size == 2 &&
+            ui.onAllNodesWithText("MIMIT · 900101").fetchSemanticsNodes().size == 1 &&
+                model.book.fills.size == 2 &&
                 model.inbox.pending.isEmpty()
         }
         Assert.assertTrue(model.book.fills.all { it.stationId == "900101" })
         Assert.assertEquals(1, model.book.fills.count { it.full })
         ui.runOnIdle { model.reviewOnOpen = true }
         ui.onNodeWithText("Confermi la sosta?").assertDoesNotExist()
+    }
+
+    @Test
+    fun twoPumpPhotosAndOneOdometerAreOneConfirmationAndOneLogItem() {
+        val model = setup(false, manual = true, samePrice = true, photos = true)
+        ui.runOnIdle {
+            model.reviewOnOpen = true
+            val flag = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            Assert.assertTrue(ui.activity.window.attributes.flags and flag != 0)
+        }
+        ui.mainClock.advanceTimeBy(600)
+        capture("stop-bundle-it", true)
+        ui.onNodeWithText("Salva rifornimento").assertExists()
+        ui.onNodeWithText("40 L").assertExists()
+        ui.onNodeWithText("85.394 km").assertExists()
+        ui.onNodeWithText("Pieno completo").assertExists()
+        ui.onNodeWithText("Stima dai litri", substring = true).assertExists()
+        ui.onNodeWithText("Scambia gasolio e HVO").assertExists()
+        capture("stop-bundle-it", true)
+        inspect("Salva rifornimento")
+        ui.waitUntil(20000) {
+            ui.waitForIdle()
+            model.book.fills.size == 2 && model.inbox.pending.isEmpty() && !model.busy
+        }
+        ui.onAllNodesWithText("MIMIT · 900101").assertCountEquals(1)
+        val rows = model.book.fills
+        Assert.assertEquals(1, rows.map { it.stop }.distinct().size)
+        Assert.assertEquals(1, rows.count { it.full })
+        Assert.assertEquals(28.0, rows.single { it.fuel == "Gasolio" }.liters, 0.0)
+        Assert.assertEquals(12.0, rows.single { it.fuel == "HVOlution" }.liters, 0.0)
+        capture("stop-log-it")
+        ui.onNodeWithText("Gasolio + HVOlution").performClick()
+        ui.waitForIdle()
+        capture("stop-log-expanded-it")
+    }
+
+    @Test
+    fun reviewDayKeepsExistingRowsUntilOneAcceptAndSupportsOneUndo() {
+        val model = setup(false, onlyCar = true)
+        val example = DayExample()
+        val app = model.app
+        val car = model.car!!
+        val original =
+            example.broken.copy(
+                vehicles = listOf(car.copy(seedL100 = 6.0, capacityL = 60.0)),
+                fills = example.broken.fills.map { it.copy(car = car.id) },
+            )
+        val run = example.run(owner = car.id)
+        val read = run.dayRead(null)
+        runBlocking {
+            app.store.edit { original }
+            app.watch.saveRun(run)
+            app.watch.completeDay(run, read)
+        }
+        ui.runOnIdle { model.switch(Page.LOG) }
+        ui.waitUntil(20000) {
+            ui.waitForIdle()
+            model.inbox.day == read && model.book == original
+        }
+        inspect("Rianalizza giornata")
+        ui.onNodeWithText("Soste della giornata").assertExists()
+        capture("day-choose-it", true)
+        ui.onNodeWithText("Ultima analisi ·", substring = true).performScrollTo().performClick()
+        ui.onNode(hasText("Stazione Aurora") and hasAnyAncestor(isDialog())).assertExists()
+        ui.onNodeWithText("Area Lago").assertExists()
+        ui.onNodeWithText("68 L").assertExists()
+        ui.onNodeWithText("Soste selezionate · 2").assertExists()
+        capture("day-review-it", true)
+        ui.onNodeWithText("Area Lago").performScrollTo().performClick()
+        ui.onNodeWithText("Soste selezionate · 1").assertExists()
+        ui.onNode(hasText("40 L") and hasAnyAncestor(isDialog())).assertExists()
+        ui.onNodeWithText("Area Lago").performClick()
+        ui.onAllNodesWithText("Rileggi sosta").assertCountEquals(2)
+        ui.onAllNodesWithText("Rileggi sosta")[1].performScrollTo()
+        capture("day-review-bottom-it", true)
+        ui.onNodeWithText("3 foto").performScrollTo().performClick()
+        ui.onNodeWithText("Foto della sosta").assertExists()
+        ui.onNodeWithText("Correggi lettura").performClick()
+        ui.onNodeWithText("Applica").performScrollTo().performClick()
+        ui.onNodeWithText("Ripristina lettura").assertExists().performClick()
+        ui.onNodeWithText("Escludi foto").performClick()
+        ui.onNodeWithText("Esclusa da questa sosta").assertExists()
+        ui.onNodeWithText("Ripristina lettura").performClick()
+        ui.onNodeWithText("1 / 3").assertExists()
+        ui.onNodeWithContentDescription("Foto successiva").performClick()
+        ui.onNodeWithText("2 / 3").assertExists()
+        ui.onNodeWithContentDescription("Foto precedente").performClick()
+        ui.onNodeWithText("1 / 3").assertExists()
+        ui.onAllNodesWithContentDescription("Chiudi").onLast().performClick()
+        ui.onNodeWithText("Foto della sosta").assertDoesNotExist()
+        Assert.assertEquals(original, app.store.state.value.book)
+        ui.onNodeWithText("Accetta giornata").performClick()
+        ui.waitUntil(20000) {
+            ui.waitForIdle()
+            model.book.fills.size == 5 && model.photoDay.isBlank() && !model.busy
+        }
+        Assert.assertEquals(4, model.book.fills.visits().size)
+        inspect("Annulla modifiche alla giornata")
+        ui.onNodeWithText("Ripristina voci precedenti").performClick()
+        ui.waitUntil(20000) {
+            ui.waitForIdle()
+            model.book == original && !model.busy
+        }
+        ui.runOnIdle {
+            model.language(false)
+            model.openDay(example.day.date)
+        }
+        ui.onNodeWithText("Accept day").assertExists()
+        capture("day-review-en", true)
+    }
+
+    @Test
+    fun compareAnImpossibleUnitPriceThenApplyTheRecommendationWithoutLosingTheOriginalId() {
+        val model = setup(false, onlyCar = true)
+        val example = DayExample()
+        val app = model.app
+        val car = model.car!!
+        val misread = example.fragments.first().copy(pricePerLiter = 2099.0)
+        val original =
+            example.book.copy(
+                vehicles = listOf(car.copy(seedL100 = 6.0, capacityL = 60.0)),
+                fills = (example.book.fills + misread).map { it.copy(car = car.id) },
+            )
+        val run = example.run(receipts = listOf(example.morning), owner = car.id)
+        val read = run.dayRead(null)
+        runBlocking {
+            app.store.edit { original }
+            app.watch.saveRun(run)
+            app.watch.completeDay(run, read)
+        }
+        ui.runOnIdle { model.openDay(example.day.date) }
+        ui.waitUntil(20000) {
+            ui.waitForIdle()
+            model.inbox.day == read && model.book == original
+        }
+        ui.onNodeWithText("Consigliato").assertExists()
+        ui.onNodeWithText("Accetta giornata").assertDoesNotExist()
+        ui.onNodeWithText("2.099,000 €/L").assertExists()
+        ui.onNodeWithText("2,099 €/L").assertExists()
+        capture("day-merge-it", true)
+        ui.runOnIdle { model.language(false) }
+        ui.onNodeWithText("Recommended").assertExists()
+        capture("day-merge-en", true)
+        inspect("Use recommendations")
+        Assert.assertEquals(original, app.store.state.value.book)
+        ui.onNodeWithText("Accept day").performClick()
+        ui.waitUntil(20000) {
+            ui.waitForIdle()
+            model.book.fills.size == 4 && model.photoDay.isBlank() && !model.busy
+        }
+        val fixed = model.book.fills.single { it.id == misread.id }
+        Assert.assertEquals(2.099, fixed.pricePerLiter!!, .0001)
+        Assert.assertEquals(misread.note, fixed.note)
+        Assert.assertEquals(
+            40.0,
+            model.book.fills.filter { it.date == example.day.date }.sumOf { it.liters },
+            .001,
+        )
+        Assert.assertEquals(original, app.store.correction.value!!.restored(model.book))
     }
 }

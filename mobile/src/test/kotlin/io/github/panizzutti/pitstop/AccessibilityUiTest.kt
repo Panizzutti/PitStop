@@ -46,10 +46,10 @@ class AccessibilityUiTest {
         val u = start()
         ui.runOnIdle { u.go(Page.FILL) }
         tap("Pump / receipt")
-        ui.onNodeWithText("Choose a photo").assertExists()
+        ui.onNode(hasText(u.t(R.string.photo_select)) and hasAnyAncestor(isDialog())).assertExists()
         ui.activityRule.scenario.recreate()
         assertEquals(Page.FILL, u.current.page)
-        ui.onNodeWithText("Choose a photo").assertExists()
+        ui.onNode(hasText(u.t(R.string.photo_select)) and hasAnyAncestor(isDialog())).assertExists()
     }
 
     @Test

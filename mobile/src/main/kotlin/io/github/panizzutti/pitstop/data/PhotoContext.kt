@@ -15,6 +15,7 @@ data class PhotoContext(
     val beforeKm: Double? = null,
     val afterKm: Double? = null,
     val estimatedKm: Double? = null,
+    val diesel: Boolean = false,
 ) {
     fun km(item: OdoChoice): Double =
         item.value *
@@ -63,7 +64,10 @@ data class PhotoContext(
     }
 
     fun pump(input: Receipt): Receipt {
-        val r = PumpValues.check(input, currency)
+        val normal = PumpValues.check(input, currency)
+        val r =
+            if (normal.unit == null && units.liters != 1.0) normal
+            else PumpValues.withTankBounds(normal, currency, capacityL)
         return if (!credible(r)) r.copy(quantity = null, price = null) else r
     }
 
@@ -113,6 +117,7 @@ data class PhotoContext(
                 lower,
                 upper,
                 if (upper == null) log.progress(car).odoKm else lower ?: upper,
+                io.github.panizzutti.pitstop.stops.fuelKind(car.fuel) in setOf("Diesel", "HVO"),
             )
         }
     }

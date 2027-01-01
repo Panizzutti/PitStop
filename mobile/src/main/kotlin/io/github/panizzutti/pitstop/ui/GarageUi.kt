@@ -102,17 +102,61 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
     var reviewOnOpen by mutableStateOf(true)
     var proposedStop by mutableStateOf("")
     internal var photoVisit by mutableIntStateOf(0)
-    internal var manualScan by mutableIntStateOf(0)
-    internal var handledPhotos = 0
-    internal var cancelledPhotos = 0
-    internal var photoProgress by mutableStateOf<ScanProgress?>(null)
-    internal var cancelScan by mutableIntStateOf(0)
+    internal var pickingPhotos by mutableStateOf(false)
+    internal var capturingPhoto by mutableStateOf(false)
+    internal var photoDay by mutableStateOf("")
+    internal var dayProblem by mutableStateOf("")
+    internal var dayChoices by mutableStateOf<Map<String, DayChoice>>(emptyMap())
+
+    internal fun openDay(day: String = LocalDate.now().toString()) {
+        proposedStop = ""
+        reviewOnOpen = false
+        photoDay = day
+        dayProblem = ""
+    }
+
+    internal fun acceptDay(preview: DayPreview, choices: Map<String, DayChoice>) {
+        task {
+            try {
+                app.watch.acceptDay(preview, choices)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                dayProblem = problem(e)
+                return@task
+            }
+            local = app.store.state.value
+            inbox = app.watch.inbox.value
+            photoDay = ""
+            reviewOnOpen = false
+            dayChoices = emptyMap()
+            switch(Page.LOG)
+            message(t(if (preview.selected.isEmpty()) R.string.day_archived else R.string.day_done))
+        }
+    }
+
+    internal fun presentStop(batch: StopBatch) {
+        if (batch.photoFill(book) == null) reviewStop(batch)
+        else {
+            reviewOnOpen = false
+            proposedStop = batch.id
+        }
+    }
 
     fun reviewStop(batch: StopBatch) {
         proposedStop = ""
         reviewOnOpen = false
         if (book.vehicles.any { it.id == batch.car }) select(batch.car)
         go(Page.REVIEW, batch.id)
+    }
+
+    // Recording a trip while parked at the pump is not the same as a moving vehicle.
+    internal fun deferPhotoPrompt(): Boolean {
+        val speed = link.live?.speed
+        if ((speed ?: 0.0) > 0) return true
+        if (gps.car.isBlank()) return false
+        if (gps.fresh(System.currentTimeMillis()) && gps.speed != null) return gps.speed!! > 1.0
+        return speed == null
     }
 
     fun offerPendingStop() {
@@ -128,8 +172,7 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
                 !(root || current.page == Page.WATCH) ||
                 spotter.quick ||
                 current.page == Page.OBD ||
-                gps.car.isNotEmpty() ||
-                (link.live?.speed ?: 0.0) > 0.0 ||
+                deferPhotoPrompt() ||
                 !saved.getBoolean("reviewOnOpen", true)
         )
             return
@@ -138,6 +181,34 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
         val available = queue.pending.filter { stop -> book.vehicles.any { it.id == stop.car } }
         proposedStop =
             (available.firstOrNull { it.car == car?.id } ?: available.firstOrNull())?.id.orEmpty()
+    }
+
+    internal fun acceptPhotos(
+        batch: StopBatch,
+        displayed: PhotoFill,
+        full: Boolean,
+        swapped: Boolean,
+    ) {
+        task {
+            var accepted = false
+            app.store.edit { book ->
+                val latest = app.watch.inbox.value.pending.singleOrNull { it.id == batch.id }
+                if (latest != batch || latest.photoFill(book) != displayed) return@edit book
+                val entries = displayed.entries(full, swapped)
+                accepted = true
+                book.copy(fills = book.fills + entries)
+            }
+            if (!accepted) {
+                proposedStop = ""
+                message(t(R.string.ps_data_changed_check_the_stop_again))
+            } else {
+                app.watch.dismiss(batch.id, displayed.station?.id)
+                proposedStop = ""
+                select(batch.car)
+                switch(Page.LOG)
+                message(t(R.string.ps_stop_saved))
+            }
+        }
     }
 
     /** Re-check immediately before writing, even if a sync landed while the card was open. */

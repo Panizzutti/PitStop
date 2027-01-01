@@ -10,6 +10,7 @@ internal data class LocatedShot(
     val stations: List<Station> = emptyList(),
     val fix: Fix? = null,
     val expected: Long = WINDOW,
+    val fromTrace: Boolean = false,
 )
 
 internal data class PhotoGroup(val shots: List<LocatedShot>) {
@@ -23,6 +24,7 @@ internal data class PhotoGroup(val shots: List<LocatedShot>) {
     fun ranked() =
         shots.sortedWith(
             compareByDescending<LocatedShot> { it.stations.isNotEmpty() }
+                .thenByDescending { it.fix != null && !it.fromTrace }
                 .thenByDescending { it.photo.at }
         )
 
@@ -137,6 +139,13 @@ internal data class PhotoGroup(val shots: List<LocatedShot>) {
             hits = hits,
             extendedTo = max(start + WINDOW, hits.last().source!!.at),
             recovered = true,
+            photoMatch =
+                when {
+                    shots.any { it.stations.isNotEmpty() && it.fix != null && !it.fromTrace } ->
+                        PhotoMatch.GPS
+                    stations.isNotEmpty() -> PhotoMatch.STOP
+                    else -> PhotoMatch.SELECTION
+                },
         )
     }
 }
@@ -157,7 +166,12 @@ internal fun clusterPhotos(input: List<LocatedShot>, now: Long): List<PhotoGroup
                         .coerceIn(5 * 60_000L, 45 * 60_000L)
                 val previous = group.last()
                 val anchor = group.firstOrNull { it.fix != null }?.fix
-                val sites = group.flatMap { it.stations }.map { it.id }.toSet()
+                val sites =
+                    group
+                        .filter { it.stations.isNotEmpty() }
+                        .map { item -> item.stations.map { it.id }.toSet() }
+                        .reduceOrNull { a, b -> a intersect b }
+                        .orEmpty()
                 val far =
                     shot.fix != null &&
                         anchor != null &&

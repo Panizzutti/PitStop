@@ -953,8 +953,8 @@
     <string name="ps_to_review">Da verificare</string>
     <string name="ps_check_station">Verifica impianto</string>
     <string name="ps_fuel_stop">Sosta</string>
-    <string name="ps_latest_camera_photos">Ultime foto</string>
-    <string name="ps_only_new_camera_shots_from_the_stop">Durante la sosta PitStop controlla i nuovi scatti della fotocamera. Il limite aggiornato vale dalla prossima sosta.</string>
+    <string name="ps_latest_camera_photos">Massimo di foto per sosta</string>
+    <string name="ps_only_new_camera_shots_from_the_stop">Controllo prima orario e posizione. Contano solo gli scatti della sosta. Puoi scegliere altre foto a mano.</string>
     <string name="ps_save_verified_stops">Salva soste verificate</string>
     <string name="ps_a_single_odometer_matching_amounts_and_a">Servono un chilometraggio, importi coerenti e una corrispondenza univoca per ogni carburante.</string>
     <string name="ps_review_when_opening">Conferma all’apertura</string>

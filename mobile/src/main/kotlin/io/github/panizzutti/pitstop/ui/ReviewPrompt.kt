@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -18,6 +19,7 @@ import io.github.panizzutti.pitstop.stops.*
 internal fun ReviewReason.explain(t: Lang) =
     when (this) {
         ReviewReason.EXISTING -> t(R.string.ps_a_purchase_with_these_readings_is_already)
+        ReviewReason.POSSIBLE_PARTIAL -> t(R.string.photo_partial_hint)
         ReviewReason.INCOMPLETE_PAIR -> t(R.string.ps_you_usually_buy_more_than_one_fuel)
         ReviewReason.ODO_CONFLICT -> t(R.string.ps_the_mileage_conflicts_with_your_history_or)
         ReviewReason.ODO_MISSING -> t(R.string.ps_the_total_odometer_reading_is_missing)
@@ -46,7 +48,11 @@ internal fun ReviewReason.explain(t: Lang) =
     }
 
 internal fun Station.reference(t: Lang) =
-    if (personal) t(R.string.ps_my_station) else "MIMIT · " + id
+    when {
+        personal -> t(R.string.ps_my_station)
+        id.startsWith("osm-") -> "© OpenStreetMap"
+        else -> "MIMIT · " + id
+    }
 
 @Composable
 internal fun CheckReasons(check: StopCheck, firstOnly: Boolean = false) {
@@ -173,11 +179,130 @@ private fun ScanSummary(batch: StopBatch, result: StopCheck, car: Vehicle) {
 }
 
 @Composable
+private fun PhotoConfirmation(batch: StopBatch, plan: PhotoFill, car: Vehicle) {
+    val u = LocalUi.current
+    val t = u.t
+    var swapped by rememberSaveable(batch.id) { mutableStateOf(false) }
+    var full by rememberSaveable(batch.id) { mutableStateOf(batch.full) }
+    val first = plan.payments.first()
+    val station = plan.station
+    val km = first.km / car.units.km
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Txt(
+            station?.name ?: first.station.ifBlank { t(R.string.photo_stop_title) },
+            22,
+            White,
+            FontWeight.ExtraBold,
+            lines = 2,
+        )
+        if (station == null) Hint(t(R.string.photo_no_site), Coral)
+        else if (station.address.isNotBlank()) Txt(station.address, 13, Muted, lines = 2)
+        ScanOrigin(batch)
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(SmallRadius).background(Ink).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Icon(Icons.Rounded.Speed, t(R.string.ps_odometer), Modifier.size(19.dp), tint = Muted)
+            Txt(
+                t.num(km, 1) + " " + car.units.distance,
+                17,
+                White,
+                FontWeight.Bold,
+                Modifier.weight(1f),
+            )
+            Txt(t.num(plan.liters, 3) + " L", 17, Mint, FontWeight.Bold)
+        }
+        HorizontalDivider(color = Line)
+        val rows =
+            plan.payments.mapIndexed { i, p ->
+                if (swapped) p.copy(fuel = plan.payments[1 - i].fuel) else p
+            }
+        for (p in rows.sortedBy { fuelKind(it.fuel) == "HVO" }) {
+            val color = if (fuelKind(p.fuel) == "HVO") Mint else Blue
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(Icons.Rounded.LocalGasStation, null, Modifier.size(20.dp), tint = color)
+                Column(Modifier.weight(1f)) {
+                    Txt(t.fuel(p.fuel), 15, color, FontWeight.Bold)
+                    Txt(
+                        t.num(p.liters, 3) +
+                            " L × " +
+                            t.num(p.price, 3, true) +
+                            " " +
+                            t.currency(car.currency),
+                        13,
+                        Muted,
+                    )
+                }
+                Txt(t.money(p.cents, car.currency), 16, White, FontWeight.Bold)
+            }
+        }
+        HorizontalDivider(color = Line)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Txt(t(R.string.ps_total), 14, Muted, modifier = Modifier.weight(1f))
+            Txt(t.money(plan.total, car.currency), 23, White, FontWeight.ExtraBold)
+        }
+    }
+    if (plan.unanchored) Hint(t(R.string.photo_approx_odo), Coral)
+    when (plan.evidence) {
+        FuelEvidence.VOLUME -> {
+            if (!swapped) Hint(t(R.string.photo_estimate))
+            TextButton(onClick = { swapped = !swapped }, enabled = !u.busy) {
+                Icon(Icons.Rounded.SwapVert, null, modifier = Modifier.size(18.dp), tint = Mint)
+                Spacer(Modifier.width(6.dp))
+                Txt(
+                    t(if (swapped) R.string.photo_swap_back else R.string.photo_mix_swap),
+                    14,
+                    Mint,
+                    FontWeight.Bold,
+                )
+            }
+        }
+        FuelEvidence.VEHICLE -> Hint(t(R.string.photo_probable_one))
+        FuelEvidence.OTHER_PUMP -> Hint(t(R.string.photo_probable_other))
+        FuelEvidence.IDENTIFIED -> Unit
+    }
+    if (plan.payments.size == 1 && (batch.possibleMissedPump || batch.missingProduct)) {
+        Hint(
+            t(
+                if (batch.possibleMissedPump) R.string.photo_missed_pump
+                else R.string.ps_you_usually_buy_more_than_one_fuel
+            ),
+            Coral,
+        )
+        if (batch.photoMatch != PhotoMatch.SELECTION && u.app.watch.canReadPhotos())
+            DayButton(batch.date)
+    }
+    if (full && plan.expectedL != null)
+        Hint(t(R.string.photo_probable_partial, t.num(plan.expectedL, 1)), Coral)
+    Setting(t(R.string.ps_full_tank), checked = full) { if (!u.busy) full = it }
+    Primary(t(R.string.photo_filled), Icons.Rounded.Done, enabled = !u.busy) {
+        u.acceptPhotos(batch, plan, full, swapped)
+    }
+    Secondary(
+        t(R.string.ps_edit_details),
+        Icons.Rounded.Edit,
+        Modifier.fillMaxWidth(),
+        enabled = !u.busy,
+    ) {
+        u.reviewStop(batch)
+    }
+}
+
+@Composable
 internal fun ReviewPrompt(batch: StopBatch) {
     val u = LocalUi.current
     val t = LocalLang.current
     val car = u.book.vehicles.firstOrNull { it.id == batch.car } ?: return
     val check = remember(batch, u.book) { batch.check(u.book) }
+    val quick = remember(batch, u.book) { batch.photoFill(u.book) }
     val count = u.inbox.pending.size
     fun later() {
         if (!u.busy) u.proposedStop = ""
@@ -195,7 +320,8 @@ internal fun ReviewPrompt(batch: StopBatch) {
                     ) {
                         Disc(
                             Icons.Rounded.LocalGasStation,
-                            if (check.justConfirm) Mint else Coral,
+                            if (check.justConfirm || quick != null && quick.expectedL == null) Mint
+                            else Coral,
                             43,
                         )
                         Column(Modifier.weight(1f)) {
@@ -206,40 +332,51 @@ internal fun ReviewPrompt(batch: StopBatch) {
                             Icon(Icons.Rounded.Close, t(R.string.ps_close), tint = Muted)
                         }
                     }
-                    Txt(
-                        if (check.justConfirm) t(R.string.ps_confirm_this_stop)
-                        else t(R.string.ps_check_this_stop),
-                        22,
-                        White,
-                        FontWeight.ExtraBold,
-                    )
-                    CheckReasons(check, true)
-                    ScanSummary(batch, check, car)
-                    if (check.justConfirm)
-                        Primary(
-                            t(R.string.ps_confirm_and_save),
-                            Icons.Rounded.Done,
-                            enabled = !u.busy,
-                        ) {
-                            u.acceptVerified(batch)
-                        }
-                    if (!check.justConfirm)
-                        Primary(
-                            t(R.string.ps_review_matches),
-                            Icons.Rounded.Search,
-                            enabled = !u.busy,
-                        ) {
-                            u.reviewStop(batch)
-                        }
-                    else
-                        Secondary(
-                            t(R.string.ps_edit_details),
-                            Icons.Rounded.Edit,
-                            Modifier.fillMaxWidth(),
-                            enabled = !u.busy,
-                        ) {
-                            u.reviewStop(batch)
-                        }
+                    if (quick != null) PhotoConfirmation(batch, quick, car)
+                    else {
+                        Txt(
+                            if (check.justConfirm) t(R.string.ps_confirm_this_stop)
+                            else t(R.string.ps_check_this_stop),
+                            22,
+                            White,
+                            FontWeight.ExtraBold,
+                        )
+                        CheckReasons(check, true)
+                        ScanSummary(batch, check, car)
+                        if (check.justConfirm)
+                            Primary(
+                                t(R.string.ps_confirm_and_save),
+                                Icons.Rounded.Done,
+                                enabled = !u.busy,
+                            ) {
+                                u.acceptVerified(batch)
+                            }
+                        if (!check.justConfirm)
+                            Primary(
+                                t(R.string.ps_review_matches),
+                                Icons.Rounded.Search,
+                                enabled = !u.busy,
+                            ) {
+                                u.reviewStop(batch)
+                            }
+                        else
+                            Secondary(
+                                t(R.string.ps_edit_details),
+                                Icons.Rounded.Edit,
+                                Modifier.fillMaxWidth(),
+                                enabled = !u.busy,
+                            ) {
+                                u.reviewStop(batch)
+                            }
+                    }
+                    if (
+                        quick == null &&
+                            batch.car == u.car?.id &&
+                            !u.demo &&
+                            batch.date <= java.time.LocalDate.now().toString()
+                    ) {
+                        DayButton(batch.date)
+                    }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         TextButton({ later() }, enabled = !u.busy) {
                             Txt(t(R.string.ps_later), 14, Muted, FontWeight.Bold)

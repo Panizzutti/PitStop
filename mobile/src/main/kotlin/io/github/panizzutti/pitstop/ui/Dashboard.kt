@@ -14,7 +14,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -699,13 +698,6 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
     val extra = if (point == null) 0.0 else link.litersWithoutDistance
     val totals =
         rememberTotals(s, link, gps, point, motion, extra, progress.forecastL100, now, driving)
-    val view = LocalView.current
-    val keepAwake = !u.demo && driving
-    DisposableEffect(view, keepAwake) {
-        val old = view.keepScreenOn
-        if (keepAwake) view.keepScreenOn = true
-        onDispose { if (keepAwake) view.keepScreenOn = old }
-    }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val wide = maxWidth >= 540.dp && driving
         val compact = wide || maxWidth <= 302.dp

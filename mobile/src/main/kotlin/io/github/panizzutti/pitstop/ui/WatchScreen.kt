@@ -182,7 +182,7 @@ fun WatchSettings() {
             u.inbox.pending.forEach { batch ->
                 Tile(padding = 12) {
                     ActionRow(
-                        batch.matchingStation()?.name
+                        batch.photoStation()?.name
                             ?: if (batch.stations.size > 1) t(R.string.ps_check_station)
                             else t(R.string.ps_fuel_stop),
                         t.time(batch.started) +
@@ -191,7 +191,7 @@ fun WatchSettings() {
                         Icons.Rounded.PhotoLibrary,
                         Coral,
                     ) {
-                        u.reviewStop(batch)
+                        u.presentStop(batch)
                     }
                 }
             }

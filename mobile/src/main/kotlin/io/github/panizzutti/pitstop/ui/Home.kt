@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
@@ -82,7 +83,7 @@ fun Home() {
             val pending = u.inbox.pending
             fun manage() {
                 if (u.inbox.active != null || pending.size != 1) u.go(Page.WATCH)
-                else u.reviewStop(pending.first())
+                else u.presentStop(pending.first())
             }
             Tile(padding = 12, gap = 0, click = { manage() }) {
                 ActionRow(
@@ -254,25 +255,38 @@ private data class Event(
     val odo: Double,
     val cost: Long?,
     val query: String,
+    val payments: List<Fill> = emptyList(),
 )
 
+// Group only an explicit visit. Identical dates or odometer values alone never merge records.
+internal fun List<Fill>.visits(): List<List<Fill>> = groupBy { f ->
+    if (f.stop.isBlank()) listOf(f.id)
+    else listOf(f.car, f.stop, f.date, f.km, f.measure, f.tank, f.stationId, f.station)
+}
+    .values
+    .toList()
+
 private fun timeline(s: Summary, t: Lang): List<Event> =
-    (s.fills.map {
+    (s.fills.visits().map { lines ->
+            val closing = lines.last()
             Event(
-                it,
-                it.date,
-                it.km,
-                it.cents,
-                listOf(
-                        it.station,
-                        it.stationId,
-                        it.fuel,
-                        t.fuel(it.fuel),
-                        it.note,
-                        it.date,
-                        it.km.toString(),
-                    )
-                    .joinToString(" "),
+                closing,
+                closing.date,
+                closing.km,
+                lines.sumOf { it.cents ?: 0L }.takeIf { lines.any { p -> p.cents != null } },
+                lines.joinToString(" ") {
+                    listOf(
+                            it.station,
+                            it.stationId,
+                            it.fuel,
+                            t.fuel(it.fuel),
+                            it.note,
+                            it.date,
+                            it.km.toString(),
+                        )
+                        .joinToString(" ")
+                },
+                lines,
             )
         } +
             s.costs.map {
@@ -293,12 +307,17 @@ private fun LogRow(item: Event) {
     val c = LocalCar.current
     val fill = item.row as? Fill
     val expense = item.row as? Cost
+    val pair = item.payments.size > 1
+    var expanded by rememberSaveable(item.row.id) { mutableStateOf(false) }
+    val products = item.payments.sortedBy { fuelKind(it.fuel) == "HVO" }
     val label =
-        fill?.fuel?.ifBlank { c.fuel.ifBlank { t(R.string.ps_fuel) } }?.let(t::fuel)
-            ?: expense?.title.orEmpty()
+        if (pair) products.joinToString(" + ") { t.fuel(it.fuel.ifBlank { c.fuel }) }
+        else
+            fill?.fuel?.ifBlank { c.fuel.ifBlank { t(R.string.ps_fuel) } }?.let(t::fuel)
+                ?: expense?.title.orEmpty()
     val secondary =
         if (fill != null) {
-            t.num(fill.liters / fill.volumeFactor(c.units), 2) +
+            t.num(item.payments.sumOf { it.liters } / fill.volumeFactor(c.units), 2) +
                 " " +
                 fill.volumeLabel(c.units) +
                 " · " +
@@ -308,7 +327,10 @@ private fun LogRow(item: Event) {
     Row(
         Modifier.fillMaxWidth()
             .clip(SmallRadius)
-            .clickable { u.go(if (fill != null) Page.FILL else Page.COST, item.row.id) }
+            .clickable {
+                if (pair) expanded = !expanded
+                else u.go(if (fill != null) Page.FILL else Page.COST, item.row.id)
+            }
             .padding(vertical = 11.dp),
         horizontalArrangement = Arrangement.spacedBy(11.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -319,7 +341,18 @@ private fun LogRow(item: Event) {
             39,
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Txt(label, 15, White, FontWeight.ExtraBold, lines = 1)
+            Txt(label, 15, White, FontWeight.ExtraBold, lines = if (pair) 2 else 1)
+            if (pair)
+                Txt(
+                    products.joinToString("  +  ") {
+                        t.num(it.liters / it.volumeFactor(c.units), 3) +
+                            " " +
+                            it.volumeLabel(c.units)
+                    },
+                    12,
+                    Mint,
+                    FontWeight.Bold,
+                )
             Txt(secondary, 12, Muted, lines = 1)
             if (fill?.tankAfterL != null)
                 Txt(
@@ -352,6 +385,120 @@ private fun LogRow(item: Event) {
             Txt(t.date(item.date, false), 12, Muted)
             if (item.odo > 0)
                 Txt(t.num(item.odo / c.units.km, 0) + " " + c.units.distance, 11, Muted)
+            if (pair)
+                Icon(
+                    if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    t(R.string.photo_stop_details),
+                    Modifier.size(19.dp),
+                    tint = Muted,
+                )
+        }
+    }
+    if (pair && expanded) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+            for (p in products) {
+                val factor = p.volumeFactor(c.units)
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clip(SmallRadius)
+                        .clickable { u.go(Page.FILL, p.id) }
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Txt(
+                            t.fuel(p.fuel),
+                            14,
+                            if (fuelKind(p.fuel) == "HVO") Mint else Blue,
+                            FontWeight.Bold,
+                        )
+                        Txt(
+                            t.num(p.liters / factor, 3) +
+                                " " +
+                                p.volumeLabel(c.units) +
+                                (p.price?.let { " × " + t.num(it * factor, 3, true) } ?: ""),
+                            13,
+                            Muted,
+                        )
+                    }
+                    Txt(t.money(p.cents, c.currency), 14, White, FontWeight.Bold)
+                    Icon(
+                        Icons.Rounded.Edit,
+                        t(R.string.ps_edit_details),
+                        Modifier.size(18.dp),
+                        tint = Muted,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UndoFillEdit() {
+    val u = LocalUi.current
+    if (u.demo) return
+    val current by u.app.store.correction.collectAsStateWithLifecycle()
+    val car = LocalCar.current
+    val t = u.t
+    val correction = current?.takeIf { it.car == car.id } ?: return
+    val title = t(if (correction.day != null) R.string.day_undo else R.string.undo_refuel)
+    var show by remember(correction) { mutableStateOf(false) }
+    TextButton(onClick = { show = true }, enabled = !u.busy) {
+        Icon(Icons.Rounded.History, null, Modifier.size(18.dp), tint = Mint)
+        Spacer(Modifier.width(6.dp))
+        Txt(title, 13, Mint, FontWeight.Bold)
+    }
+    if (show) {
+        fun describe(lines: List<Fill>): String {
+            val row = lines.first()
+            val heading =
+                listOf(
+                        t.date(row.date),
+                        t.num(row.km / car.units.km, 1) + " " + car.units.distance,
+                        row.station,
+                    )
+                    .filter(String::isNotBlank)
+                    .joinToString(" · ")
+            return heading +
+                "\n" +
+                lines.joinToString("\n") { p ->
+                    t.fuel(p.fuel) +
+                        " · " +
+                        t.num(p.liters / p.volumeFactor(car.units), 3) +
+                        " " +
+                        p.volumeLabel(car.units) +
+                        " · " +
+                        t.money(p.cents, car.currency)
+                } +
+                " · " +
+                t(if (lines.any { it.full }) R.string.ps_full else R.string.ps_partial)
+        }
+        fun details(lines: List<Fill>): String =
+            lines
+                .sortedWith(fillOrder)
+                .visits()
+                .joinToString("\n\n") { describe(it) }
+                .ifBlank { t(R.string.day_empty) }
+        Confirm(
+            title,
+            t(R.string.undo_saved) +
+                "\n" +
+                details(correction.after) +
+                "\n\n" +
+                t(R.string.undo_previous) +
+                "\n" +
+                details(correction.before),
+            t(if (correction.day != null) R.string.day_undo_accept else R.string.undo_restore),
+            { show = false },
+        ) {
+            u.task {
+                u.app.store.undoCorrection(correction)
+                u.message(
+                    t(if (correction.day != null) R.string.day_undo_done else R.string.undo_done)
+                )
+            }
         }
     }
 }
@@ -396,6 +543,8 @@ fun Logbook() {
                     u.go(Page.STATS)
                 }
             }
+            DayButton()
+            UndoFillEdit()
             if (searching) Input(query, { query = it }, t(R.string.ps_search_logbook))
             Spacer(Modifier.height(16.dp))
             Choose(
