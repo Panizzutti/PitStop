@@ -24,7 +24,17 @@ import org.robolectric.shadows.ShadowDialog
 @Config(sdk = [37], qualifiers = "en-rGB-w392dp-h824dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AdrUiTest {
-    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    // The global download indicator queries voice support as soon as the activity starts.
+    @get:Rule(order = 0)
+    val armDevice =
+        object : org.junit.rules.ExternalResource() {
+            override fun before() {
+                org.robolectric.shadows.ShadowVMRuntime.setIs64Bit(true)
+                org.robolectric.shadows.ShadowBuild.setSupportedAbis(arrayOf("arm64-v8a"))
+            }
+        }
+
+    @get:Rule(order = 1) val ui = createAndroidComposeRule<MainActivity>()
 
     private fun capture(file: String, dialog: Boolean = false) {
         val dir = System.getenv("PITSTOP_SCREENSHOTS") ?: return
@@ -252,8 +262,6 @@ class AdrUiTest {
 
     @Test
     fun chooseNaturalVoiceForEachLanguageAndReturnToTheSameCard() {
-        org.robolectric.shadows.ShadowVMRuntime.setIs64Bit(true)
-        org.robolectric.shadows.ShadowBuild.setSupportedAbis(arrayOf("arm64-v8a"))
         val s = start().spotter
         ui.runOnIdle { s.view(Plate("1977")) }
         ui.onNodeWithText("Industria alimentare").performScrollTo().assertIsDisplayed()
@@ -281,8 +289,6 @@ class AdrUiTest {
 
     @Test
     fun finishingVoiceDownloadWhileSettingsStayOpenReplacesAndroidPreview() {
-        org.robolectric.shadows.ShadowVMRuntime.setIs64Bit(true)
-        org.robolectric.shadows.ShadowBuild.setSupportedAbis(arrayOf("arm64-v8a"))
         val s = start().spotter
         hit("Impostazioni voce e registro")
         // Emulate the transfer finishing in the background without any model or network access.

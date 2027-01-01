@@ -6,6 +6,14 @@ import java.net.URL
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.StateFlow
 
+/** Round partial progress, but keep 100% for verification and completion. */
+internal fun ModelState.percent(total: Long): Int =
+    when {
+        phase == ModelPhase.CHECKING || phase == ModelPhase.READY -> 100
+        total <= 0 -> 0
+        else -> ((bytes.coerceIn(0L, total) * 100 + total / 2) / total).toInt().coerceAtMost(99)
+    }
+
 internal interface ModelTransfer {
     val total: Long
     val state: StateFlow<ModelState>

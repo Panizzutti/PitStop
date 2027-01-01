@@ -6,7 +6,7 @@ An Android fuel log with a live OBD-II dashboard, trip replay, station prices an
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.7.2** · Android 8 or later · Signed ARM64 APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.7.3** · Android 8 or later · Signed ARM64 APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
@@ -17,6 +17,8 @@ In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, 
 If you use the optional private server, [update its binary or image](server/README.md#upgrading-an-existing-server) before syncing recordings with the new exhaust measurements. Existing garage data is preserved.
 
 **[Italiano](docs/Guida.md)** · [Server with Nginx](server/README.md) · [Build and test](docs/Build.md)
+
+**Changes in 1.7.3** · Tap an adapter once to start reading sensors. PitStop remembers it for that car. You can also start OBD when your phone connects to the car stereo. Home offers Gemma and natural voices with individual download controls. [Setup and checks](docs/Build.md#regression-checks-for-173)
 
 **Changes in 1.7.2** · See fuel used on this trip and today. Tap the orange mic on Home to log a UN number and hear how the material is used. Preview four offline voices. Check recent pump and odometer photos on open, download Gemma 4 for local reading and save a private garage backup directly from More. The revised Grandland profile separates exhaust temperatures by sensor. [Testing and limitations](docs/Build.md#regression-checks-for-172)
 
@@ -164,16 +166,28 @@ GPS precision, Android battery management, camera folders and permissions can al
   <img src="docs/screens/driving-wide-it.webp" width="86%" alt="PitStop in landscape with simulated sensor data">
 </p>
 
-Set up the adapter while parked. **Connect and record** opens the driving view automatically. The screen stays awake while it is showing an active trip. Speed and RPM take priority on the serial connection. Actual rates depend on the adapter. Temperature, tank level and DPF reads run at longer intervals.
+Set up the adapter while parked. Automatic connections keep the current dashboard on screen. The expand button opens driving view. The screen stays awake while it is showing an active trip. Speed and RPM take priority on the serial connection. Actual rates depend on the adapter. Temperature, tank level and DPF reads run at longer intervals.
 
 - **ECU flow** shows the measured litres per hour. If the vehicle has no flow PID, **Estimate** uses current speed and the per-tank consumption model. The speed source is marked GPS when used. Estimates begin at 5 km/h. At idle only measured flow is shown.
 - **Range** uses the same level as the fuel bar. The flag marks the estimated distance left and the pump marks the fuel remaining. A live percentage needs a known tank capacity to give a volume. In the [DPF panel](docs/screens/driving-regen-it.webp), an active regeneration is highlighted when the ECU reports it.
 - **Trip** and **Today** show the fuel used on the current recording and since local midnight. Tap the row for measured and estimated portions. While parked, **Last trip** keeps the latest recording visible. Overlapping GPS and OBD sections count once. A ≈ symbol indicates an estimate and ≥ indicates a measured minimum when no average is available. These figures cover recorded driving only. **Since full** is independent and can span several days.
 - **Start GPS with OBD** is opt-in per vehicle. Turn it on in **Connect adapter** or **Update mileage**, then grant precise location and notification permissions. GPS begins when you connect and ends on disconnect or connection failure. An existing manual trip remains independent. The dashboard shows OFF, waiting, error, REC or REC auto. Saving precise route points for replay and detecting fuel stops have separate switches.
 
+## Quick setup on Home
+
+A parked dashboard offers one setup choice at a time. Tap **Download Gemma 4** for local receipt, dispenser and odometer reading (2.59 GB). The voice pack is optional and separate (400 MB). Preview the voices with the play icon. Each transfer can run over mobile data or Wi-Fi. Each has a progress bar, byte count and individual pause and resume controls at the top. A check runs before new files become available.
+
+Close a suggestion to skip it. Open **Set up PitStop** below the dashboard to revisit the choices. Fuel stop detection and photo access are separate from trip recording.
+
 ## Diagnostics and history
 
-With the vehicle parked, connect an ELM327-compatible adapter and follow the vehicle's instructions for turning on the ignition. Open **OBD-II** and select a transport.
+With the vehicle parked, connect an ELM327-compatible adapter and follow the vehicle's instructions for turning on the ignition. On Home, tap **Connect adapter**. Select the ELM327 in the paired list to start reading sensors. No separate start button is required.
+
+**Next trip** · Bluetooth connections start when you open PitStop. The app checks for a live sensor reading before it starts recording automatically. If the car is unavailable, the dashboard shows the connection state and a retry control. Stop from the dashboard or notification to pause. **More → OBD adapter** lets you change or forget the adapter and turn automatic connections off. An older installation with one vehicle keeps its previous adapter. With several vehicles, select the correct adapter per car.
+
+**Start with the car stereo** · Choose **All options → Start with the car’s Bluetooth** or tap **Choose car Bluetooth** on Home. Select the paired audio device you normally use for calls and approve the Android prompt. Use the stereo as the trigger and the ELM327 for data. When the stereo connects, PitStop can wake with its screen closed and checks the adapter for up to 90 seconds. No continuous background scan is needed. The Wi-Fi option stays manual.
+
+**Trip distance** · Turn on **Start GPS with OBD** if you want a linked trip. With location access limited to app use, GPS joins a radio-started session when you open PitStop. To start both with the screen locked, grant **Allow all the time** after enabling trip GPS. A manual GPS trip keeps its own stop control. See [Android background service rules](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start).
 
 | Connection | Setup |
 | --- | --- |

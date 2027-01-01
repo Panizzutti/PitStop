@@ -137,7 +137,6 @@
     <string name="ps_rpm_always_updates_live_enable_to_keep">I giri sono visibili in diretta e nei momenti che segni. Attiva per salvarli anche ogni 15 secondi nei viaggi normali.</string>
     <string name="ps_read_only_connection">Connessione in sola lettura</string>
     <string name="ps_park_the_vehicle_and_switch_the_ignition">A veicolo fermo accendi il quadro. Velocità e giri si aggiornano alla risposta dell’adattatore. Lo storico si salva ogni 15 secondi anche a schermo spento. Per terminare usa la notifica o la scheda OBD.</string>
-    <string name="ps_connect_and_record">Collega e registra</string>
     <string name="ps_starting">Avvio</string>
     <string name="ps_stopping">Arresto</string>
     <string name="ps_waiting">In attesa</string>

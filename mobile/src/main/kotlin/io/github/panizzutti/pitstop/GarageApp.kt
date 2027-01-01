@@ -3,6 +3,7 @@ package io.github.panizzutti.pitstop
 import android.app.Application
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.Link
+import io.github.panizzutti.pitstop.obd.releaseRadio
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -17,6 +18,9 @@ class GarageApp : Application() {
     internal val nano by lazy { NanoAvailability(scope) }
     val watch by lazy { io.github.panizzutti.pitstop.stops.Watch(this) }
     val settings by lazy { getSharedPreferences("prefs", MODE_PRIVATE) }
+    internal val adapters by lazy {
+        io.github.panizzutti.pitstop.obd.AdapterRegistry(settings) { releaseRadio(it) }
+    }
     val link = MutableStateFlow(Link())
     val gps = MutableStateFlow(io.github.panizzutti.pitstop.stops.GpsStatus())
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -48,11 +52,13 @@ class GarageApp : Application() {
         scope.launch {
             runCatching { watch.open() }.onFailure { watch.status.value = "error" }
             store.open()
+            adapters.migrate(store.state.value)
             store.state
                 .filter { it.ready && !it.failed }
                 .map { state -> state.book.vehicles.map { it.id }.toSet() }
                 .distinctUntilChanged()
                 .collect { cars ->
+                    adapters.prune(cars)
                     runCatching { watch.prune(cars) }.onFailure { watch.status.value = "error" }
                 }
         }

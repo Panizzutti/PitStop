@@ -15,6 +15,7 @@ import java.util.concurrent.*
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
+@kotlinx.serialization.Serializable
 data class Endpoint(val type: String, val address: String, val port: Int = 35000)
 
 fun privateAddress(host: String): InetAddress {
@@ -279,8 +280,8 @@ private class BleElm(private val context: Context, private val device: Bluetooth
             link.close()
             throw IOException()
         }
-        if (!ready.await(18, TimeUnit.SECONDS) || closed.get() || tx == null)
-            throw UnsupportedAdapter()
+        if (!ready.await(18, TimeUnit.SECONDS) || closed.get()) throw IOException()
+        if (tx == null) throw UnsupportedAdapter()
     }
 
     override fun send(bytes: ByteArray) {

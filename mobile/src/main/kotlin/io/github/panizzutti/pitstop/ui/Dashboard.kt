@@ -142,7 +142,7 @@ private fun Indicators(
             live -> "OBD · LIVE"
             active -> "OBD · " + t(R.string.ps_waiting)
             link.active -> "OBD · " + t(R.string.ps_other_car)
-            else -> "OBD · OFF"
+            else -> inactiveObdLabel()
         }
     val gpsName =
         when {
@@ -636,7 +636,13 @@ private fun Parked(p: FuelProgress, totals: TripTotals) {
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
                 if (range != null) {
-                    InstrumentLabel(t(R.string.ps_est_range), Icons.Rounded.Flag, Blue, 13)
+                    val short = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f
+                    InstrumentLabel(
+                        t(if (short) R.string.ps_range else R.string.ps_est_range),
+                        Icons.Rounded.Flag,
+                        Blue,
+                        13,
+                    )
                     InstrumentText(t.num(range / v.km, 0) + " " + v.distance, 27, Mint)
                 } else {
                     InstrumentLabel(t(R.string.ps_average), InstrumentSymbols.Road, Muted, 13)
@@ -717,6 +723,7 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             Indicators(link, gps, now, expanded, driving)
+            if (!link.active && !u.demo) AdapterShortcut()
             if (ours && link.phase !in listOf(LinkPhase.IDLE, LinkPhase.READING, LinkPhase.DONE))
                 Hint(phaseText(link.phase, t), if (link.active) Muted else Coral)
             if (link.active && !ours)
@@ -828,13 +835,6 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
                     Muted,
                     Modifier.clickable { u.go(Page.GARAGE) },
                 )
-            if (!link.active && !u.demo)
-                Primary(
-                    t(R.string.ps_connect_adapter),
-                    Icons.Rounded.BluetoothConnected,
-                ) {
-                    u.go(Page.CONNECT)
-                }
         }
     }
 }

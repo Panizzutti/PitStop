@@ -1,5 +1,6 @@
 package io.github.panizzutti.pitstop
 
+import android.bluetooth.*
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.semantics.SemanticsActions
@@ -12,9 +13,11 @@ import io.github.panizzutti.pitstop.obd.*
 import io.github.panizzutti.pitstop.stops.*
 import io.github.panizzutti.pitstop.ui.*
 import java.io.File
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.*
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
@@ -83,6 +86,188 @@ class UiTest {
             model.gps = GpsStatus(car.id, 28.0, true, linked = true, lastFix = now, speed = 82.0)
         }
         return model
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun modelProgress(model: ModelTransfer): MutableStateFlow<ModelState> =
+        model.javaClass
+            .getDeclaredField(if (model is VoicePack) "progress" else "_state")
+            .apply { isAccessible = true }
+            .get(model) as MutableStateFlow<ModelState>
+
+    private fun parkedForSetup(): GarageUi {
+        val u = dashboardFixture()
+        ui.runOnIdle {
+            u.link = Link()
+            u.gps = GpsStatus()
+            modelProgress(u.app.gemma).value = ModelState(ModelPhase.ABSENT)
+            modelProgress(u.app.voices).value = ModelState(ModelPhase.ABSENT)
+        }
+        return u
+    }
+
+    private val fakeElm = "02:00:00:00:07:81"
+    private val fakeStereo = "02:00:00:00:07:82"
+
+    @Suppress("DEPRECATION")
+    private fun pairedList(app: GarageApp) {
+        shadowOf(app).grantPermissions(*connectionPermissions("BT").toTypedArray())
+        val bt = app.getSystemService(BluetoothManager::class.java).adapter
+        shadowOf(bt).setEnabled(true)
+        val devices =
+            mapOf(
+                    fakeStereo to "Head unit",
+                    "02:00:00:00:07:83" to "Audio 1",
+                    "02:00:00:00:07:84" to "Audio 2",
+                    "02:00:00:00:07:85" to "Headset",
+                    fakeElm to "OBDLink LX",
+                )
+                .map { (address, label) ->
+                    bt.getRemoteDevice(address).also {
+                        shadowOf(it).setType(BluetoothDevice.DEVICE_TYPE_CLASSIC)
+                        shadowOf(it).setBondState(BluetoothDevice.BOND_BONDED)
+                        shadowOf(it).setName(label)
+                    }
+                }
+        shadowOf(bt).setBondedDevices(devices.toSet())
+    }
+
+    @Test
+    fun startupTapOnPairedElmStartsImmediatelyWithoutScrolling() {
+        val u = parkedForSetup()
+        ui.runOnIdle { pairedList(u.app) }
+        ui.onNodeWithText("Collega adattatore").performClick()
+        ui.onNodeWithText("OBDLink LX").assertIsDisplayed()
+        ui.onNodeWithText("Collega e registra").assertDoesNotExist()
+        ui.onNodeWithText("Headset").assertDoesNotExist()
+        capture("pair-it")
+        ui.onNodeWithText("OBDLink LX").performClick()
+        ui.runOnIdle {
+            val car = u.car!!.id
+            val choice = u.app.adapters.saved.value.getValue(car)
+            Assert.assertEquals(fakeElm, choice.endpoint.address)
+            Assert.assertTrue(choice.canResume)
+            Assert.assertEquals(LinkPhase.CONNECTING, u.app.link.value.phase)
+            Assert.assertEquals(car, u.app.link.value.car)
+            Assert.assertTrue(u.app.gps.value.car.isEmpty())
+        }
+        ui.onNodeWithText("Audio 1").assertDoesNotExist()
+        ui.onNodeWithText("Connessione automatica").assertIsDisplayed()
+    }
+
+    @Test
+    fun startupSavedAdapterOpensStereoPromptWithoutSettingsAndExcludesTheElm() {
+        val u = parkedForSetup()
+        ui.runOnIdle {
+            pairedList(u.app)
+            modelProgress(u.app.gemma).value = ModelState(ModelPhase.READY, GEMMA_BYTES)
+            u.app.adapters.remember(u.car!!.id, Endpoint("BT", fakeElm), "OBDLink LX")
+        }
+        ui.onNodeWithText("OBD · AUTO").assertIsDisplayed()
+        ui.onNodeWithText("OBDLink LX").assertIsDisplayed()
+        ui.onNodeWithText("Scegli Bluetooth auto").assertIsDisplayed()
+        capture("auto-home-it")
+        ui.onNodeWithText("Scegli Bluetooth auto").performClick()
+        ui.onNodeWithText("Head unit").assertIsDisplayed()
+        ui.onNodeWithText(fakeElm).assertDoesNotExist()
+        capture("autoradio-it", true)
+        ui.onNodeWithText("Annulla").performClick()
+        ui.onNodeWithContentDescription("Adattatore OBD").performClick()
+        ui.onNodeWithText("Connetti ora").assertIsDisplayed()
+        capture("paired-it")
+        ui.onNodeWithText("Connessione automatica").performClick()
+        ui.runOnIdle {
+            Assert.assertFalse(u.app.adapters.saved.value.getValue(u.car!!.id).canResume)
+            u.back()
+        }
+        ui.onNodeWithText("OBD · OFF").assertIsDisplayed()
+        ui.onNodeWithText("Connetti").performClick()
+        ui.runOnIdle {
+            Assert.assertEquals(Page.HOME, u.current.page)
+            Assert.assertTrue(u.app.link.value.active)
+        }
+    }
+
+    @Test
+    fun startupGemmaIsOneTapAndDownloadRowsStayOnOtherScreens() {
+        val u = parkedForSetup()
+        ui.onNodeWithText("Scarica Gemma 4").assertIsDisplayed()
+        capture("welcome-model-it")
+        ui.onNodeWithText("Vedi tutto").performClick()
+        ui.onAllNodesWithText("Configura PitStop").onLast().assertIsDisplayed()
+        ui.onAllNodesWithText("Scarica Gemma 4", useUnmergedTree = true).assertCountEquals(2)
+        capture("quick-setup-it", true)
+        ui.onNodeWithContentDescription("Chiudi").performClick()
+        ui.runOnIdle {
+            modelProgress(u.app.gemma).value = ModelState(ModelPhase.GETTING, GEMMA_BYTES * 2 / 5)
+        }
+        ui.onNodeWithText("Scarica le voci").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Ascolta prima").performClick()
+        ui.onNodeWithText("M1").assertIsDisplayed()
+        ui.onNodeWithText("F4").assertExists()
+        capture("voice-choice-it", true)
+        ui.onNodeWithText("Chiudi").performScrollTo().performClick()
+        ui.runOnIdle {
+            modelProgress(u.app.voices).value =
+                ModelState(ModelPhase.GETTING, u.app.voices.total / 4)
+        }
+        ui.onNodeWithText("40%").assertIsDisplayed()
+        ui.onNodeWithText("25%").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Metti in pausa Gemma 4 · Foto").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Metti in pausa Voci ONU").assertIsDisplayed()
+        capture("progress-it")
+        ui.runOnIdle {
+            u.switch(Page.MORE)
+            modelProgress(u.app.gemma).value = ModelState(ModelPhase.PAUSED, GEMMA_BYTES * 2 / 5)
+        }
+        ui.onNodeWithContentDescription("Riprendi Gemma 4 · Foto").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Metti in pausa Voci ONU").assertIsDisplayed()
+        capture("progress-paused-it")
+        ui.runOnIdle { u.language(false) }
+        ui.onNodeWithContentDescription("Resume Gemma 4 · Photos").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Pause UN voices").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Hide Gemma 4 · Photos").performClick()
+        ui.onNodeWithText("40%").assertDoesNotExist()
+        ui.onNodeWithText("25%").assertIsDisplayed()
+        ui.runOnIdle {
+            modelProgress(u.app.voices).value = ModelState(ModelPhase.READY, u.app.voices.total)
+        }
+        ui.onNodeWithText("25%").assertDoesNotExist()
+    }
+
+    @Test
+    fun startupSkippedSuggestionsStayDismissedAndNeverInterruptDriving() {
+        val u = parkedForSetup()
+        ui.onNodeWithContentDescription("Nascondi suggerimento").performClick()
+        ui.onNodeWithText("Scarica le voci").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Nascondi suggerimento").performClick()
+        ui.runOnIdle { u.switch(Page.MORE) }
+        ui.runOnIdle { u.switch(Page.HOME) }
+        ui.onNodeWithText("Scarica Gemma 4").assertDoesNotExist()
+        ui.onNodeWithText("Scarica le voci").assertDoesNotExist()
+        ui.onNodeWithText("Configura PitStop").performScrollTo().assertIsDisplayed()
+        ui.runOnIdle { u.link = Link(LinkPhase.READING, u.car!!.id) }
+        ui.onNodeWithText("Configura PitStop").assertDoesNotExist()
+        ui.onNodeWithText("Vedi tutto").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w320dp-h640dp-xhdpi")
+    fun startupCompactAndLargeTextKeepDownloadActionsVisible() {
+        waitForApp()
+        ui.runOnIdle { org.robolectric.RuntimeEnvironment.setFontScale(1.45f) }
+        ui.activityRule.scenario.recreate()
+        val u = parkedForSetup()
+        ui.onNodeWithText("Scarica Gemma 4").assertIsDisplayed()
+        capture("setup-large-it")
+        ui.runOnIdle {
+            u.language(false)
+            modelProgress(u.app.gemma).value = ModelState(ModelPhase.GETTING, GEMMA_BYTES * 7 / 10)
+            modelProgress(u.app.voices).value = ModelState(ModelPhase.FAILED, 72_000_000L)
+        }
+        ui.onNodeWithContentDescription("Resume UN voices").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Pause Gemma 4 · Photos").assertIsDisplayed()
+        capture("progress-large-en")
     }
 
     @Test
@@ -767,7 +952,11 @@ class UiTest {
         ui.onNodeWithContentDescription("Back").performClick()
         ui.onNodeWithContentDescription("OBD-II").performClick()
         ui.onNodeWithText("Connect adapter").performScrollTo().performClick()
-        ui.onNodeWithText("Paired devices").assertExists()
+        ui.onNodeWithText("Allow Bluetooth").assertIsDisplayed()
+        ui.runOnIdle {
+            pairedList(model.app)
+            shadowOf(model.app).grantPermissions(*connectionPermissions("BLE", true).toTypedArray())
+        }
         ui.onNodeWithText("BLE").performClick()
         ui.onNodeWithText("Scan nearby").assertExists()
         ui.onNodeWithText("Wi-Fi").performClick()

@@ -55,6 +55,15 @@ fun More(backup: () -> Unit) {
             ) {
                 u.go(Page.UPDATES)
             }
+            if (!u.demo)
+                ActionRow(
+                    t(R.string.obd_adapter),
+                    t(R.string.obd_settings_intro),
+                    Icons.Rounded.BluetoothConnected,
+                    Blue,
+                ) {
+                    u.go(Page.CONNECT)
+                }
             ActionRow(t(R.string.j_title), t(R.string.j_tagline), Icons.Rounded.Route, Blue) {
                 u.go(Page.JOURNEYS)
             }

@@ -57,6 +57,16 @@ open class ModelDownloadService : Service() {
                     }
                 )
             )
+            .setContentText(
+                if (percent >= 100) null
+                else
+                    percent.toString() +
+                        "% · " +
+                        (model.state.value.bytes / 1_000_000).toString() +
+                        " / " +
+                        ((model.total + 999_999) / 1_000_000) +
+                        " MB"
+            )
             .setContentIntent(content)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -81,9 +91,15 @@ open class ModelDownloadService : Service() {
                     NotificationManager.IMPORTANCE_LOW,
                 )
             )
-            startForeground(noticeId, notification(0))
+            val progress = model.state.value.percent(model.total)
+            startForeground(noticeId, notification(progress))
         } catch (_: RuntimeException) {
             model.failedStart()
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        // A very quick pause can precede Android dispatching the original start command.
+        if (model.state.value.phase !in setOf(ModelPhase.GETTING, ModelPhase.CHECKING)) {
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -93,7 +109,7 @@ open class ModelDownloadService : Service() {
             if (transfer != null) {
                 val updates = launch {
                     model.state
-                        .map { (100 * it.bytes.coerceIn(0L, model.total) / model.total).toInt() }
+                        .map { it.percent(model.total) }
                         .distinctUntilChanged()
                         .collect { percent ->
                             try {

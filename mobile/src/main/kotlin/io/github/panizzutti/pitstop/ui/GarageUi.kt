@@ -247,8 +247,10 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
      * Android is waiting to dispatch onStartCommand.
      */
     fun connect(id: String, endpoint: Endpoint) {
-        if (demo || app.link.value.active || current.page != Page.CONNECT || car?.id != id) return
+        if (demo || app.link.value.active || car?.id != id) return
+        if (current.page !in setOf(Page.CONNECT, Page.HOME, Page.OBD, Page.COCKPIT)) return
         ObdService.start(app, id, endpoint)
+        if (current.page != Page.CONNECT) return
         val session = app.link.value.session
         viewModelScope.launch {
             val (state, _) = foregroundState.first()

@@ -85,6 +85,7 @@ class ObdService : Service() {
             return START_NOT_STICKY
         }
         if (intent?.action == "STOP") {
+            app.adapters.pause(app.link.value.car)
             if (job?.isActive == true) {
                 stopping = true
                 app.link.value = app.link.value.copy(phase = LinkPhase.STOPPING)
@@ -96,15 +97,21 @@ class ObdService : Service() {
         if (job?.isActive == true || intent == null) return START_NOT_STICKY
         val car = intent.getStringExtra("car").orEmpty()
         val session = intent.getStringExtra("session").orEmpty()
+        val prepared = app.adapters.take(session)
         // Promote first, before validation, channel setup or any screen transition.
         try {
             startForeground(61, notification())
         } catch (_: Exception) {
+            prepared?.let { app.scope.launch(Dispatchers.IO) { it.channel.close() } }
             app.link.value = Link(LinkPhase.FAILED, car)
             stopSelf()
             return START_NOT_STICKY
         }
-        if (app.store.state.value.book.vehicles.none { it.id == car }) {
+        if (
+            app.store.state.value.book.vehicles.none { it.id == car } ||
+                (intent.getBooleanExtra("prepared", false) && prepared == null)
+        ) {
+            prepared?.let { app.scope.launch(Dispatchers.IO) { it.channel.close() } }
             app.link.value = Link(LinkPhase.FAILED, car)
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -118,6 +125,7 @@ class ObdService : Service() {
                 intent.getIntExtra("port", 35000),
             )
         stopping = false
+        channel = prepared?.channel
         app.link.value = Link(LinkPhase.CONNECTING, car, session = session)
         job =
             scope.launch(start = CoroutineStart.ATOMIC) {
@@ -155,22 +163,17 @@ class ObdService : Service() {
                 val timeout = watchdog.schedule({ channel?.close() }, 48, TimeUnit.SECONDS)
                 try {
                     ensureActive()
-                    val wire = transport(this@ObdService, target)
+                    val wire = prepared?.channel ?: transport(this@ObdService, target)
                     channel = wire
                     ensureActive()
-                    val elm =
-                        ElmSession(
-                            wire,
-                            app.settings.getBoolean("grandland.$car", false),
-                            app.settings.getBoolean("md1Session.$car", false),
-                            app.settings.getBoolean("reverseSoot.$car", false),
-                        )
+                    val elm = prepared?.elm ?: app.settings.elmSession(car, wire)
                     val integration = TripIntegrator()
                     var firstSample: Long? = null
-                    elm.initialize()
+                    if (prepared == null) elm.initialize()
                     timeout.cancel(false)
                     profile = elm.profile
-                    val polls = LivePoller(elm)
+                    val polls = prepared?.poller ?: LivePoller(elm)
+                    var firstObservation = prepared?.first
                     var lastPublished = 0L
                     var nextWake = 0L
                     while (isActive && !stopping && !failed.get()) {
@@ -180,7 +183,8 @@ class ObdService : Service() {
                             cpu.acquire(10 * 60_000L)
                             nextWake = now + 8 * 60_000L
                         }
-                        val observation = polls.next()
+                        val observation = firstObservation ?: polls.next()
+                        firstObservation = null
                         ensureActive()
                         profile = elm.profile
                         if (!observation.hasValues()) {
@@ -307,24 +311,52 @@ class ObdService : Service() {
     companion object {
         fun start(app: GarageApp, car: String, e: Endpoint) {
             if (app.link.value.active) return
+            app.adapters.resume(car)
+            start(app, car, e, null)
+        }
+
+        internal fun start(
+            app: GarageApp,
+            car: String,
+            e: Endpoint,
+            prepared: PreparedElm?,
+            fromRadio: Boolean = false,
+        ): Boolean {
+            if (app.link.value.active) return false
             val session = uuid()
             val command =
                 Intent(app, ObdService::class.java)
                     .putExtra("session", session)
+                    .putExtra("prepared", prepared != null)
                     .putExtra("type", e.type)
                     .putExtra("address", e.address)
                     .putExtra("port", e.port)
                     .putExtra("car", car)
             app.link.value =
                 Link(LinkPhase.CONNECTING, car, session = session, awaitingForeground = true)
-            runCatching { app.startForegroundService(command) }
-                .onFailure { app.link.value = Link(LinkPhase.FAILED, car) }
-                .onSuccess {
-                    // Start both foreground services from the visible connect action. Android
-                    // checks while-in-use location at start, which can fail after screen lock.
-                    if (app.settings.getBoolean(TripService.key(car), false))
-                        TripService.start(app, car, session)
+            if (prepared != null) app.adapters.offer(session, prepared)
+            try {
+                checkNotNull(app.startForegroundService(command))
+            } catch (_: Exception) {
+                app.adapters.take(session)
+                app.link.value = Link(LinkPhase.FAILED, car)
+                return false
+            }
+            if (prepared != null)
+                app.scope.launch {
+                    delay(15_000)
+                    val stale = app.adapters.take(session) ?: return@launch
+                    if (app.link.value.session == session)
+                        app.link.value = Link(LinkPhase.FAILED, car)
+                    withContext(Dispatchers.IO) { stale.channel.close() }
                 }
+            // Android restricts location access when only the radio woke the app.
+            app.adapters.deferredGps = null
+            if (app.settings.getBoolean(TripService.key(car), false)) {
+                if (fromRadio && !app.canStartGpsInBackground()) app.adapters.deferredGps = session
+                else TripService.start(app, car, session)
+            }
+            return true
         }
 
         fun stop(context: Context) {

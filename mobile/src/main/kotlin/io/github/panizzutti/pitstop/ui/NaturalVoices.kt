@@ -134,7 +134,7 @@ internal fun NaturalVoices(s: Spotter, reader: PlateAudio, state: ModelState) {
                 )
                 Hint(
                     if (state.phase == ModelPhase.CHECKING) t(R.string.natural_check)
-                    else t(R.string.natural_progress) + " · " + (fraction * 100).toInt() + "%",
+                    else t(R.string.natural_progress) + " · " + state.percent(pack.total) + "%",
                     Mint,
                 )
                 Secondary(t(R.string.gemma_pause), Icons.Rounded.Pause, Modifier.fillMaxWidth()) {

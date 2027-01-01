@@ -98,7 +98,7 @@ fun Tanks(tank: Int, select: (Int) -> Unit) {
 }
 
 @Composable
-fun AutoGpsSetting() {
+fun AutoGpsSetting(includeRoutes: Boolean = true) {
     val u = LocalUi.current
     if (u.demo) return
     val c = LocalCar.current
@@ -134,7 +134,14 @@ fun AutoGpsSetting() {
                 Text(t(R.string.ps_grant_access))
             }
     }
-    RouteOptions()
+    val adapters by u.app.adapters.saved.collectAsState()
+    if (
+        enabled &&
+            TripService.allowed(u.app) &&
+            adapters[c.id]?.let { it.canResume && it.radio != null } == true
+    )
+        RadioGps()
+    if (includeRoutes) RouteOptions()
 }
 
 @Composable

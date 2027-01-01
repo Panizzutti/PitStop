@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.panizzutti.pitstop"
         minSdk = 26
         targetSdk = 37
-        versionCode = 15
-        versionName = "1.7.2"
+        versionCode = 16
+        versionName = "1.7.3"
     }
     buildTypes {
         debug {

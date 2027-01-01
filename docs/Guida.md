@@ -11,13 +11,30 @@
 3. Con **Prova la demo** puoi esplorare il cruscotto e provare la scansione senza toccare il tuo registro. Apri **OBD-II → Schema auto**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.2** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
+Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.3** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
 
 Per i Pixel e gli altri telefoni ARM a 64 bit usa il link principale. Se aggiorni dalla 1.7.1 o da una versione precedente su un telefono [ARM a 32 bit](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/armeabi-v7a/PitStop.apk) oppure su un dispositivo Intel ([x86_64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86_64/PitStop.apk), [x86](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86/PitStop.apk)), installa una volta l’APK specifico. Dalla 1.7.2 l’app seleziona il pacchetto in base al processore.
+
+**Novità della 1.7.3** · [Collega una volta l’adattatore](#collegare-lauto). La connessione OBD può partire anche quando il telefono si collega all’autoradio. La Home propone Gemma, voci e GPS e mostra lo stato dei download.
 
 **Novità della 1.7.2** · Il [cruscotto](#il-cruscotto) mostra i litri del viaggio e della giornata. Dal pulsante arancione puoi dettare un codice ONU. Puoi [recuperare i rifornimenti dalle foto](#foto-automatiche-alla-stazione), scaricare Gemma 4 e creare un backup privato direttamente da **Altro**. Il [profilo Grandland](Grandland.md) distingue le temperature per componente. Se usi il server, aggiornalo prima di sincronizzare le nuove sessioni.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
+
+## Configura PitStop dalla Home
+
+A veicolo fermo la Home propone un’opzione alla volta. La **×** chiude quella proposta. Con **Vedi tutto** o **Configura PitStop** sotto al cruscotto puoi rivedere le opzioni in qualsiasi momento.
+
+- **Scarica Gemma 4** installa sul telefono il modello per foto di pompa, scontrino e contachilometri. Il download pesa 2,59 GB. Tieni liberi circa 4 GB per il modello e i file di lavoro. Puoi usare la rete mobile.
+- **Scarica le voci** installa le quattro voci locali per i codici ONU, circa 400 MB in totale. Il pulsante di riproduzione apre le anteprime. La voce di Android rimane disponibile.
+- Ogni download ha una barra in alto con dimensioni, percentuale e pulsante di pausa. Puoi cambiare schermata, riprendere il trasferimento o riprovare dopo un errore. Prima di attivare i file PitStop ne verifica l’integrità.
+- Il rilevamento delle soste e le foto hanno un consenso separato dal GPS del viaggio. Puoi anche limitare il controllo delle foto all’apertura dell’app.
+
+<p>
+  <img src="screens/welcome-model-it.webp" width="31%" alt="Proposta di Gemma in Home">
+  <img src="screens/progress-it.webp" width="31%" alt="Gemma e voci in scaricamento con comandi separati">
+  <img src="screens/progress-paused-it.webp" width="31%" alt="Gemma in pausa mentre le voci continuano">
+</p>
 
 ## Aggiornamenti dall’app
 
@@ -262,7 +279,7 @@ L’app usa i [dati aperti del MIMIT](https://www.mimit.gov.it/it/open-data/elen
 
 ## Il cruscotto
 
-A veicolo fermo, nella Home trovi contachilometri, km dal pieno, litri consumati e residui. Se il livello è noto e c’è una media di riferimento, l’app stima l’autonomia. **Collega e registra** apre la modalità guida. Il cruscotto si adatta anche allo schermo orizzontale. Il pulsante di espansione cambia vista senza interrompere la registrazione. Il pulsante arancione ferma la sessione OBD.
+A veicolo fermo, nella Home trovi contachilometri, km dal pieno, litri consumati e residui. Se il livello è noto e c’è una media di riferimento, l’app stima l’autonomia. La connessione automatica mantiene aperta la schermata che stai guardando. Il cruscotto si adatta anche allo schermo orizzontale. Il pulsante di espansione cambia vista senza interrompere la registrazione. Il simbolo di arresto ferma la sessione OBD. Il microfono arancione serve per i codici ONU.
 
 <p align="center">
   <img src="screens/live-it.webp" width="31%" alt="Cruscotto con portata OBD">
@@ -288,8 +305,8 @@ Tocca la riga per vedere i litri misurati e quelli stimati dalla distanza. Il si
 
 <img src="screens/gps-drive-it.webp" align="right" width="207" alt="Viaggio GPS manuale con stima del gasolio e adattatore scollegato">
 
-1. Apri **Collega adattatore** o **Aggiorna km** e attiva **Avvia GPS con OBD** per il veicolo. L’opzione è spenta all’installazione. Consenti posizione precisa e notifiche.
-2. Quando tocchi **Collega e registra**, PitStop avvia anche il GPS. **GPS · In attesa** indica che manca un segnale recente. **GPS · REC auto** indica che il GPS collegato all’OBD sta ricevendo posizioni. Con **GPS · OFF** la registrazione è spenta. Se compare un errore, controlla il GPS e i permessi di Android.
+1. Apri **Configura PitStop** in Home e attiva **Avvia GPS con OBD** per il veicolo. L’opzione è spenta all’installazione. Consenti posizione precisa e notifiche.
+2. Se l’OBD parte dall’autoradio a schermo bloccato, il GPS richiede il permesso **Consenti sempre**. Se consenti la posizione solo durante l’uso, il GPS parte quando riapri PitStop con la sessione OBD attiva. **GPS · In attesa** indica che manca un segnale recente. **GPS · REC auto** indica che il GPS collegato all’OBD sta ricevendo posizioni. Con **GPS · OFF** la registrazione è spenta. Se compare un errore, controlla il GPS e i permessi di Android.
 3. Il GPS associato si ferma quando termina la connessione o se il collegamento fallisce. Un viaggio GPS già avviato a mano mostra **GPS · REC** e rimane indipendente. Tocca l’indicatore GPS per aprire i comandi del viaggio.
 
 Il cruscotto usa la velocità GPS quando manca quella della centralina e lo indica accanto all’unità di misura. Se il telefono fornisce solo le posizioni, PitStop può ricavare la velocità da due punti recenti con uno spostamento superiore al margine di errore. All’avvio di un viaggio scarta le posizioni precedenti.
@@ -335,11 +352,23 @@ Puoi eliminare la traccia di un viaggio o tutte le tracce dell’auto. I momenti
 
 ## Collegare l’auto
 
-A veicolo fermo inserisci l’adattatore compatibile ELM327 e accendi il quadro secondo le indicazioni del veicolo. Apri **OBD-II** e scegli la connessione.
+A veicolo fermo inserisci l’adattatore compatibile ELM327 e accendi il quadro secondo le indicazioni del veicolo. Dalla Home tocca **Collega adattatore**. Seleziona il tuo ELM327 dall’elenco per avviare subito la lettura. I sensori vengono registrati durante la connessione.
+
+**Dalla volta successiva** · Quando apri PitStop, l’app cerca l’adattatore Bluetooth salvato per quell’auto. Per iniziare automaticamente il viaggio attende una lettura effettiva. Se non sei vicino all’auto, puoi sospendere la ricerca. Puoi anche fermare la registrazione dal cruscotto o dalla notifica. Con più veicoli, associa l’adattatore a quello giusto. Se il vecchio registro ha una sola auto, PitStop recupera l’ultimo indirizzo valido.
+
+**Anche ad app chiusa** · Tocca **Scegli Bluetooth auto** sulla Home, oppure **Vedi tutto → Avvio con il Bluetooth dell’auto**. Scegli l’autoradio che usi per musica e chiamate e conferma l’associazione richiesta da Android. Tieni l’auto vicina, il Bluetooth acceso e la posizione attiva durante la configurazione.
+
+Quando il telefono si collega all’autoradio, PitStop cerca l’ELM327 per un massimo di 90 secondi. L’autoradio dà il segnale di partenza e l’adattatore legge i sensori. Se Android blocca l’avvio, una notifica può invitarti a riaprire l’app. Dopo un arresto forzato riaprila manualmente. Per disattivare la funzione, cambiare dispositivo o togliere il collegamento, usa **Altro → Adattatore OBD**.
+
+<p>
+  <img src="screens/pair-it.webp" width="31%" alt="Scelta dell’ELM327 tra i dispositivi associati">
+  <img src="screens/auto-home-it.webp" width="31%" alt="Proposta di avvio OBD con l’autoradio nella Home">
+  <img src="screens/autoradio-it.webp" width="31%" alt="Scelta separata dell’autoradio">
+</p>
 
 - **Bluetooth classico** richiede prima l’associazione nelle impostazioni di Android.
 - **BLE** permette la ricerca di adattatori con servizio seriale compatibile.
-- **Wi-Fi** richiede il collegamento alla rete dell’adattatore. Inserisci il suo indirizzo IPv4 locale e la porta TCP. Su Android 17 consenti l’accesso alla rete locale.
+- **Wi-Fi** si avvia manualmente. Collegati alla rete dell’adattatore. Inserisci il suo indirizzo IPv4 locale e la porta TCP. Su Android 17 consenti l’accesso alla rete locale.
 
 PitStop dà priorità a velocità e giri motore. La frequenza dipende dai tempi dell’adattatore e della centralina. La versione 1.5.1 corregge un ritardo nelle richieste DPF che poteva lasciare vuota la fuliggine sugli adattatori lenti. Lo storico salva un campione ogni 15 secondi circa e l’ultimo valore alla chiusura. I giri restano in diretta. Per includerli anche nello storico attiva **Salva i giri nello storico** prima del collegamento. Il cruscotto tiene acceso lo schermo durante la registrazione. Puoi interromperla anche dalla notifica. Usa i comandi a veicolo fermo.
 

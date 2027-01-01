@@ -137,7 +137,6 @@
     <string name="ps_rpm_always_updates_live_enable_to_keep">RPM is live and included in marked moments. Turn this on to also keep one sample every 15 seconds in ordinary trips.</string>
     <string name="ps_read_only_connection">Read-only connection</string>
     <string name="ps_park_the_vehicle_and_switch_the_ignition">Park the vehicle and switch the ignition on. PitStop refreshes speed and RPM as the adapter responds. History is saved every 15 seconds, even with the screen off. Stop from the notification or OBD tab.</string>
-    <string name="ps_connect_and_record">Connect and record</string>
     <string name="ps_starting">Starting</string>
     <string name="ps_stopping">Stopping</string>
     <string name="ps_waiting">Waiting</string>

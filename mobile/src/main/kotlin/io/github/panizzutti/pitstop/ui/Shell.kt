@@ -110,7 +110,7 @@ fun GarageRoot(u: GarageUi) {
             ) {
                 val cockpit = current.page == Page.COCKPIT
                 Column(Modifier.widthIn(max = if (cockpit) 1040.dp else 680.dp).fillMaxSize()) {
-                    if (u.demo) DemoBar() else GemmaHeader()
+                    if (u.demo) DemoBar() else DownloadHeader()
                     when {
                         !u.local.ready && !u.demo ->
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -184,6 +184,7 @@ fun GarageRoot(u: GarageUi) {
             }
         }
         if (u.csv != null || u.restore != null) ImportPreview()
+        ResumeObd()
         ResumeStopDetection()
         CheckPhotosOnOpen()
         if (!u.demo && u.proposedStop.isNotBlank()) {
@@ -356,7 +357,7 @@ fun TopBar(route: Route) {
             Page.COST ->
                 if (route.id.isBlank()) t(R.string.ps_new_cost) else t(R.string.ps_edit_cost)
             Page.STATS -> t(R.string.ps_statistics)
-            Page.CONNECT -> t(R.string.ps_connect_obd_ii)
+            Page.CONNECT -> t(R.string.obd_adapter)
             Page.DRIVE -> t(R.string.ps_session_details)
             Page.UPDATES -> t(R.string.ps_app_updates)
             Page.SYNC -> t(R.string.ps_personal_server)
@@ -449,12 +450,11 @@ fun NavBar() {
                 ) {
                     Icon(image, name, Modifier.size(24.dp), tint = if (on) Mint else Muted)
                     Spacer(Modifier.height(5.dp))
-                    Txt(
+                    InstrumentText(
                         name,
                         11,
                         if (on) Mint else Muted,
-                        if (on) FontWeight.ExtraBold else FontWeight.Medium,
-                        lines = 1,
+                        weight = if (on) FontWeight.ExtraBold else FontWeight.Medium,
                     )
                 }
             }

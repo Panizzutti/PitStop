@@ -74,8 +74,10 @@ fun Home() {
     Screen {
         VehicleHeader(t(R.string.ps_dashboard))
         UpdateNotice()
-        StopSetup()
+        SetupSuggestions()
         Dashboard(trip)
+        StopSetup()
+        SetupShortcut()
         if (!u.demo && (u.inbox.pending.isNotEmpty() || u.inbox.active != null)) {
             val pending = u.inbox.pending
             fun manage() {

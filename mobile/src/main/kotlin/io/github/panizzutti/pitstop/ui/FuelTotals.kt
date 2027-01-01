@@ -87,9 +87,24 @@ private fun RowScope.Consumption(
     tint: Color,
     burn: Burn,
     compact: Boolean,
+    stacked: Boolean,
 ) {
     val t = LocalLang.current
     val units = LocalCar.current.units
+    if (stacked) {
+        Column(
+            Modifier.weight(1f).padding(horizontal = 5.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            InstrumentLabel(label, icon, tint, 13)
+            InstrumentText(
+                burn.amount(t, units) + " " + units.volume,
+                if (compact) 19 else 22,
+                tint,
+            )
+        }
+        return
+    }
     Row(
         Modifier.weight(1f).padding(horizontal = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -123,18 +138,24 @@ internal fun UsageLine(totals: TripTotals, compact: Boolean, driving: Boolean = 
     val label = t(if (driving) R.string.ps_trip else R.string.burn_last)
     val today = t(R.string.burn_today)
     var show by remember(car.id) { mutableStateOf(false) }
-    Row(
-        Modifier.fillMaxWidth()
-            .clip(SmallRadius)
-            .background(if (driving) Color.Transparent else Panel)
-            .clickable(onClickLabel = t(R.string.burn_title)) { show = true }
-            .heightIn(min = if (compact) 38.dp else 44.dp)
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Consumption(label, Icons.Rounded.Route, Mint, totals.trip, compact)
-        VerticalDivider(Modifier.height(20.dp), color = Line)
-        Consumption(today, Icons.Rounded.Today, Blue, totals.today, compact)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked =
+            maxWidth <
+                (if (driving) 222.dp else 308.dp) *
+                    androidx.compose.ui.platform.LocalDensity.current.fontScale
+        Row(
+            Modifier.fillMaxWidth()
+                .clip(SmallRadius)
+                .background(if (driving) Color.Transparent else Panel)
+                .clickable(onClickLabel = t(R.string.burn_title)) { show = true }
+                .heightIn(min = if (compact) 38.dp else 44.dp)
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Consumption(label, Icons.Rounded.Route, Mint, totals.trip, compact, stacked)
+            VerticalDivider(Modifier.height(20.dp), color = Line)
+            Consumption(today, Icons.Rounded.Today, Blue, totals.today, compact, stacked)
+        }
     }
     if (show)
         FullDialog(t(R.string.burn_title), { show = false }) {

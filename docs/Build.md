@@ -124,6 +124,19 @@ PITSTOP_FIXTURES=/private/path/fixtures ./gradlew :mobile:testDebugUnitTest --re
 
 To rebuild the standalone Linux server packages, run [`sh tools/package_server.sh`](../tools/package_server.sh) at the repository root with Go, GNU tar and sha256sum. The script runs the Go tests and writes the archives and their SHA-256 file under `downloads/`.
 
+### Regression checks for 1.7.3
+
+The full Android run passed 465 checks. Four require private fixtures and skip on a clean checkout. The UI checks cover 320, 360 and 412 dp widths in both languages. The release includes the same signing certificate as 1.7.2. The optional speech and image models download separately.
+
+The [connection tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/AutoObdTest.kt) cover migration from an older single-vehicle garage, pairing, missing permissions, retries, cancellation of a blocked socket, stop from a notification, a single handoff to the recorder, and GPS deferral. [Compose tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/UiTest.kt) cover one-tap connection, stereo selection, Home suggestions, active and paused downloads, and compact layouts. The devices and readings in these tests are synthetic.
+
+For a hardware check, use a parked car and a paired ELM327.
+
+1. With the ignition off, open PitStop. An automatic search without sensor values should leave the trip history unchanged. Switch on the ignition and check for live readings. Stop from the notification and check that retries pause.
+2. Select the paired stereo separately. Android 12 and newer use a [companion association](https://developer.android.com/develop/connectivity/bluetooth/companion-device-pairing) for [foreground service startup](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start). The app listens for [Bluetooth connection events](https://developer.android.com/develop/background-work/background-tasks/broadcasts/broadcast-exceptions). Only the stored stereo address can request a session. The association and adapter are stored locally.
+3. Close the activity normally. Reconnect the stereo and check for a brief search notification, then an OBD recording notification. Without an adapter, the bounded search should stop. Compare foreground-only location permission with background location access for an opted-in GPS trip.
+4. Start both model downloads on a supported device. Switch pages, pause just one, reopen and resume it. Verify the integrity check and offline operation. To test a failed transfer, disconnect the network and retry after reconnection.
+
 ### Regression checks for 1.7.2
 
 The Android suite runs without any optional model weights. Photographs, personal databases and device logs are never inputs to a public build.
@@ -142,7 +155,7 @@ For a device test of the optional photo model, start its download on Home. Verif
 
 #### Results from the signed 1.7.2 build
 
-The local suite has 444 Android checks. The public source archive omits private fixtures. Four optional checks skip when these inputs are missing. Lint reported no errors. The hardware checks below used dedicated emulators with synthetic garages.
+The 1.7.2 suite ran 444 Android checks. The public source archive omits private fixtures. Four optional checks skip when these inputs are missing. Lint reported no errors. The hardware checks below used dedicated emulators with synthetic garages.
 
 - Android 9 recorded both GPS and OBD, then stopped both. The routine log omitted RPM. A driver bookmark kept 295 packets spanning 59.8 seconds on each side of the tap. A second run without a fuel flow PID displayed an estimate and left the sensor field empty.
 - With the bundled ELM simulator, the saved DPF temperatures were 600 and 560 °C, the upstream catalyst readings were about 577 and 553 °C, DeNOx was 399 °C, and bank 1 had three readings of 460, 440 and 420 °C. Probe four stayed blank. The refusal test displayed NRC 31 for `22 D5 26`. Physical sensor availability and the soot byte order still need verification on a vehicle.

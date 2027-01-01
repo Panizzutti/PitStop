@@ -47,7 +47,7 @@ internal fun InstrumentText(
         softWrap = lines > 1,
         autoSize =
             TextAutoSize.StepBased(
-                minFontSize = min(10, size).sp,
+                minFontSize = min(min(10, size).toFloat(), 12f / LocalDensity.current.fontScale).sp,
                 maxFontSize = size.sp,
                 stepSize = 1.sp,
             ),
