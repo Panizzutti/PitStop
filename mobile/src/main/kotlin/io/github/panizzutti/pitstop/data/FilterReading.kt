@@ -22,6 +22,15 @@ data class FilterReading(
     val inletC: Double? = null,
     val outletC: Double? = null,
     val psaPressure: Boolean? = null,
+    // These are distinct sensing locations. A pre-catalyst value is never a DPF value.
+    val preCatInC: Double? = null,
+    val preCatOutC: Double? = null,
+    val deNoxC: Double? = null,
+    val egt1C: Double? = null,
+    val egt2C: Double? = null,
+    val egt3C: Double? = null,
+    val egt4C: Double? = null,
+    val sootLittleEndian: Boolean? = null,
 ) {
     fun present() = this != FilterReading()
 
@@ -33,7 +42,11 @@ data class FilterReading(
         require(listOfNotNull(sinceKm, mean10Km).all { it in 0.0..4096.0 })
         require(listOfNotNull(ashPercent, threshold).all { it in 0.0..100.0 })
         require(listOfNotNull(averageKm, averageMinutes).all { it in 0.0..65535.0 })
-        require(listOfNotNull(inletC, outletC).all { it in -40.0..6513.5 })
+        require(
+            listOfNotNull(inletC, outletC, egt1C, egt2C, egt3C, egt4C).all { it in -40.0..6513.5 }
+        )
+        require(listOfNotNull(preCatInC, preCatOutC, deNoxC).all { it in -60.0..1300.0 })
+        require(sootLittleEndian == null || sootG != null)
         require(active == null || running == true)
         require(psaPressure == null || pressureMbar != null)
     }

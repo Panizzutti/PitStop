@@ -6,6 +6,10 @@
 local.properties
 *.iml
 *.apk
+!/downloads/PitStop.apk
+!/downloads/armeabi-v7a/PitStop.apk
+!/downloads/x86/PitStop.apk
+!/downloads/x86_64/PitStop.apk
 *.aab
 *.idsig
 *.jks

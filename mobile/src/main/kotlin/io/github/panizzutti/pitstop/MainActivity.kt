@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         ui.updates.onOpen()
+        ui.photoVisit++
         if (startedBefore) ui.reviewOnOpen = true
         startedBefore = true
     }

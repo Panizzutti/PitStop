@@ -27,6 +27,76 @@ internal object Sources {
     // The following references supply additional facts for individual products.
     val materials =
         mapOf(
+            "acetylene" to
+                Citation(
+                    "Air Products · Acetylene",
+                    "https://www.airproducts.com/-/media/files/en/900/900-13-097-us-acetylene-safetygram-13.pdf#page=1",
+                ),
+            "petrolEngines" to
+                Citation(
+                    "EIA · Use of gasoline",
+                    "https://www.eia.gov/energyexplained/gasoline/use-of-gasoline.php",
+                ),
+            "dieselEngines" to
+                Citation(
+                    "EIA · Use of diesel",
+                    "https://www.eia.gov/energyexplained/diesel-fuel/use-of-diesel.php",
+                ),
+            "petroleumSpirit" to
+                Citation(
+                    "VWR · Petroleum spirit · UN 1268",
+                    "https://www.vwr.com/us/en/product/4549845/petroleum-spirit-99-0-by-gc-c5-c6-isomers-acs-for-organic-synthesis-for-preparative-liquid-chromatography-general-laboratory-use",
+                ),
+            "h2refinery" to
+                Citation(
+                    "U.S. Dept. of Energy · Hydrogen",
+                    "https://www.energy.gov/cmei/fuels/hydrogen",
+                ),
+            "lngTrucks" to
+                Citation(
+                    "U.S. Dept. of Energy · LNG trucks",
+                    "https://afdc.energy.gov/vehicles/how-do-lng-cars-work",
+                ),
+            "paperBleach" to
+                Citation(
+                    "U.S. EPA · Hydrogen peroxide",
+                    "https://www.epa.gov/system/files/documents/2023-03/Hydrogen%20Peroxide%20Supply%20Chain%20Profile.pdf#page=2",
+                ),
+            "dyes2811" to
+                Citation(
+                    "NJ Department of Health · UN 2811",
+                    "https://www.nj.gov/health/eoh/rtkweb/documents/fs/1446.pdf#page=1",
+                ),
+            "zincOxide" to
+                Citation(
+                    "Ixom · Zinc oxide · UN 3077",
+                    "https://sds.ixom.com/pdf/shess-en-mtr-UGHS-000031023401.pdf",
+                ),
+            "descaler" to
+                Citation(
+                    "Cambrian Solvents · Descaler · § 1, 14",
+                    "https://www.cambriansolvents.com/wp-content/uploads/2020/09/Descaler.pdf",
+                ),
+            "tanning" to
+                Citation(
+                    "U.S. EPA · Leather tanning",
+                    "https://www.epa.gov/sites/default/files/2018-03/documents/leather-tanning_dd_1982.pdf#page=91",
+                ),
+            "cleaner3295" to
+                Citation(
+                    "Chemetall · Ardrox 9 PR 50 · § 14",
+                    "https://www.conro.com/downloads/Manuals/ARDROX-9-PR-50-GB-NDT-CONSUMABLE-SOLVENT-REMOVER-PRE-CLEANER-FOR-INSPECTION-25-LITRE-PAIL-SDS.pdf#page=13",
+                ),
+            "cleaner" to
+                Citation(
+                    "Chemetall · Ardrox 9 PR 50 · § 3.1",
+                    "https://irss.ca/wp-content/uploads/2018/06/Ardrox-9PR50-Solvent-Technical-Information.pdf#page=1",
+                ),
+            "batteries" to
+                Citation(
+                    "U.S. EPA · Lithium-ion batteries",
+                    "https://www.epa.gov/recycle/used-lithium-ion-batteries",
+                ),
             "coating" to
                 Citation(
                     "9H Ceramic Coating · § 14",

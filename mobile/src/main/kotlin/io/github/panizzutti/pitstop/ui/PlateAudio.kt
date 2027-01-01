@@ -6,7 +6,9 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.*
 import androidx.compose.runtime.*
+import io.github.panizzutti.pitstop.adr.NaturalSpeech
 import io.github.panizzutti.pitstop.i18n.Language
+import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.*
 
@@ -59,6 +61,14 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
     private var attempt = 0
     private var token: String? = null
     private var timer: Job? = null
+    private var rendering: Job? = null
+    private var player: MediaPlayer? = null
+    var sample by mutableStateOf<String?>(null)
+        private set
+
+    var fallback by mutableStateOf(false)
+        private set
+
     private var voiceData = emptyList<Voice>()
     private var request: Triple<SpokenText, String, Float>? = null
     var choices by mutableStateOf(emptyList<ReaderVoice>())
@@ -196,12 +206,105 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
         prepare()
     }
 
-    fun play(text: SpokenText, choice: String, rate: Float) {
+    private fun requestFocus(): Boolean {
+        if (focused) return true
+        focused = manager.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        return focused
+    }
+
+    private fun cancelPreparation() {
+        if (!preparing) return
+        ++attempt
+        preparing = false
+        releaseVoiceResource { engine?.shutdown() }
+        engine = null
+    }
+
+    /** Preview bundled samples even if Android has no installed speech engine. */
+    fun preview(id: String, resource: Int) {
         if (closed) return
         stop()
-        problem = null
-        request = Triple(text, choice, rate)
+        cancelPreparation()
+        clearProblem()
+        try {
+            if (!requestFocus()) return fail(Failure.AUDIO)
+            val demo = MediaPlayer().also { player = it }
+            demo.setAudioAttributes(attributes)
+            app.resources.openRawResourceFd(resource).use { fd ->
+                demo.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+            }
+            sample = id
+            talking = true
+            demo.setOnCompletionListener { if (player === it) stop() }
+            demo.setOnErrorListener { failed, _, _ ->
+                if (player === failed) fail(Failure.AUDIO)
+                true
+            }
+            demo.setOnPreparedListener {
+                if (player === it)
+                    try {
+                        it.start()
+                    } catch (_: RuntimeException) {
+                        fail(Failure.AUDIO)
+                    }
+            }
+            demo.prepareAsync()
+        } catch (_: Exception) {
+            fail(Failure.AUDIO)
+        }
+    }
+
+    fun play(
+        text: SpokenText,
+        choice: String,
+        rate: Float,
+        pack: File? = null,
+        style: String = "",
+    ) {
+        if (closed) return
+        stop()
+        clearProblem()
         talking = true
+        if (pack == null) return playAndroid(text, choice, rate)
+        cancelPreparation()
+        token = text.token
+        rendering = scope.launch {
+            var started = false
+            try {
+                withTimeout(85_000) {
+                    streamSpeech(pack, style, text, rate * 1.05f, attributes) {
+                        if (closed || token != text.token) throw CancellationException()
+                        if (!requestFocus()) throw IllegalStateException("Audio focus denied")
+                        started = true
+                    }
+                }
+                if (token == text.token) {
+                    token = null
+                    talking = false
+                    releaseFocus()
+                }
+                return@launch
+            } catch (_: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: LinkageError) {
+                // A missing native runtime must not block Android speech.
+            } catch (_: Exception) {
+                // A damaged pack can be removed and reinstalled.
+            }
+            if (closed || token != text.token) return@launch
+            if (started) fail(Failure.AUDIO)
+            else {
+                token = null
+                fallback = true
+                playAndroid(text, choice, rate)
+            }
+        }
+    }
+
+    private fun playAndroid(text: SpokenText, choice: String, rate: Float) {
+        request = Triple(text, choice, rate)
         if (ready) playReady() else prepare()
     }
 
@@ -219,11 +322,10 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
                 return
             }
             tts.setSpeechRate(speed)
-            if (manager.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            if (!requestFocus()) {
                 fail(Failure.AUDIO)
                 return
             }
-            focused = true
             token = text.token
             if (
                 tts.speak(text.text, TextToSpeech.QUEUE_FLUSH, null, text.token) ==
@@ -247,6 +349,12 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
     }
 
     fun stop() {
+        rendering?.cancel()
+        rendering = null
+        val old = player
+        player = null
+        sample = null
+        releaseVoiceResource { old?.release() }
         timer?.cancel()
         token = null
         request = null
@@ -256,6 +364,7 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
     }
 
     fun clearProblem() {
+        fallback = false
         problem = null
     }
 
@@ -267,3 +376,64 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
         engine = null
     }
 }
+
+/** Cancel a reading on mic use or focus loss without waiting for the audio device to drain. */
+private suspend fun streamSpeech(
+    pack: File,
+    style: String,
+    text: SpokenText,
+    rate: Float,
+    attrs: AudioAttributes,
+    begin: () -> Unit,
+) =
+    withContext(Dispatchers.IO) {
+        val sampleRate = NaturalSpeech.SAMPLE_RATE
+        val mono = AudioFormat.CHANNEL_OUT_MONO
+        val pcm = AudioFormat.ENCODING_PCM_FLOAT
+        val minBytes = AudioTrack.getMinBufferSize(sampleRate, mono, pcm)
+        require(minBytes > 0)
+        val track =
+            AudioTrack.Builder()
+                .setAudioAttributes(attrs)
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setSampleRate(sampleRate)
+                        .setChannelMask(mono)
+                        .setEncoding(pcm)
+                        .build()
+                )
+                .setBufferSizeInBytes(maxOf(minBytes, sampleRate))
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+        var written = 0
+        try {
+            NaturalSpeech.render(pack, style, text.language.code, text.text, rate).collect { samples
+                ->
+                if (written == 0) {
+                    withContext(Dispatchers.Main.immediate) { begin() }
+                    track.play()
+                }
+                var offset = 0
+                while (offset < samples.size) {
+                    currentCoroutineContext().ensureActive()
+                    val n =
+                        track.write(
+                            samples,
+                            offset,
+                            minOf(8192, samples.size - offset),
+                            AudioTrack.WRITE_NON_BLOCKING,
+                        )
+                    check(n >= 0)
+                    if (n == 0) delay(14)
+                    offset += n
+                    written += n
+                }
+            }
+            check(written > 0)
+            while (track.playbackHeadPosition < written) delay(25)
+        } finally {
+            releaseVoiceResource { track.pause() }
+            releaseVoiceResource { track.flush() }
+            releaseVoiceResource { track.release() }
+        }
+    }

@@ -25,7 +25,7 @@ data class Motion(val km: Double = 0.0, val meteredKm: Double = 0.0, val liters:
 /** A trip-computer reading in litres since a specific full tank. Never applied to the next one. */
 @Serializable data class FuelMeter(val fullId: String, val tank: Int, val liters: Double)
 
-private fun flowLiters(a: Reading, b: Reading, hours: Double) =
+internal fun flowLiters(a: Reading, b: Reading, hours: Double) =
     if (a.rate != null && b.rate != null) (a.rate + b.rate) * .5 * hours else null
 
 // Whole-kilometre odometers (e.g. D49C) only change after many polls. Track
@@ -196,7 +196,7 @@ class TripIntegrator {
 }
 
 /** Integrate only observed segments. GPS fills gaps in OBD when they run concurrently. */
-private data class Segment(val from: Long, val until: Long, val amount: Motion, val gps: Boolean)
+internal data class Segment(val from: Long, val until: Long, val amount: Motion, val gps: Boolean)
 
 private fun Drive.segments(live: Reading?, tracks: List<Drive>): Sequence<Segment> = sequence {
     val intervals = RecordedMotion(this@segments, tracks, live)
@@ -213,7 +213,7 @@ private fun Drive.segments(live: Reading?, tracks: List<Drive>): Sequence<Segmen
 private data class Window(val start: Long, val end: Long)
 
 /** Combine sorted recordings, clipping overlap before summing elapsed-distance and fuel. */
-private fun coverage(all: List<Segment>, after: Long): Motion {
+internal fun coverage(all: List<Segment>, after: Long): Motion {
     val observed = mutableListOf<Window>()
     var total = Motion()
     var end = after

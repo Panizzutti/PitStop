@@ -1,7 +1,6 @@
 package io.github.panizzutti.pitstop.insights
 
 import io.github.panizzutti.pitstop.data.*
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -71,31 +70,6 @@ private fun Drive.overlapKm(gaps: List<LongRange>): Pair<Double, Long>? {
         }
     }
     return if (km > 0) km to ms else null
-}
-
-/** Reject rollback and counters covering only a small portion of this recording. */
-private fun Drive.counter(distance: Double?): Lifetime? {
-    val startPoint = samples.firstOrNull { it.lifetime != null } ?: return null
-    val endPoint = samples.last { it.lifetime != null }
-    if (
-        endPoint.at - startPoint.at < (end - start) * .9 ||
-            startPoint.at - start > 30_000 ||
-            end - endPoint.at > 30_000
-    )
-        return null
-    val first = startPoint.lifetime!!
-    var last = first
-    for (sample in samples) {
-        val c = sample.lifetime ?: continue
-        if (c.km < last.km || c.liters < last.liters) return null
-        last = c
-    }
-    val km = last.km - first.km
-    val liters = last.liters - first.liters
-    if (km <= 0 || liters <= 0 || km > (endPoint.at - startPoint.at) / 3_600_000.0 * 300 + .12)
-        return null
-    if (distance != null && abs(km - distance) > max(.2, km * .06)) return null
-    return Lifetime(km, liters)
 }
 
 /** Endpoint distance can bridge gaps, even though no flow may be assumed inside the gap. */

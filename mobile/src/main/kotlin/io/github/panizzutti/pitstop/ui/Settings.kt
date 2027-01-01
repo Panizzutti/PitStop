@@ -27,7 +27,6 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.mlkit.genai.common.FeatureStatus
 import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.i18n.Language
@@ -38,15 +37,11 @@ import kotlin.math.*
 import kotlinx.coroutines.*
 
 @Composable
-fun More() {
+fun More(backup: () -> Unit) {
     val t = LocalLang.current
     val u = LocalUi.current
     val c = LocalCar.current
     val enabled by u.app.watch.running.collectAsStateWithLifecycle()
-    var nano by remember { mutableIntStateOf(-1) }
-    var download by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { nano = Scanner.status() }
     Screen {
         VehicleHeader(t(R.string.ps_settings))
         Tile(padding = 13, gap = 2) {
@@ -117,8 +112,20 @@ fun More() {
                 u.go(Page.STATS)
             }
         }
-        Caption(t(R.string.ps_your_data))
+        Caption(t(R.string.private_backup))
         Tile(padding = 13, gap = 3) {
+            if (!u.demo && u.book.vehicles.isNotEmpty())
+                ActionRow(
+                    t(R.string.ps_save_a_backup),
+                    if (u.lastBackupAt > 0)
+                        t(R.string.backup_previous) + " · " + t.time(u.lastBackupAt)
+                    else t(R.string.backup_local),
+                    Icons.Rounded.SaveAlt,
+                    Mint,
+                    enabled = !u.busy,
+                ) {
+                    backup()
+                }
             ActionRow(
                 t(R.string.ps_import_export),
                 t(R.string.ps_fuelio_csv_and_full_backup),
@@ -148,39 +155,8 @@ fun More() {
                 )
                 Tag(t(R.string.ps_included), Mint)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Txt("Gemini Nano", 15, White, FontWeight.Bold, Modifier.weight(1f))
-                Tag(
-                    when (nano) {
-                        -1 -> "…"
-                        FeatureStatus.AVAILABLE -> t(R.string.ps_available)
-                        FeatureStatus.DOWNLOADABLE -> t(R.string.ps_optional)
-                        FeatureStatus.DOWNLOADING -> t(R.string.ps_downloading)
-                        else -> t(R.string.ps_unavailable)
-                    },
-                    if (nano == FeatureStatus.AVAILABLE) Mint else Muted,
-                )
-            }
-            if (nano == FeatureStatus.DOWNLOADABLE) {
-                Hint(t(R.string.ps_the_optional_model_can_require_a_large))
-                Secondary(
-                    t(R.string.ps_download_model),
-                    Icons.Rounded.Download,
-                    Modifier.fillMaxWidth(),
-                    enabled = !download,
-                ) {
-                    download = true
-                    scope.launch {
-                        runCatching { Scanner.download() }
-                            .onFailure {
-                                u.message(t(R.string.ps_model_unavailable))
-                            }
-                        nano = Scanner.status()
-                        download = false
-                    }
-                }
-            }
-            if (download) LinearProgressIndicator(Modifier.fillMaxWidth())
+            GemmaSettings()
+            NanoSettings()
             Hint(t(R.string.ps_photo_scans_run_on_this_phone_to))
         }
         Tile {
@@ -583,6 +559,16 @@ fun Synchronization() {
     Screen {
         Caption(if (saved) t(R.string.ps_configured) else t(R.string.ps_optional), Mint)
         Hint(t(R.string.ps_a_pitstop_server_can_sync_all_vehicles))
+        val links = LocalUriHandler.current
+        Secondary(t(R.string.backup_setup), Icons.Rounded.OpenInBrowser, Modifier.fillMaxWidth()) {
+            try {
+                links.openUri(
+                    "https://github.com/Panizzutti/PitStop/blob/main/server/README.md#linux-and-nginx"
+                )
+            } catch (_: Exception) {
+                u.message(t(R.string.ps_no_application_can_open_this_link))
+            }
+        }
         Input(
             address,
             {

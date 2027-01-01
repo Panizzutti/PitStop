@@ -107,6 +107,46 @@ class AdrAssetsTest {
     }
 
     @Test
+    fun industryExamplesAreSearchableAndSpokenOnce() {
+        val examples = catalog.goods.filter { it.industry != null }
+        assertTrue(examples.size >= 439)
+        assertTrue(catalog.goods.filter { it.base <= Rarity.UNCOMMON }.all { it.industry != null })
+        assertEquals(Industry.entries.toSet(), examples.map { it.industry }.toSet())
+        for (language in Language.entries) for (industry in Industry.entries) {
+            val hits = catalog.search(industry.title(language)).map(Good::un).toSet()
+            assertTrue(
+                industry.name,
+                hits.containsAll(examples.filter { it.industry == industry }.map(Good::un)),
+            )
+        }
+        assertEquals(Industry.FOOD, catalog["1977"]!!.industry)
+        assertTrue(catalog["3077"]!!.generic)
+        assertTrue(catalog["3077"]!!.references.contains("zincOxide"))
+        assertTrue(catalog["3077"]!!.use.it.contains("Un esempio"))
+        for ((code, word) in
+            listOf("3077" to "pneumatici", "2014" to "inchiostro", "1977" to "surgelare")) {
+            assertEquals(1, Regex(word).findAll(catalog[code]!!.narrate("", true)).count())
+        }
+    }
+
+    @Test
+    fun naturalReaderKeepsTheEntireDescriptionAndIntactUnNumber() {
+        for (g in catalog.goods) for (language in Language.entries) {
+            val text = g.narrate("", language)
+            val phrases = speechPhrases(text)
+            assertTrue(g.un, phrases.first().contains(PlateReader.say(g.un, language)))
+            assertTrue(g.un, phrases.first().length <= 86)
+            assertTrue(g.un, phrases.all { it.isNotBlank() && it.length <= 158 })
+            assertEquals(
+                g.un,
+                text.filterNot { it.isWhitespace() },
+                phrases.joinToString("").filterNot { it.isWhitespace() },
+            )
+        }
+        assertTrue(speechPhrases("   ").isEmpty())
+    }
+
+    @Test
     fun everySummaryHasAReferenceAndStaysShort() {
         val materialIds = mutableSetOf<String>()
         val used = mutableSetOf<String>()

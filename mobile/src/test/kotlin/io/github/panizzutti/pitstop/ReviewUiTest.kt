@@ -173,8 +173,9 @@ class ReviewUiTest {
         // The list price "Gasolio" and the localized "Diesel" identify one chip per purchase.
         ui.onAllNodes(hasText("Gasolio") and hasClickAction() and !hasSetTextAction())
             .assertCountEquals(2)
-        inspect("Conferma e salva")
-        ui.onNodeWithText("Controlla chilometraggio, carburante, quantità e totale.").assertExists()
+        ui.onNodeWithText("Stima dai litri", substring = true).assertExists()
+        ui.onAllNodes(hasSetTextAction() and hasText("Gasolio")).assertCountEquals(1)
+        ui.onAllNodes(hasSetTextAction() and hasText("HVOlution")).assertCountEquals(1)
         Assert.assertTrue(model.book.fills.isEmpty())
         inspect("Foto 2 · 12 L")
         inspect("Foto 1 · 28 L")

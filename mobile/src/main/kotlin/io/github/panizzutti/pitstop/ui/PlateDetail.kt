@@ -24,11 +24,23 @@ import io.github.panizzutti.pitstop.adr.*
 import kotlinx.coroutines.*
 
 @Composable
-private fun InfoBlock(icon: ImageVector, heading: String, body: String, tint: Color) {
+private fun InfoBlock(
+    icon: ImageVector,
+    heading: String,
+    body: String,
+    tint: Color,
+    category: String? = null,
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Disc(icon, tint, 37)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Txt(heading, 15, tint, FontWeight.ExtraBold)
+            if (category != null) Caption(category, tint)
+            Txt(
+                heading,
+                if (category != null) 17 else 15,
+                if (category != null) White else tint,
+                FontWeight.ExtraBold,
+            )
             Txt(body, 15, White)
         }
     }
@@ -208,14 +220,17 @@ internal fun PlateDetail(s: Spotter, g: Good, p: Plate, v: PlateVoice) {
                 }
             }
         }
-        if (v.reader.problem != null || s.issue.isNotEmpty()) item { VoiceStatus(s, v) }
+        if (v.reader.problem != null || v.reader.fallback || s.issue.isNotEmpty())
+            item { VoiceStatus(s, v) }
         item {
             Tile(padding = 16, gap = 16) {
                 InfoBlock(
-                    Icons.Rounded.Inventory2,
-                    t(R.string.un_what),
+                    if (g.industry != null) Icons.Rounded.Factory else Icons.Rounded.Inventory2,
+                    g.industry?.title?.invoke(language) ?: t(R.string.un_what),
                     g.use(language),
                     Blue,
+                    if (g.industry == null) null
+                    else t(if (g.generic) R.string.industry_eg else R.string.industry_use),
                 )
                 HorizontalDivider(color = Line)
                 InfoBlock(

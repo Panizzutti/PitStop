@@ -77,6 +77,16 @@ internal fun ProfileDiagnostics(link: Link) {
                 Hint("6A8 → 688 · " + filter)
                 if (flow != null) Hint(flow)
             }
+            val sootPair =
+                if (r.sootBig != null && r.sootLittle != null) {
+                    "D526 · BE " + t.num(r.sootBig, 3) + " g · LE " + t.num(r.sootLittle, 3) + " g"
+                } else null
+            if (sootPair != null) {
+                Caption(t(R.string.soot_variants), Blue)
+                Txt(sootPair, 14, White, FontWeight.Bold)
+                Hint(t(R.string.soot_order) + " · " + (if (r.reverseSoot) "LE" else "BE"))
+                Hint(t(R.string.soot_source))
+            }
             val md1 =
                 r.results.toSortedMap().map { (id, result) ->
                     ("22 " + id.take(2) + " " + id.drop(2)) to result
@@ -96,6 +106,8 @@ internal fun ProfileDiagnostics(link: Link) {
                         if (flow != null) appendLine(flow)
                     }
                     appendLine(note)
+                    if (sootPair != null)
+                        appendLine(sootPair + if (r.reverseSoot) " → LE" else " → BE")
                     for ((command, value) in standard + md1) appendLine(
                         command.replace(" ", "") + " " + value
                     )

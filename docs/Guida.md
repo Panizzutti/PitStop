@@ -11,9 +11,11 @@
 3. Con **Prova la demo** puoi esplorare il cruscotto e provare la scansione senza toccare il tuo registro. Apri **OBD-II → Schema auto**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.1** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
+Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.2** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
 
-**Novità della 1.7.1** · Sul [cruscotto](#il-cruscotto) trovi i simboli dei principali strumenti e l’autonomia accanto ai consumi. Le modifiche a km, data e distributore valgono per tutta la sosta con gasolio e HVO. Correggere il prezzo durante la verifica di uno scontrino conserva il carburante e l’unità che l’app ha letto. Abbiamo corretto anche errori nei conteggi con GPS e OBD insieme, nella reimportazione da Fuelio e nel salvataggio dei backup.
+Per i Pixel e gli altri telefoni ARM a 64 bit usa il link principale. Se aggiorni dalla 1.7.1 o da una versione precedente su un telefono [ARM a 32 bit](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/armeabi-v7a/PitStop.apk) oppure su un dispositivo Intel ([x86_64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86_64/PitStop.apk), [x86](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86/PitStop.apk)), installa una volta l’APK specifico. Dalla 1.7.2 l’app seleziona il pacchetto in base al processore.
+
+**Novità della 1.7.2** · Il [cruscotto](#il-cruscotto) mostra i litri del viaggio e della giornata. Dal pulsante arancione puoi dettare un codice ONU. Puoi [recuperare i rifornimenti dalle foto](#foto-automatiche-alla-stazione), scaricare Gemma 4 e creare un backup privato direttamente da **Altro**. Il [profilo Grandland](Grandland.md) distingue le temperature per componente. Se usi il server, aggiornalo prima di sincronizzare le nuove sessioni.
 
 Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/receipt.jpg) e il [contachilometri](https://raw.githubusercontent.com/Panizzutti/PitStop/main/docs/samples/odometer.jpg). Apri **+**, scegli **Pompa / scontrino**, poi **Scegli una foto → Leggi sul dispositivo → Usa questi valori**. Ripeti con **Contachilometri** nella stessa scheda. Verifica che compaiano **20 L di gasolio, 41,98 € e 85.394 km**.
 
@@ -46,8 +48,8 @@ Apri **Codici ONU** dalla schermata iniziale o da **Altro**. Funziona anche senz
 </p>
 
 1. Leggi le **quattro cifre in basso**, compresi gli eventuali zeri iniziali. Tocca **Inserisci** e digita **1203**. Se conosci il codice di pericolo in alto, tocca prima **Riga sopra** e inserisci anche quello. Per la benzina puoi provare **33** sopra e **1203** sotto. La X, quando presente, fa parte della riga superiore.
-2. Con il microfono puoi dire **«uno due zero tre»** oppure **«trentatré barra uno due zero tre»**. Una corrispondenza chiara registra l’avvistamento e apre la scheda. Se il riconoscimento è incerto puoi scegliere fra i risultati o riprovare. Una combinazione incompatibile richiede una correzione.
-3. **Ascolta** legge il numero e una breve spiegazione del prodotto, degli impieghi e dei pericoli. In **Voce e registro** scegli lingua, velocità e voce Android. Puoi ascoltare un esempio e installare voci locali. Per la dettatura PitStop privilegia il riconoscimento sul dispositivo quando disponibile. Il servizio vocale di Android può richiedere Internet e trasmettere la voce al suo fornitore.
+2. Dal cruscotto o dalla modalità guida, tocca il microfono arancione **ONU**. Puoi dire **«uno due zero tre»** oppure **«trentatré barra uno due zero tre»**. PitStop registra subito la prima interpretazione che corrisponde a un codice valido e apre la scheda. Se è sbagliata, tocca **Annulla** o correggila nello storico.
+3. **Ascolta** legge il numero, la descrizione, gli impieghi e i pericoli. La dettatura usa il riconoscimento di Android, che può richiedere una connessione secondo le impostazioni del telefono. PitStop non memorizza l’audio.
 4. **Catalogo** permette di scorrere e cercare tutte le 2.351 schede offline, senza aggiungere avvistamenti. Da una scheda puoi usare **Avvistato**. Dalla raccolta apri **Storico** per correggere o eliminare singoli avvistamenti. Puoi anche annullare una registrazione appena fatta.
 5. Tocca il trofeo per vedere livello e medaglie. Conta quanti numeri diversi hai visto. I colori della rarità si basano su conteggi stradali storici per una parte dei codici e su stime per gli altri. Lo stesso numero avvistato in giornate diverse può diventare più comune nella tua raccolta. La rarità non indica il pericolo.
 
@@ -58,6 +60,23 @@ Apri **Codici ONU** dalla schermata iniziale o da **Altro**. Funziona anche senz
 </p>
 
 **Quanto puoi dedurre dal cartello?** Il **1202** comprende diversi tipi di gasolio, anche per riscaldamento. Non basta per distinguere il gasolio fossile dall’HVO. Altri codici indicano intere famiglie di prodotti. La scheda non può stabilire composizione esatta, quantità, stato del mezzo o probabilità di esplosione. In caso di incidente resta a distanza e chiama i soccorsi. Non avvicinarti per leggere il cartello.
+
+### Come cambio la voce?
+
+Apri **Codici ONU → Voce e registro**, oppure tocca l’icona con le onde sonore in alto nella scheda. Scegli la lingua e ascolta il codice 1977 con il pulsante ▶ su ogni riga. Tocca la riga per selezionare la voce. Puoi scegliere M1 o M4 per un timbro maschile, F1 o F4 per un timbro femminile. La scelta vale per la lingua selezionata. Se passi alla voce Android e poi disattivi l’opzione, ritrovi il timbro scelto.
+
+Le anteprime sono già nell’app e non creano avvistamenti. Su un telefono a 64 bit, **Scarica le voci · 400 MB** installa tutte e quattro le voci per italiano e inglese, anche su rete mobile. Puoi mettere il download in pausa, riprenderlo o eliminare il pacchetto. Dopo il download, **Prova la voce** legge una scheda con la velocità scelta. Fino a quel momento PitStop usa la voce Android, che puoi riattivare in qualsiasi momento.
+
+Le voci sono [sintetizzate da Supertonic 3](ADR.md#choosing-a-voice) sul telefono. Il modello per le foto si scarica separatamente. La pronuncia può essere imprecisa, soprattutto per i nomi chimici.
+
+### Come scopro dove si usa?
+
+Cerca **cartiere**, **concerie** o **industria alimentare** nel catalogo. In 439 schede, l’icona della fabbrica segnala un esempio d’impiego. La lettura riprende la stessa spiegazione. Se il codice comprende sostanze diverse, la scheda precisa che si tratta di un esempio. Il cartello non indica la destinazione effettiva della cisterna.
+
+<p align="center">
+  <img src="screens/un-natural-it.webp" width="32%" alt="Anteprime delle quattro voci locali">
+  <img src="screens/un-industry-it.webp" width="32%" alt="Azoto liquido usato per surgelare gli alimenti">
+</p>
 
 **Da dove vengono i testi?** In **Fonti della scheda** trovi la voce ADR, i riferimenti della spiegazione breve, quelli sui pericoli e i dati utilizzati per la rarità. La voce legge la sintesi di PitStop. Per approfondire, **Leggi l’introduzione offline** apre il solo inizio di una voce di Wikipedia sul prodotto o su un argomento correlato. I collegamenti alle fonti originali richiedono Internet. [Metodo, copertura e crediti](ADR.md)
 
@@ -166,7 +185,11 @@ Puoi compilare manualmente due campi tra quantità, prezzo unitario e totale. Pi
 
 ## Foto automatiche alla stazione
 
-Da fermo apri **Altro → Rileva rifornimenti**. La funzione è disattivata all’installazione.
+**Hai già fatto rifornimento?** Apri PitStop da fermo. Alla prima apertura del cruscotto con la tua auto, scegli **Solo foto all’apertura** se vuoi evitare il monitoraggio della posizione. Consenti la lettura delle foto. Per cercare subito usa **Cerca nelle foto recenti** dal cruscotto o dal modulo di rifornimento. Puoi cambiare preferenza in **Altro → Rileva rifornimenti → Cerca foto all’apertura**.
+
+PitStop cerca gli ultimi scatti della fotocamera nelle 24 ore precedenti. Dà priorità alle foto vicine a una stazione e ai gruppi scattati a breve distanza di tempo. Considera anche gli scatti appena prima e dopo la sosta. Per associare la stazione usa le informazioni disponibili sul telefono, ad esempio posizione dello scatto, traccia salvata o posizione recente. La ricerca funziona anche senza coordinate. Le soste recuperate all’apertura richiedono una verifica prima del salvataggio.
+
+**Per rilevare anche le soste a schermo spento**, tocca **Attiva e dai i permessi** sulla prima schermata. Android chiede posizione precisa, accesso alle foto e notifiche. **Non ora** lascia disattivati i controlli. Puoi riattivarli da **Altro → Rileva rifornimenti**.
 
 1. Imposta il limite **N** per le foto, da 2 a 50. Per due carburanti e il contachilometri servono almeno tre foto. Il valore iniziale è 10.
 2. Se fai spesso rabbocchi, disabilita **Considera pieno completo**. Per verificare sempre le voci prima del salvataggio, disattiva **Salva soste verificate**.
@@ -181,7 +204,7 @@ In **Altro → Rileva rifornimenti**, lascia attiva **Conferma all’apertura**.
 - **Controlla questa sosta** spiega il dubbio. Tocca **Verifica corrispondenze** per vedere tutti i motivi. Può bastare un centesimo di differenza, un prezzo non aggiornato, un chilometraggio incompatibile con l’OBD, un possibile doppione o un prodotto mancante.
 - **Controlla i prezzi e le foto**. Per salvare automaticamente, PitStop richiede un elenco del giorno della sosta o del giorno precedente. Se il prezzo riporta una data, accetta fino a sette giorni di distanza. Quando una foto sembra contenere più scontrini, controlla ogni importo e inserisci separatamente gli acquisti mancanti.
 - **Scegli dall’indirizzo** se due impianti sono compatibili. Controlla l’ID MIMIT, la modalità Self o Servito e i prezzi dei singoli prodotti. Se c’è parità, PitStop lascia la scelta aperta. Puoi anche usare **Cerca sulla mappa**.
-- **[Quale foto è dell’HVO?](screens/equal-price-it.webp)** compare se gasolio e HVO costano uguale, sono le sole alternative e hai fotografato due erogazioni senza etichetta con quantità diverse. Se li hai acquistati entrambi, tocca la quantità di HVO. L’altra voce diventa gasolio. Puoi cambiare scelta o modificare le voci separatamente. La percentuale della miscela non condiziona l’abbinamento.
+- **[Gasolio e HVO](screens/equal-price-it.webp)** · Se ci sono due quantità diverse e l’auto usa gasolio, in assenza di etichette o prezzi univoci PitStop propone gasolio per la quantità maggiore e HVO per quella minore. È una stima modificabile basata sull’abitudine di acquistare più gasolio che HVO. Con quantità uguali non assegna il prodotto in base ai litri. Le etichette leggibili e i riscontri univoci del distributore hanno precedenza.
 - **Foto acquisto** e **Foto contachilometri** mostrano lo scatto e il valore letto. Allarga con due dita o tocca due volte per ingrandire. Servono l’originale nella galleria e il permesso di lettura. Le proposte create prima della 1.3 non hanno il collegamento alla foto.
 - Correggi i campi, deseleziona le foto ripetute e controlla **Pieno completo** e il riepilogo. **Conferma e salva** registra le voci selezionate insieme. **Più tardi** rimanda la verifica alla prossima apertura. **Scarta sosta** rimuove la proposta e lascia le foto in galleria.
 
@@ -205,7 +228,7 @@ In **Altro → Rileva rifornimenti**, lascia attiva **Conferma all’apertura**.
 
 **Il distributore nel registro.** Tutte le voci di una sosta confermata riportano il nome e l’ID dell’impianto. Puoi cercare l’ID nel registro e aprire la scheda MIMIT dalla modifica del rifornimento. Se correggi il distributore, la modifica vale anche per le altre voci della stessa sosta e auto. Un impianto personale ha un identificativo locale. Se preferisci inserire solo un nome o saltare il collegamento, scegli esplicitamente **Inserisci a mano o salta impianto**. PitStop non inventa un ID.
 
-I riferimenti alle foto restano sul telefono finché la sosta attende conferma. Il registro, i backup, il CSV e la sincronizzazione possono contenere nome e identificativo del distributore, che rivelano dove ti sei fermato. Le coordinate dei tuoi impianti privati e i riferimenti alle foto restano esclusi.
+I riferimenti alle foto restano sul telefono finché la sosta attende conferma. Per evitare proposte ripetute e recuperare scatti collegati, l’app conserva anche una lista limitata di identificativi e orari degli scatti recenti, aggiornata a ogni ricerca. Il registro, i backup, il CSV e la sincronizzazione possono contenere nome e identificativo del distributore, che rivelano dove ti sei fermato. Le coordinate dei tuoi impianti privati e i riferimenti alle foto restano esclusi.
 
 ### Finestra intelligente
 
@@ -253,7 +276,11 @@ Il riquadro del filtro evidenzia la **[rigenerazione attiva](screens/driving-reg
 
 Le immagini usano un veicolo di prova. **Portata OBD** indica il dato della centralina in litri/ora. Se manca, **Stima** usa la velocità attuale e il consumo medio appreso dai pieni o impostato nel garage. Per esempio, a 80 km/h con una media di 6 L/100 km la stima è 4,8 L/h. Non rileva variazioni di carico o accelerazione. Sotto 5 km/h restano visibili solo i litri/ora misurati. I campi senza dati mostrano un trattino.
 
-**Viaggio** indica i litri dall’avvio della sessione. Se la centralina fornisce la portata ma mancano sia la velocità sia i km, il contatore del viaggio continua a sommare quei litri. L’app sospende la media del viaggio in questo caso e tiene separati i litri privi di distanza dal calcolo sul pieno, per evitare di contarli due volte quando correggi il contachilometri.
+**Viaggio** indica i litri consumati da quando registri con OBD o GPS. **Oggi** somma i tratti registrati per l’auto selezionata dalla mezzanotte locale, anche se hai fatto rifornimento nel frattempo. A fine registrazione rimane visibile **Ultimo viaggio**. Un viaggio iniziato il giorno prima conserva il suo totale e contribuisce alla giornata soltanto per la parte dopo mezzanotte. I tratti coperti insieme da GPS e OBD contano una volta sola.
+
+Tocca la riga per vedere i litri misurati e quelli stimati dalla distanza. Il simbolo **≈** indica che è stata usata anche la media dei consumi. **≥** segnala il minimo misurato se manca una media per stimare il resto. **—** indica che i dati non bastano. Senza misure OBD l’app non può sapere quanti litri consumi al minimo. Il conteggio esclude i viaggi senza registrazione.
+
+<img src="screens/used-it.webp" width="290" alt="Dettaglio dei litri del viaggio e di oggi">
 
 **Dal pieno** e **Usati** riguardano il periodo dall’ultimo pieno. Il simbolo ≈ indica una stima. Con più serbatoi il cruscotto considera quello dell’ultimo pieno registrato in litri.
 
@@ -318,7 +345,7 @@ PitStop dà priorità a velocità e giri motore. La frequenza dipende dai tempi 
 
 ### Grandland X 1.5 diesel
 
-Per la versione 130 CV con centralina Bosch MD1CS003 confermata, apri **OBD-II → DPF e fuliggine** e abilita **Grandland X · 1.5 BlueHDi** a registrazione ferma. Se la fuliggine manca, puoi provare **Sessione DPF estesa** e ricollegarti a 0 km/h. In **Risposta ECU → Dettagli** controlla le richieste. **Copia esito** esclude VIN, targa e posizione. Il profilo è sperimentale. La 1.6.1 corregge l’ordine dei byte per cinque misure dopo una prova con Car Scanner e un simulatore ELM327. Le registrazioni precedenti restano invariate. Quando manca la massa, l’app mostra la stima disponibile in g/L. Consulta [comandi, confronto e limiti del profilo](Grandland.md).
+Per la versione 130 CV con centralina Bosch MD1CS003 confermata, apri **OBD-II → DPF e fuliggine** e abilita **Grandland X · 1.5 BlueHDi** a registrazione ferma. In **Temperature di scarico** trovi entrata e uscita di DPF e precatalizzatore, DeNOx e sonde EGT quando disponibili. **Risposta ECU → Dettagli** mostra i risultati per ogni comando e le due interpretazioni possibili di D526. Consulta il [profilo Grandland](Grandland.md) prima di cambiare l’ordine dei byte o provare la sessione estesa.
 
 <p align="center">
   <img src="screens/filter-it.webp" width="33%" alt="DPF, pressione differenziale e rigenerazione">
@@ -340,6 +367,15 @@ Il filtro agisce solo sul registro della pagina. Il riepilogo del veicolo, il gr
 
 ## Backup e riconoscimento
 
-**Altro → Importa ed esporta → Crea backup** salva veicoli, rifornimenti, spese, letture del contachilometri, distanze GPS e sessioni OBD in un file JSON leggibile. Tienilo al sicuro. Il ripristino sostituisce il registro dopo conferma. Restano esclusi i momenti salvati, le tracce dei percorsi, le foto, le coordinate degli impianti salvati, le soste in attesa, lo storico delle soste, il token e le preferenze. Disinstallare l’app cancella i dati locali.
+**Altro → Crea backup** salva veicoli, rifornimenti, spese, letture del contachilometri, distanze GPS e sessioni OBD in un file JSON leggibile. Scegli una destinazione privata e tieni una copia anche fuori dal telefono. In **Altro → Importa ed esporta** puoi aprire il JSON, controllare le auto e il numero di voci e confermare la sostituzione del registro. Esporta il registro ONU separatamente da **Voce e registro**. Le foto, le soste in attesa, le coordinate degli impianti privati, le tracce GPS, i momenti, le credenziali, i modelli e le preferenze restano fuori dal backup.
 
-Il lettore di display e l’OCR sono inclusi. Se il telefono supporta [Gemini Nano](https://developers.google.com/ml-kit/genai/prompt/android), **Altro** ne mostra lo stato e l’eventuale download. Il modello lavora sul testo OCR delle scansioni manuali. Per usare i modelli OpenAI imposta il [server personale](../server/README.md), poi scegli l’analisi online per la singola foto. Servono un’API key sul server e un account API con fatturazione. Il rilevamento automatico delle soste resta locale.
+**Altro → Server personale** permette di sincronizzare il garage con la tua installazione privata [dietro Nginx](../server/README.md#linux-and-nginx). Usa l’indirizzo HTTPS che termina con `/pitstop/` e il token privato. Verifica l’anteprima prima di applicare le modifiche. Il server conserva la versione corrente e le cinque precedenti in JSON. La sincronizzazione è manuale. Un aggiornamento dell’APK non aggiorna il server.
+
+### Come vengono lette le foto
+
+1. **Scarica Gemma 4** in alto sul cruscotto avvia il download di **Gemma 4 E2B-it** (2,59 GB) anche su rete mobile. Puoi seguire l’avanzamento in alto, sospendere e riprendere. L’app controlla il file prima di usarlo. Se chiudi il suggerimento, lo ritrovi in **Altro**. Il modello scaricato da altre app non viene condiviso automaticamente.
+2. Con l’app in primo piano e il modello pronto, PitStop prova prima Gemma 4. Se necessario prova [Gemini Nano](https://developers.google.com/ml-kit/genai/prompt/android/get-started) quando Android lo rende disponibile. **Altro** mostra gli stati separati. La schermata foto indica il lettore usato.
+3. Il modello riceve l’immagine con istruzioni in inglese. PitStop verifica quantità, importo e prezzo unitario. In caso di risposta incompleta o incoerente può riprovare la singola foto, ingrandendo il display individuato. Il confronto con i chilometri già registrati esclude contatori incompatibili come l’autonomia residua.
+4. Il lettore dei display a segmenti e l’OCR sono inclusi e funzionano anche senza modelli generativi. Il rilevamento a schermo spento usa i lettori locali. All’apertura puoi ricontrollare le foto della sosta.
+
+Per usare OpenAI occorre configurare separatamente il [server personale](../server/README.md) con una chiave API e scegliere l’analisi online per quella singola immagine. L’API può comportare costi. Le scansioni automatiche restano sul telefono.

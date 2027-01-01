@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.panizzutti.pitstop"
         minSdk = 26
         targetSdk = 37
-        versionCode = 14
-        versionName = "1.7.1"
+        versionCode = 15
+        versionName = "1.7.2"
     }
     buildTypes {
         debug {
@@ -44,6 +44,16 @@ android {
     bundle { language { enableSplit = false } }
     // Keep a single installable APK small with the offline OCR libraries for all four ABIs.
     packaging.jniLibs.useLegacyPackaging = true
+    // The local neural reader loads four graphs. Keep 32-bit devices on Android TTS.
+    packaging.jniLibs.excludes += listOf(
+        "**/armeabi-v7a/libonnxruntime*.so",
+        "**/x86/libonnxruntime*.so",
+        // The image reader has no 32-bit LiteRT-LM JNI runtime. OCR has its own libraries.
+        "**/armeabi-v7a/libLiteRt*.so",
+        "**/armeabi-v7a/liblitert_jni.so",
+        // Both vision and language use the CPU backend in GemmaReader.
+        "**/libLiteRtClGlAccelerator.so",
+    )
     packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
 }
 
@@ -66,6 +76,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0")
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:genai-prompt:1.0.0")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
     implementation("androidx.camera:camera-camera2:1.7.0")
     implementation("androidx.camera:camera-lifecycle:1.7.0")
     implementation("androidx.camera:camera-view:1.7.0")

@@ -27,6 +27,8 @@ data class GpsStatus(
     val lastFix: Long = 0L,
     val speed: Double? = null,
     val awaitingForeground: Boolean = false,
+    val startedAt: Long? = null,
+    val recent: List<Reading> = emptyList(),
 ) {
     fun fresh(now: Long) = fix && now - lastFix in 0L..12_000L
 }
@@ -222,6 +224,8 @@ class TripService : Service(), LocationListener {
         app.gps.value =
             app.gps.value.copy(
                 km = trip.km,
+                startedAt = app.gps.value.startedAt ?: stamp,
+                recent = trip.recentMotion(),
                 fix = true,
                 lastFix = stamp,
                 speed =

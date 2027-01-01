@@ -39,6 +39,7 @@ data class Link(
     val profile: ProfileReport = ProfileReport(),
     val litersWithoutDistance: Double = 0.0,
     val awaitingForeground: Boolean = false,
+    val startedAt: Long? = null,
 ) {
     fun fresh(now: Long): Reading? = live?.takeIf {
         phase == LinkPhase.READING && now - it.at in 0L..4_000L
@@ -162,8 +163,10 @@ class ObdService : Service() {
                             wire,
                             app.settings.getBoolean("grandland.$car", false),
                             app.settings.getBoolean("md1Session.$car", false),
+                            app.settings.getBoolean("reverseSoot.$car", false),
                         )
                     val integration = TripIntegrator()
+                    var firstSample: Long? = null
                     elm.initialize()
                     timeout.cancel(false)
                     profile = elm.profile
@@ -188,6 +191,7 @@ class ObdService : Service() {
                         val gps = app.gps.value
                         val gpsKph =
                             gps.speed?.takeIf { gps.car == car && gps.fresh(observation.at) }
+                        if (firstSample == null) firstSample = observation.at
                         val point = integration.record(observation, gpsKph)
                         val snapshot = recorder.push(point, elm.dtcs)
                         app.journal.moments.push(car, session, recorder.drive?.id, point)
@@ -208,6 +212,7 @@ class ObdService : Service() {
                                     session,
                                     profile,
                                     integration.litersWithoutDistance,
+                                    startedAt = firstSample,
                                 )
                             lastPublished = tick
                         }

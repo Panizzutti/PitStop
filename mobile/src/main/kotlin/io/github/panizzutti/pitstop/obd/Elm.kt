@@ -141,6 +141,7 @@ class ElmSession(
     private val channel: ElmChannel,
     private val grandland: Boolean = false,
     private val requestDiagnosticSession: Boolean = false,
+    private val reverseSoot: Boolean = false,
 ) {
     private var sessionAttempted = false
     internal var filterPids = emptyList<Int>()
@@ -255,7 +256,7 @@ class ElmSession(
             val values = mutableMapOf<String, Double>()
             for (did in wanted) {
                 val answer = channel.query("22" + did)
-                val decoded = Grandland.decode(did, answer)
+                val decoded = Grandland.decode(did, answer, reverseSoot)
                 if (decoded == null) {
                     val count = (unavailable[did] ?: 0) + 1
                     unavailable[did] = count
@@ -265,7 +266,7 @@ class ElmSession(
                     unavailable.remove(did)
                     resume.remove(did)
                 }
-                profile = profile.withReply(did, decoded != null, answer)
+                profile = profile.withReply(did, decoded != null, answer, reverseSoot)
             }
             return values
         } finally {
@@ -302,7 +303,7 @@ class ElmSession(
         totals: Lifetime?,
         extra: Map<String, Double>,
     ): Reading {
-        val filter = Grandland.combine(Particulates.standard(raw), extra)
+        val filter = Grandland.combine(Particulates.standard(raw), extra, reverseSoot)
         return Reading(
             at,
             filter = filter.takeIf { it.present() },

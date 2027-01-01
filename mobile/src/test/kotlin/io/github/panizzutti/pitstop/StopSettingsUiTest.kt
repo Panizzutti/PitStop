@@ -79,6 +79,26 @@ class StopSettingsUiTest {
     }
 
     @Test
+    fun firstDashboardOffersPhotosWithoutForcingLocationOrASecondPrompt() {
+        val u = start()
+        val watch = u.app.watch
+        ui.onNodeWithText(u.t(R.string.stop_grant)).assertExists()
+        ui.onNodeWithText(u.t(R.string.photo_only)).assertExists()
+        press(u.t(R.string.stop_off))
+        ui.waitForIdle()
+        assertEquals(false, watch.enabled.value)
+        assertFalse(watch.onOpen.value)
+        ui.runOnIdle { u.photoVisit++ }
+        ui.onNodeWithText(u.t(R.string.stop_grant)).assertDoesNotExist()
+        ui.onNodeWithText(u.t(R.string.photo_recent)).performScrollTo().assertIsDisplayed()
+        ui.runOnIdle { u.go(Page.FILL) }
+        ui.onNodeWithText(u.t(R.string.photo_recent)).assertExists()
+        ui.runOnIdle { u.go(Page.WATCH) }
+        ui.onNodeWithText(u.t(R.string.photo_open)).performScrollTo().assertIsDisplayed()
+        assertFalse(watch.running.value)
+    }
+
+    @Test
     fun newPhotosMustNotSilentlyGoToThePreviouslySelectedCar() {
         val u = start()
         val second = car.copy(id = "car-2", name = "Clio")

@@ -187,7 +187,6 @@ internal fun PlateScreen() {
             PlatePage.SETTINGS -> PlateSettings(s, v)
             PlatePage.HELP -> PlateHelp()
         }
-        if (s.candidates.isNotEmpty()) PlateResolution(s, v)
     }
 }
 
@@ -383,7 +382,7 @@ private fun PlateShelves(s: Spotter, catalog: Catalog, v: PlateVoice) {
                 )
             } else PlateActions(s, v)
         }
-        if (voiceActive && s.candidates.isEmpty()) VoiceStatus(s, v)
+        if (voiceActive) VoiceStatus(s, v)
         if (!wide) tabs()
         if (all || searching) {
             Row(

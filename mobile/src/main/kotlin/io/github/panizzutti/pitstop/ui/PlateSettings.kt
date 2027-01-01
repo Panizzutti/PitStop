@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.adr.*
+import io.github.panizzutti.pitstop.data.ModelPhase
 import io.github.panizzutti.pitstop.i18n.Language
 import java.time.LocalDate
 import kotlinx.coroutines.*
@@ -41,7 +42,14 @@ internal fun PlateSettings(s: Spotter, v: PlateVoice) {
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
             it?.let(s::inspect)
         }
-    LaunchedEffect(reader) { reader.prepare() }
+    val pack by s.voicePack.state.collectAsState()
+    val systemVoice = pack.phase != ModelPhase.READY || s.style.isEmpty()
+    LaunchedEffect(reader, systemVoice) {
+        if (systemVoice) reader.prepare() else reader.clearProblem()
+    }
+    DisposableEffect(reader) {
+        onDispose { reader.stop() }
+    }
     val choices =
         remember(reader.choices, s.readingLanguage) { reader.choices.ranked(s.readingLanguage) }
     val automatic = t(R.string.ps_best_available_offline)
@@ -84,82 +92,84 @@ internal fun PlateSettings(s: Spotter, v: PlateVoice) {
                 onChange()
                 s.rate(it)
             }
-            var expanded by remember { mutableStateOf(false) }
-            Box(Modifier.fillMaxWidth()) {
-                Row(
-                    Modifier.fillMaxWidth()
-                        .clip(SmallRadius)
-                        .background(Raised)
-                        .clickable(enabled = choices.isNotEmpty()) { expanded = true }
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Icon(Icons.Rounded.GraphicEq, null, tint = Mint)
-                    Column(Modifier.weight(1f)) {
-                        Txt(
-                            if (reader.preparing) t(R.string.ps_finding_voices) else name(index),
-                            14,
-                            White,
-                            FontWeight.Bold,
-                        )
-                        if (choices.isNotEmpty())
-                            Hint(if (index < 0) name(0) else choices[index].id)
+        }
+        NaturalVoices(s, reader, pack)
+        if (systemVoice)
+            Tile {
+                Caption(t(R.string.natural_system_on), Mint)
+                var expanded by remember { mutableStateOf(false) }
+                Box(Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(SmallRadius)
+                            .background(Raised)
+                            .clickable(enabled = choices.isNotEmpty()) { expanded = true }
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(Icons.Rounded.GraphicEq, null, tint = Mint)
+                        Column(Modifier.weight(1f)) {
+                            Txt(
+                                if (reader.preparing) t(R.string.ps_finding_voices)
+                                else name(index),
+                                14,
+                                White,
+                                FontWeight.Bold,
+                            )
+                            if (choices.isNotEmpty())
+                                Hint(if (index < 0) name(0) else choices[index].id)
+                        }
+                        if (choices.isNotEmpty()) Icon(Icons.Rounded.ExpandMore, null, tint = White)
                     }
-                    if (choices.isNotEmpty()) Icon(Icons.Rounded.ExpandMore, null, tint = White)
+                    DropdownMenu(expanded, { expanded = false }, containerColor = Raised) {
+                        for (i in -1 until choices.size) DropdownMenuItem(
+                            text = {
+                                Column {
+                                    Txt(name(i), 14, White, FontWeight.Bold)
+                                    if (i >= 0) Hint(choices[i].id)
+                                }
+                            },
+                            trailingIcon = {
+                                if (index == i) Icon(Icons.Rounded.Check, null, tint = Mint)
+                            },
+                            onClick = {
+                                expanded = false
+                                onChange()
+                                s.voice(choices.getOrNull(i)?.id.orEmpty())
+                            },
+                        )
+                    }
                 }
-                DropdownMenu(expanded, { expanded = false }, containerColor = Raised) {
-                    for (i in -1 until choices.size) DropdownMenuItem(
-                        text = {
-                            Column {
-                                Txt(name(i), 14, White, FontWeight.Bold)
-                                if (i >= 0) Hint(choices[i].id)
-                            }
-                        },
-                        trailingIcon = {
-                            if (index == i) Icon(Icons.Rounded.Check, null, tint = Mint)
-                        },
-                        onClick = {
-                            expanded = false
-                            onChange()
-                            s.voice(choices.getOrNull(i)?.id.orEmpty())
-                        },
+                Primary(
+                    if (reader.talking && reader.sample == null) t(R.string.ps_stop)
+                    else t(R.string.ps_preview_voice),
+                    if (reader.talking && reader.sample == null) Icons.Rounded.Stop
+                    else Icons.Rounded.PlayArrow,
+                    enabled = !reader.preparing,
+                ) {
+                    if (reader.talking && reader.sample == null) reader.stop()
+                    else s.announce(Plate("1203", "33"))
+                }
+                Hint(t(R.string.ps_uses_local_android_voices_the_preview_does))
+                if (reader.ready && choices.isEmpty() && reader.problem == null) {
+                    Hint(audioMessage(PlateAudio.Failure.LANGUAGE), Coral)
+                    Secondary(
+                        t(R.string.ps_install_voices),
+                        Icons.Rounded.Download,
+                        Modifier.fillMaxWidth(),
+                        onClick = v.install,
                     )
                 }
+                if (reader.problem != null) VoiceStatus(s, v)
+                if (!reader.preparing)
+                    TextButton(onClick = reader::reload) {
+                        Txt(t(R.string.ps_refresh_voices), 14, Mint)
+                    }
             }
-            Primary(
-                if (reader.talking) t(R.string.ps_stop) else t(R.string.ps_preview_voice),
-                if (reader.talking) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
-                enabled = !reader.preparing,
-            ) {
-                if (reader.talking) reader.stop() else s.announce(Plate("1203", "33"))
-            }
-            Hint(t(R.string.ps_uses_local_android_voices_the_preview_does))
-            if (reader.ready && choices.isEmpty() && reader.problem == null) {
-                Hint(audioMessage(PlateAudio.Failure.LANGUAGE), Coral)
-                Secondary(
-                    t(R.string.ps_install_voices),
-                    Icons.Rounded.Download,
-                    Modifier.fillMaxWidth(),
-                    onClick = v.install,
-                )
-            }
-            if (reader.problem != null) VoiceStatus(s, v)
-            if (!reader.preparing)
-                TextButton(onClick = reader::reload) {
-                    Txt(t(R.string.ps_refresh_voices), 14, Mint)
-                }
-        }
         Tile {
             Caption(t(R.string.ps_speech_input), Mint)
-            if (v.mic.onDevice) {
-                Setting(
-                    t(R.string.ps_use_android_dialog),
-                    t(R.string.ps_off_uses_on_device_recognition_first),
-                    s.systemDialog,
-                    onChange = s::useSystem,
-                )
-            } else Hint(t(R.string.ps_using_the_android_speech_dialog_on_this))
+            Hint(t(R.string.ps_using_the_android_speech_dialog_on_this))
             Hint(t(R.string.ps_each_tap_listens_once_the_android_dialog))
         }
         Tile {

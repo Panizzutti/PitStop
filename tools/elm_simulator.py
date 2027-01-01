@@ -38,6 +38,9 @@ def grandland_frame(did, seconds):
         "D520": (45, 2),
         "D525": (6400, 2),
         "D52F": (64, 2),
+        "D52E": (8500 + int(seconds) % 80, 2),
+        "D555": (8260 + int(seconds) % 70, 2),
+        "D543": (6384, 2),
         "D521": (1, 1),
         "D528": (1, 1),
         "D49C": (84000 + int(seconds / 150), 4),
@@ -45,8 +48,7 @@ def grandland_frame(did, seconds):
     if did not in values:
         return "NO DATA"
     value, size = values[did]
-    order = "little" if did in {"D526", "D54A", "D519", "D525", "D52F"} else "big"
-    data = bytes.fromhex("62" + did) + value.to_bytes(size, order)
+    data = bytes.fromhex("62" + did) + value.to_bytes(size, "big")
     return f"688 {len(data):02X} " + data.hex(" ").upper()
 
 
@@ -116,6 +118,7 @@ def answer(command, elapsed, grandland=False, addressed=False, refuel=None, *,
     if grandland:
         # Omit 01 A6 so the app has to request the fallback odometer.
         del data[0xA6]
+        data[0x78] = bytes.fromhex("07 13 88 12 C0 11 F8 00 00")
         data[0x7A] = bytes.fromhex("01 01 C2 00 00 00 00")
         data[0x7C] = bytes.fromhex("03 19 00 17 70 00 00 00 00")
         data[0x8B] = bytes.fromhex("73 00 99 00 F0 01 90")

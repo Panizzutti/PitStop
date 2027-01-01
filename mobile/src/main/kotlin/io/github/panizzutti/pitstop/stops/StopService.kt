@@ -39,7 +39,15 @@ class StopService : Service(), LocationListener {
     @SuppressLint("MissingPermission")
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action ?: "START"
-        if (action == "STOP") stopRequested = true
+        if (action == "STOP") {
+            watch.enable(false)
+            stopRequested = true
+        }
+        // Never revive an explicitly stopped watcher with an old sticky restart.
+        if (action == "START" && watch.enabled.value == false) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (job?.isActive == true) {
             signals.trySend(Event(action))
             return START_STICKY
@@ -82,6 +90,7 @@ class StopService : Service(), LocationListener {
             stopSelf()
             return START_NOT_STICKY
         }
+        watch.enable(true)
         watch.running.value = true
         watch.status.value = "loading"
         if (action != "START") signals.trySend(Event(action))
@@ -224,7 +233,23 @@ class StopService : Service(), LocationListener {
                 }
                 if (next == "EXTEND" && now < batch.end) batch = batch.extend()
                 if (batch != active) watch.update(batch)
-                val pictures = if (stopRequested) emptyList() else watch.photos(batch)
+                // Revisit missing and incomplete background reads when the driver opens
+                // PitStop. An already checked photo must not consume another slot.
+                val revisit = next == "RESCAN" && watch.visible
+                val pictures =
+                    if (stopRequested) emptyList()
+                    else if (revisit) {
+                        val done =
+                            batch.hits
+                                .filter {
+                                    it.verifiedOdo ||
+                                        it.engine in listOf(Engine.GEMMA, Engine.NANO) ||
+                                        PumpValues.complete(it.receipt) && it.receipt.fuel != null
+                                }
+                                .mapNotNull { it.source }
+                                .toSet()
+                        watch.photos(batch.copy(seen = emptyList())).filter { it !in done }
+                    } else watch.photos(batch)
                 for ((id, taken) in pictures) {
                     currentCoroutineContext().ensureActive()
                     if (
@@ -233,9 +258,10 @@ class StopService : Service(), LocationListener {
                             batch.car != app.store.state.value.car?.id
                     )
                         break
+                    if (id !in batch.seen && batch.seen.size >= batch.limit) continue
                     val hit =
                         try {
-                            watch.inspect(id)
+                            watch.inspect(id, taken)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
@@ -315,6 +341,11 @@ class StopService : Service(), LocationListener {
 
     companion object {
         fun action(app: GarageApp, action: String) {
+            if (action == "STOP") app.watch.enable(false)
+            if (action == "START" || action == "MANUAL") {
+                app.watch.enable(true)
+                app.watch.status.value = "starting"
+            }
             val command = Intent(app, StopService::class.java).setAction(action)
             runCatching {
                 if (action == "START" || action == "MANUAL") app.startForegroundService(command)

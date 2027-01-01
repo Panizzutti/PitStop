@@ -101,6 +101,12 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
     var inbox by mutableStateOf(Inbox())
     var reviewOnOpen by mutableStateOf(true)
     var proposedStop by mutableStateOf("")
+    internal var photoVisit by mutableIntStateOf(0)
+    internal var manualScan by mutableIntStateOf(0)
+    internal var handledPhotos = 0
+    internal var cancelledPhotos = 0
+    internal var photoProgress by mutableStateOf<ScanProgress?>(null)
+    internal var cancelScan by mutableIntStateOf(0)
 
     fun reviewStop(batch: StopBatch) {
         proposedStop = ""
@@ -120,6 +126,7 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
                 restore != null ||
                 car == null ||
                 !(root || current.page == Page.WATCH) ||
+                spotter.quick ||
                 current.page == Page.OBD ||
                 gps.car.isNotEmpty() ||
                 (link.live?.speed ?: 0.0) > 0.0 ||
@@ -169,6 +176,9 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
         get() =
             if (demo) sample.vehicles.find { it.id == demoId } ?: sample.vehicles.firstOrNull()
             else local.car
+
+    var lastBackupAt by mutableLongStateOf(saved.getLong("lastBackupAt", 0))
+        private set
 
     var busy by mutableStateOf(false)
     var csv by mutableStateOf<Migration?>(null)
@@ -314,7 +324,7 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
 
     fun go(page: Page, id: String = "", tank: Int? = null) {
         if (current == Route(page, id)) return
-        if (current.page == Page.COCKPIT && spotter.quick) spotter.closeQuick()
+        if (spotter.quick) spotter.closeQuick()
         if (demo && page in setOf(Page.SYNC, Page.WATCH, Page.CONNECT, Page.TRANSFER)) {
             message(t(R.string.ps_exit_the_demo_to_use_this_feature))
             return
@@ -342,13 +352,13 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
     }
 
     fun switch(page: Page) {
-        if (current.page == Page.COCKPIT && spotter.quick) spotter.closeQuick()
+        if (spotter.quick) spotter.closeQuick()
         stack.clear()
         tab = page
     }
 
     fun back() {
-        if (current.page == Page.COCKPIT && spotter.quick) {
+        if (spotter.quick) {
             spotter.closeQuick()
             return
         }
@@ -358,6 +368,7 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
     }
 
     fun demo(enable: Boolean) {
+        if (spotter.quick) spotter.closeQuick()
         demo = enable
         sample = if (enable) sampleBook(t) else Book()
         demoId = ""
@@ -375,6 +386,7 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
                 t(R.string.ps_data_changed_refresh_the_preview)
             e is ApiError && e.status == 413 || e.message == "limit" ->
                 t(R.string.ps_the_file_is_too_large)
+            e is ApiError && e.status == 422 -> t(R.string.backup_server_old)
             e is ApiError -> t(R.string.ps_server_error) + " · " + e.status
             e is javax.net.ssl.SSLException -> t(R.string.ps_could_not_verify_the_https_certificate)
             e is java.io.IOException -> t(R.string.ps_check_the_connection_and_the_server_url)
@@ -470,6 +482,10 @@ internal constructor(val app: GarageApp, internal val updates: Updates = app.upd
                 requireNotNull(app.contentResolver.openOutputStream(uri, "wt")).use {
                     it.write(bytes)
                 }
+            }
+            if (type == Export.JSON && !demo) {
+                lastBackupAt = System.currentTimeMillis()
+                saved.edit().putLong("lastBackupAt", lastBackupAt).apply()
             }
             message(t(R.string.ps_file_exported))
         }

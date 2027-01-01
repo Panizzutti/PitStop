@@ -298,19 +298,22 @@ object ReceiptParser {
                 .ifEmpty { products }
                 .map { it.first }
                 .distinctBy { io.github.panizzutti.pitstop.stops.fuelKind(it) }
-        return Receipt(
-                toDate(all),
-                station,
-                labels.singleOrNull(),
-                qty,
-                unit,
-                price,
-                total,
-                currency,
-                odo,
-                if (odo == null) null else if ("miles" in all || "miglia" in all) "mi" else "km",
-                multiplePurchases = labels.size > 1 || volumes > 1 || totals > 1,
-            )
-            .clean()
+        val parsed =
+            Receipt(
+                    toDate(all),
+                    station,
+                    labels.singleOrNull(),
+                    qty,
+                    unit,
+                    price,
+                    total,
+                    currency,
+                    odo,
+                    if (odo == null) null
+                    else if ("miles" in all || "miglia" in all) "mi" else "km",
+                    multiplePurchases = labels.size > 1 || volumes > 1 || totals > 1,
+                )
+                .clean()
+        return PumpValues.fromOcr(parsed, all)
     }
 }

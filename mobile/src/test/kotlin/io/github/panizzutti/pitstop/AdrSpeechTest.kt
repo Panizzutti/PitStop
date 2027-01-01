@@ -127,10 +127,9 @@ class AdrSpeechTest {
             )) assertNull(phrase, PlateReader.read(phrase))
         val catalog = AdrTest.catalog
         val same = listOf("one two zero three", "uno due zero tre")
-        assertTrue(PlateReader.interpret(catalog, same, enteredHin = "33").certain)
-        assertFalse(PlateReader.interpret(catalog, same, floatArrayOf(.5f)).certain)
-        assertFalse(PlateReader.interpret(catalog, listOf("one two", same.first())).certain)
-        assertFalse(PlateReader.interpret(catalog, same + "dodici zero due").certain)
-        assertTrue(PlateReader.interpret(catalog, same, enteredHin = "30").choices.isEmpty())
+        assertEquals(Plate("1203", "33"), PlateReader.interpret(catalog, same, enteredHin = "33"))
+        assertEquals(Plate("1203"), PlateReader.interpret(catalog, listOf("one two", same.first())))
+        assertEquals(Plate("1203"), PlateReader.interpret(catalog, same + "dodici zero due"))
+        assertNull(PlateReader.interpret(catalog, same, enteredHin = "30"))
     }
 }

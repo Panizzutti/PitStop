@@ -68,19 +68,11 @@ internal fun VoiceStatus(s: Spotter, v: PlateVoice) {
                 Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-    } else if (s.issue.isNotEmpty() || problem != null) {
+    } else if (s.issue.isNotEmpty() || problem != null || v.reader.fallback) {
         Tile(padding = 13, gap = 8) {
+            if (v.reader.fallback) Hint(t(R.string.natural_error), Orange)
             if (s.issue.isNotEmpty())
                 Hint(s.issue, Coral, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            if (v.mic.fallback && s.issue.isNotEmpty()) {
-                Secondary(
-                    t(R.string.ps_use_system_dialog),
-                    Icons.Rounded.Mic,
-                    Modifier.fillMaxWidth(),
-                    onClick = v.system,
-                )
-                Hint(t(R.string.ps_the_android_service_may_use_the_internet))
-            }
             if (problem != null) {
                 Hint(audioMessage(problem), Coral)
                 if (problem in setOf(PlateAudio.Failure.MISSING, PlateAudio.Failure.LANGUAGE))
@@ -95,65 +87,7 @@ internal fun VoiceStatus(s: Spotter, v: PlateVoice) {
     }
 }
 
-@Composable
-internal fun PlateResolution(s: Spotter, v: PlateVoice) {
-    val t = LocalLang.current
-    fun dismiss() {
-        s.candidates = emptyList()
-        s.issue = ""
-        s.toRead = null
-        v.reader.stop()
-    }
-    AlertDialog(
-        onDismissRequest = ::dismiss,
-        containerColor = Panel,
-        title = { Txt(t(R.string.ps_which_number), 21, White, FontWeight.ExtraBold) },
-        text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(9.dp),
-            ) {
-                Hint(t(R.string.ps_nothing_saved_yet_select_the_panel_you))
-                for (p in s.candidates) {
-                    val g = s.catalog?.get(p.un) ?: continue
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .clip(SmallRadius)
-                            .background(Raised)
-                            .clickable(!s.writing) {
-                                dismiss()
-                                s.record(p, spoken = true)
-                            }
-                            .padding(10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        OrangePlate(p.un, p.hin, 58)
-                        Txt(
-                            g.name(t.language),
-                            14,
-                            White,
-                            FontWeight.Bold,
-                            Modifier.weight(1f),
-                            lines = 3,
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton({
-                dismiss()
-                v.dictate()
-            }) {
-                Txt(t(R.string.ps_repeat), 15, Mint, FontWeight.Bold)
-            }
-        },
-        dismissButton = { TextButton(::dismiss) { Txt(t(R.string.ps_cancel), 15, Muted) } },
-    )
-}
-
-/** A single read-out in the cockpit. Never persists an ambiguous result and never loops the mic. */
+/** One match per tap. Leave the dashboard visible and keep Undo within reach. */
 @Composable
 internal fun PlateQuick(s: Spotter, modifier: Modifier = Modifier) {
     val uContext = androidx.compose.ui.platform.LocalContext.current
@@ -213,7 +147,6 @@ internal fun PlateQuick(s: Spotter, modifier: Modifier = Modifier) {
                                 Lang(uContext, s.readingLanguage)(R.string.j_voice)
                             }
                         listening -> micLabel(v.mic.phase)
-                        s.candidates.isNotEmpty() -> t(R.string.ps_not_saved_try_again)
                         s.issue.isNotEmpty() -> s.issue
                         item != null -> item.name(t.language)
                         else -> micLabel(v.mic.phase)
@@ -236,18 +169,23 @@ internal fun PlateQuick(s: Spotter, modifier: Modifier = Modifier) {
                     Disc(Icons.AutoMirrored.Rounded.VolumeUp, Mint, 44, t(R.string.ps_listen)) {
                         s.announce(hit)
                     }
-                } else if (v.mic.fallback) {
-                    Disc(
-                        Icons.Rounded.Mic,
-                        Orange,
-                        44,
-                        t(R.string.ps_use_system_dialog),
-                        v.system,
-                    )
                 } else Disc(Icons.Rounded.Refresh, Mint, 44, t(R.string.ps_repeat), v.dictate)
             }
             Disc(Icons.Rounded.Close, White, 44, t(R.string.ps_close_voice_panel)) {
                 s.closeQuick()
+            }
+        }
+        if (hit != null && item != null && !listening && s.issue.isEmpty()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Txt(item.use(t.language), 14, Muted, modifier = Modifier.weight(1f), lines = 3)
+                s.lastAdded?.let { last ->
+                    TextButton(onClick = { s.remove(last, undo = true) }, enabled = !s.writing) {
+                        Txt(t(R.string.ps_undo), 14, Mint, FontWeight.Bold)
+                    }
+                }
             }
         }
         if (problem != null) Hint(audioMessage(problem), Coral)

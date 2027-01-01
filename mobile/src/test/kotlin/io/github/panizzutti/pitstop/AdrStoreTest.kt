@@ -87,7 +87,7 @@ class AdrStoreTest {
                 if (italian) "it-IT" else "en-GB",
                 intent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE),
             )
-            assertTrue(intent.getBooleanExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false))
+            assertFalse(intent.hasExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE))
             assertEquals(5, intent.getIntExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 0))
         }
         val choices =

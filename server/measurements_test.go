@@ -33,7 +33,8 @@ func TestTripAndDPFCompatibility(t *testing.T) {
         {"id":"o","car":"car","source":"ODO","samples":[{"at":1501,"odometer":1200.1,"measured":{"fullId":"a","tank":1,"liters":0.5}}]},
         {"id":"can","car":"car","source":"WIFI","samples":[{"at":1502,"lifetime":{"km":1200.1,"liters":50.4},
         "filter":{"sootG":12.5,"openGL":3.25,"closedGL":2.25,"pressureMbar":-1,"sinceKm":208.5,"mean10Km":400,
-        "ashPercent":6.25,"running":false,"requested":true,"allowed":true,"inletC":450,"outletC":435,"threshold":76,"psaPressure":true}}]}]}`
+        "ashPercent":6.25,"running":false,"requested":true,"allowed":true,"inletC":450,"outletC":435,"preCatInC":560.8,"preCatOutC":515,"deNoxC":389,
+        "egt1C":470,"egt2C":460,"egt3C":405,"egt4C":365,"sootLittleEndian":false,"threshold":76,"psaPressure":true}}]}]}`
 	if !validBook([]byte(data)) || !validBook([]byte(emptyBook)) {
 		t.Fatal("valid log rejected")
 	}
@@ -41,6 +42,11 @@ func TestTripAndDPFCompatibility(t *testing.T) {
 		{`"sootG":12.5`, `"sootG":-1`},
 		{`"openGL":3.25`, `"openGL":129`},
 		{`"ashPercent":6.25`, `"ashPercent":106.25`},
+		{`"preCatInC":560.8`, `"preCatInC":1900`},
+		{`"preCatOutC":515`, `"preCatOutC":-273.14`},
+		{`"deNoxC":389`, `"deNoxC":-987`},
+		{`"egt2C":460`, `"egt2C":-45`},
+		{`"sootG":12.5,`, ``},
 		{`"requested":true`, `"active":true`},
 		{`"threshold":76`, `"threshold":-1`},
 		{`"at":1500`, `"at":1500,"lat":45`},

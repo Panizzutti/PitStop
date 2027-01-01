@@ -5,7 +5,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -32,7 +31,6 @@ internal fun recognitionIntent(language: Language): Intent =
             language("UN number · one digit at a time", "Numero ONU · una cifra alla volta"),
         )
         .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
-        .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
 
 internal enum class MicPhase {
     IDLE,
@@ -43,14 +41,9 @@ internal enum class MicPhase {
 
 @Stable
 internal class DigitMic(val s: Spotter, private val context: Context) {
-    val onDevice =
-        Build.VERSION.SDK_INT >= 31 &&
-            runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }
-                .getOrDefault(false)
     var phase by mutableStateOf(MicPhase.IDLE)
         private set
 
-    var fallback by mutableStateOf(false)
     var external by mutableStateOf(false)
     private var service: SpeechRecognizer? = null
     private var serial = 0
@@ -68,21 +61,20 @@ internal class DigitMic(val s: Spotter, private val context: Context) {
         cancel()
         s.issue =
             s.interfaceLanguage(
-                "On-device input is unavailable. Try the system dialog or enter the number.",
-                "Dettatura locale non disponibile. Puoi usare il dialogo di sistema o digitare il numero.",
+                "Android speech input is unavailable. Try again or enter the number.",
+                "Dettatura Android non disponibile. Riprova o digita il numero.",
             )
-        fallback = true
     }
 
-    fun startLocal() {
-        if (Build.VERSION.SDK_INT < 31 || !onDevice) return unavailable()
+    // Some devices provide a default RecognitionService but no dictation activity.
+    fun startService() {
         cancel()
         val attempt = serial
         val epoch = s.voiceEpoch
         fun current() = attempt == serial && epoch == s.voiceEpoch
         phase = MicPhase.STARTING
         try {
-            val recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+            val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
             service = recognizer
             recognizer.setRecognitionListener(
                 object : RecognitionListener {
@@ -123,9 +115,8 @@ internal class DigitMic(val s: Spotter, private val context: Context) {
                             results
                                 ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                                 .orEmpty()
-                        val scores = results?.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES)
                         cancel()
-                        s.interpret(answers, scores)
+                        s.interpret(answers)
                     }
                 }
             )
@@ -140,7 +131,6 @@ internal class PlateVoice(
     val mic: DigitMic,
     val reader: PlateAudio,
     val dictate: () -> Unit,
-    val system: () -> Unit,
     val install: () -> Unit,
 )
 
@@ -170,9 +160,7 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
             if (result.resultCode == Activity.RESULT_OK) {
                 val alternatives =
                     result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS).orEmpty()
-                val scores =
-                    result.data?.getFloatArrayExtra(RecognizerIntent.EXTRA_CONFIDENCE_SCORES)
-                s.interpret(alternatives, scores)
+                s.interpret(alternatives)
             } else if (result.resultCode == Activity.RESULT_CANCELED) {
                 if (s.quick) s.closeQuick()
             } else unavailable()
@@ -181,59 +169,59 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (pendingEpoch != s.voiceEpoch) return@rememberLauncherForActivityResult
             pendingEpoch = -1L
-            if (granted) mic.startLocal() else mic.unavailable()
+            mic.external = false
+            if (granted) mic.startService() else mic.unavailable()
         }
     val install =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             audio.reload()
         }
-    fun prepare() {
-        s.startCommand()
-        audio.stop()
-        audio.clearProblem()
-        mic.cancel()
-        mic.fallback = false
-        s.toRead = null
-        s.issue = ""
-        s.candidates = emptyList()
-    }
-    fun system() {
-        if (s.writing || !s.canDictate || mic.external) return
-        prepare()
-        try {
-            mic.external = true
-            pendingEpoch = s.voiceEpoch
-            dialog.launch(s.spokenIntent())
-        } catch (_: RuntimeException) {
-            unavailable()
-        }
-    }
     fun dictate() {
         if (mic.phase != MicPhase.IDLE) {
             mic.cancel()
             return
         }
-        if (s.writing || mic.external || !s.canDictate) return
-        if (!mic.onDevice || s.systemDialog) return system()
-        prepare()
-        if (
-            context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
-                PackageManager.PERMISSION_GRANTED
-        )
-            mic.startLocal()
-        else
-            try {
-                pendingEpoch = s.voiceEpoch
-                permission.launch(Manifest.permission.RECORD_AUDIO)
-            } catch (_: RuntimeException) {
-                mic.unavailable()
-            }
+        if (s.writing || !s.canDictate || mic.external || pendingEpoch != -1L) return
+        s.startCommand()
+        audio.stop()
+        audio.clearProblem()
+        s.toRead = null
+        s.issue = ""
+        pendingEpoch = s.voiceEpoch
+        try {
+            // Let the user's normal Android provider choose its best recognition mode.
+            mic.external = true
+            dialog.launch(s.spokenIntent())
+        } catch (_: RuntimeException) {
+            mic.external = false
+            if (!runCatching { SpeechRecognizer.isRecognitionAvailable(app) }.getOrDefault(false)) {
+                pendingEpoch = -1L
+                unavailable()
+            } else if (
+                context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                    PackageManager.PERMISSION_GRANTED
+            ) {
+                pendingEpoch = -1L
+                mic.startService()
+            } else
+                try {
+                    permission.launch(Manifest.permission.RECORD_AUDIO)
+                } catch (_: RuntimeException) {
+                    pendingEpoch = -1L
+                    unavailable()
+                }
+        }
     }
 
+    LaunchedEffect(s.voiceEpoch) {
+        if (pendingEpoch != s.voiceEpoch) {
+            pendingEpoch = -1L
+            mic.external = false
+        } else if (pendingEpoch != -1L) mic.external = true
+    }
     DisposableEffect(s.voiceEpoch, mic) {
         onDispose {
             mic.cancel()
-            mic.fallback = false
         }
     }
     DisposableEffect(owner, mic, audio) {
@@ -267,11 +255,17 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
             s.toRead?.let { text ->
                 s.toRead = null
                 mic.cancel()
-                audio.play(text, s.preferredVoice, s.speed)
+                audio.play(
+                    text,
+                    s.preferredVoice,
+                    s.speed,
+                    s.voicePack.root.takeIf { s.style.isNotEmpty() && s.voicePack.ready },
+                    s.style,
+                )
             }
         }
     }
-    return PlateVoice(mic, audio, ::dictate, ::system) {
+    return PlateVoice(mic, audio, ::dictate) {
         try {
             install.launch(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
         } catch (_: RuntimeException) {

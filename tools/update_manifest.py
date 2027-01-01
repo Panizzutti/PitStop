@@ -6,6 +6,9 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from zipfile import ZipFile
+
+from prepare_apks import TARGETS, verify_contents
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = "io.github.panizzutti.pitstop"
@@ -37,45 +40,63 @@ def read_info(apk):
                 sha256=hashlib.sha256(apk.read_bytes()).hexdigest())
 
 
+def update_files(base, info, notes, check):
+    metadata = base / "update.json"
+    old = json.loads(metadata.read_text(encoding="utf-8")) if metadata.exists() else {}
+    if not check and (old.get("versionCode", 0) > info["versionCode"] or (
+        old.get("versionCode") == info["versionCode"] and old.get("sha256") != info["sha256"]
+    )):
+        raise ValueError(f"{base}: increase the version code before publishing a different APK")
+    # Keep the strict schema for updates from 1.4 and 1.5, plus the 1.6.1 fallback.
+    extra = dict(sha256=info["sha256"], fr=notes[1], de=notes[1])
+    release = dict(info, it=notes[0], en=notes[1])
+    return {
+        metadata: json.dumps(release, indent=2, ensure_ascii=False) + "\n",
+        base / "notes.json": json.dumps(extra, indent=2, ensure_ascii=False) + "\n",
+        base / "PitStop.apk.sha256": info["sha256"] + "  PitStop.apk\n",
+    }
+
+
+def publish(base, check, notes):
+    if check:
+        current = json.loads((base / "update.json").read_text(encoding="utf-8"))
+        notes = [current.get(key, "") for key in ("it", "en")]
+    if not all(isinstance(s, str) and 0 < len(s.encode("utf-16le")) <= 960 for s in notes):
+        raise ValueError("Provide --it and --en notes of up to 480 characters")
+    version = None
+    files = {}
+    for target, abis in TARGETS.items():
+        folder = base if target == "arm64-v8a" else base / target
+        apk = folder / "PitStop.apk"
+        info = read_info(apk)
+        with ZipFile(apk) as archive:
+            verify_contents(archive, abis)
+        identity = (info["versionCode"], info["versionName"], info["minSdk"])
+        if version and identity != version:
+            raise ValueError(f"{target}: all downloads must use the same release")
+        version = identity
+        files.update(update_files(folder, info, notes, check))
+        print("PitStop", info["versionName"], target, info["bytes"], "bytes", info["sha256"])
+
+    # Check every archive before changing any metadata.
+    for path, content in files.items():
+        if check:
+            if path.read_text(encoding="utf-8") != content:
+                raise ValueError(f"{path}: APK and metadata disagree")
+        else:
+            path.write_text(content, encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare without changing files")
     parser.add_argument("--it", help="short Italian release notes")
     parser.add_argument("--en", help="short English release notes")
     args = parser.parse_args()
-    base = ROOT / "downloads"
-    info = read_info(base / "PitStop.apk")
-    metadata = base / "update.json"
-    translations = base / "notes.json"
-    hashes = base / "PitStop.apk.sha256"
-    old = json.loads(metadata.read_text(encoding="utf-8")) if metadata.exists() else {}
-    if args.check:
-        notes = [old.get(key, "") for key in ("it", "en")]
-    else:
-        notes = [args.it, args.en]
-        if old.get("versionCode", 0) > info["versionCode"] or (
-            old.get("versionCode") == info["versionCode"] and old.get("sha256") != info["sha256"]
-        ):
-            parser.error("Increase the version code before publishing a different APK")
-    if not all(isinstance(s, str) and 0 < len(s.encode("utf-16le")) <= 960 for s in notes):
-        parser.error("Provide --it and --en notes of up to 480 characters")
-    # Keep the original strict schema for updates from 1.4 and 1.5.
-    info.update(it=notes[0], en=notes[1])
-    # The 1.6.1 updater may still ask for the discontinued language supplement.
-    # Provide its English fallback automatically, without a second translation workflow.
-    extra = json.dumps(dict(sha256=info["sha256"], fr=notes[1], de=notes[1]),
-                       indent=2, ensure_ascii=False) + "\n"
-    raw = json.dumps(info, indent=2, ensure_ascii=False) + "\n"
-    expected = info["sha256"] + "  PitStop.apk\n"
-    if args.check:
-        if (metadata.read_text(encoding="utf-8") != raw or hashes.read_text() != expected or
-                translations.read_text(encoding="utf-8") != extra):
-            parser.error("APK, update manifest, translated notes or checksum disagree")
-    else:
-        translations.write_text(extra, encoding="utf-8")
-        metadata.write_text(raw, encoding="utf-8")
-        hashes.write_text(expected, encoding="ascii")
-    print("PitStop", info["versionName"], info["bytes"], "bytes", info["sha256"])
+    try:
+        publish(ROOT / "downloads", args.check, [args.it, args.en])
+    except ValueError as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

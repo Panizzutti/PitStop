@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.compose.runtime.*
 import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.adr.*
+import io.github.panizzutti.pitstop.data.voiceIds
 import io.github.panizzutti.pitstop.i18n.Language
 import java.io.ByteArrayOutputStream
 import java.util.UUID
@@ -90,9 +91,7 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
         private set
 
     // A cold catalogue must not delay the microphone or consume the OBD speech window.
-    private class PendingPlate(val alternatives: List<String>, val confidence: FloatArray?)
-
-    private var pendingPlate by mutableStateOf<PendingPlate?>(null)
+    private var pendingPlate by mutableStateOf<List<String>?>(null)
     internal val canDictate
         get() = ready || (quick && pendingPlate == null)
 
@@ -104,6 +103,11 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
         get() = quick && !u.demo && u.link.active && u.link.car == u.car?.id
 
     internal fun startCommand() {
+        if (quick) {
+            selected = null
+            lastAdded = null
+            justRepeated = false
+        }
         voiceAt = firstTap ?: System.currentTimeMillis()
         if (firstTap == null) voiceSession = app.link.value.session
         firstTap = null
@@ -120,7 +124,6 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
 
     var listen by mutableStateOf(false)
     var toRead by mutableStateOf<SpokenText?>(null)
-    var candidates by mutableStateOf<List<Plate>>(emptyList())
     var issue by mutableStateOf("")
     var restore by mutableStateOf<List<Sighting>?>(null)
         private set
@@ -133,9 +136,6 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
 
     val readingLanguage
         get() = Language.entries.getOrNull(voiceLanguage - 1) ?: t.language
-
-    var systemDialog by mutableStateOf(settings.getBoolean("unSystemDialog", false))
-        private set
 
     var readAloud by mutableStateOf(settings.getBoolean("unRead", true))
         private set
@@ -155,6 +155,39 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
     val preferredVoice
         get() = preferred[readingLanguage].orEmpty()
 
+    val voicePack
+        get() = app.voices
+
+    private data class VoiceChoice(val natural: String, val android: Boolean)
+
+    private fun savedStyles() =
+        Language.entries.associateWith { lang ->
+            val saved = settings.getString("unStyle." + lang.code, voiceIds.first()).orEmpty()
+            VoiceChoice(
+                saved.takeIf { it in voiceIds } ?: voiceIds.first(),
+                settings.getBoolean("unAndroid." + lang.code, saved.isEmpty()),
+            )
+        }
+
+    private var styles by mutableStateOf(savedStyles())
+    val naturalStyle
+        get() = styles.getValue(readingLanguage).natural
+
+    val style
+        get() = if (styles.getValue(readingLanguage).android) "" else naturalStyle
+
+    fun style(id: String) {
+        require(id.isEmpty() || id in voiceIds)
+        val choice = VoiceChoice(id.ifEmpty { naturalStyle }, id.isEmpty())
+        styles = styles + (readingLanguage to choice)
+        if (!sample)
+            settings
+                .edit()
+                .putString("unStyle." + readingLanguage.code, choice.natural)
+                .putBoolean("unAndroid." + readingLanguage.code, choice.android)
+                .apply()
+    }
+
     fun language(index: Int) {
         voiceLanguage = index
         if (!sample) settings.edit().putInt("unVoiceLanguage", index).apply()
@@ -168,11 +201,6 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
     fun voice(name: String) {
         preferred = preferred + (readingLanguage to name)
         if (!sample) settings.edit().putString("unVoice." + readingLanguage.code, name).apply()
-    }
-
-    fun useSystem(on: Boolean) {
-        systemDialog = on
-        if (!sample) settings.edit().putBoolean("unSystemDialog", on).apply()
     }
 
     fun autoRead(on: Boolean) {
@@ -251,8 +279,7 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
                 // A dismissed panel clears the pending result before the I/O can finish.
                 val pending = pendingPlate
                 pendingPlate = null
-                if (quick && pending != null && ready)
-                    interpret(pending.alternatives, pending.confidence)
+                if (quick && pending != null && ready) interpret(pending)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -271,9 +298,9 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
             voiceLanguage =
                 settings.getInt("unVoiceLanguage", 0).takeIf { it in 0..Language.entries.size } ?: 0
             pace = settings.getInt("unPace", 1).coerceIn(0, 2)
-            systemDialog = settings.getBoolean("unSystemDialog", false)
             readAloud = settings.getBoolean("unRead", true)
             preferred = savedVoices()
+            styles = savedStyles()
         }
         quick = quickVoice
         firstTap = if (quickVoice) System.currentTimeMillis() else null
@@ -301,7 +328,6 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
         toRead = null
         editing = null
         restore = null
-        candidates = emptyList()
         listen = false
     }
 
@@ -335,12 +361,10 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
             closeQuick()
             return true
         }
-        if (candidates.isNotEmpty()) {
-            clearMessages()
-            return true
-        }
         if (page != PlatePage.SHELVES) {
-            val detail = page == PlatePage.ENTRY && editing != null && selected != null
+            val detail =
+                selected != null &&
+                    ((page == PlatePage.ENTRY && editing != null) || page == PlatePage.SETTINGS)
             navigate(if (detail) PlatePage.DETAIL else PlatePage.SHELVES)
             if (!detail) selected = null
             return true
@@ -383,7 +407,7 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
         if (item.accepts(plate.hin)) read(item.narrate(plate.hin, readingLanguage))
     }
 
-    fun interpret(alternatives: List<String>, confidence: FloatArray? = null) {
+    fun interpret(alternatives: List<String>) {
         if (
             quick &&
                 io.github.panizzutti.pitstop.journal.momentCommand(
@@ -396,31 +420,20 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
         }
         if (quick && !ready) {
             if (pendingPlate == null) {
-                pendingPlate = PendingPlate(alternatives.toList(), confidence?.copyOf())
+                pendingPlate = alternatives.take(5)
                 load()
             }
             return
         }
         val c = catalog ?: return
-        val result = PlateReader.interpret(c, alternatives, confidence, enteredHin)
-        if (result.certain && editing == null) {
-            record(result.choices.first(), spoken = true)
+        val match = PlateReader.interpret(c, alternatives, enteredHin)
+        if (match != null) {
+            record(match, spoken = true)
             return
         }
-        candidates = result.choices
         val first = alternatives.firstOrNull()?.let(PlateReader::read)
         val inaudible =
             when {
-                result.choices.isNotEmpty() && quick ->
-                    Terms(
-                        "Uncertain number. Please dictate again.",
-                        "Numero incerto. Ripeti la dettatura.",
-                    )
-                result.choices.isNotEmpty() ->
-                    Terms(
-                        "Please confirm the number or dictate it again.",
-                        "Conferma il numero o ripeti la dettatura.",
-                    )
                 first != null && c[first.un] != null ->
                     Terms(
                         "The two rows do not match. Repeat the bottom four digits.",

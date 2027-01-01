@@ -24,18 +24,12 @@ class SightingRoundTripTest {
     }
 
     @Test
-    fun recognitionNeverAutoConfirmsAConflictBetweenTwoObservedValidCodes() {
+    fun everyCodeWinsWhenRankedFirstByAndroid() {
         val catalog = AdrTest.catalog
         for (good in catalog.goods) {
             val alternative = if (good.un == "1202") "1203" else "1202"
-            val heard =
-                PlateReader.interpret(
-                    catalog,
-                    listOf(good.un, alternative),
-                    floatArrayOf(.93f, .92f),
-                )
-            assertFalse(good.un, heard.certain)
-            assertEquals(2, heard.choices.size)
+            val heard = PlateReader.interpret(catalog, listOf(good.un, alternative))
+            assertEquals(good.un, good.un, heard?.un)
         }
     }
 

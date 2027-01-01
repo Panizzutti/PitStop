@@ -120,10 +120,8 @@ class JourneyUiTest {
             assertNull(s.catalog)
             s.startCommand()
             val choices = mutableListOf("thirty three slash twelve oh three")
-            val scores = floatArrayOf(.98f)
-            s.interpret(choices, scores)
+            s.interpret(choices)
             choices.clear()
-            scores[0] = 0f
             assertFalse(s.canDictate)
         }
         ui.waitUntil(15000) {

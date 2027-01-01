@@ -78,15 +78,18 @@ class LiveTest {
                 "03" -> "43 00"
                 "0900" -> if (full) "49 00 00 00 02 00" else "49 00 00 00 00 00"
                 "0917" -> "013\r0: 49 17 01 00 00 00\r1: 00 00 0D 07 B4 00 00\r2: 00 00 00 07 D1 F4"
-                "22D519" -> "688 05 62 D5 19 08 0D"
+                "22D519" -> "688 05 62 D5 19 0D 08"
                 "22D49C" -> "688 07 62 D4 9C 00 01 4D 92"
                 "22D521" -> "688 04 62 D5 21 01"
                 "22D528" -> "688 04 62 D5 28 01"
-                "22D54A" -> "688 05 62 D5 4A 00 0D"
+                "22D52E" -> "688 05 62 D5 2E 21 34"
+                "22D555" -> "688 05 62 D5 55 20 44"
+                "22D543" -> "688 05 62 D5 43 18 F0"
+                "22D54A" -> "688 05 62 D5 4A 0D 00"
                 "22D54B" -> "688 05 62 D5 4B 09 00"
-                "22D52F" -> "688 05 62 D5 2F 40 00"
-                "22D525" -> "688 05 62 D5 25 00 19"
-                "22D526" -> "688 05 62 D5 26 40 06"
+                "22D52F" -> "688 05 62 D5 2F 00 40"
+                "22D525" -> "688 05 62 D5 25 19 00"
+                "22D526" -> "688 05 62 D5 26 06 40"
                 "22D520" -> "688 05 62 D5 20 00 20"
                 else -> if (command.startsWith("AT")) "OK" else "NO DATA"
             }
@@ -173,6 +176,8 @@ class LiveTest {
                     assertEquals(12.5, reading.filter?.sootG)
                     assertEquals(32.0, reading.filter?.pressureMbar)
                     assertEquals(208.5, reading.filter?.sinceKm)
+                    assertEquals(576.86, reading.filter?.preCatInC ?: 0.0, 0.001)
+                    assertEquals(552.86, reading.filter?.preCatOutC ?: 0.0, 0.001)
                     assertEquals(85394.0, reading.odometer)
                     assertEquals(1771.0, reading.rpm)
                     assertEquals(60.0, reading.speed)
@@ -205,6 +210,7 @@ class LiveTest {
                     .map { it.first }
                     .zipWithNext { a, b -> b - a }
                     .max()
+            assertTrue(largestGap("012F") < 18_000)
             assertTrue(largestGap("22D526") < 5_000)
             assertTrue(largestGap("015E") < 3_500)
             assertTrue(largestGap("010C") < 2_500)

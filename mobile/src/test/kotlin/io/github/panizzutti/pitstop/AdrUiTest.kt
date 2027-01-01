@@ -7,8 +7,11 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import io.github.panizzutti.pitstop.adr.*
+import io.github.panizzutti.pitstop.data.ModelPhase
+import io.github.panizzutti.pitstop.data.ModelState
 import io.github.panizzutti.pitstop.ui.*
 import java.io.File
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.*
 import org.junit.Assert.*
 import org.junit.runner.RunWith
@@ -134,7 +137,7 @@ class AdrUiTest {
     }
 
     @Test
-    fun collectionIsFirstCatalogueIsBrowseOnlyAndSpeakingRequiresConfirmationIfAmbiguous() {
+    fun collectionIsFirstCatalogueIsBrowseOnlyAndDictationUsesFirstValidMatch() {
         val u = start(demo = true)
         val s = u.spotter
         capture("un-shelf-it")
@@ -203,13 +206,11 @@ class AdrUiTest {
             s.autoRead(false)
             s.interpret(listOf("uno due zero due", "1203"))
         }
-        assertEquals(9, s.journal.history.size)
-        capture("un-choices-it", dialog = true)
-        ui.onNode(hasText("Benzina") and hasAnyAncestor(isDialog())).performClick()
         waitForSave(s)
+        ui.onAllNodes(isDialog()).assertCountEquals(0)
         assertEquals(10, s.journal.history.size)
-        assertEquals(Plate("1203"), s.selected)
-        ui.runOnIdle { s.interpret(listOf("uno due zero tre")) }
+        assertEquals(Plate("1202"), s.selected)
+        ui.runOnIdle { s.interpret(listOf("uno due zero due")) }
         assertTrue(s.justRepeated)
         assertEquals(10, s.journal.history.size)
         tap("Registra un altro passaggio")
@@ -250,6 +251,72 @@ class AdrUiTest {
     }
 
     @Test
+    fun chooseNaturalVoiceForEachLanguageAndReturnToTheSameCard() {
+        org.robolectric.shadows.ShadowVMRuntime.setIs64Bit(true)
+        org.robolectric.shadows.ShadowBuild.setSupportedAbis(arrayOf("arm64-v8a"))
+        val s = start().spotter
+        ui.runOnIdle { s.view(Plate("1977")) }
+        ui.onNodeWithText("Industria alimentare").performScrollTo().assertIsDisplayed()
+        capture("un-industry-it")
+        hit("Scegli la voce")
+        assertEquals(PlatePage.SETTINGS, s.page)
+        assertEquals("M1", s.style)
+        ui.onNodeWithText("M4").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Ascolta M4").assertExists()
+        ui.onNodeWithText("Scarica le voci · 400 MB").performScrollTo().assertIsEnabled()
+        assertEquals("M4", s.style)
+        assertFalse(s.voicePack.ready)
+        capture("un-natural-it")
+        ui.onNodeWithText("English").performScrollTo().performClick()
+        assertEquals("M1", s.style)
+        ui.onNodeWithText("F1").performScrollTo().performClick()
+        assertEquals("F1", s.style)
+        ui.onNodeWithText("Italiano").performScrollTo().performClick()
+        assertEquals("M4", s.style)
+        ui.runOnIdle { s.back() }
+        assertEquals(PlatePage.DETAIL, s.page)
+        assertEquals("1977", s.selected?.un)
+        assertTrue(s.journal.history.isEmpty())
+    }
+
+    @Test
+    fun finishingVoiceDownloadWhileSettingsStayOpenReplacesAndroidPreview() {
+        org.robolectric.shadows.ShadowVMRuntime.setIs64Bit(true)
+        org.robolectric.shadows.ShadowBuild.setSupportedAbis(arrayOf("arm64-v8a"))
+        val s = start().spotter
+        hit("Impostazioni voce e registro")
+        // Emulate the transfer finishing in the background without any model or network access.
+        @Suppress("UNCHECKED_CAST")
+        val progress =
+            s.voicePack.javaClass
+                .getDeclaredField("progress")
+                .apply { isAccessible = true }
+                .get(s.voicePack) as MutableStateFlow<ModelState>
+        ui.runOnIdle { progress.value = ModelState(ModelPhase.GETTING, 8_000_000) }
+        ui.onNodeWithText("Pausa download").assertExists()
+        ui.runOnIdle { progress.value = ModelState(ModelPhase.READY, s.voicePack.total) }
+        ui.onNodeWithText("Attiva · M1").assertExists()
+        ui.onAllNodesWithText("Prova la voce").assertCountEquals(1)
+        ui.onNodeWithText("Prova la voce").performScrollTo().assertIsDisplayed()
+        capture("un-natural-ready-it")
+        ui.onNodeWithText("Usa la voce Android").performScrollTo().performClick()
+        ui.onNodeWithText("Attiva · M1").assertDoesNotExist()
+        ui.onNodeWithText("Voce Android", ignoreCase = true).assertExists()
+        ui.onNodeWithText("M4").performScrollTo().performClick()
+        ui.onNodeWithText("Attiva · M4").assertExists()
+        ui.onNodeWithText("Usa la voce Android").performScrollTo().performClick()
+        ui.onNodeWithText("Attiva · M4").assertDoesNotExist()
+        ui.onNodeWithText("Usa la voce Android").performScrollTo().performClick()
+        ui.onNodeWithText("Attiva · M4").assertExists()
+        ui.onNodeWithText("Voce Android", ignoreCase = true).assertDoesNotExist()
+        ui.onAllNodesWithText("Prova la voce").assertCountEquals(1)
+        ui.runOnIdle { progress.value = ModelState(ModelPhase.ABSENT) }
+        ui.onNodeWithText("Scarica le voci · 400 MB").assertExists()
+        ui.onNodeWithText("Voce Android", ignoreCase = true).assertExists()
+        assertTrue(s.journal.history.isEmpty())
+    }
+
+    @Test
     fun voiceOptionsAndEnglishLookup() {
         val u = start(italian = false)
         val s = u.spotter
@@ -263,12 +330,7 @@ class AdrUiTest {
         capture("un-settings-en")
         hit("Back")
         ui.runOnIdle {
-            s.interpret(listOf("thirty three slash twelve oh three"), floatArrayOf(.35f))
-        }
-        assertTrue(s.journal.history.isEmpty())
-        tap("Cancel")
-        ui.runOnIdle {
-            s.interpret(listOf("thirty three slash twelve oh three"), floatArrayOf(.94f))
+            s.interpret(listOf("thirty three slash twelve oh three"))
         }
         waitForSave(s)
         assertEquals(Plate("1203", "33"), s.selected)

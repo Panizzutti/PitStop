@@ -67,7 +67,9 @@ internal class LivePoller(
         fun pid(pid: Int, period: Long, ttl: Long, fast: Boolean = false) {
             if (pid !in session.enabled) return
             val slot =
-                Slot(period, fast, ttl) {
+                // Keep the last tank sample through a slow serial cycle. Its larger
+                // display TTL must not push level behind faster expiring sensors.
+                Slot(period, fast, if (pid == 0x2F) period else ttl) {
                     if (pid == 0xA6) triedA6 = true
                     obd.put(pid, session.pid(pid), ttl)
                 }
@@ -104,6 +106,7 @@ internal class LivePoller(
         filter(0x8B, 6_000)
         filter(0x7A, 4_000)
         filter(0x7C, 6_000)
+        filter(0x78, 6_000)
         pid(0xA6, 6_000, 15_000)
         pid(0x01, 14_000, 45_000)
         pid(0x11, 2_000, 8_000)
@@ -114,6 +117,8 @@ internal class LivePoller(
 
     private val extras =
         listOf(
+            Sensor("D52E", 6_000),
+            Sensor("D555", 6_000),
             Sensor("D519", 9_000),
             Sensor(Grandland.ODOMETER, 9_000),
             Sensor("D521", 9_000),
@@ -122,6 +127,7 @@ internal class LivePoller(
             Sensor("D54B", 12_000),
             Sensor("D52F", 18_000),
             Sensor("D525", 18_000),
+            Sensor("D543", 18_000),
         )
 
     private fun refreshDpf(): Boolean {
@@ -141,7 +147,8 @@ internal class LivePoller(
         grandland.put("D526", result["D526"], 9_000)
         grandland.put("D520", result["D520"], 9_000)
         for (sensor in due) {
-            grandland.put(sensor.id, result[sensor.id], sensor.period * 3)
+            // The serial adapter shares two slots per round across all these readings.
+            grandland.put(sensor.id, result[sensor.id], maxOf(27_000L, sensor.period * 3))
             sensor.due = now + sensor.period
         }
         return result.isNotEmpty()
@@ -187,7 +194,11 @@ internal class LivePoller(
             if (slot !== rate) lastOtherWasDpf = slot === dpf
         }
         lastAttempt = now
-        if (slot.refresh(now)) {
+        val answered = slot.refresh(now)
+        // Header changes can take longer than all four MD1 replies combined. Leave
+        // time for regular OBD, RPM and flow after each batch, even on serial clones.
+        if (slot === dpf) slot.due = maxOf(slot.due, elapsed() + 1_250)
+        if (answered) {
             good = elapsed()
             bad = 0
         } else if (++bad >= 3 && elapsed() - good > 12_000L) {

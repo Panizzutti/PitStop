@@ -63,7 +63,11 @@ fun Review(id: String) {
     val check = remember(batch, u.book) { batch.check(u.book) }
     val resolved = check.suggested
     var day by rememberSaveable { mutableStateOf(batch.date) }
-    val options =
+    val history =
+        remember(batch, u.book) {
+            PhotoContext.from(u.book.summary(c.id), c, batch.started)
+        }
+    val rawOdometers =
         batch.odometers
             .flatMap { h ->
                 val factor =
@@ -77,11 +81,14 @@ fun Review(id: String) {
                 }
             }
             .distinct()
+    val options = history.choose(rawOdometers.map { OdoChoice(it, null, 0) }).map { it.value }
     var odo by rememberSaveable {
         mutableStateOf(
             t.plain(
                 options.singleOrNull()?.takeIf {
-                    batch.odometers.all { hit -> hit.verifiedOdo }
+                    batch.odometers.all { hit -> hit.verifiedOdo } ||
+                        history.beforeKm != null ||
+                        history.afterKm != null
                 }
             )
         )
@@ -100,17 +107,19 @@ fun Review(id: String) {
     val selectedStation = candidates.firstOrNull { it.id == selectedId }
     // Review uses SI volumes while the regular editor uses the driver's display units.
     val receipts =
-        remember(batch, resolved) {
-            batch.purchases.map { r ->
+        remember(batch, resolved, history) {
+            batch.purchases.map { photo ->
+                val r = history.pump(photo)
                 if (r.currency == null && batch.offer(resolved, r).isNotEmpty())
                     r.copy(currency = "EUR")
                 else r
             }
         }
+    val inferred = batch.blendByVolume(c, selectedStation)
     val lines =
         rememberSaveable(id, saver = lineSaver) {
             mutableStateListOf<PurchaseEdit>().apply {
-                receipts.forEach { r ->
+                receipts.forEachIndexed { index, r ->
                     val entry = r.forEntry(c.copy(units = Units.METRIC))
                     val m =
                         matches(listOfNotNull(resolved), r, LocalDate.parse(batch.date))
@@ -120,7 +129,7 @@ fun Review(id: String) {
                             t.plain(entry.total, 2),
                             t.plain(entry.quantity, 6),
                             t.plain(entry.price, 7),
-                            m?.price?.label ?: r.fuel.orEmpty(),
+                            m?.price?.label ?: r.fuel ?: inferred?.get(index).orEmpty(),
                             m?.price?.unit ?: r.measure(),
                         )
                     )
@@ -151,7 +160,10 @@ fun Review(id: String) {
                         .singleOrNull()
                 lines[index] =
                     line.copy(
-                        fuel = choice?.price?.label ?: r.fuel.orEmpty(),
+                        fuel =
+                            choice?.price?.label
+                                ?: r.fuel
+                                ?: batch.blendByVolume(c, s)?.get(index).orEmpty(),
                         unit = choice?.price?.unit ?: r.measure(),
                     )
             }
@@ -215,7 +227,9 @@ fun Review(id: String) {
     }
     Screen {
         Caption(c.name + " · " + t.time(batch.started), Mint)
+        ScanOrigin(batch)
         Tile(padding = 14) { CheckReasons(check) }
+        if (inferred != null && lines.none { it.manualFuel }) Hint(t(R.string.photo_estimate), Mint)
         if (ReviewReason.DATE in check.reasons) DayField(day, t(R.string.ps_date)) { day = it }
         Hint(
             t(
@@ -234,7 +248,7 @@ fun Review(id: String) {
             numeric = true,
             suffix = c.units.distance,
         )
-        if (options.isNotEmpty())
+        if (options.size > 1 || (options.size == 1 && odo.isBlank()))
             Choose(options.map { t.num(it, 1) }, options.indexOf(odo.decimal())) {
                 odo = t.plain(options[it])
             }
@@ -473,7 +487,10 @@ fun Review(id: String) {
                                     else
                                         line.copy(
                                             price = value,
-                                            fuel = next?.label ?: evidence.fuel.orEmpty(),
+                                            fuel =
+                                                next?.label
+                                                    ?: evidence.fuel
+                                                    ?: inferred?.get(index).orEmpty(),
                                             unit = next?.unit ?: evidence.measure(),
                                         )
                             },

@@ -1,8 +1,8 @@
 package io.github.panizzutti.pitstop
 
-import android.Manifest
-import android.os.Bundle
-import android.speech.SpeechRecognizer
+import android.app.Activity
+import android.content.Intent
+import android.speech.RecognizerIntent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -18,7 +18,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowSpeechRecognizer
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [37], qualifiers = "en-rGB-w392dp-h824dp-xxhdpi")
@@ -54,7 +53,7 @@ class VoiceLifecycleTest {
             s.language(2)
             assertEquals(Language.IT, s.readingLanguage)
             DigitMic(s, u.app).unavailable()
-            assertTrue(s.issue, s.issue.startsWith("On-device input"))
+            assertTrue(s.issue, s.issue.startsWith("Android speech"))
         }
     }
 
@@ -76,9 +75,7 @@ class VoiceLifecycleTest {
 
     @Test
     fun staleSpeechResultCannotBeSavedAfterLeavingKeypad() {
-        ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(true)
         val u = start()
-        shadowOf(u.app).grantPermissions(Manifest.permission.RECORD_AUDIO)
         val s = u.spotter
         tap("Enter code")
         tap("Top row · optional")
@@ -86,19 +83,25 @@ class VoiceLifecycleTest {
         tap("3")
         ui.onNodeWithContentDescription("Confirm top row").performClick()
         ui.onNodeWithContentDescription("Dictate").performClick()
-        ui.onNodeWithContentDescription("Cancel dictation").assertExists()
-        val recognizer = ShadowSpeechRecognizer.getLatestSpeechRecognizer()
+        val request = requireNotNull(shadowOf(ui.activity).nextStartedActivityForResult)
+        assertEquals(RecognizerIntent.ACTION_RECOGNIZE_SPEECH, request.intent.action)
+        assertFalse(request.intent.hasExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE))
         ui.onNodeWithContentDescription("Back").performClick()
         ui.waitForIdle()
         assertEquals(PlatePage.SHELVES, s.page)
         val result =
-            Bundle().apply {
-                putStringArrayList(
-                    SpeechRecognizer.RESULTS_RECOGNITION,
+            Intent()
+                .putStringArrayListExtra(
+                    RecognizerIntent.EXTRA_RESULTS,
                     arrayListOf("one two zero two"),
                 )
-            }
-        ui.runOnIdle { shadowOf(recognizer).triggerOnResults(result) }
+        ui.runOnIdle {
+            ui.activity.activityResultRegistry.dispatchResult(
+                request.requestCode,
+                Activity.RESULT_OK,
+                result,
+            )
+        }
         ui.waitUntil(10000) {
             ui.waitForIdle()
             !s.writing

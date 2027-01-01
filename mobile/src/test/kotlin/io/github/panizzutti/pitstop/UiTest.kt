@@ -197,6 +197,55 @@ class UiTest {
     }
 
     @Test
+    fun exhaustLocationsStayDistinctOnTheDashAndInFilterDetails() {
+        val model = dashboardFixture()
+        ui.runOnIdle {
+            val p = model.link.live!!
+            val f =
+                FilterReading(
+                    sootG = 12.5,
+                    pressureMbar = 39.0,
+                    preCatInC = 514.0,
+                    preCatOutC = 469.0,
+                    egt1C = 549.0,
+                    egt3C = 363.0,
+                    deNoxC = 349.0,
+                    sootLittleEndian = false,
+                )
+            model.link = model.link.copy(live = p.copy(at = System.currentTimeMillis(), filter = f))
+            model.go(Page.COCKPIT)
+        }
+        for (text in listOf("Cat. entr.", "Cat. usc.", "514", "469")) ui.onNodeWithText(
+                text,
+                useUnmergedTree = true,
+            )
+            .performScrollTo()
+            .assertIsDisplayed()
+        assertInstrumentsFit()
+        ui.runOnIdle {
+            val p = model.link.live!!
+            model.link =
+                model.link.copy(
+                    live =
+                        p.copy(
+                            at = System.currentTimeMillis(),
+                            filter = p.filter!!.copy(inletC = 455.0, outletC = 420.0),
+                        )
+                )
+            model.go(Page.FILTER)
+        }
+        ui.onNodeWithText("Temperature di scarico", substring = true, ignoreCase = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        for (text in
+            listOf("455°", "420°", "514°", "469°", "D52E · D555", "01 7C", "EGT 1", "EGT 3")) ui
+            .onNodeWithText(text, useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        capture("exhaust-locations-it")
+    }
+
+    @Test
     fun activeRegenerationIsVisibleAlongsideSpeedFuelAndRange() {
         val model = dashboardFixture()
         ui.runOnIdle {
@@ -210,7 +259,12 @@ class UiTest {
         }
         capture("driving-regen-it")
         assertInstrumentsFit()
-        ui.onNodeWithText("1,65", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        ui.onAllNodesWithText("1,65", useUnmergedTree = true)[0].assertIsDisplayed()
+        ui.onNodeWithText("Viaggio", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("Oggi", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("Oggi").performClick()
+        ui.onNodeWithText("Carburante consumato").assertIsDisplayed()
+        capture("used-it", dialog = true)
     }
 
     @Test
@@ -254,6 +308,7 @@ class UiTest {
         val model = dashboardFixture()
         ui.runOnIdle { model.go(Page.COCKPIT) }
         ui.onNodeWithText("Autonomia ≈", useUnmergedTree = true).assertIsDisplayed()
+        ui.onNodeWithText("Oggi", useUnmergedTree = true).assertIsDisplayed()
         capture("driving-wide-it")
         assertInstrumentsFit()
         ui.onNodeWithText("1872", useUnmergedTree = true).assertIsDisplayed()
@@ -322,7 +377,7 @@ class UiTest {
         for (text in listOf("OBD · LIVE", "GPS · REC auto")) {
             ui.onNodeWithText(text).assertIsDisplayed().assertHasClickAction()
         }
-        for (text in listOf("LIVE", "REC auto", "Autonomia ≈", "Portata OBD")) {
+        for (text in listOf("OBD · LIVE", "GPS · REC auto", "ONU", "Autonomia ≈", "Portata OBD")) {
             val node = ui.onNodeWithText(text, useUnmergedTree = true).assertIsDisplayed()
             val layouts = mutableListOf<TextLayoutResult>()
             node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) {
@@ -706,7 +761,7 @@ class UiTest {
         ui.onNodeWithText("Detect fuel stops").performClick()
         ui.onNodeWithText("Enable detection?").assertExists()
         ui.onNodeWithText("Cancel").performClick()
-        ui.onNodeWithText("Off · no location or gallery monitoring").assertExists()
+        ui.onNodeWithText("Location detection is off").assertExists()
         ui.onNodeWithText("Add at my location").performScrollTo().assertIsEnabled()
         Assert.assertFalse(model.app.watch.running.value)
         ui.onNodeWithContentDescription("Back").performClick()

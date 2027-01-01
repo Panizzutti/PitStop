@@ -12,6 +12,9 @@ class GarageApp : Application() {
     internal val roadLog by lazy { io.github.panizzutti.pitstop.adr.RoadLog(this) }
     val store by lazy { Store(this) }
     val connection by lazy { ConnectionPrefs(this) }
+    internal val voices by lazy { VoicePack(this, scope) }
+    internal val gemma by lazy { GemmaWeights(this, scope) }
+    internal val nano by lazy { NanoAvailability(scope) }
     val watch by lazy { io.github.panizzutti.pitstop.stops.Watch(this) }
     val settings by lazy { getSharedPreferences("prefs", MODE_PRIVATE) }
     val link = MutableStateFlow(Link())
@@ -28,6 +31,7 @@ class GarageApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (android.os.Build.VERSION.SDK_INT >= 28 && getProcessName().endsWith(":vision")) return
         scope.launch(Dispatchers.Default) {
             store.state
                 .filter { it.ready && !it.failed }

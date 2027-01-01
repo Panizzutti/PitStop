@@ -30,7 +30,9 @@ For **1202**, see the multiple entries on the same page. [Special provision 681 
 
 ## The brief explanation and audio
 
-PitStop has a written summary in English and Italian for each number. It combines the selected one with the title, a short phrase about uncertainty where applicable, the hazards and a conditional explanation about explosions. The Android text-to-speech engine reads that text. No language model runs or invents a description in the car. [PlateReader](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/adr/PlateReader.kt) parses a spoken number separately. Microphone activation is one-shot. Unclear alternatives can be reviewed before saving.
+PitStop has a written summary in English and Italian for each number. It combines the selected one with the title, a short phrase about uncertainty where applicable, the hazards and a conditional explanation about explosions. The selected voice reads this fixed text. [PlateReader](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/adr/PlateReader.kt) parses a spoken number separately. Microphone activation is one-shot. The first valid match is saved immediately and can be undone.
+
+**Industrial uses.** In version 1.7.2, 439 cards carry a [sector label](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/adr/Industry.kt) in English and Italian. They cover 37 sectors and all 38 initially ranked Common or Uncommon. Search the catalogue for *paper mills*, *rubber products* or *refrigeration*. The industry panel and the spoken summary share one short example. These are editorial explanations, with the references available on each card. A use is never a prediction of the truck’s destination. For example, [a supplier lists zinc oxide under UN 3077](https://sds.ixom.com/pdf/shess-en-mtr-UGHS-000031023401.pdf) for tyres and ceramics. The number also covers other substances. Cards without a specific example keep the description of the material or group.
 
 Each row in [uses.tsv](../mobile/src/main/assets/adr/uses.tsv) records its references. `A` denotes a plain-language explanation of the ADR name, group or technical description, including the glossary in 2.2.1.4 for class 1. `W` identifies background facts from the linked English Wikipedia introduction. Additional keys refer to the product-specific [source list](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/adr/Sources.kt), including the Royal Society of Chemistry, energy agencies and technical data sheets. A generic entry describes possible examples, without claiming to have identified the substance in a particular vehicle.
 
@@ -54,7 +56,16 @@ Colours and gem shapes indicate a **collection estimate**. No public, current co
 
 The [local SQLite log](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/adr/RoadLog.kt) stores a random ID, time in milliseconds, UN number and optional upper code. It is separate from the garage, vehicle, location history and server. Export and restore a dedicated JSON file in **Voice & log**. Keep the time history private. Export before uninstalling. A restore validates the catalogue. It adds only unseen IDs, keeping the local version when you already edited an event. Demo changes are temporary.
 
-Android speech recognition uses [on-device recognition](https://developer.android.com/reference/android/speech/SpeechRecognizer#createOnDeviceSpeechRecognizer(android.content.Context)) first on supported Android 12+ devices. The optional Android dialogue requests [offline input](https://developer.android.com/reference/android/speech/RecognizerIntent#EXTRA_PREFER_OFFLINE), which a speech provider may ignore. PitStop does not keep audio. Local voice quality, availability and language downloads depend on the Android text-to-speech engine.
+Tap the orange microphone on Home or in the driving view. PitStop uses the Android [speech recognition activity](https://developer.android.com/reference/android/speech/RecognizerIntent#ACTION_RECOGNIZE_SPEECH), or the system recognition service if the activity is missing. It lets the Android provider choose its recognition mode. The provider may use a network service. PitStop keeps no audio. The first valid UN code among the returned alternatives is logged without a confirmation step, even at low confidence. Check the visible result and use **Undo** if needed. Speech input and playback have separate settings.
+
+## Choosing a voice
+
+From **UN numbers → Voice & log**, choose a language and tap the play icon next to a voice. The four previews use the same material, UN 1977, and are included in Italian and English. Tap a row to select that voice. Playback settings are saved separately for each language. Playing a sample never records a sighting.
+
+- **Android voice** uses an installed offline voice and stays available without the optional pack.
+- **Natural voices** is an optional 399,520,073-byte download for 64-bit ARM or x86 phones. It contains four voice styles and works in both languages. Selecting **Download voices** uses the current internet connection. Pause and resume from the app. The download includes no sightings or speech. The voice pack and the 2.59 GB photo model are independent.
+- [VoicePack](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/data/VoicePack.kt) downloads the unmodified files directly from [Supertone’s Supertonic 3 revision](https://huggingface.co/Supertone/supertonic-3/tree/3cadd1ee6394adea1bd021217a0e650ede09a323), checks their lengths and SHA-256 digests, and stores them outside backups. Download and use of the model are subject to its [OpenRAIL-M licence, including section 5 and Attachment A](https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE). The repository and APK carry no model weights.
+- The eight Ogg samples under `mobile/src/main/res/raw/voice_*` and natural readings in the app are **synthetic speech** generated by [Supertonic 3](https://huggingface.co/Supertone/supertonic-3). Voice IDs are M1, M4, F1 and F4. [NaturalSpeech](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/adr/NaturalSpeech.kt) uses ONNX Runtime on the phone. The optional telemetry provider is removed and the runtime is configured with telemetry off. Android handles playback if the local model cannot start. A synthetic voice can mispronounce unfamiliar names or numbers. The card displays the source text.
 
 ## Background reading, pictures and credits
 
@@ -71,7 +82,7 @@ UTF-8, tab-separated, no headers. Preserve UN keys as strings. All paths below a
 | File | Columns, in order |
 | --- | --- |
 | `goods.tsv` | UN, English name, Italian name, class, variants, ERG guides, illustration group, status, rarity 1–5, DESTINATION count, A2 count, generic flag, first physical ADR 2025 PDF page |
-| `uses.tsv` | UN, English, Italian, comma-separated reference keys |
+| `uses.tsv` | UN, English, Italian, comma-separated reference keys, optional industry key |
 | `reading.tsv` | UN, zero-based topic row, zero-based family row, related flag, photo key, additional two-letter languages where the association is broader |
 | `topics.tsv` | English and Italian titles |
 | `wiki/<language>.tsv` | Title, page ID, revision ID, introduction with literal `\n` paragraph separators |

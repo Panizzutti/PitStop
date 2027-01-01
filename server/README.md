@@ -8,11 +8,19 @@ The server holds the logbook in **readable JSON** on disk. Use private storage a
 
 Back up the phone and the private server directory first. Stop the service, replace the binary, then restart it with its existing data directory and token. Skip `-init` on an existing installation. For Docker, rebuild with the updated sources and keep the same persistent volume. Check `/pitstop/healthz` before syncing.
 
-Update the server and each phone that shares the garage **before syncing a 1.4 logbook**. Older versions can reject new fields. The new server still accepts older logs. In-app updates use GitHub directly and only update the phone.
+Update the server and each phone that shares the garage **before syncing new OBD recordings from 1.7.2**. The server still accepts older logs. An older server may return HTTP 422 when an OBD recording includes one of the new measurements. Upgrade the server, keep the same private data directory, then preview and apply the sync again. In-app updates use GitHub directly and only update the phone.
+
+Version 1.7.2 accepts optional temperatures in degrees Celsius in each recorded `filter` object. `preCatInC` and `preCatOutC` refer to the pre-catalyst, `deNoxC` to the DeNOx sensor and `egt1C` through `egt4C` to the numbered bank 1 sensors. The separate DPF fields keep their original meaning. `sootLittleEndian` records the selected byte order for a soot measurement. Missing sensors stay absent. See the [Grandland profile](https://github.com/Panizzutti/PitStop/blob/main/docs/Grandland.md).
 
 A liquid top-up may include `tankAfterL`, the total in litres after refuelling. For a mixed purchase, the last product carries the final reading. The logbook shows this value with the vehicle’s display units. An imported row can retain its original numeric `fuelioType`. Both values are optional.
 
 The schema keeps `drives` for recordings. Sources `BT`, `BLE` and `WIFI` can include optional `filter`, `lifetime` and cumulative `motion` values. `ODO` records have a timestamp, an odometer in kilometres and optionally a fuel total associated with one full tank. `GPS` samples contain timestamps and cumulative distances. The server rejects GPS samples containing coordinates. Synced fill-ups may identify the station. The web viewer separates mileage checkpoints from the latest diagnostic session. Open the Android app for calculations and history.
+
+## Private copies and recovery
+
+- **One phone** · Choose **More → Save a backup** and a private destination you control. The resulting JSON is readable. Keep one copy away from the phone. For a replacement phone, use **More → Import & export → Restore from JSON**, review the vehicle names and counts, then confirm. Restoring replaces the local garage.
+- **Your server** · Set up the service below, connect the app and confirm a sync. Open the authenticated web dashboard and export a copy of the complete garage. On a replacement phone you can import that file directly. If you connect a new phone to an existing garage, review the direction and counts before applying any changes.
+- **Coverage** · The garage includes vehicles, fill-ups, expenses, odometer entries, cumulative GPS distances and OBD recordings. The UN sighting log has its own export in the app. Photos, pending stops, saved station coordinates, route traces, moments, model files, preferences and credentials stay outside the garage. Keep the token and backups out of the public code directory.
 
 ## Linux and Nginx
 

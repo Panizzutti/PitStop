@@ -23,6 +23,9 @@ data class Inbox(
     val pending: List<StopBatch> = emptyList(),
     val places: List<Station> = emptyList(),
     val visits: List<Visit> = emptyList(),
+    val reviewedPhotos: List<CameraPhoto> = emptyList(),
+    val unmatchedOdometers: List<CameraPhoto> = emptyList(),
+    val awaitingGemma: List<CameraPhoto> = emptyList(),
 )
 
 @kotlinx.serialization.Serializable data class CameraPhoto(val id: Long, val at: Long)
@@ -32,6 +35,29 @@ class Watch(private val app: GarageApp) {
     private val file = AtomicFile(File(app.noBackupFilesDir, "inbox.json"))
     private val _inbox = MutableStateFlow(Inbox())
     val inbox = _inbox.asStateFlow()
+    // null until the driver answers the one-time setup on the first real dashboard.
+    private val _enabled =
+        MutableStateFlow(
+            if (app.settings.contains("watchEnabled"))
+                app.settings.getBoolean("watchEnabled", false)
+            else null
+        )
+    val enabled = _enabled.asStateFlow()
+
+    fun enable(value: Boolean) {
+        app.settings.edit { putBoolean("watchEnabled", value) }
+        _enabled.value = value
+    }
+
+    private val _onOpen = MutableStateFlow(app.settings.getBoolean("photosOnOpen", true))
+    val onOpen = _onOpen.asStateFlow()
+
+    fun photosOnOpen(enabled: Boolean) {
+        app.settings.edit { putBoolean("photosOnOpen", enabled) }
+        _onOpen.value = enabled
+    }
+
+    @Volatile internal var visible = false
     val running = MutableStateFlow(false)
     val status = MutableStateFlow("")
     val directory = Directory(app)
@@ -104,10 +130,107 @@ class Watch(private val app: GarageApp) {
         if (visit == null || !adaptive) visits
         else visits.remember(visit, System.currentTimeMillis())
 
+    /** The ledger never contains camera IDs. Short-lived references stay in the local inbox. */
+    private fun Inbox.remembered(refs: List<CameraPhoto>, now: Long = System.currentTimeMillis()) =
+        (refs + reviewedPhotos).distinct().filter { now - it.at in -2000..DAY_MS }.take(160)
+
+    internal suspend fun recover(
+        proposals: List<StopBatch>,
+        checked: List<CameraPhoto>,
+        car: String,
+        initial: Inbox = _inbox.value,
+        unmatched: List<CameraPhoto> = emptyList(),
+        awaitingGemma: List<CameraPhoto> = emptyList(),
+        rechecks: List<PhotoHit> = emptyList(),
+    ): List<StopBatch> {
+        val fresh = mutableListOf<StopBatch>()
+        app.store.withVehicle(car) { book ->
+            change { old ->
+                if (app.store.state.value.car?.id != car) return@change old
+                val active = old.active
+                fun inWindow(photo: CameraPhoto) =
+                    active != null && photo.at in (active.started - 180_000)..(active.end + 180_000)
+                val held = old.pending.toMutableList()
+                val retry = mutableSetOf<CameraPhoto>()
+                val prior = book.summary(car).fills
+                // Only improve unresolved entries. A background stop already has its
+                // station, timing, manual edits and ID. Never turn it into a second draft.
+                for (batch in initial.pending) {
+                    if (batch.car != car || batch !in held || rechecks.isEmpty()) continue
+                    val next = batch.refine(rechecks.filter { it.source?.let(::inWindow) == false })
+                    if (next != batch) {
+                        held.remove(batch)
+                        held.add(next)
+                        fresh += next
+                    }
+                }
+                for (batch in proposals) {
+                    if (
+                        batch.car != car ||
+                            !batch.recovered ||
+                            batch.auto ||
+                            batch.purchases.isEmpty()
+                    )
+                        continue
+                    val refs = batch.hits.mapNotNull { it.source }.toSet()
+                    if (refs.isEmpty()) continue
+                    val original = initial.pending.firstOrNull { it.id == batch.id }
+                    val current = held.firstOrNull { it.id == batch.id }
+                    if (original != current || current != null && !current.recovered) continue
+                    if ((current == null && held.size >= 40) || refs.any(::inWindow)) {
+                        retry += refs
+                        continue
+                    }
+                    if (
+                        held.any { other ->
+                            other != current && other.hits.any { it.source in refs }
+                        }
+                    )
+                        continue
+                    val verified =
+                        PhotoGroup(refs.map { LocatedShot(it) }.sortedBy { it.photo.at })
+                            .proposal(car, batch.hits, batch.full, prior) ?: continue
+                    if (verified.hits != batch.hits) {
+                        retry += refs
+                        continue
+                    }
+                    if (current != null) held.remove(current)
+                    fresh += batch
+                    held.add(batch)
+                }
+                val remembered = old.remembered(checked.filter { !inWindow(it) && it !in retry })
+                val linked = fresh.flatMap { it.hits }.mapNotNull { it.source }.toSet()
+                old.copy(
+                    pending = fresh + held.filterNot { it in fresh },
+                    reviewedPhotos = remembered,
+                    awaitingGemma =
+                        (awaitingGemma + old.awaitingGemma.filterNot { it in checked })
+                            .distinct()
+                            .filter { it in remembered && it !in linked && it !in retry }
+                            .take(50),
+                    unmatchedOdometers =
+                        (unmatched + old.unmatchedOdometers)
+                            .distinct()
+                            .filter { it in remembered && it !in linked }
+                            .take(8),
+                )
+            }
+        }
+        return fresh
+    }
+
     suspend fun dismiss(id: String, savedAt: String? = null) = change { old ->
         val batch = old.pending.firstOrNull { it.id == id }
         val visit = if (savedAt == null) null else batch?.visit(System.currentTimeMillis(), savedAt)
-        old.copy(pending = old.pending.filterNot { it.id == id }, visits = old.record(visit))
+        old.copy(
+            pending = old.pending.filterNot { it.id == id },
+            visits = old.record(visit),
+            awaitingGemma =
+                old.awaitingGemma.filterNot { photo ->
+                    batch?.hits?.any { it.source == photo } == true
+                },
+            reviewedPhotos = old.remembered(batch?.hits?.mapNotNull { it.source }.orEmpty()),
+        )
     }
 
     suspend fun skip(id: String, now: Long) = change { old ->
@@ -125,7 +248,11 @@ class Watch(private val app: GarageApp) {
                     false,
                 )
             else null
-        old.copy(active = null, visits = old.record(visit))
+        old.copy(
+            active = null,
+            visits = old.record(visit),
+            reviewedPhotos = old.remembered(stop.hits.mapNotNull { it.source }),
+        )
     }
 
     suspend fun forget(car: String) = change { old ->
@@ -141,7 +268,13 @@ class Watch(private val app: GarageApp) {
 
     suspend fun prune(cars: Set<String>) = change { old ->
         val day = System.currentTimeMillis() / DAY_MS
-        old.copy(visits = old.visits.filter { it.car in cars && day - it.day in 0L until 90L })
+        val recent = old.remembered(emptyList())
+        old.copy(
+            visits = old.visits.filter { it.car in cars && day - it.day in 0L until 90L },
+            reviewedPhotos = recent,
+            awaitingGemma = old.awaitingGemma.filter { it in recent },
+            unmatchedOdometers = old.unmatchedOdometers.filter { it in recent },
+        )
     }
 
     suspend fun begin(
@@ -230,6 +363,14 @@ class Watch(private val app: GarageApp) {
             else
                 old.copy(
                     active = null,
+                    reviewedPhotos = old.remembered(batch.hits.mapNotNull { it.source }),
+                    awaitingGemma =
+                        if (saved) old.awaitingGemma.filterNot { it.id in batch.seen }
+                        else
+                            (batch.hits.filter { it.needsModel() }.mapNotNull { it.source } +
+                                    old.awaitingGemma)
+                                .distinct()
+                                .take(50),
                     visits =
                         if (reviewOnly || batch.interrupted) old.visits
                         else
@@ -253,19 +394,34 @@ class Watch(private val app: GarageApp) {
         return if (!batch.hasContent()) "" else if (saved) "saved" else "review"
     }
 
+    fun photoPermissions(): List<String> = buildList {
+        if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.READ_MEDIA_IMAGES)
+        else add(Manifest.permission.READ_EXTERNAL_STORAGE)
+        if (Build.VERSION.SDK_INT >= 34) add(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+    }
+
+    fun allPhotos() =
+        app.checkSelfPermission(photoPermissions().first()) == PackageManager.PERMISSION_GRANTED
+
+    fun canReadPhotos() =
+        photoPermissions().any {
+            app.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
+        }
+
     fun permissions(): List<String> = buildList {
         add(Manifest.permission.ACCESS_COARSE_LOCATION)
         add(Manifest.permission.ACCESS_FINE_LOCATION)
-        if (Build.VERSION.SDK_INT >= 33) {
-            add(Manifest.permission.READ_MEDIA_IMAGES)
-            add(Manifest.permission.POST_NOTIFICATIONS)
-        } else add(Manifest.permission.READ_EXTERNAL_STORAGE)
-        if (Build.VERSION.SDK_INT >= 34) add(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        addAll(photoPermissions())
+        if (Build.VERSION.SDK_INT >= 29) add(Manifest.permission.ACCESS_MEDIA_LOCATION)
+        if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     fun allowed() =
         permissions()
-            .filterNot { it == "android.permission.READ_MEDIA_VISUAL_USER_SELECTED" }
+            .filterNot {
+                it == "android.permission.READ_MEDIA_VISUAL_USER_SELECTED" ||
+                    it == "android.permission.ACCESS_MEDIA_LOCATION"
+            }
             .all { app.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
 
     /**
@@ -346,7 +502,11 @@ class Watch(private val app: GarageApp) {
             Scanner.photo(resolver, uri)
         }
 
-    suspend fun inspect(id: Long): PhotoHit? {
+    suspend fun inspect(
+        id: Long,
+        at: Long = System.currentTimeMillis(),
+        preferModel: Boolean = visible,
+    ): PhotoHit? {
         val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
         val cpu =
             app.getSystemService(PowerManager::class.java)
@@ -355,8 +515,30 @@ class Watch(private val app: GarageApp) {
         try {
             val bitmap = Scanner.photo(app.contentResolver, uri)
             try {
-                val hit = Scanner.inspectStop(bitmap) ?: return null
-                return PhotoHit(hit.receipt, hit.verifiedOdo, hit.choices.map { it.value })
+                val state = app.store.state.value
+                val context =
+                    state.car?.let { PhotoContext.from(state.book.summary(it.id), it, at) }
+                        ?: PhotoContext()
+                if (preferModel && visible) {
+                    val result =
+                        PhotoVision.read(
+                                app,
+                                listOf(VisionInput(bitmap, context, uri)),
+                                PhotoTask.STOP,
+                            )
+                            .single()
+                    result.receipt?.let { receipt ->
+                        // A model's guess alone never promotes an odometer to automatic save.
+                        return PhotoHit(receipt, engine = result.engine)
+                    }
+                }
+                val hit = Scanner.inspectStop(bitmap, context) ?: return null
+                return PhotoHit(
+                    hit.receipt,
+                    hit.verifiedOdo,
+                    hit.choices.map { it.value },
+                    engine = hit.engine,
+                )
             } finally {
                 bitmap.recycle()
             }

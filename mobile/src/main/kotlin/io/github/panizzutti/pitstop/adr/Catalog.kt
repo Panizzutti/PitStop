@@ -58,6 +58,7 @@ class Good(
     val destination: Int,
     val ticino: Int,
     val generic: Boolean,
+    val industry: Industry? = null,
 ) {
     val hazards = variants.flatMap { it.hazards }.distinct()
 
@@ -69,7 +70,15 @@ class Good(
     // Keep regional fuel aliases searchable on both sides of a border.
     val searchText: String =
         searchable(
-            name.en + " " + name.it + " " + (synonyms[un] ?: "") + " " + hazards.joinToString(" ")
+            listOfNotNull(
+                    name.en,
+                    name.it,
+                    synonyms[un],
+                    hazards.joinToString(" "),
+                    industry?.title?.en,
+                    industry?.title?.it,
+                )
+                .joinToString(" ")
         )
 
     // Personal sightings can only lower the initial rarity. Repeated taps on one day have no
@@ -159,12 +168,17 @@ class Catalog private constructor(val goods: List<Good>) {
                     .lineSequence()
                     .associate {
                         val cols = it.split('\t')
-                        require(cols.size == 4 && Plate.isUn(cols[0]))
+                        require(cols.size in 4..5 && Plate.isUn(cols[0]))
                         val references = cols[3].split(',')
                         require(
                             references.all { it == "A" || it == "W" || it in Sources.materials }
                         )
-                        cols[0] to (Terms(cols[1], cols[2]) to references)
+                        cols[0] to
+                            Triple(
+                                Terms(cols[1], cols[2]),
+                                references,
+                                cols.getOrNull(4)?.let(Industry::valueOf),
+                            )
                     }
                     .also { require(it.size == COUNT) }
             val cards =
@@ -173,7 +187,7 @@ class Catalog private constructor(val goods: List<Good>) {
                     .map { line ->
                         val c = line.split('\t')
                         require(c.size == 13 && Plate.isUn(c[0]))
-                        val (description, credits) = descriptions.getValue(c[0])
+                        val (description, credits, industry) = descriptions.getValue(c[0])
                         val variants =
                             c[4].split('|').map {
                                 Variant(
@@ -199,6 +213,7 @@ class Catalog private constructor(val goods: List<Good>) {
                             c[9].toInt(),
                             c[10].toInt(),
                             c[11] == "1",
+                            industry,
                         )
                     }
                     .toList()

@@ -39,6 +39,17 @@ class UpdateTest {
     }
 
     @Test
+    fun downloadDirectoryIsBoundToTheDeviceAndNeverComesFromTheNetwork() {
+        val root = "https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/"
+        for (cpu in arrayOf("arm64-v8a", null, "../../other", "x86/other")) {
+            assertEquals(root, releaseDirectory(cpu))
+        }
+        assertEquals(root + "armeabi-v7a/", releaseDirectory("armeabi-v7a"))
+        assertEquals(root + "x86_64/", releaseDirectory("x86_64"))
+        assertEquals(root + "x86/", releaseDirectory("x86"))
+    }
+
+    @Test
     fun rejectUntrustedMetadataAndExternalDownloadLinks() {
         val raw = Json.encodeToString(latest)
         assertEquals(latest, Release.read(raw))

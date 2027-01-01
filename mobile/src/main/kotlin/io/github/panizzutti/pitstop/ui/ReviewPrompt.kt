@@ -71,13 +71,18 @@ internal fun CheckReasons(check: StopCheck, firstOnly: Boolean = false) {
 private fun ScanSummary(batch: StopBatch, result: StopCheck, car: Vehicle) {
     val t = LocalLang.current
     val station = result.suggested
-    val items = batch.purchases
+    val u = LocalUi.current
+    val history =
+        remember(batch, u.book) { PhotoContext.from(u.book.summary(car.id), car, batch.started) }
+    val items = batch.purchases.map(history::pump)
+    val inferred = batch.blendByVolume(car, station)
     val odo = batch.odometers.mapNotNull { it.receipt.odometer }.distinct().singleOrNull()
     val units = batch.odometers.firstOrNull()?.receipt?.distanceUnit ?: car.units.distance
     Column(
         Modifier.fillMaxWidth().clip(SmallRadius).background(Ink).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        ScanOrigin(batch)
         if (station != null) {
             Txt(station.name, 16, White, FontWeight.Bold)
             Hint(
@@ -102,7 +107,7 @@ private fun ScanSummary(batch: StopBatch, result: StopCheck, car: Vehicle) {
                 Hint("+ " + (result.options.size - 2) + t(R.string.ps_more))
         }
         if (station != null || result.options.isNotEmpty()) HorizontalDivider(color = Line)
-        if (odo != null) {
+        if (odo != null && history.choose(listOf(OdoChoice(odo, units, 0))).isNotEmpty()) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Txt(t(R.string.ps_odometer), 13, Muted, modifier = Modifier.weight(1f))
                 Txt(t.num(odo, 1) + " " + units, 14, White, FontWeight.Bold)
@@ -119,6 +124,8 @@ private fun ScanSummary(batch: StopBatch, result: StopCheck, car: Vehicle) {
                     price != null &&
                         station != null &&
                         ReviewReason.UNUSUAL_FUEL !in result.reasons -> t.fuel(price.label)
+                    !r.fuel.isNullOrBlank() -> t.fuel(r.fuel)
+                    inferred != null -> "≈ " + t.fuel(inferred[index])
                     names.isNotEmpty() -> names.take(3).joinToString(" / ") + "?"
                     else -> r.fuel?.let(t::fuel) ?: t(R.string.ps_check_fuel_1)
                 }
@@ -143,6 +150,7 @@ private fun ScanSummary(batch: StopBatch, result: StopCheck, car: Vehicle) {
                 )
             }
         }
+        if (inferred != null) Hint(t(R.string.photo_estimate), Mint)
         if (items.size > 3) Hint("+ " + (items.size - 3) + t(R.string.ps_more_1))
         if (result.justConfirm) {
             HorizontalDivider(color = Line)

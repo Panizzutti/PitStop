@@ -440,8 +440,8 @@ internal fun Player(
                     symbol = Sensor.VOLT.icon,
                 )
                 Readout(
-                    t(R.string.j_exhaust),
-                    t.num(p?.filter?.inletC, 0),
+                    p.exhaustPair().input.name(t),
+                    p.exhaustPair().input.display(t, p, units),
                     "°C",
                     Coral,
                     19,
@@ -451,6 +451,9 @@ internal fun Player(
             }
             if (p?.filter != null) {
                 val f = p.filter
+                val output = p.exhaustPair().output
+                if (output.read(p) != null)
+                    Hint(output.name(t) + " · " + output.display(t, p, units) + " °C", Coral)
                 val hint =
                     listOfNotNull(
                         f.sootG?.let { t.num(it, 1) + " g" },

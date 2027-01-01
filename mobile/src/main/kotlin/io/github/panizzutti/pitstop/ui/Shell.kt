@@ -110,7 +110,7 @@ fun GarageRoot(u: GarageUi) {
             ) {
                 val cockpit = current.page == Page.COCKPIT
                 Column(Modifier.widthIn(max = if (cockpit) 1040.dp else 680.dp).fillMaxSize()) {
-                    if (u.demo) DemoBar()
+                    if (u.demo) DemoBar() else GemmaHeader()
                     when {
                         !u.local.ready && !u.demo ->
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -133,7 +133,7 @@ fun GarageRoot(u: GarageUi) {
                                             Transfer(loadFile, writeFile)
                                         current.page == Page.UPDATES -> UpdateScreen()
                                         current.page == Page.SYNC -> Synchronization()
-                                        current.page == Page.MORE -> More()
+                                        current.page == Page.MORE -> More { writeFile(Export.JSON) }
                                         current.page == Page.PLATES -> PlateScreen()
                                         car == null -> Welcome { loadFile("csv") }
                                         current.page == Page.HOME -> Home()
@@ -169,6 +169,13 @@ fun GarageRoot(u: GarageUi) {
                         .padding(bottom = 86.dp)
                         .padding(horizontal = 14.dp),
                 )
+                if (u.spotter.quick && (cockpit || current.page == Page.HOME)) {
+                    PlateQuick(
+                        u.spotter,
+                        Modifier.align(Alignment.BottomCenter)
+                            .padding(bottom = if (cockpit) 0.dp else 76.dp),
+                    )
+                }
                 if (u.busy)
                     LinearProgressIndicator(
                         Modifier.fillMaxWidth().align(Alignment.TopCenter),
@@ -177,7 +184,8 @@ fun GarageRoot(u: GarageUi) {
             }
         }
         if (u.csv != null || u.restore != null) ImportPreview()
-        LaunchedEffect(u.reviewOnOpen, u.local.ready) { u.offerPendingStop() }
+        ResumeStopDetection()
+        CheckPhotosOnOpen()
         if (!u.demo && u.proposedStop.isNotBlank()) {
             u.inbox.pending.firstOrNull { it.id == u.proposedStop }?.let { ReviewPrompt(it) }
         }
@@ -398,10 +406,17 @@ fun TopBar(route: Route) {
                     tint = Muted,
                 )
             }
+        }
+        if (
+            route.page == Page.PLATES &&
+                u.spotter.page in setOf(PlatePage.SHELVES, PlatePage.DETAIL)
+        ) {
+            val detail = u.spotter.page == PlatePage.DETAIL
             IconButton({ u.spotter.navigate(PlatePage.SETTINGS) }, enabled = !u.spotter.writing) {
                 Icon(
-                    Icons.Rounded.Tune,
-                    t(R.string.ps_voice_and_log_settings),
+                    if (detail) Icons.Rounded.GraphicEq else Icons.Rounded.Tune,
+                    if (detail) t(R.string.natural_change)
+                    else t(R.string.ps_voice_and_log_settings),
                     tint = Mint,
                 )
             }

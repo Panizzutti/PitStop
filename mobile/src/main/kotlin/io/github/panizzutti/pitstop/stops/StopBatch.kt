@@ -57,6 +57,7 @@ data class PhotoHit(
     val verifiedOdo: Boolean = false,
     val alternatives: List<Double> = emptyList(),
     val source: CameraPhoto? = null,
+    val engine: Engine? = null,
 )
 
 @Serializable
@@ -75,6 +76,7 @@ data class StopBatch(
     val timing: StopTiming? = null,
     val extendedTo: Long? = null,
     val interrupted: Boolean = false,
+    val recovered: Boolean = false,
 ) {
     val end
         get() = timing?.deadline ?: extendedTo ?: (started + WINDOW)
@@ -111,8 +113,13 @@ data class StopBatch(
 
     fun scanned(id: Long, taken: Long, hit: PhotoHit?): StopBatch =
         copy(
-            seen = seen + id,
-            hits = hits + listOfNotNull(hit?.copy(source = CameraPhoto(id, taken))),
+            seen = if (id in seen) seen else seen + id,
+            hits =
+                if (hit == null) hits
+                else
+                    (hits.filterNot { it.source?.id == id } +
+                            hit.copy(source = CameraPhoto(id, taken)))
+                        .sortedBy { it.source?.at },
             timing = if (hit != null) timing?.photo(started, taken) else timing,
         )
 

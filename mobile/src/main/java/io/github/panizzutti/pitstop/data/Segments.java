@@ -282,12 +282,16 @@ public final class Segments {
           double price = c.value(3);
           if (price < .05 || price > 99.99) continue;
           for (int swap = 0; swap <= 1; swap++) {
-            double total = (swap == 0 ? a : b).value(2), quantity = (swap == 0 ? b : a).value(2);
+            NumberRow volume = swap == 0 ? b : a;
+            double total = (swap == 0 ? a : b).value(2), quantity = volume.value(2);
+            // Some dispensers show tenths, not hundredths, of a litre. Preserve those
+            // displayed digits when the rounding explains a small difference in cents.
+            double margin = volume.decimals == 1 ? Math.min(.05, .005 + price * .05) : .01001;
             if (total < .1
                 || total > 50000
                 || quantity < .1
                 || quantity > 5000
-                || Math.abs(quantity * price - total) > .01001) continue;
+                || Math.abs(quantity * price - total) > margin) continue;
             if (candidate != null
                 && (Math.abs(total - candidate[0]) > .001
                     || Math.abs(price - candidate[2]) > .0001)) return null;

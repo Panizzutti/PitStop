@@ -68,6 +68,11 @@ class GpsRecorder {
     private var accepted: Fix? = null
     private var lastMovingAt: Long? = null
     private val trace = ArrayDeque<TracePoint>()
+    // A small in-memory tail covers the delay between fixes and the next database write.
+    // Only cumulative distances go to the dashboard. Do not retain coordinates here.
+    private val recent = ArrayDeque<Reading>()
+
+    internal fun recentMotion(): List<Reading> = recent.toList()
 
     internal fun drain(until: Long): List<TracePoint> = buildList {
         while (trace.isNotEmpty() && trace.first().at <= until) add(trace.removeFirst())
@@ -118,6 +123,11 @@ class GpsRecorder {
             // Save the last moving fix, never stretch it across a stop or loss of signal.
             return if (end != null && fix.at - end!!.at >= 15_000) flush() else emptyList()
         }
+        if (recent.lastOrNull()?.at != previous)
+            recent.addLast(Reading(previous, motion = Motion(before)))
+        recent.addLast(Reading(fix.at, motion = Motion(next)))
+        while (recent.size > 2 && (recent.first().at < fix.at - 60_000 || recent.size > 90)) recent
+            .removeFirst()
         val tail = if (end != null && previous - end!!.at >= 15_000) flush() else emptyList()
         if (end == null && (savedAt == 0L || previous - savedAt >= 15_000))
             start = Reading(previous, motion = Motion(before))

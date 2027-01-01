@@ -74,6 +74,7 @@ fun Home() {
     Screen {
         VehicleHeader(t(R.string.ps_dashboard))
         UpdateNotice()
+        StopSetup()
         Dashboard(trip)
         if (!u.demo && (u.inbox.pending.isNotEmpty() || u.inbox.active != null)) {
             val pending = u.inbox.pending
@@ -110,6 +111,7 @@ fun Home() {
                 u.go(Page.COST)
             }
         }
+        RecentPhotoButton()
         JourneyShortcut()
         PlateShortcut()
         Tile(padding = 12, gap = 2) {

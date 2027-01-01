@@ -11,15 +11,18 @@ import org.junit.Test
 class FilterTest {
     private val responses =
         mapOf(
-            "22D54A" to "688 05 62 D5 4A 00 0D",
+            "22D52E" to "688 05 62 D5 2E 21 34",
+            "22D555" to "688 05 62 D5 55 20 44",
+            "22D543" to "688 05 62 D5 43 18 F0",
+            "22D54A" to "688 05 62 D5 4A 0D 00",
             "22D54B" to "688 05 62 D5 4B 09 00",
-            "22D526" to "688 05 62 D5 26 40 06",
-            "22D519" to "688 05 62 D5 19 08 0D",
+            "22D526" to "688 05 62 D5 26 06 40",
+            "22D519" to "688 05 62 D5 19 0D 08",
             "22D520" to "688 05 62 D5 20 00 2D",
             "22D521" to "688 04 62 D5 21 01",
             "22D528" to "688 04 62 D5 28 00",
-            "22D525" to "688 05 62 D5 25 00 19",
-            "22D52F" to "688 05 62 D5 2F 40 00",
+            "22D525" to "688 05 62 D5 25 19 00",
+            "22D52F" to "688 05 62 D5 2F 00 40",
             "22D49C" to "688 07 62 D4 9C 00 03 7B A0",
         )
     private val standard =
@@ -33,7 +36,7 @@ class FilterTest {
 
     @Test
     fun exactLengthAndAddressRequired() {
-        assertEquals(12.5, Grandland.decode("D526", "22D526\r6880562D52640060000\r>"))
+        assertEquals(12.5, Grandland.decode("D526", "22D526\r6880562D52606400000\r>"))
         for (bad in
             listOf(
                 "NO DATA",
@@ -41,13 +44,13 @@ class FilterTest {
                 "6880562D52606",
                 "6890562D5260640",
                 "6880562D5250640",
-                "688 04 62 D5 26 40 06",
+                "688 04 62 D5 26 06 40",
                 "62D5260640",
                 "6880562D526FFFF",
                 "688 10 0B 62 D5 26 01 02 03\r688 21 04 05 06 07 08 00 00",
                 "6880562D5260640\r6880562D5260540",
             )) assertNull(bad, Grandland.decode("D526", bad))
-        assertNull(Grandland.decode("D52F", "6880562D52F0104"))
+        assertNull(Grandland.decode("D52F", "6880562D52F0401"))
         assertNull(Grandland.decode("D521", "6880462D52102"))
         assertNull(Grandland.decode("D49C", "6880762D49CFF000000"))
         assertEquals(-1.0, Grandland.decode("D520", "6880562D520FFFF"))
@@ -154,30 +157,80 @@ class FilterTest {
     }
 
     @Test
-    fun asymmetricMd1FramesMatchObservedValues() {
-        // Independent inputs: both bytes vary and byte order differs between adjacent signals.
+    fun asymmetricMd1FramesMatchTheEcuOrder() {
         fun check(did: String, data: String, expected: Double) {
             assertEquals(did, expected, Grandland.decode(did, "6880562" + did + data)!!, 1e-8)
         }
-        check("D526", "0109", 18.0078125)
-        check("D526", "4006", 12.5)
-        check("D54A", "0014", 5.0)
-        check("D54A", "040C", 3.00390625)
+        check("D526", "0901", 18.0078125)
+        check("D526", "0640", 12.5)
+        check("D54A", "1400", 5.0)
+        check("D54A", "0C04", 3.00390625)
         check("D54B", "0A80", 2.625)
         check("D54B", "0805", 2.0048828125)
-        check("D52F", "0102", 50.09765625)
-        check("D52F", "0002", 50.0)
-        assertNull(Grandland.decode("D52F", "6880562D52F0040"))
-        check("D519", "0D08", 128.8125)
-        check("D525", "1900", 1.5625)
+        check("D52F", "0201", 50.09765625)
+        check("D52F", "0200", 50.0)
+        assertNull(Grandland.decode("D52F", "6880562D52F4000"))
+        check("D519", "080D", 128.8125)
+        check("D525", "0019", 1.5625)
         check("D520", "FFFC", -4.0)
         check("D520", "3000", 12288.0)
-        check("D519", "080D", 208.5)
-        check("D525", "0019", 400.0)
+        check("D519", "0D08", 208.5)
+        check("D525", "1900", 400.0)
+        check("D525", "1067", 262.4375)
+        check("D525", "0FCE", 252.875)
         check("D54B", "0900", 2.25)
+        check("D52E", "2134", 576.86)
+        check("D555", "2044", 552.86)
+        check("D543", "18F0", 399.0)
+        check("D543", "FF70", -9.0)
+        for (did in listOf("D52E", "D555", "D543")) {
+            for (bad in listOf("FFFF", "8000", "7FFF")) assertNull(
+                Grandland.decode(did, "6880562" + did + bad)
+            )
+        }
         assertEquals(85394.0, Grandland.decode("D49C", "6880762D49C00014D92")!!, 0.0)
         assertEquals(1.0, Grandland.decode("D521", "6880462D52101")!!, 0.0)
         assertEquals(0.0, Grandland.decode("D528", "6880462D52800")!!, 0.0)
+    }
+
+    @Test
+    fun alternativeSootOrderingOnlyAffectsD526AndReportsBothReadings() {
+        val elm =
+            ElmSession(
+                Channel(replies = mapOf("22D526" to "688 05 62 D5 26 40 06")),
+                true,
+                reverseSoot = true,
+            )
+        elm.initialize()
+        val actual = elm.read().filter!!
+        assertEquals(12.5, actual.sootG)
+        assertEquals(true, actual.sootLittleEndian)
+        assertEquals(208.5, actual.sinceKm)
+        assertEquals(3.25, actual.openGL)
+        assertEquals(128.046875, elm.profile.sootBig)
+        assertEquals(12.5, elm.profile.sootLittle)
+        assertNull(elm.profile.withReply("D526", false, "NO DATA").sootLittle)
+    }
+
+    @Test
+    fun bankOneExhaustAndDpfSensorsHaveSeparateLocationsAndMasks() {
+        val standard =
+            Particulates.standard(
+                standard + (0x78 to "00B\r0: 41 78 0B 13 88 12\r1: C0 11 F8 10 04")
+            )
+        assertEquals(460.0, standard.egt1C)
+        assertEquals(440.0, standard.egt2C)
+        assertNull(standard.egt3C)
+        assertEquals(370.0, standard.egt4C)
+        assertEquals(600.0, standard.inletC)
+        assertEquals(560.0, standard.outletC)
+        assertNull(standard.preCatInC)
+        val missing = Particulates.standard(mapOf(0x78 to "41 78 01 FF FF 00 00 00 00 00 00"))
+        assertFalse(missing.present())
+        val isolated = Grandland.combine(FilterReading(), mapOf("D555" to 345.0))
+        assertEquals(345.0, isolated.preCatOutC)
+        assertNull(isolated.inletC)
+        assertNull(isolated.outletC)
     }
 
     @Test
@@ -247,6 +300,10 @@ class FilterTest {
         val p = point.filter!!
         assertEquals(228256.0, point.odometer)
         assertEquals(12.5, p.sootG)
+        assertEquals(false, p.sootLittleEndian)
+        assertEquals(576.86, p.preCatInC!!, .001)
+        assertEquals(552.86, p.preCatOutC!!, .001)
+        assertEquals(399.0, p.deNoxC)
         assertEquals(3.25, p.openGL)
         assertEquals(2.25, p.closedGL)
         assertEquals(45.0, p.pressureMbar)
@@ -345,8 +402,8 @@ class FilterTest {
         assertEquals(12.5, elm.read().filter?.sootG)
         assertTrue(elm.profile.manualFilter)
         assertTrue(ch.commands.containsAll(listOf("ATCF688", "ATCM7FF", "ATAR", "ATSH7DF", "ATH0")))
-        assertEquals(12.5, Grandland.decode("D526", "688 8 05 62 D5 26 40 06 AA AA"))
-        assertNull(Grandland.decode("D526", "688 8 05 62 D5 26 40 06"))
+        assertEquals(12.5, Grandland.decode("D526", "688 8 05 62 D5 26 06 40 AA AA"))
+        assertNull(Grandland.decode("D526", "688 8 05 62 D5 26 06 40"))
         val broken = Channel(fail = "ATAR", replies = mapOf("ATCRA" to "?"))
         val unsafe = ElmSession(broken, true)
         unsafe.initialize()

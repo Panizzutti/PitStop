@@ -251,6 +251,7 @@ fun FillEditor(id: String) {
                 scan = true
             }
         }
+        if (id.isEmpty() && !scanned) RecentPhotoButton()
         if (scanned)
             Hint(
                 t(R.string.ps_photo_values_applied_verify_fuel_type_and),

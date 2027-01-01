@@ -22,13 +22,13 @@ class AdrTest {
     @Test
     fun upperRowIsPreservedAcrossDictationAndCannotBeOverridden() {
         val r = PlateReader.interpret(catalog, listOf("one two zero three"), enteredHin = "33")
-        assertTrue(r.certain)
-        assertEquals(Plate("1203", "33"), r.choices.single())
-        assertFalse(PlateReader.interpret(catalog, listOf("1202"), enteredHin = "33").certain)
-        assertTrue(
-            PlateReader.interpret(catalog, listOf("30/1202"), enteredHin = "33").choices.isEmpty()
+        assertEquals(Plate("1203", "33"), r)
+        assertNull(PlateReader.interpret(catalog, listOf("1202"), enteredHin = "33"))
+        assertNull(PlateReader.interpret(catalog, listOf("30/1202"), enteredHin = "33"))
+        assertEquals(
+            Plate("1402", "X423"),
+            PlateReader.interpret(catalog, listOf("1402"), enteredHin = "X423"),
         )
-        assertTrue(PlateReader.interpret(catalog, listOf("1402"), enteredHin = "X423").certain)
     }
 
     @Test
@@ -157,16 +157,15 @@ class AdrTest {
     }
 
     @Test
-    fun lowConfidenceAndAlternativeRecognitionsRequireConfirmation() {
-        fun hear(vararg samples: String, confidence: Float = -1f) =
-            PlateReader.interpret(catalog, samples.toList(), floatArrayOf(confidence))
-        assertTrue(hear("1203", "uno due zero tre").certain)
-        assertTrue(hear("1203", confidence = .92f).certain)
-        assertFalse(hear("1202", confidence = .3f).certain)
-        assertFalse(hear("1203", "1202").certain)
-        assertFalse(hear("0000", "1203").certain)
-        assertFalse(hear("120", "1203").certain)
-        assertEquals(0, hear("30/1203").choices.size)
+    fun oneTapUsesAndroidRankingAndRejectsUnknownOrContradictoryPanels() {
+        fun hear(vararg samples: String) = PlateReader.interpret(catalog, samples.toList())
+        assertEquals(Plate("1203"), hear("1203", "uno due zero tre"))
+        assertEquals(Plate("1203"), hear("1203", "1202"))
+        assertEquals(Plate("1202"), hear("1202", "1203"))
+        assertEquals(Plate("1203"), hear("0000", "1203"))
+        assertEquals(Plate("1203"), hear("120", "1203"))
+        assertNull(hear("30/1203"))
+        assertNull(hear("9999", "no code", "12"))
     }
 
     @Test

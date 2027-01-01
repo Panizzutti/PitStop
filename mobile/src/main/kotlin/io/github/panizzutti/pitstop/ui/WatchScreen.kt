@@ -45,6 +45,7 @@ fun WatchSettings() {
     val prefs = u.app.settings
     val active = u.inbox.active
     val running by watch.running.collectAsStateWithLifecycle()
+    val tracking by watch.enabled.collectAsStateWithLifecycle()
     val status by watch.status.collectAsStateWithLifecycle()
     val photoLimit = rememberSliderState(prefs.getInt("limit", 10).toFloat(), 47, 2f..50f)
     var auto by remember { mutableStateOf(prefs.getBoolean("autoSave", true)) }
@@ -54,13 +55,19 @@ fun WatchSettings() {
     var confirm by remember { mutableStateOf(false) }
     var adaptive by remember { mutableStateOf(watch.adaptive) }
     var skip by remember(active?.id) { mutableStateOf(false) }
-    var denied by remember { mutableStateOf(false) }
+    var denied by rememberSaveable { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(active?.started) {
         while (active != null) {
             now = System.currentTimeMillis()
             delay(1000)
         }
+    }
+    val stage by
+        androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow
+            .collectAsState()
+    LaunchedEffect(stage) {
+        if (stage == androidx.lifecycle.Lifecycle.State.RESUMED && watch.allowed()) denied = false
     }
     fun start() {
         denied = false
@@ -77,6 +84,7 @@ fun WatchSettings() {
             }
             Hint(
                 when (status) {
+                    "starting" -> t(R.string.stop_starting)
                     "location" -> t(R.string.ps_waiting_for_a_precise_location_check_that)
                     "loading" -> t(R.string.ps_updating_the_station_list)
                     "offline" -> t(R.string.ps_mimit_unavailable_saved_places_and_manual_stops)
@@ -84,11 +92,11 @@ fun WatchSettings() {
                     "error" -> t(R.string.ps_monitoring_stopped_check_permissions_and_storage)
                     "window" -> t(R.string.ps_checking_new_camera_photos)
                     "ready" -> t(R.string.ps_active_waiting_for_a_stop)
-                    else -> t(R.string.ps_off_no_location_or_gallery_monitoring)
+                    else -> t(R.string.photo_auto_off)
                 },
                 if (running) Mint else Muted,
             )
-            if (denied) {
+            if (!running && (denied || (tracking == true && !watch.allowed()))) {
                 Hint(
                     t(R.string.ps_grant_precise_location_notifications_and_full_photo),
                     Coral,
@@ -206,6 +214,8 @@ fun WatchSettings() {
                     prefs.edit { putInt("limit", photoLimit.value.roundToInt()) }
                 },
             )
+            RecentPhotoSettings()
+            RecentPhotoButton()
             Hint(t(R.string.ps_only_new_camera_shots_from_the_stop))
             HorizontalDivider(color = Line)
             Setting(
@@ -273,6 +283,7 @@ fun WatchSettings() {
             t(R.string.ps_continue),
             { confirm = false },
         ) {
+            watch.enable(true)
             if (watch.allowed()) start() else grant.launch(watch.permissions().toTypedArray())
         }
 }

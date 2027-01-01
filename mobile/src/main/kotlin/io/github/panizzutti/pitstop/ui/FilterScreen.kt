@@ -4,6 +4,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,6 +38,8 @@ fun EngineProfile() {
     val sessionKey = "md1Session." + c.id
     var extended by remember(c.id) { mutableStateOf(u.app.settings.getBoolean(sessionKey, false)) }
     var confirmExtended by remember { mutableStateOf(false) }
+    val sootKey = "reverseSoot." + c.id
+    var reversed by remember(sootKey) { mutableStateOf(u.app.settings.getBoolean(sootKey, false)) }
     fun setSession(enabled: Boolean) {
         extended = enabled
         u.app.settings.edit { putBoolean(sessionKey, enabled) }
@@ -67,6 +70,15 @@ fun EngineProfile() {
                 !u.link.active,
             ) {
                 if (it) confirmExtended = true else setSession(false)
+            }
+            Setting(
+                t(R.string.soot_reverse_title),
+                t(R.string.soot_reverse_info),
+                reversed,
+                !u.link.active,
+            ) {
+                reversed = it
+                u.app.settings.edit { putBoolean(sootKey, it) }
             }
         }
     }
@@ -246,6 +258,81 @@ private fun FilterRow(label: String, value: String, tone: Color = White) {
     }
 }
 
+internal enum class ExhaustPair(val input: Sensor, val output: Sensor) {
+    DPF(Sensor.DPF_IN, Sensor.DPF_OUT),
+    PRECAT(Sensor.CAT_IN, Sensor.CAT_OUT),
+    PROBES(Sensor.EGT1, Sensor.EGT2),
+}
+
+/** The dash always shows two readings from the same labelled pair. */
+internal fun Reading?.exhaustPair(): ExhaustPair {
+    val f = this?.filter ?: return ExhaustPair.DPF
+    return when {
+        f.inletC != null && f.outletC != null -> ExhaustPair.DPF
+        f.preCatInC != null && f.preCatOutC != null -> ExhaustPair.PRECAT
+        f.inletC != null || f.outletC != null -> ExhaustPair.DPF
+        f.preCatInC != null || f.preCatOutC != null -> ExhaustPair.PRECAT
+        f.egt1C != null || f.egt2C != null -> ExhaustPair.PROBES
+        else -> ExhaustPair.DPF
+    }
+}
+
+@Composable
+private fun HeatRow(name: String, cmd: String, input: Double?, output: Double?) {
+    val t = LocalLang.current
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1.6f)) {
+            Txt(name, 14, White, FontWeight.Bold)
+            Txt(cmd, 11, Muted)
+        }
+        InstrumentText(
+            t.num(input, 0) + "°",
+            20,
+            if (input != null) Coral else Muted,
+            Modifier.weight(1f),
+        )
+        Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, Modifier.size(16.dp), tint = Muted)
+        InstrumentText(
+            t.num(output, 0) + "°",
+            20,
+            if (output != null) White else Muted,
+            Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun ExhaustTemperatures(f: FilterReading?, md1: Boolean) {
+    val t = LocalLang.current
+    Tile(padding = 15, gap = 9) {
+        Caption(t(R.string.exhaust_heat) + " · °C", Coral)
+        Row(Modifier.fillMaxWidth()) {
+            Spacer(Modifier.weight(1.6f))
+            InstrumentText(t(R.string.ps_inlet), 12, Muted, Modifier.weight(1f))
+            Spacer(Modifier.width(16.dp))
+            InstrumentText(t(R.string.ps_outlet), 12, Muted, Modifier.weight(1f))
+        }
+        HeatRow("DPF", "01 7C", f?.inletC, f?.outletC)
+        if (md1 || f?.preCatInC != null || f?.preCatOutC != null || f?.deNoxC != null) {
+            HorizontalDivider(color = Line)
+            HeatRow(t(R.string.exhaust_precat), "D52E · D555", f?.preCatInC, f?.preCatOutC)
+            if (f?.deNoxC != null)
+                FilterRow(t(R.string.exhaust_catalyst) + " · D543", t.num(f.deNoxC, 0) + " °C")
+        }
+        val probes = listOf(f?.egt1C, f?.egt2C, f?.egt3C, f?.egt4C)
+        if (probes.any { it != null }) {
+            HorizontalDivider(color = Line)
+            InstrumentRow {
+                probes.forEachIndexed { index, value ->
+                    if (value != null)
+                        Readout("EGT " + (index + 1), t.num(value, 0), "°C", size = 19)
+                }
+            }
+        }
+        Hint(t(R.string.exhaust_locations))
+    }
+}
+
 @Composable
 fun FilterScreen(id: String) {
     val u = LocalUi.current
@@ -328,6 +415,10 @@ fun FilterScreen(id: String) {
                     Coral,
                 )
         }
+        ExhaustTemperatures(
+            f,
+            !u.demo && id.isEmpty() && u.app.settings.getBoolean("grandland." + c.id, false),
+        )
         if (id.isBlank())
             ActionRow(t(R.string.j_dpf), t(R.string.j_trends), Icons.Rounded.Insights, Blue) {
                 u.go(Page.JOURNEYS, "trends")
@@ -381,8 +472,13 @@ fun FilterScreen(id: String) {
                 label(f?.closedGL, "g/L", 3),
             )
             FilterRow(t(R.string.ps_ash_clogging), label(f?.ashPercent, "%"))
-            FilterRow(t(R.string.ps_inlet), label(f?.inletC, "°C"))
-            FilterRow(t(R.string.ps_outlet), label(f?.outletC, "°C"))
+            if (f?.sootLittleEndian != null)
+                FilterRow(
+                    t(R.string.soot_order) + " · D526",
+                    if (f.sootLittleEndian) "LE" else "BE",
+                )
+            if (!u.demo && !live && f?.sootG != null && f.sootLittleEndian == null)
+                Hint(t(R.string.md1_old), Coral)
             Hint(t(R.string.ps_a_dash_means_no_supported_valid_reading))
             if (!u.demo && f?.sootG != null) Hint(t(R.string.md1_compare))
         }
@@ -394,8 +490,19 @@ fun FilterScreen(id: String) {
                         Triple(t(R.string.ps_open), "g/L", { x: FilterReading -> x.openGL }),
                         Triple(t(R.string.ps_closed), "g/L", { x: FilterReading -> x.closedGL }),
                         Triple(t(R.string.ps_ash), "%", { x: FilterReading -> x.ashPercent }),
-                        Triple(t(R.string.ps_inlet), "°C", { x: FilterReading -> x.inletC }),
-                        Triple(t(R.string.ps_outlet), "°C", { x: FilterReading -> x.outletC }),
+                        Triple(t(R.string.filter_in), "°C", { x: FilterReading -> x.inletC }),
+                        Triple(t(R.string.filter_out), "°C", { x: FilterReading -> x.outletC }),
+                        Triple(t(R.string.exhaust_in), "°C", { x: FilterReading -> x.preCatInC }),
+                        Triple(t(R.string.exhaust_out), "°C", { x: FilterReading -> x.preCatOutC }),
+                        Triple(
+                            t(R.string.exhaust_catalyst),
+                            "°C",
+                            { x: FilterReading -> x.deNoxC },
+                        ),
+                        Triple(t(R.string.exhaust_egt_1), "°C", { x: FilterReading -> x.egt1C }),
+                        Triple(t(R.string.exhaust_egt_2), "°C", { x: FilterReading -> x.egt2C }),
+                        Triple(t(R.string.exhaust_egt_3), "°C", { x: FilterReading -> x.egt3C }),
+                        Triple(t(R.string.exhaust_egt_4), "°C", { x: FilterReading -> x.egt4C }),
                     )
                     .filter { (_, _, get) -> readings.any { r -> r.filter?.let(get) != null } }
             if (series.isNotEmpty()) {

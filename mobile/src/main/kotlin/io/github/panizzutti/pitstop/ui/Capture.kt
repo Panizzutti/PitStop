@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.mlkit.genai.common.FeatureStatus
 import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.data.*
 import io.github.panizzutti.pitstop.obd.*
@@ -58,6 +60,8 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
     val scope = retain { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
     RetainedEffect(scope) { onRetire { scope.cancel() } }
     var bitmap by retain { mutableStateOf<Bitmap?>(null) }
+    var source by retain { mutableStateOf<android.net.Uri?>(null) }
+    var takenAt by retain { mutableStateOf<Long?>(null) }
     var camera by retain { mutableStateOf(false) }
     var online by retain { mutableStateOf(false) }
     var working by retain { mutableStateOf(false) }
@@ -76,7 +80,10 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                     working = true
                     problem = ""
                     try {
-                        bitmap = Scanner.photo(app.contentResolver, uri)
+                        var time: Long? = null
+                        bitmap = Scanner.photo(app.contentResolver, uri) { time = it }
+                        takenAt = time
+                        source = uri
                         result = null
                     } catch (e: CancellationException) {
                         throw e
@@ -95,6 +102,8 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
         if (camera)
             CameraPanel(
                 onShot = {
+                    source = null
+                    takenAt = System.currentTimeMillis()
                     bitmap = it
                     camera = false
                     result = null
@@ -176,7 +185,25 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                     online = it
                                 }
                             }
-                        else Hint(t(R.string.ps_local_scan_digital_display_recognition_ocr_and))
+                        if (!online) {
+                            val gemma by app.gemma.state.collectAsStateWithLifecycle()
+                            val nano by app.nano.state.collectAsStateWithLifecycle()
+                            LaunchedEffect(gemma.phase) {
+                                if (gemma.phase != ModelPhase.READY) app.nano.refresh()
+                            }
+                            val reader =
+                                when {
+                                    gemma.phase == ModelPhase.READY -> "Gemma 4 E2B-it"
+                                    nano.checking -> t(R.string.nano_checking)
+                                    nano.status == FeatureStatus.AVAILABLE -> "Gemini Nano"
+                                    else ->
+                                        t(
+                                            R.string
+                                                .ps_local_scan_digital_display_recognition_ocr_and
+                                        )
+                                }
+                            Hint(t(R.string.ps_on_device) + " · " + reader, Mint)
+                        }
                         Primary(
                             if (online) t(R.string.ps_send_and_read)
                             else t(R.string.ps_read_on_device),
@@ -188,7 +215,18 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                 problem = ""
                                 try {
                                     result =
-                                        Scanner.analyze(image, odometer, online, app.connection)
+                                        Scanner.analyze(
+                                            image,
+                                            odometer,
+                                            online,
+                                            app,
+                                            PhotoContext.from(
+                                                u.book.summary(c.id),
+                                                c,
+                                                takenAt ?: System.currentTimeMillis(),
+                                            ),
+                                            source,
+                                        )
                                     choice = 0
                                 } catch (e: CancellationException) {
                                     throw e
@@ -214,15 +252,11 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                 Modifier.weight(1f),
                             )
                             Tag(
-                                when (scan.engine) {
-                                    Engine.OPENAI -> "OpenAI"
-                                    Engine.OCR -> "OCR"
-                                    Engine.NANO -> "Gemini Nano"
-                                    Engine.DISPLAY -> t(R.string.ps_display)
-                                },
+                                scan.engine.label(t),
                                 Mint,
                             )
                         }
+                        if (scan.failedModel != null) Hint(t(R.string.photo_model_fallback), Coral)
                         if (scan.fallback)
                             Hint(
                                 t(R.string.ps_openai_unavailable_these_are_local_results),
@@ -230,21 +264,30 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                             )
                         if (good) {
                             if (odometer) {
-                                scan.choices.forEachIndexed { index, item ->
-                                    Tile(padding = 12, click = { choice = index }) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            RadioButton(index == choice, { choice = index })
-                                            Txt(
-                                                t.num(item.value, 1) +
-                                                    " " +
-                                                    (item.unit ?: c.units.distance),
-                                                22,
-                                                White,
-                                                FontWeight.Bold,
-                                            )
+                                if (scan.choices.size <= 1) {
+                                    Metric(
+                                        t(R.string.ps_odometer),
+                                        t.num(r.odometer, 0),
+                                        r.distanceUnit ?: c.units.distance,
+                                        tint = Mint,
+                                        size = 32,
+                                    )
+                                } else
+                                    scan.choices.forEachIndexed { index, item ->
+                                        Tile(padding = 12, click = { choice = index }) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                RadioButton(index == choice, { choice = index })
+                                                Txt(
+                                                    t.num(item.value, 1) +
+                                                        " " +
+                                                        (item.unit ?: c.units.distance),
+                                                    22,
+                                                    White,
+                                                    FontWeight.Bold,
+                                                )
+                                            }
                                         }
                                     }
-                                }
                                 if (!scan.verifiedOdo)
                                     Hint(
                                         t(R.string.ps_check_this_is_the_total_not_a),
@@ -290,9 +333,11 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                                     if (detail.isNotBlank()) Hint(detail)
                                     if (r.mismatch())
                                         Hint(
-                                            t(R.string.ps_values_disagree_check_the_original),
+                                            t(R.string.photo_unsafe),
                                             Coral,
                                         )
+                                    if (listOf(r.total, r.quantity, r.price).any { it == null })
+                                        Hint(t(R.string.photo_incomplete), Coral)
                                     if (r.fuel == null)
                                         Hint(t(R.string.ps_fuel_not_visible_use_station_prices_or))
                                 }
@@ -300,6 +345,9 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                             Primary(
                                 t(R.string.ps_use_these_values),
                                 Icons.Rounded.Check,
+                                enabled =
+                                    odometer ||
+                                        (!r.mismatch() && (r.quantity != null || r.total != null)),
                             ) {
                                 val selected = scan.choices.getOrNull(choice)
                                 apply(
@@ -313,11 +361,21 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                             }
                         } else {
                             Hint(
-                                if (scan.ocrUnavailable)
+                                if (scan.implausibleMileage) t(R.string.photo_odo_history)
+                                else if (scan.ocrUnavailable)
                                     t(R.string.ps_the_text_reader_is_unavailable_try_again)
                                 else t(R.string.ps_no_reliable_values_found_get_closer_reduce),
                                 Coral,
                             )
+                        }
+                        if (!good || r.mismatch() || scan.failedModel != null) {
+                            Secondary(
+                                t(R.string.photo_try_again),
+                                Icons.Rounded.DocumentScanner,
+                                Modifier.fillMaxWidth(),
+                            ) {
+                                result = null
+                            }
                         }
                         if (scan.raw.isNotBlank()) {
                             var show by remember { mutableStateOf(false) }
@@ -334,6 +392,7 @@ fun ScanDialog(odometer: Boolean, exit: () -> Unit, apply: (Receipt) -> Unit) {
                         enabled = !working,
                     ) {
                         result = null
+                        source = null
                         bitmap = null
                         online = false
                         problem = ""

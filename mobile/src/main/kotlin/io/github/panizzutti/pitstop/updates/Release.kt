@@ -1,5 +1,6 @@
 package io.github.panizzutti.pitstop.updates
 
+import android.os.Build
 import io.github.panizzutti.pitstop.i18n.Language
 import java.io.InputStream
 import java.io.OutputStream
@@ -8,9 +9,21 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 internal const val OFFICIAL_PACKAGE = "io.github.panizzutti.pitstop"
-internal const val DOWNLOADS =
+private const val RELEASE_ROOT =
     "https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/"
-internal const val MANUAL_APK = DOWNLOADS + "PitStop.apk"
+
+// Pick a fixed directory locally. ARM64 keeps the original phone URL and QR code.
+internal fun releaseDirectory(abi: String?): String =
+    when (abi) {
+        "armeabi-v7a" -> RELEASE_ROOT + "armeabi-v7a/"
+        "x86_64" -> RELEASE_ROOT + "x86_64/"
+        "x86" -> RELEASE_ROOT + "x86/"
+        else -> RELEASE_ROOT
+    }
+
+internal val DOWNLOADS = releaseDirectory(Build.SUPPORTED_ABIS?.firstOrNull())
+internal val MANUAL_APK = DOWNLOADS + "PitStop.apk"
+
 private const val DAY = 24 * 60 * 60 * 1000L
 
 @Serializable

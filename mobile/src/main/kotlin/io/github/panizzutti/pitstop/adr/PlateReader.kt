@@ -253,34 +253,16 @@ object PlateReader {
         return Plate.of(n, top + h)
     }
 
-    data class Heard(val choices: List<Plate>, val certain: Boolean)
-
-    /**
-     * Never promote a lower ranked guess over a bad first answer, or choose between real
-     * alternatives.
-     */
-    fun interpret(
-        catalog: Catalog,
-        alternatives: List<String>,
-        confidence: FloatArray? = null,
-        enteredHin: String = "",
-    ): Heard {
-        val results =
-            alternatives.take(5).map { phrase ->
-                val result = read(phrase) ?: return@map null
+    /** Android returns its best transcription first. Scores are optional and provider-specific. */
+    fun interpret(catalog: Catalog, alternatives: List<String>, enteredHin: String = ""): Plate? =
+        alternatives.take(5).firstNotNullOfOrNull { phrase ->
+            val number = read(phrase) ?: return@firstNotNullOfOrNull null
+            val plate =
                 when {
-                    enteredHin.isEmpty() || enteredHin == result.hin -> result
-                    result.hin.isEmpty() -> Plate.of(result.un, enteredHin)
+                    enteredHin.isEmpty() || enteredHin == number.hin -> number
+                    number.hin.isEmpty() -> Plate.of(number.un, enteredHin)
                     else -> null
                 }
-            }
-        val first = results.firstOrNull()
-        val choices = results.filterNotNull().filter(catalog::matches).distinct()
-        val score = confidence?.firstOrNull()
-        val certain =
-            choices.size == 1 &&
-                choices.first() == first &&
-                (score == null || score < 0 || score >= .7f)
-        return Heard(choices, certain)
-    }
+            plate?.takeIf(catalog::matches)
+        }
 }

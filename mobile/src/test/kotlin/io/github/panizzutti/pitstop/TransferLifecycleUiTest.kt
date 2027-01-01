@@ -99,7 +99,45 @@ class TransferLifecycleUiTest {
     }
 
     @Test
-    fun dictatingACorrectionThroughRotationEditsOnlyAfterConsentAndKeepsTheOriginalTime() {
+    fun dashboardDictationSavesFirstValidNumberWithoutDialogAndSupportsUndo() {
+        val u = start()
+        val s = u.spotter
+        ui.runOnIdle { s.autoRead(false) }
+        ui.onNodeWithText("UN").assertIsDisplayed().performClick()
+        val key = request(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        ui.activityRule.scenario.recreate()
+        deliver(
+            key,
+            Intent()
+                .putStringArrayListExtra(
+                    RecognizerIntent.EXTRA_RESULTS,
+                    arrayListOf(
+                        "unreadable",
+                        "one two zero three",
+                        "1202",
+                    ),
+                )
+                .putExtra(RecognizerIntent.EXTRA_CONFIDENCE_SCORES, floatArrayOf(.15f, .12f, .1f)),
+        )
+        ui.waitUntil(15000) {
+            ui.waitForIdle()
+            !s.writing && s.selected != null
+        }
+        assertEquals(Page.HOME, u.current.page)
+        assertEquals(Plate("1203"), s.journal.history.single().plate)
+        assertTrue(s.quick)
+        ui.onAllNodes(isDialog()).assertCountEquals(0)
+        ui.onNodeWithText("Petrol (gasoline)").assertIsDisplayed()
+        tap("Undo")
+        ui.waitUntil(10000) {
+            ui.waitForIdle()
+            !s.quick && !s.writing
+        }
+        assertTrue(runBlocking { u.app.roadLog.open() }.history.isEmpty())
+    }
+
+    @Test
+    fun dictatingACorrectionThroughRotationEditsOnceAndKeepsTheOriginalTime() {
         val u = start()
         val old = freshSighting(Plate("1203", "33"), 1600000000000L)
         runBlocking { u.app.roadLog.add(old, AdrTest.catalog) }
@@ -109,7 +147,6 @@ class TransferLifecycleUiTest {
             u.spotter.ready
         }
         ui.runOnIdle {
-            u.spotter.useSystem(true)
             u.spotter.autoRead(false)
         }
         tap("Log")
@@ -123,14 +160,11 @@ class TransferLifecycleUiTest {
             Intent()
                 .putStringArrayListExtra(
                     RecognizerIntent.EXTRA_RESULTS,
-                    arrayListOf("one nine nine three"),
-                ),
+                    arrayListOf("one nine nine three", "1203"),
+                )
+                .putExtra(RecognizerIntent.EXTRA_CONFIDENCE_SCORES, floatArrayOf(.23f, .22f)),
         )
-        ui.onNodeWithText("Which number?").assertExists()
-        assertEquals(old, runBlocking { u.app.roadLog.open() }.history.single())
-        ui.activityRule.scenario.recreate()
-        ui.onNode(hasText("Flammable liquid, unspecified") and hasAnyAncestor(isDialog()))
-            .performClick()
+        ui.onNodeWithText("Which number?").assertDoesNotExist()
         ui.waitUntil(12_000) {
             ui.waitForIdle()
             !u.spotter.writing

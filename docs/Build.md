@@ -20,7 +20,7 @@ adb install -r mobile/build/outputs/apk/debug/mobile-debug.apk
 
 On Windows, run `gradlew.bat`. The debug installation has the suffix `.debug` and a separate database. Use the app's JSON export and restore to move your garage. A fresh debug build will have an empty log.
 
-The module uses Android Gradle Plugin 9.5.3 with built-in Kotlin, Kotlin 2.5.0 compiler plugins, Jetpack Compose and Material 3. The wrapper pins Gradle 9.9.4 and validates its distribution checksum. Android release builds use R8. One APK contains the offline Latin OCR and MapLibre Native OpenGL libraries for arm64-v8a, armeabi-v7a, x86 and x86_64. The map uses an [embedded style](../mobile/src/main/assets/map.json), [OpenFreeMap vector tiles](https://openfreemap.org/quick_start/) and the [OpenMapTiles schema](https://openmaptiles.org/schema/). A browser or the Google Maps app handles driving directions. Registering a Maps SDK key is unnecessary.
+The module uses Android Gradle Plugin 9.5.3 with built-in Kotlin, Kotlin 2.5.0 compiler plugins, Jetpack Compose and Material 3. The wrapper pins Gradle 9.9.4 and validates its distribution checksum. Android release builds use R8. The universal Gradle APK includes the offline Latin OCR and MapLibre Native OpenGL libraries for arm64-v8a, armeabi-v7a, x86 and x86_64. The signed downloads below group these libraries by processor. Optional model runtimes ship on 64-bit architectures. The photo reader uses CPU inference for both vision and text. Its unused OpenCL and OpenGL accelerator is excluded from all APKs. The map uses an [embedded style](../mobile/src/main/assets/map.json), [OpenFreeMap vector tiles](https://openfreemap.org/quick_start/) and the [OpenMapTiles schema](https://openmaptiles.org/schema/). A browser or the Google Maps app handles driving directions. Registering a Maps SDK key is unnecessary.
 
 ### Release builds
 
@@ -44,9 +44,27 @@ Use your own signing key and let the signing tool prompt for credentials. Keep t
 
 ### Publishing an Android update
 
-For the official GitHub build, increment `versionCode` and `versionName`, sign and test the release, then place the APK at `downloads/PitStop.apk`. Use Android SDK `apksigner` and `aapt2` on your PATH.
+Increment `versionCode` and `versionName` for each release. Build one unsigned APK as described above. Keep the universal build for local use. The [packaging tool](../tools/prepare_apks.py) keeps shared code and resources identical and selects the required native libraries from that build. It checks every entry before alignment. Use a new directory outside the repository and Android SDK `zipalign`, `apksigner` and `aapt2` on your PATH.
 
 ```sh
+set -eu
+dest=/private/path/pitstop-release
+python3 tools/prepare_apks.py mobile/build/outputs/apk/release/mobile-release-unsigned.apk "$dest"
+for target in arm64-v8a armeabi-v7a x86_64 x86; do
+  dir="$dest/$target"
+  zipalign -z -P 16 4 "$dir/gradle.apk" "$dir/aligned.apk"
+  apksigner sign --ks /private/path/your-release-store.p12 \
+    --out "$dir/PitStop.apk" "$dir/aligned.apk"
+  zipalign -c -P 16 4 "$dir/PitStop.apk"
+  apksigner verify "$dir/PitStop.apk"
+  case "$target" in
+    arm64-v8a) folder=downloads ;;
+    *) folder="downloads/$target" ;;
+  esac
+  mkdir -p "$folder"
+  cp "$dir/PitStop.apk" "$folder/"
+done
+sh tools/check_ocr.sh downloads/PitStop.apk
 python3 tools/update_manifest.py \
   --it "Novità in questa versione" --en "Changes in this release"
 python3 tools/update_manifest.py --check
@@ -54,7 +72,7 @@ python3 tools/update_manifest.py --check
 
 On Android 9, the [archive parser](https://android.googlesource.com/platform/frameworks/base/+/android-9.0.0_r1/core/java/android/content/pm/PackageManager.java#4414) needs `GET_SIGNATURES` to collect certificates. For APKs on API 28 and above, request both flags and compare the current signers from `SigningInfo`. Reject a missing or mismatched signer. To test a release, install a lower version signed with the same certificate on an emulator. Exercise the GitHub download, the first-use installer permission and package replacement. Verify that the new build opens the same garage.
 
-The [generator](../tools/update_manifest.py) verifies the public release certificate fingerprint and reads metadata from the APK. It regenerates `downloads/update.json`, `downloads/notes.json` and `downloads/PitStop.apk.sha256`. Publish the APK and these three files in one commit on `main`. All clients receive the same Italian and English manifest format. For 1.6 clients still set to French or German, the tool generates a matching English fallback in `notes.json`. Starting with 1.7 the app only reads the main manifest. Run `--check` on the public downloads as well. A fork needs its own distribution URL, application ID and release fingerprint. Keep the signing key private.
+The [generator](../tools/update_manifest.py) verifies the public release certificate fingerprint and reads metadata from the APK. It checks the ABI sets and shared version before regenerating `update.json`, `notes.json` and `PitStop.apk.sha256` in each directory. Publish all four APKs and their matching files together in one commit on `main`. The QR code and original path serve 64-bit ARM. Devices running 1.7.1 or earlier on 32-bit ARM or Intel need the matching APK once. Later updates use a fixed directory selected on the device. All clients receive the same Italian and English manifest format. For 1.6 clients still set to French or German, the tool generates a matching English fallback in `notes.json`. Starting with 1.7 the app only reads the main manifest. Run `--check` on the public downloads as well. A fork needs its own distribution URL, application ID and release fingerprint. Keep the signing key private.
 
 `More → App updates` reads the manifest from a fixed HTTPS endpoint. Starting with 1.6.1, foreground checks default to on for the official package and off for debug builds. An explicit user choice always wins. A successful check is valid for 24 hours. After a failed attempt the app retries on a subsequent open at least an hour later. A clock rollback allows a fresh check. **Later** defers that build for 24 hours across restarts. A more recent version code has its own reminder. The notice stays off the driving screen and out of active recording sessions. No background job polls GitHub. An explicit download is bounded to the advertised size and an absolute 128 MiB limit. The client rejects redirects, mismatching digests, unsupported SDKs, unexpected package names, signing certificates and versions. It offers only a higher version code. The app grants read access to a private APK through [FileProvider](https://developer.android.com/reference/androidx/core/content/FileProvider) and requests confirmation through Android. [Installation permission](https://developer.android.com/reference/android/content/pm/PackageManager#canRequestPackageInstalls()) is needed only for installing from PitStop. The GitHub updater is for the sideloaded APK. The optional Go server has a separate [upgrade procedure](../server/README.md#upgrading-an-existing-server).
 
@@ -92,7 +110,7 @@ To try the whole path on a test phone, keep an older signed build installed and 
 
 [Android tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop) include native-graphics Compose tests with Robolectric API 37, SQLite round trips, interrupted stop recovery, mixed fuel and odometer handling, ambiguous prices, CSV import/export, sync conflicts and a loopback TCP responder that fragments ELM frames. The standard test suite uses synthetic data. To capture demo screens, set `PITSTOP_SCREENSHOTS` to an existing absolute output directory and run the test task with `--rerun-tasks`.
 
-Three additional tests run if `PITSTOP_FIXTURES` points to a directory **outside** this repository containing the following files.
+Four additional tests run if `PITSTOP_FIXTURES` points to a directory **outside** this repository containing the following files.
 
 - `pump-test.png` is a photograph of a seven-segment fuel pump displaying the total, quantity and unit price on three rows.
 - `pump-values.csv` contains just the three expected decimal values in that order, for example `59.73,32.48,1.839`.
@@ -106,7 +124,34 @@ PITSTOP_FIXTURES=/private/path/fixtures ./gradlew :mobile:testDebugUnitTest --re
 
 To rebuild the standalone Linux server packages, run [`sh tools/package_server.sh`](../tools/package_server.sh) at the repository root with Go, GNU tar and sha256sum. The script runs the Go tests and writes the archives and their SHA-256 file under `downloads/`.
 
-### Regression checks for 1.7.1
+### Regression checks for 1.7.2
+
+The Android suite runs without any optional model weights. Photographs, personal databases and device logs are never inputs to a public build.
+
+| Feature | Reproducible check | Expected result |
+| --- | --- | --- |
+| [Trip totals](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/TripTotalsTest.kt) | Overlap OBD and GPS, cross local midnight and then end a recording. | Trip fuel survives midnight. Today starts at local midnight. The overlapping distance is counted once. Missing flow uses the consumption estimate only where available. |
+| [Pump readings](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/PhotoLogicTest.kt) | Try a missing decimal in the unit price, a value beyond tank capacity and a low trip meter next to a six-digit odometer. | Total, volume and price must agree. Implausible mileage is dropped. A price alone cannot create a purchase. |
+| [Recent photos](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/RecentRecoveryTest.kt) | Reopen after taking camera photos, without a prior location trace, then repeat after more information becomes available. | Proposals stay local. An incomplete visit can be improved without duplicating an accepted fill. |
+| Grandland | Run `python3 tools/elm_simulator.py --grandland --latency-ms 34` and use the read-only MD1CS003 profile. Inspect the hex response and both soot interpretations. | Standard DPF temperatures, exhaust probes and pre-catalyst temperatures have distinct labels. An absent response stays unavailable. See the [evidence and hardware limitations](Grandland.md). |
+| [UN numbers](../mobile/src/test/kotlin/io/github/panizzutti/pitstop/AdrUiTest.kt) | With a test vehicle, dictate **one two zero three** on Home. Check the log, undo the entry and try another number. | One valid match logs immediately. The microphone stops after one request. A dismissed session cannot add a sighting. |
+| [Playback](ADR.md#choosing-a-voice) | Preview M1 and M4 on a 64-bit phone. Choose different voices for English and Italian. Open UN 1977 and return from voice settings. | The original card stays open. The language choices persist independently. A preview never changes the log. |
+| Backup | Use the shortcut in **More**. Test a new exhaust sample with the corresponding server build. | The export contains the garage data. An outdated server that rejects new fields produces a visible error. |
+
+For a device test of the optional photo model, start its download on Home. Verify the byte count advances, pause, reopen, resume and wait for checksum verification. A fresh install keeps both model packs outside the APK. Gemma 4 for photos uses its own private process. The device-dependent Nano status and OCR remain separate. Use the same signed APK for the update test on all supported Android versions.
+
+#### Results from the signed 1.7.2 build
+
+The local suite has 444 Android checks. The public source archive omits private fixtures. Four optional checks skip when these inputs are missing. Lint reported no errors. The hardware checks below used dedicated emulators with synthetic garages.
+
+- Android 9 recorded both GPS and OBD, then stopped both. The routine log omitted RPM. A driver bookmark kept 295 packets spanning 59.8 seconds on each side of the tap. A second run without a fuel flow PID displayed an estimate and left the sensor field empty.
+- With the bundled ELM simulator, the saved DPF temperatures were 600 and 560 °C, the upstream catalyst readings were about 577 and 553 °C, DeNOx was 399 °C, and bank 1 had three readings of 460, 440 and 420 °C. Probe four stayed blank. The refusal test displayed NRC 31 for `22 D5 26`. Physical sensor availability and the soot byte order still need verification on a vehicle.
+- In the photo-only flow, a 28 L pump, a 12 L pump, an odometer with `TRIP 960` and `ODO 86434`, and an unrelated image produced one proposal for 40 L at 86,434 km. The scan used the display reader and OCR, with GPS off. The same draft survived a second launch with no duplicate purchases or automatic change to the fuel log.
+- Android 17 used a test speech provider to deliver two low-confidence alternatives in each language. The first valid match was saved exactly once, `33/1203` in Italian and `30/1202` in English. Each reading went to the installed offline test voice. The entries survived relaunches in both languages. These checks cover app behaviour after recognition. Real recognition accuracy depends on the system speech service.
+- The Android 17 emulator played and stopped a bundled voice preview, switched from M1 to M4 and back without changing the English selection, then downloaded and verified the complete voice pack. The settings regression test also checks that only one voice test button remains when the download finishes on screen.
+- A Gemma download started from the Home bar, paused at 11 MB, resumed and reached 16 MB. This exercise used a partial Gemma download on Android. A separate local CPU run used the full Gemma 4 file. Neither run measures inference speed on a Pixel.
+
+### Earlier regression checks for 1.7.1
 
 The [Android tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop) use synthetic vehicles and transactions. The following cases can be repeated without a car, API key or location history.
 
@@ -119,7 +164,7 @@ The [Android tests](../mobile/src/test/kotlin/io/github/panizzutti/pitstop) use 
 | Receipts | Edit the price of 20 L of diesel to match a methane offer. Try a second photo with two receipts. | Changing the price keeps the diesel label and litres. Multiple receipts require review. |
 | Nearby stations | Read a Q8 receipt with “Via Filippo Rossi” in the header near an IP station. | The letters “IP” inside the address cannot establish the brand. |
 | Garage and backup | Start a second export during a slow write. Try removing a vehicle after a stop has entered review. | No second empty document is created. The vehicle remains available for review. |
-| UN plates | Dictate a correction, rotate before choosing a result, then leave the keypad with a request pending. Search the log using both rows of a panel. | Explicit confirmation keeps the original sighting time. Late results do not create extra sightings. Both panel numbers are checked. |
+| UN plates | Dictate a correction, rotate before choosing a result, then leave the keypad with a request pending. Search the log using both rows of a panel. | In that release, explicit confirmation keeps the original sighting time. Late results do not create extra sightings. Both panel numbers are checked. |
 
 Run a short selection with the command below. The full command above also checks the [station simulation](#national-station-matching-test) when the two public files are available.
 

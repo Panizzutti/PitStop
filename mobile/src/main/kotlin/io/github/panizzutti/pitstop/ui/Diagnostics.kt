@@ -136,6 +136,63 @@ internal enum class Sensor(
         InstrumentSymbols.Flow,
         2,
         read = { it.rate },
+    ),
+    DPF_IN(R.string.filter_in, "°C", Coral, InstrumentSymbols.Filter, read = { it.filter?.inletC }),
+    DPF_OUT(
+        R.string.filter_out,
+        "°C",
+        Coral,
+        InstrumentSymbols.Filter,
+        read = { it.filter?.outletC },
+    ),
+    CAT_IN(
+        R.string.exhaust_in,
+        "°C",
+        Coral,
+        InstrumentSymbols.Filter,
+        read = { it.filter?.preCatInC },
+    ),
+    CAT_OUT(
+        R.string.exhaust_out,
+        "°C",
+        Coral,
+        InstrumentSymbols.Filter,
+        read = { it.filter?.preCatOutC },
+    ),
+    DENOX(
+        R.string.exhaust_catalyst,
+        "°C",
+        Coral,
+        InstrumentSymbols.Filter,
+        read = { it.filter?.deNoxC },
+    ),
+    EGT1(
+        R.string.exhaust_egt_1,
+        "°C",
+        Coral,
+        InstrumentSymbols.Filter,
+        read = { it.filter?.egt1C },
+    ),
+    EGT2(
+        R.string.exhaust_egt_2,
+        "°C",
+        Coral,
+        InstrumentSymbols.Filter,
+        read = { it.filter?.egt2C },
+    ),
+    EGT3(
+        R.string.exhaust_egt_3,
+        "°C",
+        Coral,
+        InstrumentSymbols.Filter,
+        read = { it.filter?.egt3C },
+    ),
+    EGT4(
+        R.string.exhaust_egt_4,
+        "°C",
+        Coral,
+        InstrumentSymbols.Filter,
+        read = { it.filter?.egt4C },
     );
 
     fun name(t: Lang) = t(titleId)
@@ -264,33 +321,37 @@ private fun SensorList(point: Reading?, sensor: Sensor, pick: (Sensor) -> Unit) 
     val t = LocalLang.current
     val c = LocalCar.current
     Tile(gap = 1, padding = 13) {
-        Sensor.entries.forEach { s ->
-            val selected = s == sensor
-            Row(
-                Modifier.fillMaxWidth()
-                    .clip(SmallRadius)
-                    .background(if (selected) Raised else Color.Transparent)
-                    .clickable { pick(s) }
-                    .padding(horizontal = 9.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(9.dp),
-            ) {
-                Icon(s.icon, null, Modifier.size(20.dp), tint = s.tone)
-                Txt(
-                    s.name(t),
-                    14,
-                    if (selected) s.tone else White,
-                    FontWeight.SemiBold,
-                    Modifier.weight(1f),
-                )
-                Txt(
-                    s.display(t, point, c.units) + " " + s.unit(c.units),
-                    14,
-                    if (point?.let(s.read) == null) Muted else White,
-                    FontWeight.Bold,
-                )
+        Sensor.entries
+            .filter {
+                it.ordinal < Sensor.DPF_IN.ordinal || it == sensor || point?.let(it.read) != null
             }
-        }
+            .forEach { s ->
+                val selected = s == sensor
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clip(SmallRadius)
+                        .background(if (selected) Raised else Color.Transparent)
+                        .clickable { pick(s) }
+                        .padding(horizontal = 9.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
+                    Icon(s.icon, null, Modifier.size(20.dp), tint = s.tone)
+                    Txt(
+                        s.name(t),
+                        14,
+                        if (selected) s.tone else White,
+                        FontWeight.SemiBold,
+                        Modifier.weight(1f),
+                    )
+                    Txt(
+                        s.display(t, point, c.units) + " " + s.unit(c.units),
+                        14,
+                        if (point?.let(s.read) == null) Muted else White,
+                        FontWeight.Bold,
+                    )
+                }
+            }
     }
 }
 

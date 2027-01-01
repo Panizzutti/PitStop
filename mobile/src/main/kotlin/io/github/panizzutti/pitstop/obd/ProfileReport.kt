@@ -26,6 +26,9 @@ data class ProfileReport(
     val flowControl: Boolean? = null,
     val standardResults: Map<Int, String> = emptyMap(),
     val sessionError: String? = null,
+    val sootBig: Double? = null,
+    val sootLittle: Double? = null,
+    val reverseSoot: Boolean = false,
 ) {
     private fun status(ok: Boolean, raw: String, nrc: String? = null) =
         when {
@@ -51,8 +54,19 @@ data class ProfileReport(
         return copy(standardResults = standardResults + (pid to status(valid, raw)))
     }
 
-    internal fun withReply(did: String, ok: Boolean, raw: String): ProfileReport {
+    internal fun withReply(
+        did: String,
+        ok: Boolean,
+        raw: String,
+        reverse: Boolean = false,
+    ): ProfileReport {
         val reason = status(ok, raw, if (ok) null else Grandland.readError(raw))
-        return copy(phase = ProfilePhase.POLLING, results = results + (did to reason))
+        val next = copy(phase = ProfilePhase.POLLING, results = results + (did to reason))
+        if (did != "D526") return next
+        return next.copy(
+            sootBig = if (ok) Grandland.decode(did, raw) else null,
+            sootLittle = if (ok) Grandland.decode(did, raw, true) else null,
+            reverseSoot = reverse,
+        )
     }
 }

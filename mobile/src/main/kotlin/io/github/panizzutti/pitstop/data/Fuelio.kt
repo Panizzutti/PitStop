@@ -948,6 +948,14 @@ object Fuelio {
                 "DPF_mean_minutes",
                 "DPF_in_C",
                 "DPF_out_C",
+                "precat_in_C",
+                "precat_out_C",
+                "deNOx_C",
+                "EGT_bank1_1_C",
+                "EGT_bank1_2_C",
+                "EGT_bank1_3_C",
+                "EGT_bank1_4_C",
+                "D526_little_endian",
             )
         )
         data.drives.asReversed().forEach { drive ->
@@ -991,6 +999,14 @@ object Fuelio {
                         p.filter?.averageMinutes,
                         p.filter?.inletC,
                         p.filter?.outletC,
+                        p.filter?.preCatInC,
+                        p.filter?.preCatOutC,
+                        p.filter?.deNoxC,
+                        p.filter?.egt1C,
+                        p.filter?.egt2C,
+                        p.filter?.egt3C,
+                        p.filter?.egt4C,
+                        p.filter?.sootLittleEndian,
                     )
                 )
             }

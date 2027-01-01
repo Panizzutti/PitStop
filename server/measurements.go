@@ -35,6 +35,14 @@ type filterReading struct {
 	Inlet       *float64 `json:"inletC"`
 	Outlet      *float64 `json:"outletC"`
 	PSAPressure *bool    `json:"psaPressure"`
+	PreCatIn    *float64 `json:"preCatInC"`
+	PreCatOut   *float64 `json:"preCatOutC"`
+	DeNox       *float64 `json:"deNoxC"`
+	EGT1        *float64 `json:"egt1C"`
+	EGT2        *float64 `json:"egt2C"`
+	EGT3        *float64 `json:"egt3C"`
+	EGT4        *float64 `json:"egt4C"`
+	SootLittle  *bool    `json:"sootLittleEndian"`
 }
 
 func (f *filterReading) valid() bool {
@@ -43,6 +51,10 @@ func (f *filterReading) valid() bool {
 		within(f.Pressure, -32768, 32767) && within(f.Since, 0, 4096) && within(f.Mean, 0, 4096) &&
 		within(f.Ash, 0, 100) && within(f.Threshold, 0, 100) && within(f.Average, 0, 65535) &&
 		within(f.Minutes, 0, 65535) && within(f.Inlet, -40, 6513.5) && within(f.Outlet, -40, 6513.5) &&
+		within(f.PreCatIn, -60, 1300) && within(f.PreCatOut, -60, 1300) && within(f.DeNox, -60, 1300) &&
+		within(f.EGT1, -40, 6513.5) && within(f.EGT2, -40, 6513.5) &&
+		within(f.EGT3, -40, 6513.5) && within(f.EGT4, -40, 6513.5) &&
+		(f.SootLittle == nil || f.Soot != nil) &&
 		(f.Active == nil || f.Running != nil && *f.Running) && (f.PSAPressure == nil || f.Pressure != nil)
 }
 
