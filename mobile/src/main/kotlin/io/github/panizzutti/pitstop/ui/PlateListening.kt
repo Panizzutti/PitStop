@@ -110,7 +110,7 @@ internal fun PlateQuick(s: Spotter, modifier: Modifier = Modifier) {
     // A pending reading, playback or another dictation cancels the previous countdown.
     LaunchedEffect(busy, s.voiceEpoch, matched, s.issue, s.failed) {
         if (!busy || s.failed) {
-            delay(if (matched) 30_000L else 15_000L)
+            delay(if (matched) 5_000L else 15_000L)
             s.closeQuick()
         }
     }
@@ -185,27 +185,47 @@ private fun QuickResult(s: Spotter, plate: Plate, item: Good, v: PlateVoice, mod
     BoxWithConstraints(modifier.widthIn(max = if (cockpit) 1040.dp else 680.dp).fillMaxWidth()) {
         val wide = maxWidth >= 540.dp && maxWidth > maxHeight
         val bounds =
-            if (wide) Modifier.align(Alignment.BottomEnd).fillMaxWidth(.5f).fillMaxHeight()
-            else Modifier.fillMaxWidth().fillMaxHeight(.55f)
-        val short = (if (wide) maxHeight else maxHeight * .55f) < 356.dp
+            if (wide) Modifier.align(Alignment.BottomEnd).fillMaxWidth(1f / 3).fillMaxHeight()
+            else Modifier.fillMaxWidth().fillMaxHeight(1f / 3)
+        val narrow = (if (wide) maxWidth / 3 else maxWidth) < 280.dp
         // Block taps on dashboard controls behind the card, leaving the rest interactive.
         Surface(bounds.padding(8.dp), shape = Radius, color = Panel, shadowElevation = 12.dp) {
             CollectorSurface(rank, hero = true) {
                 Column(
-                    Modifier.fillMaxSize()
-                        .padding(horizontal = 14.dp, vertical = if (short) 8.dp else 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(if (short) 6.dp else 10.dp),
+                    Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        OrangePlate(plate.un, plate.hin, if (short) 60 else 76)
+                        if (!narrow) OrangePlate(plate.un, plate.hin, 54)
+                        Column(Modifier.weight(1f)) {
+                            Txt(
+                                item.name(t.language),
+                                if (narrow) 17 else 20,
+                                White,
+                                FontWeight.ExtraBold,
+                                Modifier.semantics { heading() },
+                                lines = 2,
+                            )
+                            RarityLabel(rank)
+                        }
+                        Disc(Icons.Rounded.Close, White, 48, t(R.string.ps_close_voice_panel)) {
+                            s.closeQuick()
+                        }
+                    }
+                    Row(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         Column(
                             Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
-                            RarityLabel(rank)
+                            v.reader.problem?.let { Hint(audioMessage(it), Coral) }
+                            Txt(risks, 13, Orange, FontWeight.Bold)
+                            Txt(item.use(t.language), 14, White)
                             Hint(
                                 t(
                                     if (s.justRepeated) R.string.ps_already_logged
@@ -213,58 +233,32 @@ private fun QuickResult(s: Spotter, plate: Plate, item: Good, v: PlateVoice, mod
                                 )
                             )
                         }
-                        Disc(Icons.Rounded.Close, White, 48, t(R.string.ps_close_voice_panel)) {
-                            s.closeQuick()
-                        }
-                    }
-                    Column(
-                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Column(
-                                Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                Txt(
-                                    item.name(t.language),
-                                    if (short) 22 else 26,
-                                    White,
-                                    FontWeight.ExtraBold,
-                                    Modifier.semantics { heading() },
-                                )
-                                Txt(risks, 14, Orange, FontWeight.Bold)
-                            }
+                        if (narrow) OrangePlate(plate.un, plate.hin, 44)
+                        else
                             PlateIllustrations {
-                                CargoArt(
-                                    item.illustration,
-                                    rank.tint,
-                                    Modifier.size(if (short) 72.dp else 102.dp),
-                                )
+                                CargoArt(item.illustration, rank.tint, Modifier.size(56.dp))
                             }
-                        }
-                        Txt(item.use(t.language), if (short) 14 else 16, White)
-                        v.reader.problem?.let { Hint(audioMessage(it), Coral) }
                     }
                     HorizontalDivider(color = rank.tint.copy(alpha = .24f))
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Box(Modifier.weight(1f)) {
                             s.lastAdded?.let { last ->
-                                TextButton(
+                                IconButton(
                                     onClick = {
                                         v.reader.stop()
                                         s.remove(last, undo = true)
                                     },
                                     enabled = !s.writing,
                                 ) {
-                                    Txt(t(R.string.ps_undo), 14, White, FontWeight.Bold)
+                                    Icon(
+                                        Icons.AutoMirrored.Rounded.Undo,
+                                        t(R.string.ps_undo),
+                                        tint = White,
+                                    )
                                 }
                             }
                         }
@@ -281,21 +275,24 @@ private fun QuickResult(s: Spotter, plate: Plate, item: Good, v: PlateVoice, mod
                             ) {
                                 s.announce(plate)
                             }
-                        Button(
-                            onClick = v.dictate,
-                            enabled = !s.writing,
-                            modifier = Modifier.heightIn(min = 48.dp),
-                            colors =
-                                ButtonDefaults.buttonColors(
-                                    containerColor = Orange,
-                                    contentColor = Ink,
-                                ),
-                            contentPadding = PaddingValues(horizontal = 14.dp),
-                        ) {
-                            Icon(Icons.Rounded.Mic, null, Modifier.size(20.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Txt(t(R.string.ps_dictate), 15, Ink, FontWeight.ExtraBold)
-                        }
+                        if (narrow)
+                            Disc(Icons.Rounded.Mic, Orange, 48, t(R.string.ps_dictate), v.dictate)
+                        else
+                            Button(
+                                onClick = v.dictate,
+                                enabled = !s.writing,
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                colors =
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = Orange,
+                                        contentColor = Ink,
+                                    ),
+                                contentPadding = PaddingValues(horizontal = 14.dp),
+                            ) {
+                                Icon(Icons.Rounded.Mic, null, Modifier.size(20.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Txt(t(R.string.ps_dictate), 15, Ink, FontWeight.ExtraBold)
+                            }
                     }
                 }
             }

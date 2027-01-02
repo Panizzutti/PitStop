@@ -84,7 +84,7 @@ internal fun PlateSettings(s: Spotter, v: PlateVoice) {
                 onChange = s::autoRead,
             )
             HorizontalDivider(color = Line)
-            Setting(t(R.string.rarity_chimes), checked = s.playChimes, onChange = s::chimes)
+            JingleSetting(s)
             HorizontalDivider(color = Line)
             Caption(t(R.string.ps_reading_speed))
             Choose(
@@ -270,6 +270,20 @@ internal fun PlateHelp() {
                 15,
             )
             Hint(t(R.string.ps_adr_2025_table_a_and_selected_2027))
+        }
+    }
+}
+
+@Composable
+internal fun JingleSetting(s: Spotter) {
+    val t = LocalLang.current
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Caption(t(R.string.rarity_chimes))
+        Choose(JingleMode.entries.map { t(it.label) }, s.jingle.ordinal) {
+            s.setJingle(JingleMode.entries[it])
         }
     }
 }

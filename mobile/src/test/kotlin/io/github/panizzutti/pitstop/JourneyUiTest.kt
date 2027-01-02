@@ -168,20 +168,37 @@ class JourneyUiTest {
     }
 
     @Test
-    fun dashboardMatchStaysForThirtySecondsAndNextMatchResetsTimer() {
+    @Config(qualifiers = "en-rGB-w784dp-h362dp-land-xhdpi")
+    fun landscapeMatchLeavesTheLeftTwoThirdsOfTheDashboardClear() {
+        val u = start(Language.IT)
+        ui.runOnIdle { u.go(Page.COCKPIT) }
+        identify(u.spotter, "1203")
+        val name = ui.onNodeWithText("Benzina").assertIsDisplayed().fetchSemanticsNode()
+        val screen = ui.onRoot().fetchSemanticsNode().boundsInRoot
+        assertTrue(name.boundsInRoot.left >= screen.width * 2f / 3)
+        ui.onNodeWithContentDescription("Ascolta").assertIsDisplayed()
+        capture("un-quick-land-it")
+    }
+
+    @Test
+    fun dashboardMatchStaysForFiveSecondsAndNextMatchResetsTimer() {
         val u = start(Language.IT)
         val s = u.spotter
         identify(s, "1203")
         ui.onNodeWithText("Benzina").assertIsDisplayed()
         ui.onNodeWithContentDescription("Ascolta").assertIsDisplayed()
         ui.onNodeWithText("Detta").assertIsDisplayed()
+        val screen = ui.onRoot().fetchSemanticsNode().boundsInRoot
+        val name = ui.onNodeWithText("Benzina").fetchSemanticsNode()
+        // The dashboard reserves the bottom navigation bar below the card.
+        assertTrue(name.boundsInRoot.top > screen.height * .57f)
         capture("un-quick-it")
-        ui.mainClock.advanceTimeBy(27_000)
+        ui.mainClock.advanceTimeBy(4_000)
         assertTrue(s.quick)
         identify(s, "1202")
-        ui.mainClock.advanceTimeBy(27_000)
-        assertTrue(s.quick)
         ui.mainClock.advanceTimeBy(4_000)
+        assertTrue(s.quick)
+        ui.mainClock.advanceTimeBy(1_200)
         ui.waitForIdle()
         assertFalse(s.quick)
         assertEquals(Page.HOME, u.current.page)

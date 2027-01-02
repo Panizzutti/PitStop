@@ -6,7 +6,7 @@ An Android fuel log with a live OBD-II dashboard, trip replay, station prices an
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.7.8** · Android 8 or later · Signed ARM64 APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.7.9** · Android 8 or later · Signed ARM64 APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
@@ -17,6 +17,8 @@ In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, 
 If you use the optional private server, [update its binary or image](server/README.md#upgrading-an-existing-server) before syncing recordings with the new exhaust measurements. Existing garage data is preserved.
 
 **[Italiano](docs/Guida.md)** · [Server with Nginx](server/README.md) · [Build and test](docs/Build.md)
+
+**Changes in 1.7.9** · The dashboard highlights DPF regeneration when the ECU reports it in progress. UN cards use a third of the screen and close five seconds after narration. Speech now starts without a jingle by default. Choose **Simple** for the original short cues or **Melody** for the longer ones under **More → UN jingle**.
 
 **Changes in 1.7.8** · Manual diesel guidance now distinguishes upshift, hold and downshift, with an adjustment for sustained slopes when GPS height readings are reliable. Common UN cards start with one short guitar chord. The reader prepares speech earlier and requests a music pause through the end of narration. Switch melodies off in **More**. Manual refresh checks the GitHub Contents API first to catch new releases while the raw branch URL still serves a cached version. Older responses can no longer hide a pending update.
 

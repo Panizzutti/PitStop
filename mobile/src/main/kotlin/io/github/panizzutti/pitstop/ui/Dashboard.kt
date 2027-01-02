@@ -791,6 +791,27 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
             Indicators(link, gps, now, expanded, driving)
+            if (point?.filter?.running == true) {
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clip(SmallRadius)
+                        .background(Coral.copy(alpha = .14f))
+                        .clickable { u.go(Page.FILTER) }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(InstrumentSymbols.Filter, null, Modifier.size(22.dp), Coral)
+                    InstrumentText(
+                        t(R.string.dpf_running),
+                        16,
+                        Coral,
+                        Modifier.weight(1f),
+                        align = TextAlign.Start,
+                    )
+                    Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp), Coral)
+                }
+            }
             if (!link.active && !u.demo) AdapterShortcut()
             if (ours && link.phase !in listOf(LinkPhase.IDLE, LinkPhase.READING, LinkPhase.DONE))
                 Hint(phaseText(link.phase, t), if (link.active) Muted else Coral)

@@ -1,10 +1,10 @@
 {
   "applicationId": "io.github.panizzutti.pitstop",
-  "versionCode": 21,
-  "versionName": "1.7.8",
+  "versionCode": 22,
+  "versionName": "1.7.9",
   "minSdk": 26,
-  "bytes": 35560225,
-  "sha256": "a4f6409390c168e0cd2ee19705d5d2344e2dbae4de6841ac295141e6f69518a7",
-  "it": "ONU comuni con un solo arpeggio di 1,22 secondi. PitStop prepara la voce in anticipo e chiede la pausa della musica durante il jingle e la lettura. Puoi togliere il jingle da Altro. Il cruscotto suggerisce Sali, Tieni o Scala considerando giri, carico e pendenza se disponibile. Il controllo manuale cerca le nuove versioni anche quando la cache di GitHub è in ritardo.",
-  "en": "One 1.22-second guitar strum for common UN cards. PitStop prepares speech earlier and requests a music pause through the melody and reading. Switch off jingles in More. Diesel shift guidance shows when to shift up, hold or shift down and considers road grade when available. Manual refresh checks for new releases even while GitHub still serves an older cached version."
+  "bytes": 35638329,
+  "sha256": "9e26d4a161048f1c52e2809c7802c90109e2e56f12ec8282b31ea9c1237aa79d",
+  "it": "Il cruscotto segnala la rigenerazione DPF quando la centralina la conferma. La scheda ONU occupa un terzo dello schermo e si chiude 5 secondi dopo la lettura. La voce parte subito. In Altro → Jingle ONU puoi scegliere Nessuno, Semplice per i suoni brevi originali o Melodia per quelli della 1.7.8.",
+  "en": "The dashboard highlights DPF regeneration when the ECU confirms it. UN cards use a third of the screen and close 5 seconds after narration. Speech now starts without a jingle. In More → UN jingle choose None, Simple for the original short cues or Melody for the 1.7.8 tunes."
 }

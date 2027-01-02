@@ -304,7 +304,12 @@ class AdrUiTest {
         ui.onNodeWithText("Attiva · M1").assertDoesNotExist()
         ui.onNodeWithText("Voce Android", ignoreCase = true).assertExists()
         ui.onAllNodesWithText("Prova la voce").assertCountEquals(1)
-        ui.onNodeWithText("M1").performScrollTo().performClick()
+        // The download-complete snackbar temporarily covers the first voice row.
+        ui.mainClock.advanceTimeBy(5_000)
+        ui.waitForIdle()
+        ui.onNodeWithText("Pausa download").assertDoesNotExist()
+        ui.onNodeWithText("M1").performScrollTo().assertIsDisplayed().performClick()
+        ui.onNodeWithText("M1").assertIsSelected()
         ui.onNodeWithText("Attiva · M1").assertExists()
         ui.onAllNodesWithText("Prova la voce").assertCountEquals(1)
         ui.onNodeWithText("Prova la voce").performScrollTo().assertIsDisplayed()

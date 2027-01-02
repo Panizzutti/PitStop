@@ -1,5 +1,5 @@
 {
-  "sha256": "a4f6409390c168e0cd2ee19705d5d2344e2dbae4de6841ac295141e6f69518a7",
-  "fr": "One 1.22-second guitar strum for common UN cards. PitStop prepares speech earlier and requests a music pause through the melody and reading. Switch off jingles in More. Diesel shift guidance shows when to shift up, hold or shift down and considers road grade when available. Manual refresh checks for new releases even while GitHub still serves an older cached version.",
-  "de": "One 1.22-second guitar strum for common UN cards. PitStop prepares speech earlier and requests a music pause through the melody and reading. Switch off jingles in More. Diesel shift guidance shows when to shift up, hold or shift down and considers road grade when available. Manual refresh checks for new releases even while GitHub still serves an older cached version."
+  "sha256": "9e26d4a161048f1c52e2809c7802c90109e2e56f12ec8282b31ea9c1237aa79d",
+  "fr": "The dashboard highlights DPF regeneration when the ECU confirms it. UN cards use a third of the screen and close 5 seconds after narration. Speech now starts without a jingle. In More → UN jingle choose None, Simple for the original short cues or Melody for the 1.7.8 tunes.",
+  "de": "The dashboard highlights DPF regeneration when the ECU confirms it. UN cards use a third of the screen and close 5 seconds after narration. Speech now starts without a jingle. In More → UN jingle choose None, Simple for the original short cues or Melody for the 1.7.8 tunes."
 }

@@ -344,7 +344,11 @@
     <string name="day_photo_access">Usa la posizione delle foto</string>
     <string name="day_change_warning">Le tue correzioni verranno salvate solo se accetti la sosta.</string>
     <string name="photo_missed_pump">Ho riconosciuto una sola pompa. Un altro scatto non ha una lettura distinta. Controlla se manca il secondo carburante.</string>
-    <string name="rarity_chimes">Suono di rarità prima della lettura</string>
+    <string name="rarity_chimes">Jingle ONU</string>
+    <string name="jingle_none">Nessuno</string>
+    <string name="jingle_simple">Semplice</string>
+    <string name="jingle_melody">Melodia</string>
+    <string name="dpf_running">Rigenerazione DPF in corso</string>
     <string name="enable_shift_advice">Marcia consigliata</string>
     <string name="shift_advice_details">Grandland 1.5 diesel manuale a 6 marce. Stima da giri, velocità e carico. Segui sempre il quadro dell’auto.</string>
 </resources>

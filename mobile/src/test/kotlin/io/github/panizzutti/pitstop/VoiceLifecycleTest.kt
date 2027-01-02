@@ -89,17 +89,31 @@ class VoiceLifecycleTest {
                 )
             u.switch(Page.MORE)
         }
-        tap(u.t(R.string.rarity_chimes))
+        ui.onNodeWithText(u.t(R.string.jingle_none)).assertIsSelected()
+        tap(u.t(R.string.jingle_simple))
         ui.runOnIdle {
-            assertFalse(u.spotter.playChimes)
-            assertFalse(Spotter(u, u.app.scope).playChimes)
+            assertEquals(JingleMode.SIMPLE, u.spotter.jingle)
+            assertEquals(JingleMode.SIMPLE, Spotter(u, u.app.scope).jingle)
             u.demo(true)
-            u.spotter.chimes(true)
-            assertTrue(u.spotter.playChimes)
+            u.spotter.setJingle(JingleMode.MELODY)
+            assertEquals(JingleMode.MELODY, u.spotter.jingle)
             u.demo(false)
-            assertFalse(u.spotter.playChimes)
-            u.spotter.chimes(true)
-            assertTrue(Spotter(u, u.app.scope).playChimes)
+            assertEquals(JingleMode.SIMPLE, u.spotter.jingle)
+            u.spotter.setJingle(JingleMode.MELODY)
+            assertEquals(JingleMode.MELODY, Spotter(u, u.app.scope).jingle)
+            u.spotter.setJingle(JingleMode.NONE)
+            assertEquals(JingleMode.NONE, Spotter(u, u.app.scope).jingle)
+        }
+    }
+
+    @Test
+    fun upgradeDoesNotPlayAnIntroEvenIfTheOldSwitchWasOn() {
+        val u = start()
+        ui.runOnIdle {
+            u.app.settings.edit().putBoolean("unChimes", true).apply()
+            assertEquals(JingleMode.NONE, Spotter(u, u.app.scope).jingle)
+            u.app.settings.edit().putString("unJingleMode", "unknown").apply()
+            assertEquals(JingleMode.NONE, Spotter(u, u.app.scope).jingle)
         }
     }
 
@@ -126,17 +140,24 @@ class VoiceLifecycleTest {
             s.announce(plate)
             val reading = requireNotNull(s.toRead)
             assertTrue(reading.text.startsWith("Petrol. "))
-            assertEquals(s.journal.rank(good), reading.rarity)
+            assertNull(reading.cue)
+            assertEquals(Rarity.COMMON, s.journal.rank(good))
+            s.setJingle(JingleMode.SIMPLE)
+            s.announce(plate)
+            assertEquals(R.raw.cue_simple_common, s.toRead?.cue)
+            s.setJingle(JingleMode.MELODY)
+            s.announce(plate)
+            assertEquals(R.raw.cue_common, s.toRead?.cue)
 
             val error = "Please repeat the four digits one at a time."
             s.read(error)
             assertEquals(error, s.toRead?.text)
-            assertNull(s.toRead?.rarity)
+            assertNull(s.toRead?.cue)
 
-            s.chimes(false)
+            s.setJingle(JingleMode.NONE)
             s.announce(plate)
             assertEquals(reading.text, s.toRead?.text)
-            assertNull(s.toRead?.rarity)
+            assertNull(s.toRead?.cue)
             s.toRead = null
         }
     }

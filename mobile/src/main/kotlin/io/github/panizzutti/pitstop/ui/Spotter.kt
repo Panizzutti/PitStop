@@ -24,11 +24,29 @@ internal enum class PlatePage {
     HELP,
 }
 
+internal enum class JingleMode(val key: String, val label: Int) {
+    NONE("none", R.string.jingle_none),
+    SIMPLE("simple", R.string.jingle_simple),
+    MELODY("melody", R.string.jingle_melody);
+
+    fun cue(rank: Rarity): Int? {
+        if (this == NONE) return null
+        return when (rank) {
+            Rarity.COMMON -> if (this == SIMPLE) R.raw.cue_simple_common else R.raw.cue_common
+            Rarity.UNCOMMON -> if (this == SIMPLE) R.raw.cue_simple_uncommon else R.raw.cue_uncommon
+            Rarity.RARE -> if (this == SIMPLE) R.raw.cue_simple_rare else R.raw.cue_rare
+            Rarity.EPIC -> if (this == SIMPLE) R.raw.cue_simple_epic else R.raw.cue_epic
+            Rarity.LEGENDARY ->
+                if (this == SIMPLE) R.raw.cue_simple_legendary else R.raw.cue_legendary
+        }
+    }
+}
+
 internal data class SpokenText(
     val text: String,
     val language: Language,
     val token: String = UUID.randomUUID().toString(),
-    val rarity: Rarity? = null,
+    val cue: Int? = null,
 )
 
 /**
@@ -141,18 +159,23 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
     var readAloud by mutableStateOf(settings.getBoolean("unRead", true))
         private set
 
-    private var savedChimes by mutableStateOf(settings.getBoolean("unChimes", true))
-    private var demoChimes by mutableStateOf<Boolean?>(null)
-    val playChimes
-        get() = if (u.demo) demoChimes ?: savedChimes else savedChimes
+    // The old boolean defaulted to on. Start silent until a style is explicitly chosen.
+    private var savedJingle by
+        mutableStateOf(
+            JingleMode.entries.find { it.key == settings.getString("unJingleMode", null) }
+                ?: JingleMode.NONE
+        )
+    private var demoJingle by mutableStateOf<JingleMode?>(null)
+    val jingle
+        get() = if (u.demo) demoJingle ?: savedJingle else savedJingle
 
-    fun chimes(on: Boolean) {
+    fun setJingle(mode: JingleMode) {
         if (u.demo) {
-            demoChimes = on
+            demoJingle = mode
             return
         }
-        savedChimes = on
-        settings.edit().putBoolean("unChimes", on).apply()
+        savedJingle = mode
+        settings.edit().putString("unJingleMode", mode.key).remove("unChimes").apply()
     }
 
     var pace by mutableIntStateOf(settings.getInt("unPace", 1).coerceIn(0, 2))
@@ -318,7 +341,7 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
             readAloud = settings.getBoolean("unRead", true)
             preferred = savedVoices()
             styles = savedStyles()
-            if (!sample) demoChimes = null
+            if (!sample) demoJingle = null
         }
         quick = quickVoice
         firstTap = if (quickVoice) System.currentTimeMillis() else null
@@ -427,7 +450,7 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
             SpokenText(
                 item.narrate(plate.hin, readingLanguage),
                 readingLanguage,
-                rarity = if (playChimes) journal.rank(item) else null,
+                cue = jingle.cue(journal.rank(item)),
             )
     }
 

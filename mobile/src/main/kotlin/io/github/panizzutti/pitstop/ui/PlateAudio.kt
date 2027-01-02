@@ -6,9 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.*
 import androidx.compose.runtime.*
-import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.adr.NaturalSpeech
-import io.github.panizzutti.pitstop.adr.Rarity
 import io.github.panizzutti.pitstop.i18n.Language
 import java.io.File
 import java.util.Locale
@@ -301,22 +299,12 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
         if (pack == null) return playAndroid(text, choice, rate)
         cancelPreparation()
         token = text.token
-        val cue = cueFor(text)
+        val cue = text.cue
         val cueDone = CompletableDeferred<Unit>()
         if (cue == null) cueDone.complete(Unit) else clip(cue) { cueDone.complete(Unit) }
         if (token != text.token) return
         renderNatural(text, choice, rate, pack, style, cueDone)
     }
-
-    private fun cueFor(text: SpokenText): Int? =
-        when (text.rarity) {
-            Rarity.COMMON -> R.raw.cue_common
-            Rarity.UNCOMMON -> R.raw.cue_uncommon
-            Rarity.RARE -> R.raw.cue_rare
-            Rarity.EPIC -> R.raw.cue_epic
-            Rarity.LEGENDARY -> R.raw.cue_legendary
-            null -> null
-        }
 
     // Render in parallel with the melody. Only the first PCM write waits for it.
     private fun renderNatural(
@@ -360,7 +348,7 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
                 fallback = true
                 prepare()
                 cueDone.await()
-                playAndroid(text.copy(rarity = null), choice, rate)
+                playAndroid(text.copy(cue = null), choice, rate)
             }
         }
     }
@@ -392,7 +380,7 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
             // Queue the earcon and text together. Android can synthesize while
             // the music plays. Only the final utterance ID releases audio focus.
             val queued =
-                cueFor(text)?.let { res ->
+                text.cue?.let { res ->
                     val key = "pitstop-$res"
                     runCatching {
                             tts.addEarcon(key, app.packageName, res) == TextToSpeech.SUCCESS &&

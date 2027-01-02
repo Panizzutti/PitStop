@@ -20,6 +20,50 @@ class GearUiTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     @Test
+    fun onlyFreshConfirmedRegenerationAppearsAboveTheDials() {
+        ui.waitUntil(20000) {
+            ui.onAllNodesWithText("Explore demo").fetchSemanticsNodes().isNotEmpty()
+        }
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[GarageUi::class.java] }
+        val book = sampleBook()
+        val car = book.vehicles.single()
+        fun show(running: Boolean?, age: Long = 0L) {
+            model.link =
+                Link(
+                    LinkPhase.READING,
+                    car.id,
+                    live =
+                        Reading(
+                            at = System.currentTimeMillis() - age,
+                            speed = 70.0,
+                            rpm = 1900.0,
+                            filter =
+                                FilterReading(requested = true, allowed = true, running = running),
+                        ),
+                )
+        }
+        ui.runOnIdle {
+            model.local = Local(book = book, selected = car.id, ready = true)
+            show(null)
+        }
+        val banner = ui.onNodeWithText("DPF regeneration in progress")
+        banner.assertDoesNotExist()
+        ui.runOnIdle { show(true) }
+        banner.assertIsDisplayed()
+        ui.runOnIdle { show(false) }
+        banner.assertDoesNotExist()
+        ui.runOnIdle {
+            model.language(true)
+            model.go(Page.COCKPIT)
+            show(true)
+        }
+        val it = ui.onNodeWithText("Rigenerazione DPF in corso")
+        it.assertIsDisplayed()
+        ui.runOnIdle { show(true, 10_000) }
+        it.assertDoesNotExist()
+    }
+
+    @Test
     fun shiftHintsShareTheDialsAndDisappearWithTheLiveSignal() {
         ui.waitUntil(20000) {
             ui.onAllNodesWithText("Explore demo").fetchSemanticsNodes().isNotEmpty()

@@ -19,22 +19,29 @@ class AdrAssetsTest {
     private val assets = requireNotNull(root.parentFile)
 
     @Test
-    fun theCommonJingleIsShorterThanTheOtherFourMelodies() {
+    fun eachRarityHasAShortCueAndADistinctMelody() {
         val raw = assets.parentFile.resolve("res/raw")
         val cues =
-            Rarity.entries.map { rank ->
-                val bytes = raw.resolve("cue_${rank.name.lowercase()}.wav").readBytes()
-                assertEquals("RIFF", String(bytes, 0, 4))
-                assertEquals("WAVE", String(bytes, 8, 4))
-                val header = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-                val bytesPerSecond = header.getInt(28)
-                assertEquals("data", String(bytes, 36, 4))
-                assertEquals(bytes.size - 44, header.getInt(40))
-                val seconds = (bytes.size - 44) / bytesPerSecond.toDouble()
-                assertTrue(seconds in if (rank == Rarity.COMMON) 1.1..1.35 else 1.7..2.4)
-                bytes.contentHashCode()
+            listOf("", "simple_").flatMap { prefix ->
+                Rarity.entries.map { rank ->
+                    val bytes = raw.resolve("cue_${prefix}${rank.name.lowercase()}.wav").readBytes()
+                    assertEquals("RIFF", String(bytes, 0, 4))
+                    assertEquals("WAVE", String(bytes, 8, 4))
+                    val header =
+                        java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    val bytesPerSecond = header.getInt(28)
+                    assertEquals("data", String(bytes, 36, 4))
+                    assertEquals(bytes.size - 44, header.getInt(40))
+                    val seconds = (bytes.size - 44) / bytesPerSecond.toDouble()
+                    assertTrue(
+                        seconds in
+                            if (prefix.isNotEmpty()) 0.1..0.5
+                            else if (rank == Rarity.COMMON) 1.1..1.35 else 1.7..2.4
+                    )
+                    bytes.contentHashCode()
+                }
             }
-        assertEquals(cues.size, cues.distinct().size)
+        assertEquals(10, cues.distinct().size)
     }
 
     @Test

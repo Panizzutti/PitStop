@@ -75,11 +75,7 @@ fun More(backup: () -> Unit) {
             ) {
                 u.go(Page.PLATES)
             }
-            Setting(
-                t(R.string.rarity_chimes),
-                checked = u.spotter.playChimes,
-                onChange = u.spotter::chimes,
-            )
+            JingleSetting(u.spotter)
             ActionRow(
                 t(R.string.ps_garage),
                 t(R.string.ps_manage_vehicles_and_units),
