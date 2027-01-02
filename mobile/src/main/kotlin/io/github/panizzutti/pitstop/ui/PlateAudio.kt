@@ -261,19 +261,26 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
                 complete(error = true)
                 true
             }
+            // Completion starts the narration. Recover separately from a stalled
+            // prepare or a missing completion callback, regardless of jingle length.
+            fun watchdog(timeoutMs: Long) {
+                if (then == null) return
+                timer?.cancel()
+                timer = scope.launch {
+                    delay(timeoutMs)
+                    complete(error = true)
+                }
+            }
             demo.setOnPreparedListener {
                 if (player === it)
                     try {
+                        watchdog(it.duration.toLong().takeIf { ms -> ms > 0 }?.plus(700L) ?: 3500L)
                         it.start()
                     } catch (_: RuntimeException) {
                         complete(error = true)
                     }
             }
-            if (then != null)
-                timer = scope.launch {
-                    delay(850)
-                    complete(error = true)
-                }
+            watchdog(1200L)
             demo.prepareAsync()
         } catch (_: Exception) {
             complete(error = true)

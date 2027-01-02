@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.*
@@ -210,18 +211,20 @@ internal fun CollectorSurface(
     val shape = if (hero) Radius else RoundedCornerShape(18.dp)
     val bg =
         when (rank) {
-            Rarity.COMMON -> Color(0xFF103033)
-            Rarity.UNCOMMON -> Color(0xFF132D49)
-            Rarity.RARE -> Color(0xFF30234B)
-            Rarity.EPIC -> Color(0xFF43223E)
-            Rarity.LEGENDARY -> Color(0xFF49341E)
+            Rarity.COMMON -> Color(0xFF074538)
+            Rarity.UNCOMMON -> Color(0xFF0B3C73)
+            Rarity.RARE -> Color(0xFF41266C)
+            Rarity.EPIC -> Color(0xFF661940)
+            Rarity.LEGENDARY -> Color(0xFF633B09)
         }
-    val border = Brush.linearGradient(listOf(color.copy(.64f), color.copy(.16f), color.copy(.39f)))
+    val level = rank.ordinal
+    val border = Brush.linearGradient(listOf(color.copy(.86f), color.copy(.34f), color.copy(.71f)))
+    val shade = lerp(bg, Color.Black, .26f)
     Box(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Brush.linearGradient(listOf(bg, lerp(Panel, bg, .5f), bg)))
+            .background(Brush.linearGradient(listOf(bg, shade, bg)))
             .drawWithCache {
                 val x = size.width
                 val h = if (hero) minOf(size.height, 172.dp.toPx()) else size.height
@@ -245,20 +248,60 @@ internal fun CollectorSurface(
                         x - h * 1.12f,
                         x,
                     )
+                // Keep the crest inside the empty top and bottom padding.
+                val crest = Path()
+                val glints = Path()
+                val mid = x / 2f
+                val count = level + 1
+                val step = 12.dp.toPx()
+                val centerY = if (hero) 4.dp.toPx() else 3.dp.toPx()
+                val radius = centerY * .91f
+                repeat(count) { i ->
+                    val cx = mid + (i - level * .5f) * step
+                    val d = radius * if (i == level / 2 && count % 2 == 1) 1f else .78f
+                    val path = if (i % 2 == 0) crest else glints
+                    path.moveTo(cx, centerY - d)
+                    path.lineTo(cx + d, centerY)
+                    path.lineTo(cx, centerY + d)
+                    path.lineTo(cx - d, centerY)
+                    path.close()
+                }
+                val start = level * step / 2 + 7.dp.toPx()
+                val end = start + (12 + level * 6).dp.toPx()
+                val light = lerp(color, Color.White, .42f)
                 onDrawBehind {
                     drawRect(halo)
                     drawPath(lines, strokes, style = Stroke(.75.dp.toPx()))
-                    if (hero)
+                    if (hero) {
                         drawRect(
                             Brush.verticalGradient(
-                                listOf(Panel.copy(0f), Panel.copy(.83f), Panel),
+                                listOf(shade.copy(0f), shade, bg),
                                 startY = h * .5f,
-                                endY = h * 1.48f,
+                                endY = maxOf(size.height, h * 1.48f),
                             )
                         )
+                    }
+                    drawPath(crest, color)
+                    drawPath(glints, light, style = Stroke(1.dp.toPx()))
+                    if (level > 0) {
+                        for (side in listOf(-1, 1)) {
+                            drawLine(
+                                color.copy(.7f),
+                                Offset(mid + side * start, centerY),
+                                Offset(mid + side * end, centerY),
+                                1.dp.toPx(),
+                            )
+                        }
+                    }
+                    if (rank >= Rarity.RARE && hero) {
+                        translate(top = size.height - 2 * centerY) {
+                            drawPath(crest, color)
+                            drawPath(glints, light, style = Stroke(1.dp.toPx()))
+                        }
+                    }
                 }
             }
-            .border(1.dp, border, shape)
+            .border((1f + .28f * level).dp, border, shape)
             .then(
                 if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick)
                 else Modifier

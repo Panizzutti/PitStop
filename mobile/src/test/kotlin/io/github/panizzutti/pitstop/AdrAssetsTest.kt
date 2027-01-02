@@ -19,6 +19,24 @@ class AdrAssetsTest {
     private val assets = requireNotNull(root.parentFile)
 
     @Test
+    fun eachRarityHasItsOwnTwoSecondPcmJingle() {
+        val raw = assets.parentFile.resolve("res/raw")
+        val cues =
+            Rarity.entries.map { rank ->
+                val bytes = raw.resolve("cue_${rank.name.lowercase()}.wav").readBytes()
+                assertEquals("RIFF", String(bytes, 0, 4))
+                assertEquals("WAVE", String(bytes, 8, 4))
+                val header = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                val bytesPerSecond = header.getInt(28)
+                assertEquals("data", String(bytes, 36, 4))
+                assertEquals(bytes.size - 44, header.getInt(40))
+                assertTrue((bytes.size - 44) / bytesPerSecond.toDouble() in 1.7..2.4)
+                bytes.contentHashCode()
+            }
+        assertEquals(cues.size, cues.distinct().size)
+    }
+
+    @Test
     fun allCardsHaveArtAndATopicOfflineWithValidLocalizedLinks() {
         val data =
             root.resolve("topics.tsv").bufferedReader().use { titles ->

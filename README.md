@@ -6,7 +6,7 @@ An Android fuel log with a live OBD-II dashboard, trip replay, station prices an
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.7.6** · Android 8 or later · Signed ARM64 APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.7.7** · Android 8 or later · Signed ARM64 APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
@@ -17,6 +17,8 @@ In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, 
 If you use the optional private server, [update its binary or image](server/README.md#upgrading-an-existing-server) before syncing recordings with the new exhaust measurements. Existing garage data is preserved.
 
 **[Italiano](docs/Guida.md)** · [Server with Nginx](server/README.md) · [Build and test](docs/Build.md)
+
+**Changes in 1.7.7** · Each [UN rarity](docs/ADR.md#choosing-a-voice) has its own two-second melody, full-card colour and decorative frame. Speech starts when the melody ends. Switch off the music in **UN numbers → Voice & log** to hear the name immediately.
 
 **Changes in 1.7.6** · A short chime identifies each [UN rarity](docs/ADR.md#choosing-a-voice). The voice starts with the material name. The dashboard card stays open for 30 seconds after the reading. For a six-speed manual diesel, [shift guidance](docs/Guida.md#marcia-consigliata) shows an estimated gear and an arrow when the OBD readings support a change.
 

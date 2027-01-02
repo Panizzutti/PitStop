@@ -135,31 +135,50 @@ class JourneyUiTest {
         ui.runOnIdle { s.closeQuick() }
     }
 
+    private fun identify(s: Spotter, code: String) {
+        ui.runOnIdle {
+            if (!s.quick) s.enter(quickVoice = true)
+            s.listen = false
+            s.autoRead(false)
+            s.startCommand()
+            s.interpret(listOf(code))
+        }
+        ui.waitUntil(15_000) {
+            ui.waitForIdle()
+            !s.writing && s.selected?.un == code
+        }
+    }
+
+    @Test
+    fun dashboardDisplaysTheMatchingRarityForEachSighting() {
+        val s = start(Language.IT).spotter
+        val samples =
+            listOf(
+                "1203" to "Comune",
+                "1011" to "Non comune",
+                "1006" to "Raro",
+                "1044" to "Epico",
+                "1845" to "Leggendario",
+            )
+        for ((code, rank) in samples) {
+            identify(s, code)
+            ui.onNodeWithText(rank).assertIsDisplayed()
+            capture("un-rank-$code")
+        }
+    }
+
     @Test
     fun dashboardMatchStaysForThirtySecondsAndNextMatchResetsTimer() {
         val u = start(Language.IT)
         val s = u.spotter
-        fun identify(code: String) {
-            ui.runOnIdle {
-                if (!s.quick) s.enter(quickVoice = true)
-                s.listen = false
-                s.autoRead(false)
-                s.startCommand()
-                s.interpret(listOf(code))
-            }
-            ui.waitUntil(15_000) {
-                ui.waitForIdle()
-                !s.writing && s.selected?.un == code
-            }
-        }
-        identify("1203")
+        identify(s, "1203")
         ui.onNodeWithText("Benzina").assertIsDisplayed()
         ui.onNodeWithContentDescription("Ascolta").assertIsDisplayed()
         ui.onNodeWithText("Detta").assertIsDisplayed()
         capture("un-quick-it")
         ui.mainClock.advanceTimeBy(27_000)
         assertTrue(s.quick)
-        identify("1202")
+        identify(s, "1202")
         ui.mainClock.advanceTimeBy(27_000)
         assertTrue(s.quick)
         ui.mainClock.advanceTimeBy(4_000)

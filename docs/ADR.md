@@ -60,7 +60,7 @@ Tap the orange microphone on Home or in the driving view. PitStop uses the Andro
 
 ## Choosing a voice
 
-A dashboard match shows a half-screen card until 30 seconds after speech ends. A new match replaces it. The UN number remains visible while the voice starts with the material name, such as “Petrol”. Five original chimes under half a second long identify the current collection rarity. Turn them off independently in **Voice & log**. The chimes are stored locally under `mobile/src/main/res/raw/cue_*.wav`.
+A dashboard match shows a half-screen card until 30 seconds after speech ends. A new match replaces it. The UN number remains visible while the voice starts with the material name, such as “Petrol”. Five original musical phrases lasting 1.88 to 2.22 seconds identify the current collection rarity before speech. The background and frame follow the same rank, with one diamond for common through five for legendary. The orange hazard label is independent of rarity. Turn them off independently in **Voice & log**. The melodies are stored locally under `mobile/src/main/res/raw/cue_*.wav`.
 
 From **UN numbers → Voice & log**, choose a language and tap the play icon next to a voice. The four previews use the same material, UN 1977, and are included in Italian and English. Tap a row to select that voice. Playback settings are saved separately for each language. Playing a sample never records a sighting.
 

@@ -1,10 +1,10 @@
 {
   "applicationId": "io.github.panizzutti.pitstop",
-  "versionCode": 19,
-  "versionName": "1.7.6",
+  "versionCode": 20,
+  "versionName": "1.7.7",
   "minSdk": 26,
-  "bytes": 15538601,
-  "sha256": "e378a91d2cb922efa41f42eb50508fd70d8298e98b7a17b23793571536f69187",
-  "it": "Cinque brevi suoni distinguono le rarità ONU. La voce parte dal nome del prodotto e la scheda resta a metà schermo per 30 secondi dopo la lettura. Con il cambio manuale a sei marce, il cruscotto stima la marcia e suggerisce quando cambiare in base ai dati OBD.",
-  "en": "Five short chimes identify UN rarities. The voice starts with the material name and the half-screen card stays for 30 seconds after speech ends. For a six-speed manual diesel, the dashboard estimates the current gear and suggests shifts using OBD data."
+  "bytes": 15948201,
+  "sha256": "e8457b0853a177a332ac10a7137bb9709a3fc05eaf7ebc9aa295573226677999",
+  "it": "Nuove melodie di circa due secondi per le cinque rarità ONU, più facili da distinguere. Lo sfondo della scheda e la cornice cambiano con la rarità, da un rombo a cinque. La voce parte alla fine della melodia.",
+  "en": "Each of the five UN rarities now has a distinct two-second melody, a matching background and a frame with one to five diamonds. Speech starts as the melody finishes."
 }
