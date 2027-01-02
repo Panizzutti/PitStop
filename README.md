@@ -6,7 +6,7 @@ An Android fuel log with a live OBD-II dashboard, trip replay, station prices an
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.7.4** · Android 8 or later · Signed ARM64 APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.7.5** · Android 8 or later · Signed ARM64 APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
@@ -17,6 +17,8 @@ In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, 
 If you use the optional private server, [update its binary or image](server/README.md#upgrading-an-existing-server) before syncing recordings with the new exhaust measurements. Existing garage data is preserved.
 
 **[Italiano](docs/Guida.md)** · [Server with Nginx](server/README.md) · [Build and test](docs/Build.md)
+
+**Changes in 1.7.5** · UN readings use the Android voice again, including after an upgrade. Your downloaded voices stay available. Choose one in **UN numbers → Voice & log** to use it for the selected language.
 
 **Changes in 1.7.4** · [Reanalyse a day](#reanalyse-a-day) to recover missing stops and combine split entries. Compare the log with the original photos, choose which values to keep and undo the last change. The screen stays awake while PitStop is visible. [Tests and limits](docs/Build.md#regression-checks-for-174)
 
@@ -69,7 +71,7 @@ From the welcome screen or Home, open **UN numbers**. In the demo, try the lower
 </p>
 
 - While parked or with help from a passenger, tap the orange **UN** microphone on the dashboard or driving screen and say **one two zero three**. The first matching Android transcription is logged immediately and can be read aloud. You can also enter four digits on the keypad. An optional upper row such as **33** narrows the possible hazards. Use **Undo** to remove a wrong entry, or edit the sighting in your log.
-- **Listen** reads a short explanation of what the code can mean, common uses and general hazards. Under **Voice & log**, try the [four synthetic voices](docs/ADR.md#choosing-a-voice). Their optional 400 MB pack works offline on 64-bit phones. You can also keep the Android voice. Android speech input can require a network connection. Each tap starts one listening session.
+- **Listen** reads a short explanation of what the code can mean, common uses and general hazards. Under **Voice & log**, try the [four synthetic voices](docs/ADR.md#choosing-a-voice). Their optional 400 MB pack works offline on 64-bit phones. Android speech remains the default until you choose a different voice. Android speech input can require a network connection. Each tap starts one listening session.
 - Search by industry in 439 cards, including all 38 initially ranked Common or Uncommon. For example, look up *paper mills* to find how hydrogen peroxide helps with paper recycling.
 - A plate can describe a whole group of products. For example, **1202** alone cannot identify HVO. **Sources for this card** links to the ADR entry and the references behind the summary. Optional Wikipedia introductions are stored on the phone.
 - Colours indicate estimated rarity for collecting. Your history can change the rating. Rarity says nothing about danger. Use the guide for general interest only. In an emergency, stay clear and contact local emergency services.

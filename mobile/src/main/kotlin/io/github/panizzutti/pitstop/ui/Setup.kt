@@ -203,10 +203,7 @@ internal fun SetupSuggestions() {
             start = {
                 when (candidate) {
                     Tip.PHOTOS -> app.gemma.download()
-                    Tip.VOICES -> {
-                        u.spotter.style(u.spotter.naturalStyle)
-                        app.voices.download()
-                    }
+                    Tip.VOICES -> app.voices.download()
                     Tip.RADIO -> showRadio = true
                     Tip.GPS ->
                         if (TripService.allowed(app)) enableGps(true)
@@ -402,7 +399,6 @@ private fun SetupSheet(close: () -> Unit, voice: () -> Unit, radio: () -> Unit) 
                                 Modifier.fillMaxWidth(),
                                 Blue,
                             ) {
-                                u.spotter.style(u.spotter.naturalStyle)
                                 app.voices.download()
                             }
                         }

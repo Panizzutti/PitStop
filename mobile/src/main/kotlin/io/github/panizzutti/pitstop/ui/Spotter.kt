@@ -158,14 +158,16 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
     val voicePack
         get() = app.voices
 
-    private data class VoiceChoice(val natural: String, val android: Boolean)
+    // Before 1.7.5 a download could set unAndroid=false without an explicit choice.
+    // Keep the remembered timbre, but only use it after opting in for this language.
+    private data class VoiceChoice(val natural: String, val useNatural: Boolean)
 
     private fun savedStyles() =
         Language.entries.associateWith { lang ->
             val saved = settings.getString("unStyle." + lang.code, voiceIds.first()).orEmpty()
             VoiceChoice(
                 saved.takeIf { it in voiceIds } ?: voiceIds.first(),
-                settings.getBoolean("unAndroid." + lang.code, saved.isEmpty()),
+                settings.getBoolean("unUseNatural." + lang.code, false),
             )
         }
 
@@ -174,17 +176,17 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
         get() = styles.getValue(readingLanguage).natural
 
     val style
-        get() = if (styles.getValue(readingLanguage).android) "" else naturalStyle
+        get() = if (styles.getValue(readingLanguage).useNatural) naturalStyle else ""
 
     fun style(id: String) {
         require(id.isEmpty() || id in voiceIds)
-        val choice = VoiceChoice(id.ifEmpty { naturalStyle }, id.isEmpty())
+        val choice = VoiceChoice(id.ifEmpty { naturalStyle }, id.isNotEmpty())
         styles = styles + (readingLanguage to choice)
         if (!sample)
             settings
                 .edit()
                 .putString("unStyle." + readingLanguage.code, choice.natural)
-                .putBoolean("unAndroid." + readingLanguage.code, choice.android)
+                .putBoolean("unUseNatural." + readingLanguage.code, choice.useNatural)
                 .apply()
     }
 

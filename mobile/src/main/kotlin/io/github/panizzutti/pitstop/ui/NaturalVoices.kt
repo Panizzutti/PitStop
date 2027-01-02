@@ -59,10 +59,13 @@ internal fun NaturalVoices(s: Spotter, reader: PlateAudio, state: ModelState) {
             Txt(t(R.string.natural_title), 18, White, FontWeight.Bold, Modifier.weight(1f))
             if (active) Hint(t(R.string.natural_active, chosen), Mint)
         }
+        Setting(t(R.string.natural_system), checked = s.style.isEmpty()) {
+            select(if (it) "" else chosen)
+        }
         Hint(t(R.string.natural_preview) + " · " + s.readingLanguage.nativeName)
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             for (style in voiceIds) key(style) {
-                val on = if (ready) s.style == style else chosen == style
+                val on = s.style == style
                 val playing = reader.sample == style
                 Row(
                     Modifier.fillMaxWidth()
@@ -106,9 +109,6 @@ internal fun NaturalVoices(s: Spotter, reader: PlateAudio, state: ModelState) {
         }
         if (ready) {
             Hint(t(R.string.natural_local))
-            Setting(t(R.string.natural_system), checked = !active) {
-                select(if (it) "" else chosen)
-            }
             if (active) {
                 val speaking = reader.talking && reader.sample == null
                 Primary(
@@ -149,7 +149,6 @@ internal fun NaturalVoices(s: Spotter, reader: PlateAudio, state: ModelState) {
                     Icons.Rounded.Download,
                     enabled = !demo,
                 ) {
-                    select(chosen)
                     pack.download()
                 }
             }

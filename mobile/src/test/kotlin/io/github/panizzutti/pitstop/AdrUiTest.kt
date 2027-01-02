@@ -268,7 +268,7 @@ class AdrUiTest {
         capture("un-industry-it")
         hit("Scegli la voce")
         assertEquals(PlatePage.SETTINGS, s.page)
-        assertEquals("M1", s.style)
+        assertEquals("", s.style)
         ui.onNodeWithText("M4").performScrollTo().performClick()
         ui.onNodeWithContentDescription("Ascolta M4").assertExists()
         ui.onNodeWithText("Scarica le voci · 400 MB").performScrollTo().assertIsEnabled()
@@ -276,7 +276,7 @@ class AdrUiTest {
         assertFalse(s.voicePack.ready)
         capture("un-natural-it")
         ui.onNodeWithText("English").performScrollTo().performClick()
-        assertEquals("M1", s.style)
+        assertEquals("", s.style)
         ui.onNodeWithText("F1").performScrollTo().performClick()
         assertEquals("F1", s.style)
         ui.onNodeWithText("Italiano").performScrollTo().performClick()
@@ -288,7 +288,7 @@ class AdrUiTest {
     }
 
     @Test
-    fun finishingVoiceDownloadWhileSettingsStayOpenReplacesAndroidPreview() {
+    fun finishingVoiceDownloadKeepsAndroidUntilANaturalVoiceIsChosen() {
         val s = start().spotter
         hit("Impostazioni voce e registro")
         // Emulate the transfer finishing in the background without any model or network access.
@@ -301,6 +301,10 @@ class AdrUiTest {
         ui.runOnIdle { progress.value = ModelState(ModelPhase.GETTING, 8_000_000) }
         ui.onNodeWithText("Pausa download").assertExists()
         ui.runOnIdle { progress.value = ModelState(ModelPhase.READY, s.voicePack.total) }
+        ui.onNodeWithText("Attiva · M1").assertDoesNotExist()
+        ui.onNodeWithText("Voce Android", ignoreCase = true).assertExists()
+        ui.onAllNodesWithText("Prova la voce").assertCountEquals(1)
+        ui.onNodeWithText("M1").performScrollTo().performClick()
         ui.onNodeWithText("Attiva · M1").assertExists()
         ui.onAllNodesWithText("Prova la voce").assertCountEquals(1)
         ui.onNodeWithText("Prova la voce").performScrollTo().assertIsDisplayed()

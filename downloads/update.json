@@ -1,10 +1,10 @@
 {
   "applicationId": "io.github.panizzutti.pitstop",
-  "versionCode": 17,
-  "versionName": "1.7.4",
+  "versionCode": 18,
+  "versionName": "1.7.5",
   "minSdk": 26,
-  "bytes": 35088905,
-  "sha256": "fbe854c56647245aadc067bcceb6c51ed41a9a92d4bfbc1b450fdcba16e48a51",
-  "it": "Rianalizza oggi o una data passata. PitStop raggruppa le foto per sosta, unisce gasolio, HVO e chilometri e segnala le virgole fuori posto. Confronta le differenze prima di accettare o annulla dal registro. Puoi scegliere più foto insieme e riprendere la lettura dopo il blocco dello schermo.",
-  "en": "Reanalyse today or a past date. PitStop groups photos by stop, combines diesel, HVO and mileage, and flags misplaced decimals. Review differences before saving and undo changes from the log. Select multiple photos together and resume scans after screen lock."
+  "bytes": 35093001,
+  "sha256": "f58eacaf9a0504ec25dad15551f92fa8aae2e8b6eeb8de46ea893c2fa1a0cf87",
+  "it": "Per leggere i codici ONU torna la voce di Android, anche se hai già scaricato le voci naturali. Il pacchetto resta sul telefono. Per cambiare voce scegli un timbro in Codici ONU → Voce e registro, separatamente per italiano e inglese.",
+  "en": "UN readings use the Android voice again, even if you already downloaded the natural voices. The pack stays on your phone. You can pick a different voice for each language in UN numbers → Voice & log."
 }

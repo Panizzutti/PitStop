@@ -11,9 +11,11 @@
 3. Con **Prova la demo** puoi esplorare il cruscotto e provare la scansione senza toccare il tuo registro. Apri **OBD-II → Schema auto**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.4** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
+Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.5** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
 
 Per i Pixel e gli altri telefoni ARM a 64 bit usa il link principale. Se aggiorni dalla 1.7.1 o da una versione precedente su un telefono [ARM a 32 bit](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/armeabi-v7a/PitStop.apk) oppure su un dispositivo Intel ([x86_64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86_64/PitStop.apk), [x86](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86/PitStop.apk)), installa una volta l’APK specifico. Dalla 1.7.2 l’app seleziona il pacchetto in base al processore.
+
+**Novità della 1.7.5** · I codici ONU tornano alla voce di Android anche dopo l’aggiornamento. Puoi riattivare una voce già scaricata in **Codici ONU → Voce e registro**.
 
 **Novità della 1.7.4** · [Rianalizza una giornata](#rianalizzare-una-giornata), confronta gli scatti con il registro e riunisci le erogazioni di una sosta. Lo schermo resta acceso finché PitStop è visibile.
 
@@ -28,7 +30,7 @@ Per una prova nella demo, salva lo [scontrino di esempio](https://raw.githubuser
 A veicolo fermo la Home propone un’opzione alla volta. La **×** chiude quella proposta. Con **Vedi tutto** o **Configura PitStop** sotto al cruscotto puoi rivedere le opzioni in qualsiasi momento.
 
 - **Scarica Gemma 4** installa sul telefono il modello per foto di pompa, scontrino e contachilometri. Il download pesa 2,59 GB. Tieni liberi circa 4 GB per il modello e i file di lavoro. Puoi usare la rete mobile.
-- **Scarica le voci** installa le quattro voci locali per i codici ONU, circa 400 MB in totale. Il pulsante di riproduzione apre le anteprime. La voce di Android rimane disponibile.
+- **Scarica le voci** installa le quattro voci locali per i codici ONU, circa 400 MB in totale. Il pulsante di riproduzione apre le anteprime. Il download e le anteprime lasciano invariata la voce che usi.
 - Ogni download ha una barra in alto con dimensioni, percentuale e pulsante di pausa. Puoi cambiare schermata, riprendere il trasferimento o riprovare dopo un errore. Prima di attivare i file PitStop ne verifica l’integrità.
 - Il rilevamento delle soste e le foto hanno un consenso separato dal GPS del viaggio. Puoi anche limitare il controllo delle foto all’apertura dell’app.
 
@@ -84,7 +86,7 @@ Apri **Codici ONU** dalla schermata iniziale o da **Altro**. Funziona anche senz
 
 Apri **Codici ONU → Voce e registro**, oppure tocca l’icona con le onde sonore in alto nella scheda. Scegli la lingua e ascolta il codice 1977 con il pulsante ▶ su ogni riga. Tocca la riga per selezionare la voce. Puoi scegliere M1 o M4 per un timbro maschile, F1 o F4 per un timbro femminile. La scelta vale per la lingua selezionata. Se passi alla voce Android e poi disattivi l’opzione, ritrovi il timbro scelto.
 
-Le anteprime sono già nell’app e non creano avvistamenti. Su un telefono a 64 bit, **Scarica le voci · 400 MB** installa tutte e quattro le voci per italiano e inglese, anche su rete mobile. Puoi mettere il download in pausa, riprenderlo o eliminare il pacchetto. Dopo il download, **Prova la voce** legge una scheda con la velocità scelta. Fino a quel momento PitStop usa la voce Android, che puoi riattivare in qualsiasi momento.
+Le anteprime sono già nell’app e non creano avvistamenti. Su un telefono a 64 bit, **Scarica le voci · 400 MB** installa tutte e quattro le voci per italiano e inglese, anche su rete mobile. Puoi mettere il download in pausa, riprenderlo o eliminare il pacchetto. Per impostazione predefinita **Prova la voce** legge una scheda con la voce di Android. Se scegli una voce naturale, PitStop la userà appena il pacchetto sarà pronto. Per tornare alla voce originale attiva **Usa la voce Android**.
 
 Le voci sono [sintetizzate da Supertonic 3](ADR.md#choosing-a-voice) sul telefono. Il modello per le foto si scarica separatamente. La pronuncia può essere imprecisa, soprattutto per i nomi chimici.
 

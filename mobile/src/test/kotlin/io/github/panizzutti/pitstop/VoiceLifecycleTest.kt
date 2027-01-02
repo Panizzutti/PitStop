@@ -45,6 +45,38 @@ class VoiceLifecycleTest {
     }
 
     @Test
+    fun upgradeRestoresAndroidAndOnlyExplicitChoicesSurviveRestartPerLanguage() {
+        val u = start()
+        ui.runOnIdle {
+            u.app.settings
+                .edit()
+                .putBoolean("unAndroid.it", false)
+                .putString("unStyle.it", "M4")
+                .putString("unVoice.it", "saved-android-it")
+                .putBoolean("unAndroid.en", false)
+                .putString("unStyle.en", "F1")
+                .apply()
+            fun reopen() = Spotter(u, u.app.scope)
+            val upgraded = reopen()
+            assertEquals("", upgraded.style)
+            upgraded.language(2)
+            assertEquals("", upgraded.style)
+            assertEquals("saved-android-it", upgraded.preferredVoice)
+            assertEquals("M4", upgraded.naturalStyle)
+            upgraded.style("M4")
+            val next = reopen()
+            assertEquals("M4", next.style)
+            next.language(1)
+            assertEquals("", next.style)
+            assertEquals("F1", next.naturalStyle)
+            next.language(2)
+            next.style("")
+            assertEquals("", reopen().style)
+            assertEquals("M4", reopen().naturalStyle)
+        }
+    }
+
+    @Test
     fun voiceChoiceChangesPromptsButNotUiErrorMessages() {
         val u = start()
         val s = u.spotter
