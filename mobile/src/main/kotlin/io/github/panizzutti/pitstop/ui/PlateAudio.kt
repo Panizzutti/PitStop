@@ -54,7 +54,7 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
     private val focus =
-        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(attributes)
             .setOnAudioFocusChangeListener({ change -> if (change < 0) stop() }, main)
             .build()
@@ -298,30 +298,41 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
         stop()
         clearProblem()
         talking = true
-        val cue =
-            when (text.rarity) {
-                Rarity.COMMON -> R.raw.cue_common
-                Rarity.UNCOMMON -> R.raw.cue_uncommon
-                Rarity.RARE -> R.raw.cue_rare
-                Rarity.EPIC -> R.raw.cue_epic
-                Rarity.LEGENDARY -> R.raw.cue_legendary
-                null -> null
-            }
-        if (cue == null) speak(text, choice, rate, pack, style)
-        else clip(cue) { speak(text, choice, rate, pack, style) }
-    }
-
-    private fun speak(text: SpokenText, choice: String, rate: Float, pack: File?, style: String) {
         if (pack == null) return playAndroid(text, choice, rate)
-        // Rendering can take longer than the cue. Avoid ducking other audio while waiting.
-        releaseFocus()
         cancelPreparation()
         token = text.token
+        val cue = cueFor(text)
+        val cueDone = CompletableDeferred<Unit>()
+        if (cue == null) cueDone.complete(Unit) else clip(cue) { cueDone.complete(Unit) }
+        if (token != text.token) return
+        renderNatural(text, choice, rate, pack, style, cueDone)
+    }
+
+    private fun cueFor(text: SpokenText): Int? =
+        when (text.rarity) {
+            Rarity.COMMON -> R.raw.cue_common
+            Rarity.UNCOMMON -> R.raw.cue_uncommon
+            Rarity.RARE -> R.raw.cue_rare
+            Rarity.EPIC -> R.raw.cue_epic
+            Rarity.LEGENDARY -> R.raw.cue_legendary
+            null -> null
+        }
+
+    // Render in parallel with the melody. Only the first PCM write waits for it.
+    private fun renderNatural(
+        text: SpokenText,
+        choice: String,
+        rate: Float,
+        pack: File,
+        style: String,
+        cueDone: Deferred<Unit>,
+    ) {
         rendering = scope.launch {
             var started = false
             try {
                 withTimeout(85_000) {
                     streamSpeech(pack, style, text, rate * 1.05f, attributes) {
+                        cueDone.await()
                         if (closed || token != text.token) throw CancellationException()
                         if (!requestFocus()) throw IllegalStateException("Audio focus denied")
                         started = true
@@ -347,7 +358,9 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
             else {
                 token = null
                 fallback = true
-                playAndroid(text, choice, rate)
+                prepare()
+                cueDone.await()
+                playAndroid(text.copy(rarity = null), choice, rate)
             }
         }
     }
@@ -376,10 +389,24 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
                 return
             }
             token = text.token
-            if (
-                tts.speak(text.text, TextToSpeech.QUEUE_FLUSH, null, text.token) ==
-                    TextToSpeech.ERROR
-            ) {
+            // Queue the earcon and text together. Android can synthesize while
+            // the music plays. Only the final utterance ID releases audio focus.
+            val queued =
+                cueFor(text)?.let { res ->
+                    val key = "pitstop-$res"
+                    runCatching {
+                            tts.addEarcon(key, app.packageName, res) == TextToSpeech.SUCCESS &&
+                                tts.playEarcon(
+                                    key,
+                                    TextToSpeech.QUEUE_FLUSH,
+                                    null,
+                                    text.token + "-cue",
+                                ) == TextToSpeech.SUCCESS
+                        }
+                        .getOrDefault(false)
+                } == true
+            val mode = if (queued) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH
+            if (tts.speak(text.text, mode, null, text.token) == TextToSpeech.ERROR) {
                 fail(Failure.ENGINE)
                 return
             }
@@ -433,7 +460,7 @@ private suspend fun streamSpeech(
     text: SpokenText,
     rate: Float,
     attrs: AudioAttributes,
-    begin: () -> Unit,
+    begin: suspend () -> Unit,
 ) =
     withContext(Dispatchers.IO) {
         val sampleRate = NaturalSpeech.SAMPLE_RATE

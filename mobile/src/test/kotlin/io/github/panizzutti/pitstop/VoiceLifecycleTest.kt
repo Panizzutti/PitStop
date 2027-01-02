@@ -77,6 +77,47 @@ class VoiceLifecycleTest {
     }
 
     @Test
+    fun moreSharesTheSavedJingleSettingAndDemoKeepsItPrivate() {
+        val u = start()
+        ui.runOnIdle {
+            val book = sampleBook()
+            u.local =
+                io.github.panizzutti.pitstop.data.Local(
+                    book = book,
+                    selected = book.vehicles.single().id,
+                    ready = true,
+                )
+            u.switch(Page.MORE)
+        }
+        tap(u.t(R.string.rarity_chimes))
+        ui.runOnIdle {
+            assertFalse(u.spotter.playChimes)
+            assertFalse(Spotter(u, u.app.scope).playChimes)
+            u.demo(true)
+            u.spotter.chimes(true)
+            assertTrue(u.spotter.playChimes)
+            u.demo(false)
+            assertFalse(u.spotter.playChimes)
+            u.spotter.chimes(true)
+            assertTrue(Spotter(u, u.app.scope).playChimes)
+        }
+    }
+
+    @Test
+    fun musicGetsTransientFocusLossUntilTheReaderStops() {
+        val u = start()
+        ui.runOnIdle {
+            val manager = shadowOf(u.app.getSystemService(android.media.AudioManager::class.java))
+            val reader = PlateAudio(u.app, u.app.scope)
+            reader.preview("sample", R.raw.cue_common)
+            val request = requireNotNull(manager.lastAudioFocusRequest.audioFocusRequest)
+            assertEquals(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT, request.focusGain)
+            reader.close()
+            assertSame(request, manager.lastAbandonedAudioFocusRequest)
+        }
+    }
+
+    @Test
     fun onlyMaterialReadingsCarryTheCurrentRarityWhenChimesAreEnabled() {
         val s = start().spotter
         ui.runOnIdle {

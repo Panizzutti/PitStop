@@ -99,17 +99,57 @@ class UpdateTest {
     }
 
     @Test
-    fun dailyCheckRespectsOptOutAndRetriesAfterAnOfflineStart() {
-        val day = 86400_000L
-        assertFalse(checkDue(false, 0, day))
-        assertTrue(checkDue(true, 0, day))
-        assertFalse(checkDue(true, 1, day))
-        assertTrue(checkDue(true, 1, day + 1))
-        assertTrue(checkDue(true, day, day - 1))
-        val hour = day / 24
-        assertFalse(checkDue(true, day, day + hour - 1, 0L))
-        assertTrue(checkDue(true, day, day + hour, 0L))
-        assertFalse(checkDue(false, day, day + hour, 0L))
-        assertFalse(checkDue(true, day, day + hour, day + 500))
+    fun foregroundChecksRespectOptOutAndRecoverAfterAnOfflineStart() {
+        val now = 86400_000L
+        assertFalse(checkDue(false, 0, now))
+        assertTrue(checkDue(true, 0, now))
+        assertFalse(checkDue(true, now, now + 599_999))
+        assertTrue(checkDue(true, now, now + 600_000))
+        assertTrue(checkDue(true, now, now - 1))
+        assertFalse(checkDue(true, now, now + 59_999, 0L))
+        assertTrue(checkDue(true, now, now + 60_000, now - 1))
+        assertFalse(checkDue(false, now, now + 600_000, 0L))
+    }
+
+    @Test
+    fun manualRefreshUsesGitHubContentsForTheSelectedArchitecture() {
+        val api = "https://api.github.com/repos/Panizzutti/PitStop/contents/downloads/"
+        for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
+            val dir = releaseDirectory(abi)
+            val sub = if (abi == "arm64-v8a") "" else "$abi/"
+            val raw = dir + "update.json"
+            assertEquals(listOf(raw), manifestUrls(false, 12000L, dir))
+            val manual = manifestUrls(true, 12000L, dir)
+            assertEquals(listOf(api + sub + "update.json?ref=main&check=12", raw), manual)
+            assertNotEquals(manual.first(), manifestUrls(true, 13000L, dir).first())
+        }
+    }
+
+    @Test
+    fun manualChecksSkipStaleRawCacheAndRecoverFromUnavailableApi() {
+        val text = Json.encodeToString(latest)
+        val old = Json.encodeToString(latest.copy(versionCode = latest.versionCode - 1))
+        val raw = DOWNLOADS + "update.json"
+        val calls = mutableListOf<String>()
+        val result =
+            fetchManifest(true, 12000L) {
+                calls.add(it)
+                if (it == raw) old else text
+            }
+        assertEquals(text to latest, result)
+        assertEquals(1, calls.size)
+        val fallback =
+            fetchManifest(true, 12000L) {
+                if (it != raw) throw java.io.IOException()
+                text
+            }
+        assertEquals(result, fallback)
+        assertEquals(result, fetchManifest(true, 12000L) { if (it == raw) text else "{}" })
+        assertTrue(runCatching { fetchManifest(true, 12000L) { "{}" } }.isFailure)
+        assertThrows(java.util.concurrent.CancellationException::class.java) {
+            fetchManifest(true, 12000L) {
+                if (it == raw) text else throw java.util.concurrent.CancellationException()
+            }
+        }
     }
 }

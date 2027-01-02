@@ -19,7 +19,7 @@ class AdrAssetsTest {
     private val assets = requireNotNull(root.parentFile)
 
     @Test
-    fun eachRarityHasItsOwnTwoSecondPcmJingle() {
+    fun theCommonJingleIsShorterThanTheOtherFourMelodies() {
         val raw = assets.parentFile.resolve("res/raw")
         val cues =
             Rarity.entries.map { rank ->
@@ -30,7 +30,8 @@ class AdrAssetsTest {
                 val bytesPerSecond = header.getInt(28)
                 assertEquals("data", String(bytes, 36, 4))
                 assertEquals(bytes.size - 44, header.getInt(40))
-                assertTrue((bytes.size - 44) / bytesPerSecond.toDouble() in 1.7..2.4)
+                val seconds = (bytes.size - 44) / bytesPerSecond.toDouble()
+                assertTrue(seconds in if (rank == Rarity.COMMON) 1.1..1.35 else 1.7..2.4)
                 bytes.contentHashCode()
             }
         assertEquals(cues.size, cues.distinct().size)
@@ -152,6 +153,7 @@ class AdrAssetsTest {
         val petrol = catalog["1203"]!!
         for (hin in listOf("", "33")) {
             assertTrue(petrol.narrate(hin, Language.IT).startsWith("Benzina. "))
+            assertEquals("Benzina.", speechPhrases(petrol.narrate(hin, Language.IT)).first())
             assertTrue(petrol.narrate(hin, Language.EN).startsWith("Petrol. "))
         }
         for (g in catalog.goods) for (language in Language.entries) {

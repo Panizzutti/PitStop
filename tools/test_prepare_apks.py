@@ -32,8 +32,22 @@ class ReleasePackagesTest(unittest.TestCase):
         output.__enter__()
         self.addCleanup(output.__exit__, None, None, None)
 
-    def test_exact_native_sets_with_unmodified_resources(self):
+    @patch("update_manifest.read_info")
+    def test_default_release_uses_only_arm64_and_preserves_older_channels(self, reader):
         prepare(self.original, self.parts)
+        self.assertEqual(["arm64-v8a"], [p.name for p in self.parts.iterdir()])
+        (self.parts / "arm64-v8a" / "gradle.apk").rename(self.root / "PitStop.apk")
+        reader.return_value = self.info()
+        previous = self.root / "x86" / "update.json"
+        previous.parent.mkdir()
+        previous.write_text("unchanged")
+        publish(self.root, False, ["Uno", "One"])
+        publish(self.root, True, [])
+        self.assertEqual("unchanged", previous.read_text())
+        self.assertEqual(2, reader.call_count)
+
+    def test_exact_native_sets_with_unmodified_resources(self):
+        prepare(self.original, self.parts, all_abis=True)
         with ZipFile(self.original) as source:
             for target, abis in TARGETS.items():
                 with self.subTest(target=target), ZipFile(self.parts / target / "gradle.apk") as apk:
@@ -43,21 +57,21 @@ class ReleasePackagesTest(unittest.TestCase):
                         self.assertEqual(source.read(item.filename), apk.read(item))
                         self.assertEqual(source.getinfo(item.filename).compress_type, item.compress_type)
         with self.assertRaises(FileExistsError):
-            prepare(self.original, self.parts)
+            prepare(self.original, self.parts, all_abis=True)
 
     def test_reject_signed_input_and_unknown_native_code(self):
         with ZipFile(self.original, "a") as apk:
             apk.writestr("META-INF/CERT.SF", b"sample")
         with self.assertRaisesRegex(ValueError, "unsigned"):
-            prepare(self.original, self.parts)
+            prepare(self.original, self.parts, all_abis=True)
         with ZipFile(self.original, "a") as apk:
             apk.writestr("lib/unknown/libextra.so", b"x")
         with self.assertRaisesRegex(ValueError, "Unexpected native"):
-            prepare(self.original, self.parts)
+            prepare(self.original, self.parts, all_abis=True)
         self.assertFalse(self.parts.exists())
 
     def stage_packages(self):
-        prepare(self.original, self.parts)
+        prepare(self.original, self.parts, all_abis=True)
         for target in TARGETS:
             dest = self.root if target == "arm64-v8a" else self.root / target
             dest.mkdir(exist_ok=True)
@@ -72,16 +86,16 @@ class ReleasePackagesTest(unittest.TestCase):
         self.stage_packages()
         reader.side_effect = [self.info(), self.info(), self.info(14)]
         with self.assertRaisesRegex(ValueError, "same release"):
-            publish(self.root, False, ["Uno", "One"])
+            publish(self.root, False, ["Uno", "One"], all_abis=True)
         self.assertFalse((self.root / "update.json").exists())
         reader.side_effect = None
         reader.return_value = self.info()
-        publish(self.root, False, ["Uno", "One"])
-        publish(self.root, True, [])
+        publish(self.root, False, ["Uno", "One"], all_abis=True)
+        publish(self.root, True, [], all_abis=True)
         path = self.root / "x86" / "update.json"
         path.write_text(path.read_text().replace("Uno", "Due"))
         with self.assertRaisesRegex(ValueError, "disagree"):
-            publish(self.root, True, [])
+            publish(self.root, True, [], all_abis=True)
         reader.return_value = dict(self.info(), sha256="b" * 64)
         with self.assertRaisesRegex(ValueError, "increase"):
             publish(self.root, False, ["Due", "Two"])
@@ -92,7 +106,7 @@ class ReleasePackagesTest(unittest.TestCase):
         reader.return_value = self.info()
         (self.root / "x86" / "PitStop.apk").write_bytes((self.root / "PitStop.apk").read_bytes())
         with self.assertRaisesRegex(ValueError, "Expected"):
-            publish(self.root, False, ["Uno", "One"])
+            publish(self.root, False, ["Uno", "One"], all_abis=True)
         self.assertFalse((self.root / "update.json").exists())
 
 

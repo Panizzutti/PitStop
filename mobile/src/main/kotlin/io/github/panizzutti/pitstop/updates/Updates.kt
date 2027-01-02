@@ -125,11 +125,19 @@ internal class Updates(private val app: GarageApp, val installedPackage: String 
             phase != UpdatePhase.READY &&
                 checkDue(automatic, saved.getLong(ATTEMPT, 0), foregroundAt, checkedAt)
         )
-            check()
+            check(manual = false)
     }
 
     private fun <T> read(url: String, consume: (InputStream) -> T): T {
-        val request = Request.Builder().url(url).header("Cache-Control", "no-cache").build()
+        val request =
+            Request.Builder()
+                .url(url)
+                .header("Cache-Control", "no-cache")
+                .apply {
+                    if (url.startsWith("https://api.github.com/"))
+                        header("Accept", "application/vnd.github.raw+json")
+                }
+                .build()
         val call = http.newCall(request)
         if (!url.startsWith(MANUAL_APK)) call.timeout().timeout(15, TimeUnit.SECONDS)
         return call.execute().use { response ->
@@ -138,7 +146,7 @@ internal class Updates(private val app: GarageApp, val installedPackage: String 
         }
     }
 
-    fun check() {
+    fun check(manual: Boolean = true) {
         if (working) return
         phase = UpdatePhase.CHECKING
         saved.edit { putLong(ATTEMPT, System.currentTimeMillis()) }
@@ -146,12 +154,17 @@ internal class Updates(private val app: GarageApp, val installedPackage: String 
             try {
                 val (text, info) =
                     withContext(Dispatchers.IO) {
-                        val text =
-                            read(DOWNLOADS + "update.json") {
+                        fetchManifest(manual, System.currentTimeMillis()) { url ->
+                            read(url) {
                                 it.bounded(8192).decodeToString(throwOnInvalidSequence = true)
                             }
-                        text to Release.read(text)
+                        }
                     }
+                // A stale edge response must not erase a newer offer from a manual check.
+                if (info.versionCode < (release?.versionCode ?: 0)) {
+                    phase = UpdatePhase.AVAILABLE
+                    return@launch
+                }
                 checkedAt = System.currentTimeMillis()
                 saved.edit {
                     putLong(CHECKED, checkedAt)

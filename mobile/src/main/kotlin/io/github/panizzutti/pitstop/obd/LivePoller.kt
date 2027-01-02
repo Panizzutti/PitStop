@@ -57,8 +57,8 @@ internal class LivePoller(
     private var speedAt = -1L
     private var loadAt = -1L
 
-    fun gear(advisor: GearAdvisor, observation: Reading) =
-        advisor.update(observation, elapsed(), rpmAt, speedAt, loadAt)
+    fun gear(advisor: GearAdvisor, observation: Reading, grade: Double? = null) =
+        advisor.update(observation, elapsed(), rpmAt, speedAt, loadAt, grade)
 
     private var burst = 0
     private var rate: Slot? = null

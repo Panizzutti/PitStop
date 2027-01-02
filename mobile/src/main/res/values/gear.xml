@@ -6,4 +6,8 @@
     <string name="gear_estimated">Estimated gear %1$d</string>
     <string name="gear_up">Estimated gear %1$d. Suggested upshift to %2$d.</string>
     <string name="gear_down">Estimated gear %1$d. Suggested downshift to %2$d.</string>
+    <string name="gear_keep">Hold</string>
+    <string name="gear_raise">Shift up</string>
+    <string name="gear_lower">Down</string>
+    <string name="gear_maintain">Hold gear %1$d</string>
 </resources>

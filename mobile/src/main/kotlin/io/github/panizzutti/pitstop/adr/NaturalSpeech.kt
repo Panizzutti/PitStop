@@ -16,6 +16,12 @@ import kotlinx.serialization.json.*
 internal fun speechPhrases(text: String): List<String> {
     val result = mutableListOf<String>()
     var rest = text.replace(Regex("\\s+"), " ").trim()
+    // Give the material name a head start on the longer description.
+    val titleEnd = rest.indexOf(". ")
+    if (titleEnd in 1..60) {
+        result += rest.take(titleEnd + 1)
+        rest = rest.drop(titleEnd + 2).trimStart()
+    }
     while (rest.isNotEmpty()) {
         val limit = if (result.isEmpty()) 86 else 158
         if (rest.length <= limit) {

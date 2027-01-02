@@ -6,4 +6,8 @@
     <string name="gear_estimated">Marcia stimata %1$d</string>
     <string name="gear_up">Marcia stimata %1$d. Consiglio di salire in %2$dª.</string>
     <string name="gear_down">Marcia stimata %1$d. Consiglio di scalare in %2$dª.</string>
+    <string name="gear_keep">Tieni</string>
+    <string name="gear_raise">Sali</string>
+    <string name="gear_lower">Scala</string>
+    <string name="gear_maintain">Mantieni la %1$dª marcia</string>
 </resources>

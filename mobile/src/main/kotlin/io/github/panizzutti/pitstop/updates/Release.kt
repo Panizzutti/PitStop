@@ -24,7 +24,35 @@ internal fun releaseDirectory(abi: String?): String =
 internal val DOWNLOADS = releaseDirectory(Build.SUPPORTED_ABIS?.firstOrNull())
 internal val MANUAL_APK = DOWNLOADS + "PitStop.apk"
 
-private const val DAY = 24 * 60 * 60 * 1000L
+private const val MINUTE = 60_000L
+private const val DAY = 24 * 60 * MINUTE
+
+// A manual check should not reuse the five-minute raw branch cache. Both endpoints
+// are fixed by the app. No device ID or garage data is part of the request.
+internal fun manifestUrls(manual: Boolean, now: Long, directory: String = DOWNLOADS): List<String> {
+    val raw = directory + "update.json"
+    if (!manual) return listOf(raw)
+    val path = raw.removePrefix(RELEASE_ROOT)
+    val api = "https://api.github.com/repos/Panizzutti/PitStop/contents/downloads/"
+    return listOf(api + path + "?ref=main&check=" + now / 1000, raw)
+}
+
+internal fun fetchManifest(
+    manual: Boolean,
+    now: Long,
+    fetch: (String) -> String,
+): Pair<String, Release> {
+    val urls = manifestUrls(manual, now)
+    for ((i, url) in urls.withIndex()) {
+        try {
+            val text = fetch(url)
+            return text to Release.read(text)
+        } catch (e: Exception) {
+            if (e is java.util.concurrent.CancellationException || i == urls.lastIndex) throw e
+        }
+    }
+    error("No manifest URL")
+}
 
 @Serializable
 internal data class Release(
@@ -82,10 +110,10 @@ internal data class Release(
 
 internal fun Release.summary(language: Language): String = language(en, it)
 
-// A failed check (e.g. the adapter's Wi-Fi has no internet) should not cost a whole day.
+// The adapter Wi-Fi can leave the phone offline. Retry sooner on the next foreground visit.
 internal fun checkDue(enabled: Boolean, last: Long, now: Long, checkedAt: Long = last): Boolean {
     if (!enabled) return false
-    val wait = if (checkedAt >= last) DAY else DAY / 24
+    val wait = if (checkedAt >= last) 10 * MINUTE else MINUTE
     return last <= 0 || last > now || now - last >= wait
 }
 

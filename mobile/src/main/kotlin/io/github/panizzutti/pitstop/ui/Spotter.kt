@@ -141,12 +141,18 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
     var readAloud by mutableStateOf(settings.getBoolean("unRead", true))
         private set
 
-    var playChimes by mutableStateOf(settings.getBoolean("unChimes", true))
-        private set
+    private var savedChimes by mutableStateOf(settings.getBoolean("unChimes", true))
+    private var demoChimes by mutableStateOf<Boolean?>(null)
+    val playChimes
+        get() = if (u.demo) demoChimes ?: savedChimes else savedChimes
 
     fun chimes(on: Boolean) {
-        playChimes = on
-        if (!sample) settings.edit().putBoolean("unChimes", on).apply()
+        if (u.demo) {
+            demoChimes = on
+            return
+        }
+        savedChimes = on
+        settings.edit().putBoolean("unChimes", on).apply()
     }
 
     var pace by mutableIntStateOf(settings.getInt("unPace", 1).coerceIn(0, 2))
@@ -312,7 +318,7 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
             readAloud = settings.getBoolean("unRead", true)
             preferred = savedVoices()
             styles = savedStyles()
-            playChimes = settings.getBoolean("unChimes", true)
+            if (!sample) demoChimes = null
         }
         quick = quickVoice
         firstTap = if (quickVoice) System.currentTimeMillis() else null

@@ -8,7 +8,7 @@ import re
 import subprocess
 from zipfile import ZipFile
 
-from prepare_apks import TARGETS, verify_contents
+from prepare_apks import release_targets, verify_contents
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = "io.github.panizzutti.pitstop"
@@ -57,7 +57,7 @@ def update_files(base, info, notes, check):
     }
 
 
-def publish(base, check, notes):
+def publish(base, check, notes, *, all_abis=False):
     if check:
         current = json.loads((base / "update.json").read_text(encoding="utf-8"))
         notes = [current.get(key, "") for key in ("it", "en")]
@@ -65,7 +65,7 @@ def publish(base, check, notes):
         raise ValueError("Provide --it and --en notes of up to 480 characters")
     version = None
     files = {}
-    for target, abis in TARGETS.items():
+    for target, abis in release_targets(all_abis).items():
         folder = base if target == "arm64-v8a" else base / target
         apk = folder / "PitStop.apk"
         info = read_info(apk)
@@ -92,9 +92,10 @@ def main():
     parser.add_argument("--check", action="store_true", help="compare without changing files")
     parser.add_argument("--it", help="short Italian release notes")
     parser.add_argument("--en", help="short English release notes")
+    parser.add_argument("--all-abis", action="store_true", help="also process ARM32 and Intel channels")
     args = parser.parse_args()
     try:
-        publish(ROOT / "downloads", args.check, [args.it, args.en])
+        publish(ROOT / "downloads", args.check, [args.it, args.en], all_abis=args.all_abis)
     except ValueError as exc:
         parser.error(str(exc))
 

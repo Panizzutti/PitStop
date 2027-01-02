@@ -239,10 +239,19 @@ private fun GearBadge(hint: GearHint, compact: Boolean) {
     val current = hint.current
     val target = hint.target?.takeIf { current != null && it != current }
     val up = current != null && target != null && target > current
+    val hold = current != null && target == null && hint.hold
+    val label =
+        when {
+            hold -> R.string.gear_keep
+            target == null -> R.string.gear_label
+            up -> R.string.gear_raise
+            else -> R.string.gear_lower
+        }
     val accent = if (target == null) Muted else if (up) Mint else Orange
     val description =
         when {
             current == null -> t(R.string.gear_unavailable)
+            hold -> t(R.string.gear_maintain, current)
             target == null -> t(R.string.gear_estimated, current)
             up -> t(R.string.gear_up, current, target)
             else -> t(R.string.gear_down, current, target)
@@ -259,7 +268,7 @@ private fun GearBadge(hint: GearHint, compact: Boolean) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        InstrumentText(t(R.string.gear_label), 12, Muted, Modifier.heightIn(max = 18.dp))
+        InstrumentText(t(label), 12, accent, Modifier.heightIn(max = 18.dp))
         if (current != null && target != null) {
             Row(
                 Modifier.weight(1f),
@@ -277,7 +286,7 @@ private fun GearBadge(hint: GearHint, compact: Boolean) {
             InstrumentText(t(R.string.gear_now, current), 13, White, Modifier.heightIn(max = 18.dp))
         } else {
             InstrumentText(
-                if (current == null) "—" else "≈ $current",
+                if (current == null) "—" else if (hold) "$current" else "≈ $current",
                 if (compact) 25 else 30,
                 if (current == null) Muted else White,
                 Modifier.heightIn(max = 40.dp),

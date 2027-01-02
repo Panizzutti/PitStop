@@ -194,13 +194,19 @@ class ObdService : Service() {
                         firstObservation = null
                         ensureActive()
                         profile = elm.profile
-                        val gear = advisor?.let { polls.gear(it, observation) }
+                        val gps = app.gps.value
+                        val grade =
+                            gps.gradePercent?.takeIf {
+                                gps.car == car &&
+                                    gps.fix &&
+                                    observation.at - gps.lastFix in 0L..6000L
+                            }
+                        val gear = advisor?.let { polls.gear(it, observation, grade) }
                         if (!observation.hasValues()) {
                             if (!stopping)
                                 app.link.value = app.link.value.copy(live = null, profile = profile)
                             continue
                         }
-                        val gps = app.gps.value
                         val gpsKph =
                             gps.speed?.takeIf { gps.car == car && gps.fresh(observation.at) }
                         if (firstSample == null) firstSample = observation.at

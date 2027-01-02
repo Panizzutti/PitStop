@@ -53,6 +53,11 @@ class GearUiTest {
         }
         ui.onNodeWithContentDescription("Marcia stimata 5. Consiglio di scalare in 4ª.")
             .assertIsDisplayed()
+        ui.runOnIdle {
+            model.link =
+                model.link.copy(gear = GearHint(4, at = System.currentTimeMillis(), hold = true))
+        }
+        ui.onNodeWithContentDescription("Mantieni la 4ª marcia").assertIsDisplayed()
         ui.runOnIdle { model.link = model.link.copy(live = null) }
         ui.onNodeWithContentDescription("Marcia non disponibile").assertIsDisplayed()
         ui.runOnIdle { model.link = model.link.copy(gear = null) }

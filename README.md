@@ -6,17 +6,19 @@ An Android fuel log with a live OBD-II dashboard, trip replay, station prices an
 
 ## [Download PitStop for Android ↗](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/PitStop.apk)
 
-**v1.7.7** · Android 8 or later · Signed ARM64 APK · [SHA-256](downloads/PitStop.apk.sha256)
+**v1.7.8** · Android 8 or later · Signed ARM64 APK · [SHA-256](downloads/PitStop.apk.sha256)
 
 Open the download on your phone or scan the QR code. Tap the APK to install it. If prompted, allow installs for the browser or file manager that opened it. You can turn that permission back off afterwards.
 
-In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, then download and install. Android asks you to confirm. If you have an earlier version, back up your garage, open the signed APK above and choose **Update**. Keep the existing app installed. PitStop checks the [GitHub manifest](downloads/update.json), size, SHA-256, signing certificate and version before handing an update to Android. Official releases from 1.6.1 onwards check for newer releases when you open the app, normally once a day. Choose **Update** on the home screen to see the release notes and download size, or **Later** to hide that version for 24 hours. An explicit opt-out in **More → App updates → Check on launch** is preserved.
+In PitStop 1.4.1 or later, open **More → App updates → Check for updates**, then download and install. Android asks you to confirm. If you have an earlier version, back up your garage, open the signed APK above and choose **Update**. Keep the existing app installed. PitStop checks the [GitHub manifest](downloads/update.json), size, SHA-256, signing certificate and version before handing an update to Android. On official builds, reopening the app checks for updates after ten minutes, or one minute after a connection failure. Choose **Update** on the home screen to see the release notes and download size, or **Later** to hide that version for 24 hours. An explicit opt-out in **More → App updates → Check on launch** is preserved.
 
-**Other processors** · For older [32-bit ARM](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/armeabi-v7a/PitStop.apk) phones and Intel devices or emulators ([x86_64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86_64/PitStop.apk), [x86](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86/PitStop.apk)), install the matching APK once when upgrading from 1.7.1 or earlier. From 1.7.2, PitStop checks the matching download automatically. Most Android phones use the main link above.
+**Archived builds 1.7.7** · Only ARM64 receives new releases. Last builds for [32-bit ARM](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/armeabi-v7a/PitStop.apk) phones and Intel devices or emulators ([x86_64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86_64/PitStop.apk), [x86](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86/PitStop.apk)).
 
 If you use the optional private server, [update its binary or image](server/README.md#upgrading-an-existing-server) before syncing recordings with the new exhaust measurements. Existing garage data is preserved.
 
 **[Italiano](docs/Guida.md)** · [Server with Nginx](server/README.md) · [Build and test](docs/Build.md)
+
+**Changes in 1.7.8** · Manual diesel guidance now distinguishes upshift, hold and downshift, with an adjustment for sustained slopes when GPS height readings are reliable. Common UN cards start with one short guitar chord. The reader prepares speech earlier and requests a music pause through the end of narration. Switch melodies off in **More**. Manual refresh checks the GitHub Contents API first to catch new releases while the raw branch URL still serves a cached version. Older responses can no longer hide a pending update.
 
 **Changes in 1.7.7** · Each [UN rarity](docs/ADR.md#choosing-a-voice) has its own two-second melody, full-card colour and decorative frame. Speech starts when the melody ends. Switch off the music in **UN numbers → Voice & log** to hear the name immediately.
 

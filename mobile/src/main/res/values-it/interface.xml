@@ -932,7 +932,7 @@
     <string name="ps_download_update">Scarica aggiornamento</string>
     <string name="ps_check_again">Ricontrolla</string>
     <string name="ps_check_on_launch">Controlla all’apertura</string>
-    <string name="ps_at_most_once_a_day_downloads_start">Controllo giornaliero e avviso nella home. Decidi tu quando scaricare.</string>
+    <string name="ps_update_interval">Verifica alla riapertura dopo 10 minuti. Decidi tu quando scaricare.</string>
     <string name="ps_pitstop_checks_a_public_file_on_github">PitStop legge da GitHub le informazioni sulla versione. Durante il controllo non invia registro, posizione o foto.</string>
     <string name="ps_download_apk_in_browser">Scarica APK nel browser</string>
     <string name="ps_waiting_for_a_precise_location_check_that">In attesa di una posizione precisa. Controlla il GPS.</string>

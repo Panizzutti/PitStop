@@ -16,6 +16,10 @@ TARGETS = {
 ALL_ABIS = set().union(*TARGETS.values())
 
 
+def release_targets(all_abis=False):
+    return TARGETS if all_abis else {"arm64-v8a": TARGETS["arm64-v8a"]}
+
+
 def abi(name):
     if not name.startswith("lib/"):
         return None
@@ -43,7 +47,7 @@ def verify_contents(apk, expected):
                 raise ValueError(f"Missing library for {cpu}: {lib}")
 
 
-def prepare(src, dest):
+def prepare(src, dest, *, all_abis=False):
     with ZipFile(src) as original:
         verify_contents(original, ALL_ABIS)
         # Reject JAR signatures and the v2+ APK Signing Block.
@@ -54,7 +58,7 @@ def prepare(src, dest):
         ):
             raise ValueError("Use the unsigned APK from Gradle")
         dest.mkdir(parents=True, exist_ok=False)
-        for target, abis in TARGETS.items():
+        for target, abis in release_targets(all_abis).items():
             path = dest / target / "gradle.apk"
             path.parent.mkdir()
             entries = [item for item in original.infolist() if abi(item.filename) in abis | {None}]
@@ -76,5 +80,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("unsigned_apk", type=Path)
     parser.add_argument("new_directory", type=Path)
+    parser.add_argument("--all-abis", action="store_true", help="also prepare ARM32 and Intel APKs")
     args = parser.parse_args()
-    prepare(args.unsigned_apk, args.new_directory)
+    prepare(args.unsigned_apk, args.new_directory, all_abis=args.all_abis)

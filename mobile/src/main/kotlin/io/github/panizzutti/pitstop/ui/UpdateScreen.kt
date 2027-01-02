@@ -180,7 +180,7 @@ fun UpdateScreen() {
         Tile {
             Setting(
                 t(R.string.ps_check_on_launch),
-                t(R.string.ps_at_most_once_a_day_downloads_start),
+                t(R.string.ps_update_interval),
                 updates.automatic,
             ) {
                 updates.enable(it)

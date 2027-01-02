@@ -185,6 +185,8 @@ internal fun rememberPlateVoice(s: Spotter): PlateVoice {
         s.startCommand()
         audio.stop()
         audio.clearProblem()
+        // Bind the Android engine during dictation, before a result needs speech.
+        if (s.readAloud && (s.style.isEmpty() || !s.voicePack.ready)) audio.prepare()
         s.toRead = null
         s.issue = ""
         pendingEpoch = s.voiceEpoch

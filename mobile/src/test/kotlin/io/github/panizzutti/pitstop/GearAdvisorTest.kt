@@ -13,13 +13,41 @@ class GearAdvisorTest {
         row: Reading,
         advisor: GearAdvisor = GearAdvisor(),
         count: Int = 11,
+        grade: Double? = null,
     ): GearHint {
         var hint = GearHint()
         repeat(count) {
             val now = 10_000L + it * 300L
-            hint = advisor.update(row.copy(at = now), now, now - 100, now, now)
+            hint = advisor.update(row.copy(at = now), now, now - 100, now, now, grade)
         }
         return hint
+    }
+
+    @Test
+    fun sustainedClimbsReserveTorqueAndDescentsSuppressUpshifts() {
+        val row = cruise.copy(speed = 70.0, rpm = 2100.0)
+        assertEquals(5, feed(row).target)
+        assertTrue(feed(row, grade = 5.0).hold)
+        assertNull(feed(row, grade = -5.0).target)
+        assertFalse(feed(row.copy(load = null)).hold)
+        val uphill = cruise.copy(speed = 80.0, rpm = 1515.0, load = 60.0)
+        assertTrue(feed(uphill).hold)
+        assertEquals(5, feed(uphill, grade = 6.0).target)
+        assertNull(feed(uphill.copy(rate = 0.0), grade = 6.0).target)
+    }
+
+    @Test
+    fun gradeNeedsReliableRecentHeightChangesAndAdequateDistance() {
+        val road = io.github.panizzutti.pitstop.stops.RoadGrade()
+        for (i in 0..2) assertNull(road.update(i * 3000L, 50.0 * i, 150.0 + i * 3, 2.0))
+        assertEquals(6.0, requireNotNull(road.update(9000L, 150.0, 159.0, 2.0)), .01)
+        assertNull(road.update(12000L, 200.0, 145.0, 2.0))
+        assertNull(road.update(15000L, 250.0, null, null))
+        assertNull(road.update(18000L, 300.0, 183.0, 2.0))
+        assertNull(road.update(21000L, 350.0, 190.0, 15.0))
+        for (i in 0..2) assertNull(road.update(24000L + i * 3000L, 50.0 * i, 100.0 - i * 4, 2.0))
+        assertEquals(-8.0, requireNotNull(road.update(33000L, 150.0, 88.0, 2.0)), .01)
+        assertNull(road.update(48000L, 200.0, 84.0, 2.0))
     }
 
     @Test

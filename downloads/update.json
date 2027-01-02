@@ -1,10 +1,10 @@
 {
   "applicationId": "io.github.panizzutti.pitstop",
-  "versionCode": 20,
-  "versionName": "1.7.7",
+  "versionCode": 21,
+  "versionName": "1.7.8",
   "minSdk": 26,
-  "bytes": 35588897,
-  "sha256": "05b37d680691f4488fb273db72985d10d6f68395364f1feb56e819f63fa3cefe",
-  "it": "Nuove melodie di circa due secondi per le cinque rarità ONU, più facili da distinguere. Lo sfondo della scheda e la cornice cambiano con la rarità, da un rombo a cinque. La voce parte alla fine della melodia.",
-  "en": "Each of the five UN rarities now has a distinct two-second melody, a matching background and a frame with one to five diamonds. Speech starts as the melody finishes."
+  "bytes": 35560225,
+  "sha256": "a4f6409390c168e0cd2ee19705d5d2344e2dbae4de6841ac295141e6f69518a7",
+  "it": "ONU comuni con un solo arpeggio di 1,22 secondi. PitStop prepara la voce in anticipo e chiede la pausa della musica durante il jingle e la lettura. Puoi togliere il jingle da Altro. Il cruscotto suggerisce Sali, Tieni o Scala considerando giri, carico e pendenza se disponibile. Il controllo manuale cerca le nuove versioni anche quando la cache di GitHub è in ritardo.",
+  "en": "One 1.22-second guitar strum for common UN cards. PitStop prepares speech earlier and requests a music pause through the melody and reading. Switch off jingles in More. Diesel shift guidance shows when to shift up, hold or shift down and considers road grade when available. Manual refresh checks for new releases even while GitHub still serves an older cached version."
 }

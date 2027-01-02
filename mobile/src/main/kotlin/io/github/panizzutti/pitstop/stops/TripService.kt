@@ -29,6 +29,7 @@ data class GpsStatus(
     val awaitingForeground: Boolean = false,
     val startedAt: Long? = null,
     val recent: List<Reading> = emptyList(),
+    val gradePercent: Double? = null,
 ) {
     fun fresh(now: Long) = fix && now - lastFix in 0L..12_000L
 }
@@ -48,6 +49,7 @@ class TripService : Service(), LocationListener {
     private var car = ""
     private var startedNanos = 0L
     private val trip = GpsRecorder()
+    private val road = RoadGrade()
 
     private data class Batch(val readings: List<Reading>, val positions: List<TracePoint>)
 
@@ -228,6 +230,13 @@ class TripService : Service(), LocationListener {
                 recent = trip.recentMotion(),
                 fix = true,
                 lastFix = stamp,
+                gradePercent =
+                    road.update(
+                        stamp,
+                        trip.km * 1000,
+                        if (p.hasAltitude() && p.accuracy <= 15f) p.altitude else null,
+                        if (p.hasVerticalAccuracy()) p.verticalAccuracyMeters.toDouble() else null,
+                    ),
                 speed =
                     p.speed.takeIf { p.hasSpeed() && it in 0f..72f }?.times(3.6)
                         ?: trip.inferredKph,

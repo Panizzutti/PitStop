@@ -932,7 +932,7 @@
     <string name="ps_download_update">Download update</string>
     <string name="ps_check_again">Check again</string>
     <string name="ps_check_on_launch">Check on launch</string>
-    <string name="ps_at_most_once_a_day_downloads_start">Check daily and show an update on the home screen. You choose when to download it.</string>
+    <string name="ps_update_interval">Check when you reopen the app after 10 minutes. You choose when to download.</string>
     <string name="ps_pitstop_checks_a_public_file_on_github">PitStop reads version information from GitHub. It sends no logbook entries, locations or photos during this check.</string>
     <string name="ps_download_apk_in_browser">Download APK in browser</string>
     <string name="ps_waiting_for_a_precise_location_check_that">Waiting for a precise location. Check that GPS is on.</string>
