@@ -84,6 +84,8 @@ internal fun PlateSettings(s: Spotter, v: PlateVoice) {
                 onChange = s::autoRead,
             )
             HorizontalDivider(color = Line)
+            Setting(t(R.string.rarity_chimes), checked = s.playChimes, onChange = s::chimes)
+            HorizontalDivider(color = Line)
             Caption(t(R.string.ps_reading_speed))
             Choose(
                 listOf(t(R.string.ps_relaxed), t(R.string.ps_natural), t(R.string.ps_brisk)),

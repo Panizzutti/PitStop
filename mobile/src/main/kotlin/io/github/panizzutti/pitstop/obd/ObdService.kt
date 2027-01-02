@@ -40,6 +40,7 @@ data class Link(
     val litersWithoutDistance: Double = 0.0,
     val awaitingForeground: Boolean = false,
     val startedAt: Long? = null,
+    val gear: GearHint? = null,
 ) {
     fun fresh(now: Long): Reading? = live?.takeIf {
         phase == LinkPhase.READING && now - it.at in 0L..4_000L
@@ -150,6 +151,12 @@ class ObdService : Service() {
                             channel?.close()
                         }
                     }
+                val ratiosKey = "sixSpeedRatios." + car
+                val advisor =
+                    app.store.state.value.book.vehicles
+                        .firstOrNull { it.id == car }
+                        ?.takeIf { app.settings.shiftAdvice(it) }
+                        ?.let { GearAdvisor(app.settings.getString(ratiosKey, null)) }
                 var profile = ProfileReport()
                 var outcome = LinkPhase.DONE
                 val cpu =
@@ -187,6 +194,7 @@ class ObdService : Service() {
                         firstObservation = null
                         ensureActive()
                         profile = elm.profile
+                        val gear = advisor?.let { polls.gear(it, observation) }
                         if (!observation.hasValues()) {
                             if (!stopping)
                                 app.link.value = app.link.value.copy(live = null, profile = profile)
@@ -217,6 +225,7 @@ class ObdService : Service() {
                                     profile,
                                     integration.litersWithoutDistance,
                                     startedAt = firstSample,
+                                    gear = gear,
                                 )
                             lastPublished = tick
                         }
@@ -234,6 +243,8 @@ class ObdService : Service() {
                     outcome = LinkPhase.FAILED
                 } finally {
                     withContext(NonCancellable) {
+                        if (advisor != null && app.link.value.live != null)
+                            app.settings.edit().putString(ratiosKey, advisor.calibration()).apply()
                         watchdog.shutdownNow()
                         if (cpu.isHeld) cpu.release()
                         channel?.close()

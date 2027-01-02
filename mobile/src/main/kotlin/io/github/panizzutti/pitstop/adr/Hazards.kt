@@ -573,10 +573,7 @@ fun Good.narrate(hin: String, italian: Boolean): String = narrate(hin, Language.
 
 fun Good.narrate(hin: String, language: Language): String {
     val r = report(hin, language)
-    val title = name(language).spokenTitle()
-    val id = PlateReader.say(un, language)
-    val prefix = language("Code", "Codice")
-    val start = "$prefix $id. $title."
+    val start = name(language).spokenTitle() + "."
     val warning =
         if (r.uncertain && un !in genericGas)
             language("Hazards vary by product.", "I pericoli dipendono dalla variante.")

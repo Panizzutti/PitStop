@@ -6,7 +6,9 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.*
 import androidx.compose.runtime.*
+import io.github.panizzutti.pitstop.R
 import io.github.panizzutti.pitstop.adr.NaturalSpeech
+import io.github.panizzutti.pitstop.adr.Rarity
 import io.github.panizzutti.pitstop.i18n.Language
 import java.io.File
 import java.util.Locale
@@ -226,18 +228,37 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
         stop()
         cancelPreparation()
         clearProblem()
+        clip(resource, id)
+    }
+
+    // One player and one focus request for the entire cue + reading. A missing cue
+    // must not suppress speech, and stop() invalidates even a late media callback.
+    private fun clip(resource: Int, id: String? = null, then: (() -> Unit)? = null) {
+        if (!runCatching { requestFocus() }.getOrDefault(false)) return fail(Failure.AUDIO)
+        val demo =
+            try {
+                MediaPlayer().also { player = it }
+            } catch (_: RuntimeException) {
+                if (then == null) fail(Failure.AUDIO) else then()
+                return
+            }
+        fun complete(error: Boolean = false) {
+            if (closed || player !== demo) return
+            player = null
+            timer?.cancel()
+            releaseVoiceResource { demo.release() }
+            if (then != null) then() else if (error) fail(Failure.AUDIO) else stop()
+        }
         try {
-            if (!requestFocus()) return fail(Failure.AUDIO)
-            val demo = MediaPlayer().also { player = it }
             demo.setAudioAttributes(attributes)
             app.resources.openRawResourceFd(resource).use { fd ->
                 demo.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
             }
             sample = id
             talking = true
-            demo.setOnCompletionListener { if (player === it) stop() }
-            demo.setOnErrorListener { failed, _, _ ->
-                if (player === failed) fail(Failure.AUDIO)
+            demo.setOnCompletionListener { complete() }
+            demo.setOnErrorListener { _, _, _ ->
+                complete(error = true)
                 true
             }
             demo.setOnPreparedListener {
@@ -245,12 +266,17 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
                     try {
                         it.start()
                     } catch (_: RuntimeException) {
-                        fail(Failure.AUDIO)
+                        complete(error = true)
                     }
             }
+            if (then != null)
+                timer = scope.launch {
+                    delay(850)
+                    complete(error = true)
+                }
             demo.prepareAsync()
         } catch (_: Exception) {
-            fail(Failure.AUDIO)
+            complete(error = true)
         }
     }
 
@@ -265,7 +291,23 @@ internal class PlateAudio(context: Context, private val scope: CoroutineScope) {
         stop()
         clearProblem()
         talking = true
+        val cue =
+            when (text.rarity) {
+                Rarity.COMMON -> R.raw.cue_common
+                Rarity.UNCOMMON -> R.raw.cue_uncommon
+                Rarity.RARE -> R.raw.cue_rare
+                Rarity.EPIC -> R.raw.cue_epic
+                Rarity.LEGENDARY -> R.raw.cue_legendary
+                null -> null
+            }
+        if (cue == null) speak(text, choice, rate, pack, style)
+        else clip(cue) { speak(text, choice, rate, pack, style) }
+    }
+
+    private fun speak(text: SpokenText, choice: String, rate: Float, pack: File?, style: String) {
         if (pack == null) return playAndroid(text, choice, rate)
+        // Rendering can take longer than the cue. Avoid ducking other audio while waiting.
+        releaseFocus()
         cancelPreparation()
         token = text.token
         rendering = scope.launch {

@@ -234,7 +234,66 @@ private fun Indicators(
 }
 
 @Composable
-private fun Instruments(speed: Double?, fromGps: Boolean, rpm: Double?, compact: Boolean) {
+private fun GearBadge(hint: GearHint, compact: Boolean) {
+    val t = LocalLang.current
+    val current = hint.current
+    val target = hint.target?.takeIf { current != null && it != current }
+    val up = current != null && target != null && target > current
+    val accent = if (target == null) Muted else if (up) Mint else Orange
+    val description =
+        when {
+            current == null -> t(R.string.gear_unavailable)
+            target == null -> t(R.string.gear_estimated, current)
+            up -> t(R.string.gear_up, current, target)
+            else -> t(R.string.gear_down, current, target)
+        }
+    // Reserve the same space during shifts so that neither dial moves.
+    Column(
+        Modifier.width(if (compact) 56.dp else 66.dp)
+            .height(if (compact) 76.dp else 84.dp)
+            .clearAndSetSemantics { contentDescription = description }
+            .clip(SmallRadius)
+            .background(if (target == null) Raised else accent.copy(.10f))
+            .border(1.dp, if (target == null) Line else accent.copy(.45f), SmallRadius)
+            .padding(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        InstrumentText(t(R.string.gear_label), 12, Muted, Modifier.heightIn(max = 18.dp))
+        if (current != null && target != null) {
+            Row(
+                Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Icon(
+                    if (up) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
+                    null,
+                    Modifier.size(if (compact) 21.dp else 24.dp),
+                    tint = accent,
+                )
+                InstrumentText(target.toString(), if (compact) 30 else 34, accent)
+            }
+            InstrumentText(t(R.string.gear_now, current), 13, White, Modifier.heightIn(max = 18.dp))
+        } else {
+            InstrumentText(
+                if (current == null) "—" else "≈ $current",
+                if (compact) 25 else 30,
+                if (current == null) Muted else White,
+                Modifier.heightIn(max = 40.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Instruments(
+    speed: Double?,
+    fromGps: Boolean,
+    rpm: Double?,
+    compact: Boolean,
+    gear: GearHint?,
+) {
     val c = LocalCar.current
     val t = LocalLang.current
     Row(
@@ -250,6 +309,7 @@ private fun Instruments(speed: Double?, fromGps: Boolean, rpm: Double?, compact:
             false,
             compact,
         )
+        if (gear != null) GearBadge(gear, compact)
         Dial(
             t.plain(rpm, 0).ifBlank { "—" },
             t(R.string.ps_rpm),
@@ -688,6 +748,13 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
         }
     val fallback = gps.speed?.takeIf { tracking && gps.fresh(now) }
     val speed = point?.speed ?: fallback
+    val gear =
+        when {
+            u.demo -> GearHint(current = 4, target = 5)
+            !ours || link.phase != LinkPhase.READING -> null
+            point?.speed == null || point.rpm == null -> link.gear?.let { GearHint() }
+            else -> link.gear?.fresh(now)
+        }
     val fuel = liveFuel(point?.rate, speed, progress.forecastL100)
     val tank =
         progress.dashboardTank(
@@ -786,6 +853,7 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
                                 point?.speed == null && fallback != null,
                                 point?.rpm,
                                 true,
+                                gear,
                             )
                             FlowCard(fuel, tank.rangeKm, true, totals)
                             Mileage(progress, point, liveDrive)
@@ -805,6 +873,7 @@ internal fun Dashboard(progress: FuelProgress, expanded: Boolean = false) {
                         point?.speed == null && fallback != null,
                         point?.rpm,
                         compact,
+                        gear,
                     )
                     FlowCard(fuel, tank.rangeKm, compact, totals)
                     TankReadings(progress, tank, compact)

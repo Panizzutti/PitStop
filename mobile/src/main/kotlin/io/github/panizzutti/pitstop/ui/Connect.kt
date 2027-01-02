@@ -350,6 +350,18 @@ fun Connect() {
             }
             AutoGpsSetting()
             HorizontalDivider(color = Line)
+            val gearKey = "manualSix." + car.id
+            var manual by remember(gearKey) { mutableStateOf(prefs.shiftAdvice(car)) }
+            Setting(
+                t(R.string.enable_shift_advice),
+                t(R.string.shift_advice_details),
+                manual,
+                !u.link.active,
+            ) {
+                manual = it
+                prefs.edit { putBoolean(gearKey, it) }
+            }
+            HorizontalDivider(color = Line)
             val rpmKey = "rpmHistory." + car.id
             var saveRpm by remember(rpmKey) { mutableStateOf(prefs.getBoolean(rpmKey, false)) }
             Setting(

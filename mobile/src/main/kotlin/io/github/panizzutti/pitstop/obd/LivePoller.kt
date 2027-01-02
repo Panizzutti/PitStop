@@ -53,6 +53,13 @@ internal class LivePoller(
     private val filters = Cache<Int, String>(elapsed)
     private val grandland = Cache<String, Double>(elapsed)
     private val totals = Cache<Int, Lifetime>(elapsed)
+    private var rpmAt = -1L
+    private var speedAt = -1L
+    private var loadAt = -1L
+
+    fun gear(advisor: GearAdvisor, observation: Reading) =
+        advisor.update(observation, elapsed(), rpmAt, speedAt, loadAt)
+
     private var burst = 0
     private var rate: Slot? = null
     private var dpf: Slot? = null
@@ -71,7 +78,13 @@ internal class LivePoller(
                 // display TTL must not push level behind faster expiring sensors.
                 Slot(period, fast, if (pid == 0x2F) period else ttl) {
                     if (pid == 0xA6) triedA6 = true
-                    obd.put(pid, session.pid(pid), ttl)
+                    val value = session.pid(pid)
+                    when (pid) {
+                        0x0C -> rpmAt = elapsed()
+                        0x0D -> speedAt = elapsed()
+                        0x04 -> loadAt = elapsed()
+                    }
+                    obd.put(pid, value, ttl)
                 }
             if (pid == 0x5E) rate = slot
             add(slot)

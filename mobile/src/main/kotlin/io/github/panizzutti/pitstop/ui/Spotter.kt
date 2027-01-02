@@ -28,6 +28,7 @@ internal data class SpokenText(
     val text: String,
     val language: Language,
     val token: String = UUID.randomUUID().toString(),
+    val rarity: Rarity? = null,
 )
 
 /**
@@ -139,6 +140,14 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
 
     var readAloud by mutableStateOf(settings.getBoolean("unRead", true))
         private set
+
+    var playChimes by mutableStateOf(settings.getBoolean("unChimes", true))
+        private set
+
+    fun chimes(on: Boolean) {
+        playChimes = on
+        if (!sample) settings.edit().putBoolean("unChimes", on).apply()
+    }
 
     var pace by mutableIntStateOf(settings.getInt("unPace", 1).coerceIn(0, 2))
         private set
@@ -303,6 +312,7 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
             readAloud = settings.getBoolean("unRead", true)
             preferred = savedVoices()
             styles = savedStyles()
+            playChimes = settings.getBoolean("unChimes", true)
         }
         quick = quickVoice
         firstTap = if (quickVoice) System.currentTimeMillis() else null
@@ -406,7 +416,13 @@ internal class Spotter(private val u: GarageUi, private val scope: CoroutineScop
 
     fun announce(plate: Plate) {
         val item = catalog?.get(plate.un) ?: return
-        if (item.accepts(plate.hin)) read(item.narrate(plate.hin, readingLanguage))
+        if (!item.accepts(plate.hin)) return
+        toRead =
+            SpokenText(
+                item.narrate(plate.hin, readingLanguage),
+                readingLanguage,
+                rarity = if (playChimes) journal.rank(item) else null,
+            )
     }
 
     fun interpret(alternatives: List<String>) {

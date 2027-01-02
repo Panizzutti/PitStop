@@ -60,6 +60,8 @@ Tap the orange microphone on Home or in the driving view. PitStop uses the Andro
 
 ## Choosing a voice
 
+A dashboard match shows a half-screen card until 30 seconds after speech ends. A new match replaces it. The UN number remains visible while the voice starts with the material name, such as “Petrol”. Five original chimes under half a second long identify the current collection rarity. Turn them off independently in **Voice & log**. The chimes are stored locally under `mobile/src/main/res/raw/cue_*.wav`.
+
 From **UN numbers → Voice & log**, choose a language and tap the play icon next to a voice. The four previews use the same material, UN 1977, and are included in Italian and English. Tap a row to select that voice. Playback settings are saved separately for each language. Playing a sample never records a sighting.
 
 - **Android voice** uses an installed offline voice. Version 1.7.5 restores it as the default in both languages on new installs and upgrades. PitStop remembers your last natural voice for each language. Downloading, resuming or previewing the pack leaves the current selection unchanged.

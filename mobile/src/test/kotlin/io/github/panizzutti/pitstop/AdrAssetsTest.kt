@@ -130,11 +130,16 @@ class AdrAssetsTest {
     }
 
     @Test
-    fun naturalReaderKeepsTheEntireDescriptionAndIntactUnNumber() {
+    fun narrationStartsWithTheMaterialAndKeepsTheDescriptionWithoutReadingBackTheCode() {
+        val petrol = catalog["1203"]!!
+        for (hin in listOf("", "33")) {
+            assertTrue(petrol.narrate(hin, Language.IT).startsWith("Benzina. "))
+            assertTrue(petrol.narrate(hin, Language.EN).startsWith("Petrol. "))
+        }
         for (g in catalog.goods) for (language in Language.entries) {
             val text = g.narrate("", language)
             val phrases = speechPhrases(text)
-            assertTrue(g.un, phrases.first().contains(PlateReader.say(g.un, language)))
+            assertFalse(g.un, text.contains(PlateReader.say(g.un, language)))
             assertTrue(g.un, phrases.first().length <= 86)
             assertTrue(g.un, phrases.all { it.isNotBlank() && it.length <= 158 })
             assertEquals(

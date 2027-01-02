@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gear_label">Gear</string>
+    <string name="gear_now">Now ≈ %1$d</string>
+    <string name="gear_unavailable">Gear unavailable</string>
+    <string name="gear_estimated">Estimated gear %1$d</string>
+    <string name="gear_up">Estimated gear %1$d. Suggested upshift to %2$d.</string>
+    <string name="gear_down">Estimated gear %1$d. Suggested downshift to %2$d.</string>
+</resources>

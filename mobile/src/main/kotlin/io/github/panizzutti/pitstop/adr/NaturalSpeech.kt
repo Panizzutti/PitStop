@@ -131,14 +131,8 @@ internal object NaturalSpeech {
             OnnxTensor.createTensor(env, FloatBuffer.wrap(data), dims)
 
         private fun tokens(phrase: String, language: String): LongArray {
-            val introduction =
-                when {
-                    phrase.startsWith("Codice ") -> "Codice, " + phrase.removePrefix("Codice ")
-                    phrase.startsWith("Code ") -> "Code, " + phrase.removePrefix("Code ")
-                    else -> phrase
-                }
             val cleaned =
-                Normalizer.normalize(introduction, Normalizer.Form.NFKD)
+                Normalizer.normalize(phrase, Normalizer.Form.NFKD)
                     .replace('’', '\'')
                     .replace('‘', '\'')
                     .replace('“', '"')

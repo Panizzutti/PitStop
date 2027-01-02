@@ -136,6 +136,39 @@ class JourneyUiTest {
     }
 
     @Test
+    fun dashboardMatchStaysForThirtySecondsAndNextMatchResetsTimer() {
+        val u = start(Language.IT)
+        val s = u.spotter
+        fun identify(code: String) {
+            ui.runOnIdle {
+                if (!s.quick) s.enter(quickVoice = true)
+                s.listen = false
+                s.autoRead(false)
+                s.startCommand()
+                s.interpret(listOf(code))
+            }
+            ui.waitUntil(15_000) {
+                ui.waitForIdle()
+                !s.writing && s.selected?.un == code
+            }
+        }
+        identify("1203")
+        ui.onNodeWithText("Benzina").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Ascolta").assertIsDisplayed()
+        ui.onNodeWithText("Detta").assertIsDisplayed()
+        capture("un-quick-it")
+        ui.mainClock.advanceTimeBy(27_000)
+        assertTrue(s.quick)
+        identify("1202")
+        ui.mainClock.advanceTimeBy(27_000)
+        assertTrue(s.quick)
+        ui.mainClock.advanceTimeBy(4_000)
+        ui.waitForIdle()
+        assertFalse(s.quick)
+        assertEquals(Page.HOME, u.current.page)
+    }
+
+    @Test
     fun closingQuickVoiceWhileLookingUpACodeDiscardsTheResult() {
         val s = start(Language.IT, false).spotter
         ui.runOnIdle {

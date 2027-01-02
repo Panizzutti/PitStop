@@ -114,6 +114,21 @@ class LiveTest {
     }
 
     @Test
+    fun serialPollerPairsReadingsWithoutExtraQueries() {
+        val fake = Fake()
+        val live = fake.live()
+        val advisor = GearAdvisor()
+        var recognised = false
+        fake.run(12000, live) { point ->
+            val queries = fake.trace.size
+            val hint = live.gear(advisor, point)
+            assertEquals(queries, fake.trace.size)
+            if (hint.current == 4) recognised = true // 60 km/h and 1771 rpm
+        }
+        assertTrue(recognised)
+    }
+
+    @Test
     fun fastPidsKeepMovingAcrossSlowReadsAndTheRecorderHasItsOwnCadence() {
         val fake = Fake()
         val live = fake.live(true)

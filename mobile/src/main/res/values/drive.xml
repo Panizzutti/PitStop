@@ -343,4 +343,7 @@
     <string name="day_photo_access">Read photo locations</string>
     <string name="day_change_warning">Your edits will be included only if you accept this stop.</string>
     <string name="photo_missed_pump">I found one pump. Another photo has no separate reading. Check whether a second fuel is missing.</string>
+    <string name="rarity_chimes">Rarity chime before reading</string>
+    <string name="enable_shift_advice">Suggested gear</string>
+    <string name="shift_advice_details">Grandland 1.5 diesel with a six-speed manual. Estimated from RPM, speed and load. Follow the vehicle’s own indicators.</string>
 </resources>

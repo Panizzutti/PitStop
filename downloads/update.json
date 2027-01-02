@@ -1,10 +1,10 @@
 {
   "applicationId": "io.github.panizzutti.pitstop",
-  "versionCode": 18,
-  "versionName": "1.7.5",
+  "versionCode": 19,
+  "versionName": "1.7.6",
   "minSdk": 26,
-  "bytes": 35093001,
-  "sha256": "f58eacaf9a0504ec25dad15551f92fa8aae2e8b6eeb8de46ea893c2fa1a0cf87",
-  "it": "Per leggere i codici ONU torna la voce di Android, anche se hai già scaricato le voci naturali. Il pacchetto resta sul telefono. Per cambiare voce scegli un timbro in Codici ONU → Voce e registro, separatamente per italiano e inglese.",
-  "en": "UN readings use the Android voice again, even if you already downloaded the natural voices. The pack stays on your phone. You can pick a different voice for each language in UN numbers → Voice & log."
+  "bytes": 35179297,
+  "sha256": "24861d1e547fcaa1268603a11feb2a577440ecde5826485736a451a27feba888",
+  "it": "Cinque brevi suoni distinguono le rarità ONU. La voce parte dal nome del prodotto e la scheda resta a metà schermo per 30 secondi dopo la lettura. Con il cambio manuale a sei marce, il cruscotto stima la marcia e suggerisce quando cambiare in base ai dati OBD.",
+  "en": "Five short chimes identify UN rarities. The voice starts with the material name and the half-screen card stays for 30 seconds after speech ends. For a six-speed manual diesel, the dashboard estimates the current gear and suggests shifts using OBD data."
 }

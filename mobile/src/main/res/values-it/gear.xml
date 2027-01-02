@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gear_label">Marcia</string>
+    <string name="gear_now">Ora ≈ %1$d</string>
+    <string name="gear_unavailable">Marcia non disponibile</string>
+    <string name="gear_estimated">Marcia stimata %1$d</string>
+    <string name="gear_up">Marcia stimata %1$d. Consiglio di salire in %2$dª.</string>
+    <string name="gear_down">Marcia stimata %1$d. Consiglio di scalare in %2$dª.</string>
+</resources>

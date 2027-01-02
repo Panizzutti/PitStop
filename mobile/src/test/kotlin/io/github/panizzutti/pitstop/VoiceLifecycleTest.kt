@@ -77,6 +77,30 @@ class VoiceLifecycleTest {
     }
 
     @Test
+    fun onlyMaterialReadingsCarryTheCurrentRarityWhenChimesAreEnabled() {
+        val s = start().spotter
+        ui.runOnIdle {
+            val plate = Plate("1203")
+            val good = requireNotNull(s.catalog?.get(plate.un))
+            s.announce(plate)
+            val reading = requireNotNull(s.toRead)
+            assertTrue(reading.text.startsWith("Petrol. "))
+            assertEquals(s.journal.rank(good), reading.rarity)
+
+            val error = "Please repeat the four digits one at a time."
+            s.read(error)
+            assertEquals(error, s.toRead?.text)
+            assertNull(s.toRead?.rarity)
+
+            s.chimes(false)
+            s.announce(plate)
+            assertEquals(reading.text, s.toRead?.text)
+            assertNull(s.toRead?.rarity)
+            s.toRead = null
+        }
+    }
+
+    @Test
     fun voiceChoiceChangesPromptsButNotUiErrorMessages() {
         val u = start()
         val s = u.spotter

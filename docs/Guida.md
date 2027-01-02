@@ -11,9 +11,11 @@
 3. Con **Prova la demo** puoi esplorare il cruscotto e provare la scansione senza toccare il tuo registro. Apri **OBD-II → Schema auto**, tocca il serbatoio o il motore e scegli una sessione per scorrere i dati nel tempo. I dati della demo sono simulati. Esci dalla demo per usare l’adattatore, importare file o conservare nuove voci.
 4. Scegli **Aggiungi veicolo** oppure **Importa da Fuelio**. Per l’Italia usa km, litri ed EUR. Puoi registrare sia gasolio sia HVO sullo stesso veicolo.
 
-Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.5** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
+Se hai **PitStop 1.4.1 o successivo**, per installare la **1.7.6** puoi usare **Altro → Aggiornamenti → Controlla aggiornamenti**. Se hai una versione precedente, crea un backup da **Altro → Importa ed esporta**, apri l’APK e scegli **Aggiorna**. Mantieni installata la vecchia app fino all’aggiornamento. Lo schema del garage è invariato rispetto alla 1.4.1.
 
 Per i Pixel e gli altri telefoni ARM a 64 bit usa il link principale. Se aggiorni dalla 1.7.1 o da una versione precedente su un telefono [ARM a 32 bit](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/armeabi-v7a/PitStop.apk) oppure su un dispositivo Intel ([x86_64](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86_64/PitStop.apk), [x86](https://raw.githubusercontent.com/Panizzutti/PitStop/main/downloads/x86/PitStop.apk)), installa una volta l’APK specifico. Dalla 1.7.2 l’app seleziona il pacchetto in base al processore.
+
+**Novità della 1.7.6** · La scheda ONU occupa metà schermo e la voce inizia dal nome del prodotto dopo un breve suono di rarità. Sul cruscotto arriva la [marcia consigliata](#marcia-consigliata) per il diesel manuale a sei marce.
 
 **Novità della 1.7.5** · I codici ONU tornano alla voce di Android anche dopo l’aggiornamento. Puoi riattivare una voce già scaricata in **Codici ONU → Voce e registro**.
 
@@ -70,7 +72,7 @@ Apri **Codici ONU** dalla schermata iniziale o da **Altro**. Funziona anche senz
 
 1. Leggi le **quattro cifre in basso**, compresi gli eventuali zeri iniziali. Tocca **Inserisci** e digita **1203**. Se conosci il codice di pericolo in alto, tocca prima **Riga sopra** e inserisci anche quello. Per la benzina puoi provare **33** sopra e **1203** sotto. La X, quando presente, fa parte della riga superiore.
 2. Dal cruscotto o dalla modalità guida, tocca il microfono arancione **ONU**. Puoi dire **«uno due zero tre»** oppure **«trentatré barra uno due zero tre»**. PitStop registra subito la prima interpretazione che corrisponde a un codice valido e apre la scheda. Se è sbagliata, tocca **Annulla** o correggila nello storico.
-3. **Ascolta** legge il numero, la descrizione, gli impieghi e i pericoli. La dettatura usa il riconoscimento di Android, che può richiedere una connessione secondo le impostazioni del telefono. PitStop non memorizza l’audio.
+3. **Ascolta** inizia dal nome, ad esempio «Benzina», poi descrive gli impieghi e i pericoli. Il numero resta visibile sulla scheda. Dal cruscotto la scheda si chiude da sola 30 secondi dopo la fine della lettura. Per togliere il breve suono che distingue le cinque rarità disattiva **Suono di rarità prima della lettura** in **Voce e registro**. La dettatura usa il riconoscimento di Android, che può richiedere una connessione secondo le impostazioni del telefono. PitStop non memorizza l’audio.
 4. **Catalogo** permette di scorrere e cercare tutte le 2.351 schede offline, senza aggiungere avvistamenti. Da una scheda puoi usare **Avvistato**. Dalla raccolta apri **Storico** per correggere o eliminare singoli avvistamenti. Puoi anche annullare una registrazione appena fatta.
 5. Tocca il trofeo per vedere livello e medaglie. Conta quanti numeri diversi hai visto. I colori della rarità si basano su conteggi stradali storici per una parte dei codici e su stime per gli altri. Lo stesso numero avvistato in giornate diverse può diventare più comune nella tua raccolta. La rarità non indica il pericolo.
 
@@ -317,6 +319,12 @@ Tocca la riga per vedere i litri misurati e quelli stimati dalla distanza. Il si
 <img src="screens/used-it.webp" width="290" alt="Dettaglio dei litri del viaggio e di oggi">
 
 **Dal pieno** e **Usati** riguardano il periodo dall’ultimo pieno. Il simbolo ≈ indica una stima. Con più serbatoi il cruscotto considera quello dell’ultimo pieno registrato in litri.
+
+### Marcia consigliata
+
+Con il cambio manuale a sei marce, **≈ 4** tra i quadranti indica che PitStop stima la quarta. **↑ 5** suggerisce di salire in quinta, **↓ 3** di scalare in terza. Per attivare o disattivare la funzione a veicolo fermo, apri la schermata di collegamento OBD con l’adattatore scollegato e usa **Marcia consigliata**. La scelta vale per la singola auto.
+
+La stima usa il [rapporto fra velocità e giri](https://www.mdpi.com/1424-8220/21/19/6344) e si adatta alle letture stabili di ogni marcia. PitStop parte da rapporti indicativi per un diesel a sei marce. Il [calcolo](../mobile/src/main/kotlin/io/github/panizzutti/pitstop/obd/GearAdvisor.kt) considera il regime dopo il cambio, il carico, l’accelerazione e la temperatura disponibile. La freccia resta nascosta con dati incerti, in rilascio rilevato o durante una rigenerazione DPF segnalata. La marcia può essere imprecisa, soprattutto con la frizione premuta. Segui sempre le indicazioni dell’auto e le condizioni della strada.
 
 ### GPS automatico con OBD
 

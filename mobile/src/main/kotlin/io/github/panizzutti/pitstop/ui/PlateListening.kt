@@ -105,13 +105,18 @@ internal fun PlateQuick(s: Spotter, modifier: Modifier = Modifier) {
             s.listen ||
             v.mic.external ||
             !s.canDictate
-    val problem = v.reader.problem
+    val matched = s.issue.isEmpty() && !s.failed && hit != null && item != null
     BackHandler { s.closeQuick() }
-    LaunchedEffect(busy, hit, s.issue, s.failed) {
+    // A pending reading, playback or another dictation cancels the previous countdown.
+    LaunchedEffect(busy, s.voiceEpoch, matched, s.issue, s.failed) {
         if (!busy || s.failed) {
-            delay(if (hit != null) 8500L else 15_000L)
+            delay(if (matched) 30_000L else 15_000L)
             s.closeQuick()
         }
+    }
+    if (matched) {
+        key(s.voiceEpoch) { QuickResult(s, hit, item, v, modifier) }
+        return
     }
     Column(
         modifier
@@ -129,65 +134,171 @@ internal fun PlateQuick(s: Spotter, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (hit != null && item != null) OrangePlate(hit.un, hit.hin, 59)
-            else
-                Icon(
-                    if (listening) Icons.Rounded.GraphicEq else Icons.Rounded.Mic,
-                    null,
-                    Modifier.size(26.dp),
-                    tint = Mint,
-                )
-            Column(Modifier.weight(1f)) {
-                val title =
-                    when {
-                        s.failed -> t(R.string.ps_log_unavailable)
-                        !s.canDictate || s.writing -> t(R.string.ps_un_numbers)
-                        (listening || v.mic.external || s.listen) && s.dualCommand ->
-                            remember(s.readingLanguage) {
-                                Lang(uContext, s.readingLanguage)(R.string.j_voice)
-                            }
-                        listening -> micLabel(v.mic.phase)
-                        s.issue.isNotEmpty() -> s.issue
-                        item != null -> item.name(t.language)
-                        else -> micLabel(v.mic.phase)
-                    }
-                Txt(title, 15, White, FontWeight.ExtraBold, lines = 3)
-                if (!listening && item != null) {
-                    Hint(
-                        if (s.justRepeated) t(R.string.ps_already_logged)
-                        else t(R.string.ps_logged),
-                        Mint,
-                    )
+            Icon(
+                if (listening) Icons.Rounded.GraphicEq else Icons.Rounded.Mic,
+                null,
+                Modifier.size(26.dp),
+                tint = Mint,
+            )
+            val title =
+                when {
+                    s.failed -> t(R.string.ps_log_unavailable)
+                    !s.canDictate || s.writing -> t(R.string.ps_un_numbers)
+                    (listening || v.mic.external || s.listen) && s.dualCommand ->
+                        remember(s.readingLanguage) {
+                            Lang(uContext, s.readingLanguage)(R.string.j_voice)
+                        }
+                    s.issue.isNotEmpty() -> s.issue
+                    else -> micLabel(v.mic.phase)
                 }
-            }
+            Txt(title, 15, White, FontWeight.ExtraBold, Modifier.weight(1f), lines = 3)
             if (s.canDictate && !s.writing && !listening && !v.mic.external) {
                 if (reading)
                     Disc(Icons.Rounded.Stop, Mint, 44, t(R.string.ps_stop_reading)) {
                         v.reader.stop()
                     }
-                else if (hit != null && s.issue.isEmpty()) {
-                    Disc(Icons.AutoMirrored.Rounded.VolumeUp, Mint, 44, t(R.string.ps_listen)) {
-                        s.announce(hit)
-                    }
-                } else Disc(Icons.Rounded.Refresh, Mint, 44, t(R.string.ps_repeat), v.dictate)
+                else Disc(Icons.Rounded.Refresh, Mint, 44, t(R.string.ps_repeat), v.dictate)
             }
             Disc(Icons.Rounded.Close, White, 44, t(R.string.ps_close_voice_panel)) {
                 s.closeQuick()
             }
         }
-        if (hit != null && item != null && !listening && s.issue.isEmpty()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Txt(item.use(t.language), 14, Muted, modifier = Modifier.weight(1f), lines = 3)
-                s.lastAdded?.let { last ->
-                    TextButton(onClick = { s.remove(last, undo = true) }, enabled = !s.writing) {
-                        Txt(t(R.string.ps_undo), 14, Mint, FontWeight.Bold)
+        v.reader.problem?.let { Hint(audioMessage(it), Coral) }
+    }
+}
+
+@Composable
+private fun QuickResult(s: Spotter, plate: Plate, item: Good, v: PlateVoice, modifier: Modifier) {
+    val t = LocalLang.current
+    val rank = s.journal.rank(item)
+    val risks =
+        remember(item, plate, t) {
+            item
+                .report(plate.hin, t.language)
+                .labels
+                .map { riskName(it, t.language) }
+                .distinct()
+                .joinToString(" · ")
+        }
+    val cockpit = LocalUi.current.current.page == Page.COCKPIT
+    // The wide dashboard puts both dials in its left column.
+    BoxWithConstraints(modifier.widthIn(max = if (cockpit) 1040.dp else 680.dp).fillMaxWidth()) {
+        val wide = maxWidth >= 540.dp && maxWidth > maxHeight
+        val bounds =
+            if (wide) Modifier.align(Alignment.BottomEnd).fillMaxWidth(.5f).fillMaxHeight()
+            else Modifier.fillMaxWidth().fillMaxHeight(.55f)
+        val short = (if (wide) maxHeight else maxHeight * .55f) < 356.dp
+        // Block taps on dashboard controls behind the card, leaving the rest interactive.
+        Surface(bounds.padding(8.dp), shape = Radius, color = Panel, shadowElevation = 12.dp) {
+            CollectorSurface(rank, hero = true) {
+                Column(
+                    Modifier.fillMaxSize()
+                        .padding(horizontal = 14.dp, vertical = if (short) 8.dp else 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (short) 6.dp else 10.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        OrangePlate(plate.un, plate.hin, if (short) 60 else 76)
+                        Column(
+                            Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            RarityLabel(rank)
+                            Hint(
+                                t(
+                                    if (s.justRepeated) R.string.ps_already_logged
+                                    else R.string.ps_logged
+                                )
+                            )
+                        }
+                        Disc(Icons.Rounded.Close, White, 48, t(R.string.ps_close_voice_panel)) {
+                            s.closeQuick()
+                        }
+                    }
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Column(
+                                Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Txt(
+                                    item.name(t.language),
+                                    if (short) 22 else 26,
+                                    White,
+                                    FontWeight.ExtraBold,
+                                    Modifier.semantics { heading() },
+                                )
+                                Txt(risks, 14, Orange, FontWeight.Bold)
+                            }
+                            PlateIllustrations {
+                                CargoArt(
+                                    item.illustration,
+                                    rank.tint,
+                                    Modifier.size(if (short) 72.dp else 102.dp),
+                                )
+                            }
+                        }
+                        Txt(item.use(t.language), if (short) 14 else 16, White)
+                        v.reader.problem?.let { Hint(audioMessage(it), Coral) }
+                    }
+                    HorizontalDivider(color = rank.tint.copy(alpha = .24f))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(Modifier.weight(1f)) {
+                            s.lastAdded?.let { last ->
+                                TextButton(
+                                    onClick = {
+                                        v.reader.stop()
+                                        s.remove(last, undo = true)
+                                    },
+                                    enabled = !s.writing,
+                                ) {
+                                    Txt(t(R.string.ps_undo), 14, White, FontWeight.Bold)
+                                }
+                            }
+                        }
+                        if (v.reader.talking)
+                            Disc(Icons.Rounded.Stop, rank.tint, 48, t(R.string.ps_stop_reading)) {
+                                v.reader.stop()
+                            }
+                        else
+                            Disc(
+                                Icons.AutoMirrored.Rounded.VolumeUp,
+                                rank.tint,
+                                48,
+                                t(R.string.ps_listen),
+                            ) {
+                                s.announce(plate)
+                            }
+                        Button(
+                            onClick = v.dictate,
+                            enabled = !s.writing,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            colors =
+                                ButtonDefaults.buttonColors(
+                                    containerColor = Orange,
+                                    contentColor = Ink,
+                                ),
+                            contentPadding = PaddingValues(horizontal = 14.dp),
+                        ) {
+                            Icon(Icons.Rounded.Mic, null, Modifier.size(20.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Txt(t(R.string.ps_dictate), 15, Ink, FontWeight.ExtraBold)
+                        }
                     }
                 }
             }
         }
-        if (problem != null) Hint(audioMessage(problem), Coral)
     }
 }
